@@ -16,7 +16,8 @@ NUMERO = re.compile(r"^-?\d+(\.\d+)?$")
 # Columnas que parecen número pero son códigos.
 TEXTO = {"repuesto_id", "codigo_carparts", "proveedor_id"}
 
-PARAMETROS = {"costo_pedido_bs": 350, "costo_capital_mensual": 0.015, "simulaciones": 1500, "semilla": 20261112}
+PARAMETROS = {"costo_pedido_bs": 350, "costo_capital_mensual": 0.015, "simulaciones": 1500, "semilla": 20261112,
+              "reserva_dias": 15, "cobertura_dias": 30, "umbral_pronto_dias": 30}
 
 
 def _leer(ruta):

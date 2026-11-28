@@ -11,6 +11,7 @@ Detalles que importan para la equivalencia bit a bit:
 Solo biblioteca estándar.
 """
 import math
+import re
 
 Z_CLASE = {"A": 1.65, "B": 1.28, "C": 0.84}
 ALFA_SBA = 0.1
@@ -435,11 +436,155 @@ def alertas(datos, tc):
     return filas
 
 
-def plan_presupuesto(filas_alertas, presupuesto):
+# ------------------------------------------------------------------ reposición «pide antes del…» (ver motor.js: reposicion)
+
+REPO_ESTADOS = ["pedir_ya", "pronto", "bien", "sin_ventas", "sin_datos"]
+REPO_ETIQUETAS = {"pedir_ya": "Pedir ya", "pronto": "Pronto", "bien": "Bien", "sin_ventas": "Sin ventas", "sin_datos": "Sin datos"}
+MESES_TXT = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+             "noviembre", "diciembre"]
+
+
+def dias_desde_civil(y, m, d):
+    y -= 1 if m <= 2 else 0
+    era = y // 400
+    yoe = y - era * 400
+    mp = (m + 9) % 12
+    doy = (153 * mp + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+
+def civil_desde_dias(z):
+    z += 719468
+    era = z // 146097
+    doe = z - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    d = doy - (153 * mp + 2) // 5 + 1
+    m = mp + 3 if mp < 10 else mp - 9
+    return yoe + era * 400 + (1 if m <= 2 else 0), m, d
+
+
+def fecha_mas(iso, n):
+    y, m, d = civil_desde_dias(dias_desde_civil(int(iso[:4]), int(iso[5:7]), int(iso[8:10])) + n)
+    return f"{y}-{m:02d}-{d:02d}"
+
+
+def _fecha_txt(iso, hoy):
+    return f"{int(iso[8:10])} de {MESES_TXT[int(iso[5:7]) - 1]}" + (f" de {iso[:4]}" if iso[:4] != hoy[:4] else "")
+
+
+def _num_txt(x):
+    return str(int(x)) if float(x) == int(x) else repr(float(x))
+
+
+def _parametro_repo(p, k):
+    v = None if p is None else p.get(k)
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        f = float("nan")
+    if v is None or f != f or f in (float("inf"), float("-inf")) or f < 0:
+        raise ValueError(f"Falta el parámetro {k} en datos.parametros")
+    return f
+
+
+def _alcanza_txt(posicion, dias):
+    if posicion <= 0:
+        return "no tienes stock"
+    s = math.floor(dias / 7 + EPS)
+    return "lo que tienes alcanza para " + ("menos de una semana" if s < 1 else "1 semana" if s == 1 else f"{s} semanas")
+
+
+def reposicion(datos, tc, hoy):
+    """Regla «pide antes del…» por repuesto (ver motor.js: reposicion)."""
+    hoy = str(hoy)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", hoy):
+        raise ValueError("La fecha de hoy va como AAAA-MM-DD")
+    p = datos.get("parametros")
+    reserva = _parametro_repo(p, "reserva_dias")
+    cobertura = _parametro_repo(p, "cobertura_dias")
+    umbral = _parametro_repo(p, "umbral_pronto_dias")
+    indice = temporadas(datos)["total"]["indice"]
+    reg = {}
+    for v in datos.get("ventas_registradas") or []:
+        u, mes = dato_valido(v[2]), str(v[0])
+        if u is None or not re.fullmatch(r"\d{4}-\d{2}", mes):
+            continue
+        r = reg.setdefault(v[1], {})
+        r[mes] = r.get(mes, 0) + u
+    filas = []
+    for rep in datos["repuestos"]:
+        rid = rep["repuesto_id"]
+        prov = next((q for q in datos["proveedores"] if q["proveedor_id"] == rep["proveedor_id"]), None)
+        stock, camino = dato_valido(rep.get("stock_al_2026_11_10")), dato_valido(rep.get("en_transito_al_2026_11_10"))
+        plazo = dato_valido(prov["plazo_normal_dias"]) if prov else None
+        serie = datos["ventas"].get(rid) or []
+        fin = str(serie[-1][0]) if serie else hoy[:7]
+        desde = mes_menos(fin, 11)
+        u12 = 0
+        for m, x in serie:
+            u = dato_valido(x)
+            if u is not None and str(m) >= desde:
+                u12 += u
+        registradas = 0
+        for m in sorted(reg.get(rid, {})):
+            if m >= desde:
+                registradas += reg[rid][m]
+        u12 += registradas
+        motivos = []
+        if stock is None or camino is None:
+            motivos.append("STOCK_FALTANTE")
+        if plazo is None or plazo <= 0:
+            motivos.append("PLAZO_FALTANTE")
+        base = {"id": rid, "proveedor_id": rep["proveedor_id"], "stock": stock, "en_camino": camino,
+                "posicion": None if motivos else stock + camino, "plazo": plazo, "unidades_12m": u12,
+                "registradas_12m": registradas, "desde_mes": desde}
+        vacio = {"venta_diaria": None, "indice_temporada": None, "dias_que_alcanza": None, "semanas_que_alcanza": None,
+                 "dias_para_pedir": None, "fecha_limite": None, "cantidad_sugerida": 0, "costo_bs": 0}
+        if motivos:
+            texto = ("Faltan datos para decidir: " + ("el stock" if "STOCK_FALTANTE" in motivos else "") +
+                     (" y " if len(motivos) == 2 else "") + ("el plazo del proveedor" if "PLAZO_FALTANTE" in motivos else "") + ".")
+            filas.append({**base, **vacio, "estado": "sin_datos", "motivos": motivos, "texto": texto})
+            continue
+        if not u12 > 0:
+            filas.append({**base, **vacio, "estado": "sin_ventas", "motivos": [],
+                          "texto": "No se vendió en los últimos 12 meses: no hace falta pedir."})
+            continue
+        suma, k = 0, 0
+        while k < plazo:
+            ix = indice[int(fecha_mas(hoy, k)[5:7]) - 1]
+            suma += 1 if ix is None else ix
+            k += 1
+        factor = suma / plazo
+        vd = u12 / 365 * factor
+        pos = stock + camino
+        dq = pos / vd
+        dp = dq - (plazo + reserva)
+        estado = "pedir_ya" if dp <= EPS else "pronto" if dp <= umbral + EPS else "bien"
+        fecha = fecha_mas(hoy, max(0, math.floor(dp + EPS)))
+        cantidad = max(techo(vd * (plazo + reserva + cobertura) - pos), 0)
+        cantidad = 0 if estado == "bien" else max(cantidad, 1)
+        cp = costo_puesto(rep, prov, tc)["total_bs"]
+        texto = (("Pide ya: " if estado == "pedir_ya" else f"Pide antes del {_fecha_txt(fecha, hoy)}: ") +
+                 _alcanza_txt(pos, dq) + f" y el proveedor tarda {_num_txt(plazo)} días.")
+        filas.append({**base, "estado": estado, "motivos": [], "venta_diaria": vd, "indice_temporada": factor,
+                      "dias_que_alcanza": dq, "semanas_que_alcanza": dq / 7, "dias_para_pedir": dp, "fecha_limite": fecha,
+                      "cantidad_sugerida": cantidad, "costo_bs": redondear(cantidad * cp, 2), "texto": texto})
+    for x in filas:
+        x["orden"] = REPO_ESTADOS.index(x["estado"])
+        x["etiqueta"] = REPO_ETIQUETAS[x["estado"]]
+    filas.sort(key=lambda x: (x["orden"], x["dias_para_pedir"] is None,
+                              x["dias_para_pedir"] if x["dias_para_pedir"] is not None else 0, x["id"]))
+    return filas
+
+
+def plan_presupuesto(filas_reposicion, presupuesto):
+    """Plan sobre las filas de reposicion, por estado y fecha límite (ver motor.js: planPresupuesto)."""
     presupuesto = num(presupuesto)
-    filas = [dict(x) for x in filas_alertas if x["cantidad_sugerida"] > 0]
-    filas.sort(key=lambda x: (x["est"], ORDEN_CLASE[x["clase"]], x["margen_dias"] is None,
-                              x["margen_dias"] if x["margen_dias"] is not None else 0, x["id"]))
+    filas = [dict(x) for x in filas_reposicion if x["cantidad_sugerida"] > 0]
+    filas.sort(key=lambda x: (x["orden"], x["fecha_limite"], x["id"]))
     acum, sigue = 0, True
     for x in filas:
         acum = redondear(acum + x["costo_bs"], 2)

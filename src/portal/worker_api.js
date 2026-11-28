@@ -48,10 +48,12 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS secuencias (nombre TEXT PRIMARY KEY, ultimo INTEGER NOT NULL)`,
   // D6 (decisión de Sam del 24-11-2026): el stock se descuenta al confirmar la venta. El stock vigente de un repuesto
   // es su stock base (el del dataset al 10-11-2026 para REP-0001…0030; la columna stock para los cargados) más la
-  // suma de estos movimientos. Cantidad con signo: una venta resta, un ajuste suma o resta.
+  // suma de estos movimientos. Cantidad con signo: una venta resta, un ajuste suma o resta, una entrada (pedido a un
+  // proveedor que se recibió, Piezta 3A) suma. Las bases creadas antes de 3A se migran en base() (MOV_V2).
   `CREATE TABLE IF NOT EXISTS movimientos_stock (
      id INTEGER PRIMARY KEY AUTOINCREMENT, repuesto_id TEXT NOT NULL, cantidad INTEGER NOT NULL CHECK (cantidad <> 0),
-     motivo TEXT NOT NULL CHECK (motivo IN ('venta', 'ajuste')), cotizacion INTEGER, fecha TEXT NOT NULL, usuario TEXT NOT NULL)`,
+     motivo TEXT NOT NULL CHECK (motivo IN ('venta', 'ajuste', 'entrada')), cotizacion INTEGER, pedido INTEGER,
+     fecha TEXT NOT NULL, usuario TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS movimientos_por_repuesto ON movimientos_stock (repuesto_id)`,
   // Una cotización descuenta stock una sola vez, aunque dos pedidos de venta lleguen juntos.
   `CREATE UNIQUE INDEX IF NOT EXISTS una_venta_por_cotizacion ON movimientos_stock (cotizacion) WHERE motivo = 'venta'`,
@@ -64,7 +66,34 @@ const ESQUEMA = [
   // D7: marca de último cambio. Cada escritura del portal (venta, alta, edición, CSV y, con ellas, los movimientos
   // de stock) suma 1 en la misma db.batch. Las cotizaciones nuevas no la tocan: ya cambian MAX(numero).
   `CREATE TABLE IF NOT EXISTS marca (clave TEXT PRIMARY KEY, valor INTEGER NOT NULL, fecha TEXT NOT NULL)`,
+  // Piezta 3A: pedidos a proveedores. Mientras están «en_camino» suman al en camino que recibe el motor; al recibirlos
+  // se registra un movimiento «entrada» en movimientos_stock (una sola vez por pedido: una_entrada_por_pedido).
+  `CREATE TABLE IF NOT EXISTS pedidos (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT NOT NULL UNIQUE, repuesto_id TEXT NOT NULL, proveedor_id TEXT NOT NULL,
+     cantidad INTEGER NOT NULL CHECK (cantidad >= 1), costo_bs REAL NOT NULL, fecha_pedido TEXT NOT NULL,
+     fecha_llegada_estimada TEXT NOT NULL, estado TEXT NOT NULL CHECK (estado IN ('en_camino', 'recibido', 'cancelado')),
+     fecha_recibido TEXT, cantidad_recibida INTEGER, fecha_cancelado TEXT, usuario TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS pedidos_por_estado ON pedidos (estado, repuesto_id)`,
 ];
+
+// Piezta 3A: migración de movimientos_stock. La tabla publicada no admite el motivo «entrada» ni tiene la columna
+// pedido, y SQLite no deja cambiar un CHECK: se copia a una tabla nueva con los mismos id y se renombra, todo en una
+// db.batch (una transacción de D1). Los índices se vuelven a crear porque DROP TABLE se los lleva.
+const MOV_V2 = [
+  `CREATE TABLE movimientos_stock_v2 (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, repuesto_id TEXT NOT NULL, cantidad INTEGER NOT NULL CHECK (cantidad <> 0),
+     motivo TEXT NOT NULL CHECK (motivo IN ('venta', 'ajuste', 'entrada')), cotizacion INTEGER, pedido INTEGER,
+     fecha TEXT NOT NULL, usuario TEXT NOT NULL)`,
+  `INSERT INTO movimientos_stock_v2 (id, repuesto_id, cantidad, motivo, cotizacion, fecha, usuario)
+     SELECT id, repuesto_id, cantidad, motivo, cotizacion, fecha, usuario FROM movimientos_stock`,
+  `DROP TABLE movimientos_stock`,
+  `ALTER TABLE movimientos_stock_v2 RENAME TO movimientos_stock`,
+  `CREATE INDEX IF NOT EXISTS movimientos_por_repuesto ON movimientos_stock (repuesto_id)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS una_venta_por_cotizacion ON movimientos_stock (cotizacion) WHERE motivo = 'venta'`,
+];
+// Un pedido entra al stock una sola vez, aunque lleguen dos «recibir» juntos (igual que una_venta_por_cotizacion).
+const UNA_ENTRADA = `CREATE UNIQUE INDEX IF NOT EXISTS una_entrada_por_pedido ON movimientos_stock (pedido) WHERE motivo = 'entrada'`;
+const ESTADOS_PEDIDO = ["en_camino", "recibido", "cancelado"];
 
 // ------------------------------------------------------------------ utilidades
 
@@ -174,6 +203,10 @@ async function base(env) {
       const cols = (await env.DB.prepare(`PRAGMA table_info(${tabla})`).all()).results.map(c => c.name);
       for (const c of nuevas) if (!cols.includes(c)) await env.DB.prepare(`ALTER TABLE ${tabla} ADD COLUMN ${c} TEXT`).run();
     }
+    // Piezta 3A: si movimientos_stock es la de antes (sin «entrada»), se migra; después, el índice de una entrada por pedido.
+    const mov = await env.DB.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'movimientos_stock'").first();
+    if (mov && !String(mov.sql).includes("'entrada'")) await env.DB.batch(MOV_V2.map(sql => env.DB.prepare(sql)));
+    await env.DB.prepare(UNA_ENTRADA).run();
     esquemaListo = true;
   }
   return env.DB;
@@ -205,16 +238,23 @@ async function dolar() {
 
 // Lo guardado que cambia los datos del dataset: repuestos cargados y suma de movimientos de stock por repuesto. Las dos
 // lecturas van en una db.batch, que D1 cuenta como una sola consulta.
+// Piezta 3A: también los pedidos en camino por repuesto y las ventas registradas (movimientos «venta») por mes, que el
+// motor suma a las del histórico en Motor.reposicion sin tocar el CSV de carparts.
 async function leerEstado(db) {
-  const [c, m, a] = await db.batch([
+  const [c, m, a, p, v] = await db.batch([
     db.prepare("SELECT * FROM repuestos ORDER BY repuesto_id"),
     db.prepare("SELECT repuesto_id, SUM(cantidad) AS s FROM movimientos_stock GROUP BY repuesto_id"),
     db.prepare("SELECT * FROM ajustes_repuestos"),
+    db.prepare("SELECT repuesto_id, SUM(cantidad) AS s FROM pedidos WHERE estado = 'en_camino' GROUP BY repuesto_id"),
+    db.prepare(`SELECT substr(fecha, 1, 7) AS mes, repuesto_id, -SUM(cantidad) AS u FROM movimientos_stock WHERE motivo = 'venta'
+        GROUP BY mes, repuesto_id ORDER BY mes, repuesto_id`),
   ]);
-  const mov = {}, ajustes = {};
+  const mov = {}, ajustes = {}, camino = {};
   m.results.forEach(x => { mov[x.repuesto_id] = Number(x.s) || 0; });
   a.results.forEach(x => { ajustes[x.repuesto_id] = x; });
-  return { cargados: c.results, mov: mov, ajustes: ajustes };
+  p.results.forEach(x => { camino[x.repuesto_id] = Number(x.s) || 0; });
+  return { cargados: c.results, mov: mov, ajustes: ajustes, camino: camino,
+    ventasReg: v.results.map(x => [x.mes, x.repuesto_id, Number(x.u) || 0]) };
 }
 
 // Stock base de un repuesto: el del dataset o el que se cargó en el alta. Los movimientos se suman aparte.
@@ -225,6 +265,17 @@ function stockBase(est, id) {
   return c ? c.stock : 0;
 }
 const stockVigente = (est, id) => stockBase(est, id) + (est.mov[id] || 0);
+// Piezta 3A: en camino = el del dataset (0 para los cargados) más los pedidos a proveedores todavía en camino.
+function enCaminoVigente(est, id) {
+  const r = DATOS.repuestos.find(x => x.repuesto_id === id);
+  return (r ? Number(r.en_transito_al_2026_11_10) || 0 : 0) + ((est.camino && est.camino[id]) || 0);
+}
+// Fecha de hoy en Bolivia (UTC−4), para «pide antes del…» y los pedidos.
+const hoyBolivia = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
+// La fila de Motor.reposicion de un repuesto, o null si no se puede calcular (por ejemplo, datos sin los parámetros).
+function filaRepo(d, tc, hoy, id) {
+  try { return Motor.reposicion(d, tc, hoy).find(x => x.id === id) || null; } catch (e) { return null; }
+}
 
 // Convierte un repuesto cargado al formato del motor. Sin historial de venta, sin punto de pedido ni en camino:
 // el motor lo marca «Sin datos» en las alertas en vez de inventar esas cifras.
@@ -236,7 +287,8 @@ function comoRepuesto(r, est) {
     incoterm: prov.incoterm || "", plazo_normal_dias: prov.plazo_normal_dias,
     costo_unitario_usd: r.costo_unitario_usd, margen_pct: r.margen_pct,
     precio_venta_usd: Math.round(r.costo_unitario_usd * (1 + r.margen_pct / 100) * 100) / 100,
-    stock_al_2026_11_10: paraMotor(r.stock + ((est && est.mov[r.repuesto_id]) || 0)), en_transito_al_2026_11_10: 0, punto_pedido_s: "", nivel_maximo_S: "",
+    stock_al_2026_11_10: paraMotor(r.stock + ((est && est.mov[r.repuesto_id]) || 0)),
+    en_transito_al_2026_11_10: (est && est.camino && est.camino[r.repuesto_id]) || 0, punto_pedido_s: "", nivel_maximo_S: "",
     cargado: true, fecha_ingreso: r.fecha_ingreso,
   };
 }
@@ -282,9 +334,12 @@ function catalogoCon(c, a) {
 function datosCon(est) {
   const d = Object.assign({}, DATOS);
   d.repuestos = DATOS.repuestos.map(r => {
-    const x = conAjuste(r, est.ajustes[r.repuesto_id]);
-    return est.mov[r.repuesto_id] ? Object.assign({}, x, { stock_al_2026_11_10: paraMotor(stockVigente(est, r.repuesto_id)) }) : x;
+    let x = conAjuste(r, est.ajustes[r.repuesto_id]);
+    if (est.mov[r.repuesto_id]) x = Object.assign({}, x, { stock_al_2026_11_10: paraMotor(stockVigente(est, r.repuesto_id)) });
+    if (est.camino && est.camino[r.repuesto_id]) x = Object.assign({}, x, { en_transito_al_2026_11_10: enCaminoVigente(est, r.repuesto_id) });
+    return x;
   }).concat(est.cargados.map(r => comoRepuesto(r, est)));
+  d.ventas_registradas = est.ventasReg || [];
   d.catalogo = Object.assign({}, DATOS.catalogo, { repuestos: DATOS.catalogo.repuestos.map(c => catalogoCon(c, est.ajustes[c.repuesto_id])) });
   return d;
 }
@@ -529,7 +584,7 @@ async function api(req, env, url) {
   if (ruta === "/api/stock" && m === "GET") {
     const est = await leerEstado(await base(env));
     const ids = DATOS.repuestos.map(r => r.repuesto_id).concat(est.cargados.map(r => r.repuesto_id));
-    return json({ base: "2026-11-10", repuestos: ids.map(id => ({ repuesto_id: id, stock: stockVigente(est, id) })) });
+    return json({ base: "2026-11-10", repuestos: ids.map(id => ({ repuesto_id: id, stock: stockVigente(est, id), en_camino: enCaminoVigente(est, id) })) });
   }
   // Historial de movimientos de stock (ventas y ajustes), del más nuevo al más viejo.
   if (ruta === "/api/movimientos" && m === "GET") {
@@ -595,6 +650,9 @@ async function api(req, env, url) {
     if (!cot || cot.convertida) return error(404, "No existe esa cotización o ya estaba marcada como venta.");
     const est = await leerEstado(db);
     const base0 = stockBase(est, cot.repuesto_id), antes = base0 + (est.mov[cot.repuesto_id] || 0), despues = antes - cot.cantidad;
+    // Piezta 3A: estado «pide antes del…» del repuesto antes de la venta, para avisar si la venta lo cambia.
+    const tcV = await dolar(), hoyV = hoyBolivia();
+    const repoAntes = filaRepo(datosCon(est), tcV.valor, hoyV, cot.repuesto_id);
     if (despues < 0 && !forzar) {
       return json({ error: `No hay stock suficiente: ${cot.repuesto_id} tiene ${antes} unidades y la cotización es de ${cot.cantidad}. ` +
         `Si las unidades sí salieron del almacén, confirme la venta de todos modos; el stock quedará en ${despues}.`,
@@ -614,7 +672,13 @@ async function api(req, env, url) {
       marcarCambio(db, f, "EXISTS (SELECT 1 FROM movimientos_stock WHERE cotizacion = ? AND motivo = 'venta' AND fecha = ?)", [num, f]),
     ]);
     if (!u.results.length) return error(409, "El stock o la cotización cambiaron mientras se marcaba la venta. Vuelva a cargar la lista e intente de nuevo.");
-    return json({ numero: num, convertida: 1, repuesto_id: cot.repuesto_id, cantidad: cot.cantidad, stock_antes: antes, stock_despues: despues, forzada: despues < 0 });
+    // La venta ya está guardada (stock y venta registrada): se recalcula el estado. Si cambió, va en cambio_estado.
+    const repoDespues = filaRepo(datosCon(await leerEstado(db)), tcV.valor, hoyV, cot.repuesto_id);
+    const cambio = repoAntes && repoDespues && repoAntes.estado !== repoDespues.estado ? { repuesto_id: cot.repuesto_id,
+      estado_anterior: repoAntes.estado, estado_nuevo: repoDespues.estado, etiqueta_nueva: repoDespues.etiqueta,
+      fecha_limite: repoDespues.fecha_limite, texto: repoDespues.texto } : null;
+    return json({ numero: num, convertida: 1, repuesto_id: cot.repuesto_id, cantidad: cot.cantidad, stock_antes: antes, stock_despues: despues, forzada: despues < 0,
+      reposicion: repoDespues ? { estado: repoDespues.estado, fecha_limite: repoDespues.fecha_limite, texto: repoDespues.texto } : null, cambio_estado: cambio });
   }
 
   // Ventas que salieron de cotizaciones, para el tablero de clientes (SCRUM-76).
@@ -727,19 +791,84 @@ async function api(req, env, url) {
     return json({ repuesto_id: id, cambios: plan.cambios });
   }
 
-  // SCRUM-78: el proveedor ve solo sus repuestos, su estado y lo que se le pediría.
+  // SCRUM-78: el proveedor ve solo sus repuestos, su estado y lo que se le pediría. Piezta 3A: con la regla «pide antes
+  // del…» (Motor.reposicion) y los pedidos que se le hicieron a él.
   if (ruta === "/api/proveedor" && m === "GET") {
     const s = await exigir(env, req, "proveedor");
     const db = await base(env);
     const d = datosCon(await leerEstado(db));
     const tc = await dolar();
-    const al = Motor.alertas(d, tc.valor).filter(a => {
-      const r = d.repuestos.find(x => x.repuesto_id === a.id);
-      return r && r.proveedor_id === s.prov;
-    });
+    const al = Motor.reposicion(d, tc.valor, hoyBolivia()).filter(a => a.proveedor_id === s.prov);
+    const ped = (await db.prepare("SELECT * FROM pedidos WHERE proveedor_id = ? ORDER BY id DESC LIMIT 500").bind(s.prov).all()).results;
     const p = DATOS.proveedores.find(x => x.proveedor_id === s.prov);
     return json({ proveedor: { proveedor_id: p.proveedor_id, nombre: p.nombre, origen: p.origen, incoterm: p.incoterm,
-      plazo_normal_dias: p.plazo_normal_dias, pct_entregas_a_tiempo: p.pct_entregas_a_tiempo }, repuestos: al, tc: tc });
+      plazo_normal_dias: p.plazo_normal_dias, pct_entregas_a_tiempo: p.pct_entregas_a_tiempo }, repuestos: al, pedidos: ped, tc: tc });
+  }
+
+  // Piezta 3A: pedidos a proveedores (solo el importador). Crear, listar, recibir y cancelar.
+  if (ruta === "/api/pedidos" && m === "POST") {
+    const s = await exigir(env, req, "importador");
+    const b = await leerJson(req);
+    const db = await base(env);
+    const repId = texto(b.repuesto_id, "el repuesto", 20, true);
+    const cantidad = numero(b.cantidad, "La cantidad", 1, 100000, true);
+    const est = await leerEstado(db), d = datosCon(est);
+    const rep = d.repuestos.find(r => r.repuesto_id === repId);
+    if (!rep) return error(400, "Ese repuesto no existe.");
+    const provId = texto(b.proveedor_id, "el proveedor", 20, false) || rep.proveedor_id;
+    const prov = DATOS.proveedores.find(p => p.proveedor_id === provId);
+    if (!prov) return error(400, "Ese proveedor no existe.");
+    // El costo lo calcula el servidor con el motor y el dólar del día: no se usa el que mande el navegador.
+    const tc = await dolar(), hoy = hoyBolivia(), f = ahora();
+    const costo = Motor._interno.redondear(cantidad * Motor.costoPuesto(rep, prov, tc.valor).total_bs, 2);
+    const llegada = Motor._interno.fechaMas(hoy, Number(prov.plazo_normal_dias));
+    const [num] = await siguientes(db, "pedidos", "pedidos", "numero", "PED-", 1);
+    await db.batch([
+      db.prepare(`INSERT INTO pedidos (numero, repuesto_id, proveedor_id, cantidad, costo_bs, fecha_pedido, fecha_llegada_estimada, estado, usuario)
+          VALUES (?, ?, ?, ?, ?, ?, ?, 'en_camino', ?)`).bind(num, repId, provId, cantidad, costo, hoy, llegada, s.u),
+      marcarCambio(db, f),
+    ]);
+    return json(await db.prepare("SELECT * FROM pedidos WHERE numero = ?").bind(num).first(), 201);
+  }
+  if (ruta === "/api/pedidos" && m === "GET") {
+    await exigir(env, req, "importador");
+    const db = await base(env), estado = url.searchParams.get("estado");
+    if (estado && !ESTADOS_PEDIDO.includes(estado)) return error(400, "El estado va como " + ESTADOS_PEDIDO.join(", ") + ".");
+    const q = "SELECT * FROM pedidos" + (estado ? " WHERE estado = ?" : "") + " ORDER BY id DESC LIMIT 1000";
+    return json((await (estado ? db.prepare(q).bind(estado) : db.prepare(q)).all()).results);
+  }
+  const pedido = ruta.match(/^\/api\/pedidos\/(\d+)\/(recibir|cancelar)$/);
+  if (pedido && m === "POST") {
+    const s = await exigir(env, req, "importador");
+    const b = await leerJson(req);
+    const db = await base(env), id = Number(pedido[1]), f = ahora();
+    const p = await db.prepare("SELECT * FROM pedidos WHERE id = ?").bind(id).first();
+    if (!p) return error(404, "No existe ese pedido.");
+    if (p.estado !== "en_camino") return error(409, `El pedido ${p.numero} ya estaba ${p.estado === "recibido" ? "recibido" : "cancelado"}.`);
+    if (pedido[2] === "cancelar") {
+      const [r] = await db.batch([
+        db.prepare("UPDATE pedidos SET estado = 'cancelado', fecha_cancelado = ? WHERE id = ? AND estado = 'en_camino' RETURNING id").bind(f, id),
+        marcarCambio(db, f, "EXISTS (SELECT 1 FROM pedidos WHERE id = ? AND estado = 'cancelado' AND fecha_cancelado = ?)", [id, f]),
+      ]);
+      if (!r.results.length) return error(409, "El pedido cambió mientras se cancelaba. Vuelva a cargar la lista.");
+      return json(await db.prepare("SELECT * FROM pedidos WHERE id = ?").bind(id).first());
+    }
+    // Recibir: entra al stock lo que llegó (si llegó menos de lo pedido, queda anotado en cantidad_recibida).
+    const llego = b.cantidad_recibida === undefined || b.cantidad_recibida === null ? p.cantidad : numero(b.cantidad_recibida, "La cantidad recibida", 1, p.cantidad, true);
+    const est = await leerEstado(db), antes = stockVigente(est, p.repuesto_id);
+    let u;
+    try {
+      [, u] = await db.batch([
+        db.prepare(`INSERT INTO movimientos_stock (repuesto_id, cantidad, motivo, pedido, fecha, usuario)
+            SELECT repuesto_id, ?, 'entrada', id, ?, ? FROM pedidos WHERE id = ? AND estado = 'en_camino'`).bind(llego, f, s.u, id),
+        db.prepare(`UPDATE pedidos SET estado = 'recibido', fecha_recibido = ?, cantidad_recibida = ? WHERE id = ? AND estado = 'en_camino'
+            AND EXISTS (SELECT 1 FROM movimientos_stock WHERE pedido = ? AND motivo = 'entrada') RETURNING id`).bind(f, llego, id, id),
+        marcarCambio(db, f, "EXISTS (SELECT 1 FROM movimientos_stock WHERE pedido = ? AND motivo = 'entrada' AND fecha = ?)", [id, f]),
+      ]);
+    } catch (e) { u = { results: [] }; }   // otro «recibir» se adelantó: el índice único rechazó la segunda entrada
+    if (!u.results.length) return error(409, "El pedido cambió mientras se recibía. Vuelva a cargar la lista.");
+    return json(Object.assign(await db.prepare("SELECT * FROM pedidos WHERE id = ?").bind(id).first(),
+      { stock_antes: antes, stock_despues: antes + llego, incompleto: llego < p.cantidad }));
   }
 
   return error(404, "No existe esa dirección.");

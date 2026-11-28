@@ -889,23 +889,141 @@ var Motor = (function () {
     return filas;
   }
 
-  function planPresupuesto(filasAlertas, presupuesto) {
+  // ---------------------------------------------------------------- reposición «pide antes del…» (Piezta, fase 3A)
+
+  // Regla nueva, en lenguaje simple (docs/simulador/MOTOR.md). Por repuesto:
+  //   venta_diaria = unidades de los últimos 12 meses ÷ 365 × índice estacional general promedio de los días del plazo;
+  //   posición = stock vigente + en camino; días que alcanza = posición ÷ venta_diaria;
+  //   días para pedir = días que alcanza − (plazo + reserva); fecha límite = hoy + días para pedir.
+  // Estados: pedir_ya (≤ 0 días), pronto (≤ umbral), bien, sin_ventas (nada en 12 meses: nunca se sugiere pedir) y
+  // sin_datos (falta el stock o el plazo). Los parámetros (reserva, cobertura, umbral) están en datos.parametros.
+  // Las ventas registradas en el portal llegan en datos.ventas_registradas ([[mes, repuesto, unidades], …]) y se suman
+  // a las del histórico sin tocarlo. La ventana de 12 meses termina en el último mes del histórico del repuesto; las
+  // ventas registradas después de ese mes también cuentan (son las más recientes).
+  var REPO_ESTADOS = ["pedir_ya", "pronto", "bien", "sin_ventas", "sin_datos"];
+  var REPO_ETIQUETAS = { pedir_ya: "Pedir ya", pronto: "Pronto", bien: "Bien", sin_ventas: "Sin ventas", sin_datos: "Sin datos" };
+  var MESES_TXT = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  // Calendario civil con enteros (H. Hinnant): igual en JavaScript y en Python, sin Date ni husos horarios.
+  function diasDesdeCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400, mp = (m + 9) % 12;
+    var doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilDesdeDias(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
+    return [yoe + era * 400 + (m <= 2 ? 1 : 0), m, d];
+  }
+  function fechaMas(iso, n) {
+    var c = civilDesdeDias(diasDesdeCivil(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), Number(iso.slice(8, 10))) + n);
+    return c[0] + "-" + dos(c[1]) + "-" + dos(c[2]);
+  }
+  function fechaTxt(iso, hoy) {
+    return Number(iso.slice(8, 10)) + " de " + MESES_TXT[Number(iso.slice(5, 7)) - 1] + (iso.slice(0, 4) !== hoy.slice(0, 4) ? " de " + iso.slice(0, 4) : "");
+  }
+  function parametroRepo(P, k) {
+    var v = P ? Number(P[k]) : NaN;
+    if (P === undefined || P === null || P[k] === undefined || P[k] === null || !isFinite(v) || v < 0) throw new Error("Falta el parámetro " + k + " en datos.parametros");
+    return v;
+  }
+  function alcanzaTxt(posicion, dias) {
+    if (posicion <= 0) return "no tienes stock";
+    var s = Math.floor(dias / 7 + EPS);
+    return "lo que tienes alcanza para " + (s < 1 ? "menos de una semana" : s === 1 ? "1 semana" : s + " semanas");
+  }
+
+  function reposicion(datos, tc, hoy) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(hoy))) throw new Error("La fecha de hoy va como AAAA-MM-DD");
+    hoy = String(hoy);
+    var P = datos.parametros, reserva = parametroRepo(P, "reserva_dias"), cobertura = parametroRepo(P, "cobertura_dias"),
+        umbral = parametroRepo(P, "umbral_pronto_dias");
+    var indice = temporadas(datos).total.indice;
+    var reg = {};
+    (datos.ventas_registradas || []).forEach(function (v) {
+      var u = datoValido(v[2]), mes = String(v[0]);
+      if (u === null || !/^\d{4}-\d{2}$/.test(mes)) return;
+      if (!reg[v[1]]) reg[v[1]] = {};
+      reg[v[1]][mes] = (reg[v[1]][mes] || 0) + u;
+    });
+    var filas = datos.repuestos.map(function (rep) {
+      var id = rep.repuesto_id, prov = null;
+      for (var j = 0; j < datos.proveedores.length; j++) if (datos.proveedores[j].proveedor_id === rep.proveedor_id) { prov = datos.proveedores[j]; break; }
+      var stock = datoValido(rep.stock_al_2026_11_10), camino = datoValido(rep.en_transito_al_2026_11_10);
+      var plazo = prov ? datoValido(prov.plazo_normal_dias) : null;
+      var serie = datos.ventas[id] || [], fin = serie.length ? String(serie[serie.length - 1][0]) : hoy.slice(0, 7);
+      var desde = mesMenos(fin, 11), u12 = 0, k;
+      for (k = 0; k < serie.length; k++) {
+        var u = datoValido(serie[k][1]);
+        if (u !== null && String(serie[k][0]) >= desde) u12 += u;
+      }
+      var r = reg[id] || {}, regMeses = Object.keys(r).sort(), registradas = 0;
+      regMeses.forEach(function (m) { if (m >= desde) registradas += r[m]; });
+      u12 += registradas;
+      var motivos = [];
+      if (stock === null || camino === null) motivos.push("STOCK_FALTANTE");
+      if (plazo === null || plazo <= 0) motivos.push("PLAZO_FALTANTE");
+      var base = { id: id, proveedor_id: rep.proveedor_id, stock: stock, en_camino: camino, posicion: motivos.length ? null : stock + camino,
+        plazo: plazo, unidades_12m: u12, registradas_12m: registradas, desde_mes: desde };
+      var vacio = { venta_diaria: null, indice_temporada: null, dias_que_alcanza: null, semanas_que_alcanza: null,
+        dias_para_pedir: null, fecha_limite: null, cantidad_sugerida: 0, costo_bs: 0 };
+      if (motivos.length) {
+        return Object.assign(base, vacio, { estado: "sin_datos", motivos: motivos,
+          texto: "Faltan datos para decidir: " + (motivos.indexOf("STOCK_FALTANTE") >= 0 ? "el stock" : "") +
+            (motivos.length === 2 ? " y " : "") + (motivos.indexOf("PLAZO_FALTANTE") >= 0 ? "el plazo del proveedor" : "") + "." });
+      }
+      if (!(u12 > 0)) {
+        return Object.assign(base, vacio, { estado: "sin_ventas", motivos: [],
+          texto: "No se vendió en los últimos 12 meses: no hace falta pedir." });
+      }
+      // Índice estacional general, promedio de los días que tarda el proveedor desde hoy (sin dato, cuenta 1).
+      var suma = 0;
+      for (k = 0; k < plazo; k++) { var ix = indice[Number(fechaMas(hoy, k).slice(5, 7)) - 1]; suma += ix === null || ix === undefined ? 1 : ix; }
+      var factor = suma / plazo, vd = u12 / 365 * factor, pos = stock + camino;
+      var dq = pos / vd, dp = dq - (plazo + reserva);
+      var estado = dp <= EPS ? "pedir_ya" : dp <= umbral + EPS ? "pronto" : "bien";
+      var fecha = fechaMas(hoy, Math.max(0, Math.floor(dp + EPS)));
+      var cantidad = Math.max(techo(vd * (plazo + reserva + cobertura) - pos), 0);
+      cantidad = estado === "bien" ? 0 : Math.max(cantidad, 1);
+      var cp = costoPuesto(rep, prov, tc).total_bs;
+      return Object.assign(base, {
+        estado: estado, motivos: [], venta_diaria: vd, indice_temporada: factor, dias_que_alcanza: dq, semanas_que_alcanza: dq / 7,
+        dias_para_pedir: dp, fecha_limite: fecha, cantidad_sugerida: cantidad, costo_bs: redondear(cantidad * cp, 2),
+        texto: (estado === "pedir_ya" ? "Pide ya: " : "Pide antes del " + fechaTxt(fecha, hoy) + ": ") + alcanzaTxt(pos, dq) +
+          " y el proveedor tarda " + plazo + " días."
+      });
+    });
+    filas.forEach(function (x) { x.orden = REPO_ESTADOS.indexOf(x.estado); x.etiqueta = REPO_ETIQUETAS[x.estado]; });
+    filas.sort(function (x, y) {
+      if (x.orden !== y.orden) return x.orden - y.orden;
+      if (x.dias_para_pedir !== y.dias_para_pedir) {
+        if (x.dias_para_pedir === null) return 1;
+        if (y.dias_para_pedir === null) return -1;
+        return x.dias_para_pedir - y.dias_para_pedir;
+      }
+      return porClave(x.id, y.id);
+    });
+    return filas;
+  }
+
+  // Plan con presupuesto sobre las filas de reposicion: solo lo que hay que pedir (pedir_ya y pronto), ordenado por
+  // estado y fecha límite. Va sumando el costo y marca «alcanza» mientras el acumulado no pase el presupuesto.
+  function planPresupuesto(filasReposicion, presupuesto) {
     presupuesto = num(presupuesto);
-    var filas = filasAlertas.filter(function (x) { return x.cantidad_sugerida > 0; }).map(function (x) {
+    var filas = filasReposicion.filter(function (x) { return x.cantidad_sugerida > 0; }).map(function (x) {
       var c = {};
       for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) c[k] = x[k];
       return c;
     });
     filas.sort(function (x, y) {
-      if (x.est !== y.est) return x.est - y.est;
-      var cx = ORDEN_CLASE[x.clase], cy = ORDEN_CLASE[y.clase];
-      if (cx !== cy) return cx - cy;
-      if (x.margen_dias !== y.margen_dias) {
-        if (x.margen_dias === null) return 1;
-        if (y.margen_dias === null) return -1;
-        return x.margen_dias - y.margen_dias;
-      }
-      return x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
+      if (x.orden !== y.orden) return x.orden - y.orden;
+      if (x.fecha_limite !== y.fecha_limite) return porClave(x.fecha_limite, y.fecha_limite);
+      return porClave(x.id, y.id);
     });
     var acum = 0, sigue = true;
     filas.forEach(function (x) {
@@ -1326,11 +1444,11 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, planPresupuesto: planPresupuesto,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,
-    _interno: { mulberry32: mulberry32, normalIH: normalIH, expSerie: expSerie, redondear: redondear, volatilidadDiaria: volatilidadDiaria }
+    _interno: { mulberry32: mulberry32, normalIH: normalIH, expSerie: expSerie, redondear: redondear, volatilidadDiaria: volatilidadDiaria, fechaMas: fechaMas }
   };
 })();
 

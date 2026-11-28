@@ -88,15 +88,37 @@ Las tablas se crean solas en el primer pedido (`CREATE TABLE IF NOT EXISTS`):
   último entregado y el máximo numérico que ya existe en la tabla, más uno, así que una base anterior a este cambio
   sigue desde su máximo;
 - `movimientos_stock` (D6, decisión de Sam del 24-11-2026): cada salida o entrada de stock, con el repuesto, la
-  cantidad con signo, el motivo (`venta` o `ajuste`), el número de cotización en las ventas, la fecha (UTC) y el
-  usuario. Un índice único impide que una cotización descuente dos veces;
+  cantidad con signo, el motivo, el número de cotización en las ventas, el pedido en las entradas, la fecha (UTC) y
+  el usuario.
+  - Motivos: `venta`, `ajuste` o `entrada`. `entrada` es un pedido a un proveedor que se recibió (Piezta 3A).
+  - Dos índices únicos impiden que una cotización descuente dos veces y que un pedido entre dos veces;
+- `pedidos` (Piezta 3A): pedidos a proveedores. Cada uno guarda:
+  - número correlativo (`PED-001`, …), repuesto, proveedor, cantidad y costo en Bs (lo calcula el servidor con el
+    motor y el dólar del día);
+  - fecha del pedido (hoy en Bolivia) y llegada estimada (fecha del pedido más el plazo del proveedor);
+  - estado (`en_camino`, `recibido` o `cancelado`), fecha y cantidad recibidas, fecha de cancelación y usuario.
+
+  Mientras están `en_camino` se suman a lo que viene en camino que recibe el motor;
 - `ajustes_repuestos` (D8): los cambios del importador a los 30 repuestos del dataset (nombre, categoría, descripción,
   costo, margen y proveedor), con la fecha y el usuario de la última modificación. Cada columna no nula se pone
   encima del dato del dataset, que no se toca. El stock no está aquí: se ajusta con un movimiento.
 
 - `marca` (D7): una fila, `cambios`, con un contador y la fecha del último cambio. Toda escritura del portal (venta,
-  alta de cliente o de repuesto, edición, CSV y, con ellas, los movimientos de stock) le suma 1 en la misma
+  alta de cliente o de repuesto, edición, CSV, pedidos y, con ellas, los movimientos de stock) le suma 1 en la misma
   `db.batch`. Las cotizaciones nuevas no la tocan, porque ya cambian `MAX(numero)`.
+
+**Migración de Piezta 3A (automática).** La `movimientos_stock` publicada no admite el motivo `entrada` ni tiene la
+columna `pedido`, y SQLite no permite cambiar un `CHECK`. La primera vez que el servidor nuevo arranca hace lo
+siguiente, en una sola transacción (`db.batch`):
+
+1. mira en `sqlite_master` si la tabla ya admite `entrada`;
+2. si no, crea `movimientos_stock_v2`, copia las filas con los mismos `id`, borra la vieja y renombra la nueva;
+3. vuelve a crear los índices `movimientos_por_repuesto` y `una_venta_por_cotizacion`;
+4. crea `una_entrada_por_pedido`.
+
+La tabla `pedidos` se crea sola, como las demás. No hace falta correr nada a mano en D1. Para hacerlo a mano igual
+(por ejemplo, para probarlo antes en una copia), las sentencias están en `MOV_V2` y `UNA_ENTRADA` de
+`src/portal/worker_api.js`.
 
 Columnas agregadas a tablas existentes, con `ALTER TABLE … ADD COLUMN` la primera vez que el servidor arranca con
 una base vieja (revisa `PRAGMA table_info` y no toca las filas): `cotizaciones.correo` y `correo_enviado`
@@ -181,18 +203,28 @@ con el motivo) y el plan, pero no en las vistas que necesitan historial: simulad
 | `POST /api/entrar` | Todos | Devuelve un token de sesión de 8 horas, firmado con HMAC-SHA256 |
 | `GET /api/repuestos` | Todos | Repuestos cargados (para el catálogo), con el stock vigente |
 | `GET /api/ajustes` | Todos | Cambios del importador a los 30 del dataset, ya aplicados (nombre, categoría, descripción, costo, margen, costo puesto, precio y proveedor) |
-| `GET /api/stock` | Todos | Stock vigente de todos los repuestos: `{"base": "2026-11-10", "repuestos": [{"repuesto_id", "stock"}]}`. Sin datos internos |
+| `GET /api/stock` | Todos | Stock vigente y en camino de todos los repuestos: `{"base": "2026-11-10", "repuestos": [{"repuesto_id", "stock", "en_camino"}]}`. En camino = el del dataset más los pedidos en camino. Sin datos internos |
 | `GET /api/movimientos` | Importador | Historial de movimientos de stock, del más nuevo al más viejo; filtro `repuesto` |
 | `POST /api/cotizaciones` | Todos | Emite y guarda una cotización |
 | `GET /api/cotizaciones` | Importador | Lista con filtros `cliente`, `repuesto` y `mes`; con `formato=csv`, exporta |
-| `POST /api/cotizaciones/{n}/venta` | Importador | Marca la cotización como venta y descuenta el stock en la misma transacción. 409 si deja el stock negativo, salvo `{"forzar": true}` |
+| `POST /api/cotizaciones/{n}/venta` | Importador | Marca la cotización como venta y descuenta el stock en la misma transacción. 409 si deja el stock negativo, salvo `{"forzar": true}`. La respuesta trae `reposicion` (estado, fecha límite y texto de la regla «pide antes del…» después de la venta) y `cambio_estado` (ver abajo) |
 | `GET /api/ventas-clientes` | Importador | Ventas salidas de cotizaciones, para el tablero de clientes |
 | `GET` y `POST /api/clientes` | Importador | Lista y alta de clientes |
 | `POST /api/repuestos` | Importador | Carga de un repuesto (categoría de la lista cerrada) |
 | `PATCH /api/repuestos/{id}` | Importador | Edita un repuesto del dataset o cargado; el stock se ajusta con un movimiento |
 | `GET /api/repuestos/plantilla.csv` | Importador | Plantilla CSV con los repuestos actuales |
 | `POST /api/repuestos/csv` | Importador | Revisa un CSV fila por fila; con `?aplicar=1`, lo aplica entero o nada |
-| `GET /api/proveedor` | Proveedor | Sus repuestos con el estado de reposición |
+| `GET /api/proveedor` | Proveedor | Sus repuestos con el estado de la regla «pide antes del…» y los pedidos que se le hicieron (solo los suyos) |
+| `POST /api/pedidos` | Importador | Crea un pedido `en_camino`: `{"repuesto_id", "cantidad", "proveedor_id"?}`. Sin proveedor, va el asignado al repuesto. Costo y llegada estimada los calcula el servidor. 201 con el pedido |
+| `GET /api/pedidos` | Importador | Lista de pedidos, del más nuevo al más viejo; filtro `estado` (`en_camino`, `recibido` o `cancelado`) |
+| `POST /api/pedidos/{id}/recibir` | Importador | Registra la llegada: `{"cantidad_recibida"?}` (de 1 a la cantidad pedida; sin ella, todo lo pedido). Suma un movimiento `entrada` al stock y marca el pedido `recibido`, en una transacción. Si llegó menos, queda anotado (`incompleto: true`). 409 si ya estaba recibido o cancelado: recibir dos veces no suma dos veces |
+| `POST /api/pedidos/{id}/cancelar` | Importador | Marca el pedido `cancelado`; deja de contar como en camino. 409 si ya no estaba en camino |
+
+**Cambio de estado al vender (Piezta 3A).** Al marcar una venta, el servidor calcula la regla «pide antes del…» del
+repuesto antes y después de la venta, con la venta ya sumada a las ventas registradas. Si el estado cambia (por
+ejemplo, de `bien` a `pronto` o de `pronto` a `pedir_ya`), la respuesta trae `cambio_estado`: `{"repuesto_id",
+"estado_anterior", "estado_nuevo", "etiqueta_nueva", "fecha_limite", "texto"}`. Si no cambia, `cambio_estado` es
+`null`. La fase 3B lo usa para mostrar el aviso. La fecha de «hoy» del servidor es la de Bolivia (UTC−4).
 
 ### Cotización por correo y cotización imprimible (SCRUM-83)
 

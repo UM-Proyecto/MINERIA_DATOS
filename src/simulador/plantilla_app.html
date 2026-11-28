@@ -601,15 +601,16 @@ __ESTILO__
 
   <!-- ============ ALERTAS ============ -->
   <section class="vista" id="v-alertas" hidden aria-labelledby="h1-alertas">
-    <div class="hero"><div><div class="eyebrow">Primera pantalla de la jefatura de compras</div><h1 id="h1-alertas">¿Qué hay que pedir esta semana?</h1>
-      <p>Los 30 repuestos ordenados por urgencia: cuánto stock queda, cuánto tarda el proveedor y si ya llegó al mínimo para pedir.</p></div></div>
+    <div class="hero"><div><div class="eyebrow">Primera pantalla de la jefatura de compras</div><h1 id="h1-alertas">¿Qué hay que pedir?</h1>
+      <p>Los 30 repuestos ordenados por urgencia: para cuántas semanas alcanza lo que hay, cuánto tarda el proveedor y hasta qué fecha conviene pedir.</p></div></div>
     <div class="grid-k" id="al-kpis" aria-live="polite"></div>
     <section class="card" style="margin-top:18px">
-      <div class="card-h"><div><h2 data-i="Orden de urgencia|Primero los repuestos que ya llegaron al mínimo para pedir, después los que llegarán a ese mínimo antes de que el proveedor pueda entregar y al final los que están cubiertos. Al elegir una fila se abre el simulador con ese repuesto.">Los 30 repuestos, del más urgente al menos urgente</h2>
+      <div class="card-h"><div><h2 data-i="Orden de urgencia|Primero los repuestos que hay que pedir ya, después los que hay que pedir pronto, luego los que tienen stock para rato y al final los que no se vendieron en 12 meses, que nunca se sugieren. Al elegir una fila se abre el simulador con ese repuesto.">Los 30 repuestos, del más urgente al menos urgente</h2>
         <p class="lectura" id="al-lec"></p></div></div>
       <div class="scroll"><table id="t-alertas"></table></div>
       <button class="btn2 mas" id="b-mas" type="button" aria-expanded="false">Mostrar los 30</button>
       <p class="pie" id="al-pie"></p>
+      <div id="al-clasica"></div>
     </section>
   </section>
 
@@ -1027,6 +1028,10 @@ __ESTILO__
       <div class="scroll"><table id="t-mp"></table></div>
       <p class="pie">Cada proveedor ve solo sus repuestos. Montos con el dólar oficial del día.</p>
     </section>
+    <section class="card" style="margin-top:18px">
+      <div class="card-h"><div><h2 data-i="Pedidos a usted|Pedidos que Piezta le hizo: cuándo se pidieron, cuándo se espera que lleguen y si ya se recibieron.">Pedidos a usted</h2></div></div>
+      <div class="scroll"><table id="t-mp-ped"></table></div>
+    </section>
   </section>
 
   <!-- ============ COTIZAR (SCRUM-72) ============ -->
@@ -1219,9 +1224,9 @@ const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones
 const GRUPOS = [["Resumen",["dashboard","predicciones"]],["Decidir",["alertas","simulador","proveedores","plan"]],["Entender la demanda",["rotacion","temporadas","clientes"]],
   ["Gestionar",["cotizaciones","cargar","catalogo","cotizar"]],["",["mineria"]],["Proveedor",["miprov"]],["",["entrar"]]];
 // «Minería de datos» (proyecto integrador) va en ámbar, separado del verde: así lo pidió Sam en su boceto del 20-11.
-// Piezta: insignia roja con cuántos repuestos hay que pedir ya (estado 0 de Motor.alertas). Antes de que existan las
+// Piezta: insignia roja con cuántos repuestos hay que pedir ya (estado pedir_ya de Motor.reposicion). Antes de que existan las
 // alertas (primer pintado del menú) vale 0 y no se muestra; el menú se vuelve a pintar después de definirlas.
-function pedirYa(){ try { return alertas().filter(a => a.est === 0).length; } catch(e){ return 0; } }
+function pedirYa(){ try { return repo().filter(a => a.estado === "pedir_ya").length; } catch(e){ return 0; } }
 const enlaceMenu = ([k,t,i,h]) => { const n = k === "alertas" ? pedirYa() : 0, et = n ? `${t}: ${n} ${n === 1 ? "repuesto" : "repuestos"} para pedir ya` : t;
   return `<a href="#${k}" data-v="${k}"${k === "mineria" ? ' class="mn"' : ""} aria-label="${et}" title="${et}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${IC[i]}</svg><span>${t}</span>${n ? `<b class="pz-num" aria-hidden="true">${n}</b>` : ""}</a>`; };
 function pintarMenu(){
@@ -1305,24 +1310,42 @@ const PATRON = {intermitente:"se vende de vez en cuando", irregular:"se vende se
 const MOTIVO = {STOCK_FALTANTE:"falta el stock", PLAZO_FALTANTE:"falta el plazo del proveedor", DEMANDA_FALTANTE:"falta el historial de venta", REGLA_FALTANTE:"falta el mínimo para pedir"};
 let AL = null, AL_TC = null;
 function alertas(){ if(AL_TC !== tcHoy()){ AL = Motor.alertas(DM(), tcHoy()); AL_TC = tcHoy(); } return AL; }
+// Piezta, fase 3A: regla «pide antes del…» (Motor.reposicion). La usan las pantallas de negocio (alertas, plan, insignia
+// del menú); la de arriba (regla clásica de SCRUM-55) queda en el detalle técnico. En el portal el stock vigente y el
+// en camino (dataset más pedidos a proveedores) llegan de /api/stock, y las ventas registradas de /api/ventas-clientes.
+const hoyBolivia = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
+let VENTAS_REG = [], RP = null, RP_CLAVE = null;
+function repo(){ const k = tcHoy() + "|" + hoyBolivia(); if(RP_CLAVE !== k){ RP = Motor.reposicion(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia()); RP_CLAVE = k; } return RP; }
+const CL_REPO = {pedir_ya:"no", pronto:"vig", bien:"si", sin_ventas:"na", sin_datos:"na"};
+const insigniaRepo = a => `<span class="insignia ${CL_REPO[a.estado]}">${esc(a.etiqueta)}</span>`;
+const semanasTxt = a => a.semanas_que_alcanza === null ? "—" : a.posicion <= 0 ? "sin stock" : a.semanas_que_alcanza < 1 ? "menos de 1 semana" : `${nf(Math.floor(a.semanas_que_alcanza + 1e-9))} ${pal(Math.floor(a.semanas_que_alcanza + 1e-9), "semana", "semanas")}`;
+const fechaRepo = a => a.fecha_limite === null ? "—" : a.estado === "pedir_ya" ? "hoy" : fecha(a.fecha_limite);
 pintarMenu();   // ahora sí con la insignia de «Pedir ya»
 function pintarAlertas(){
-  const al = seguro(alertas, $("t-alertas")); if(!al) return;
-  const pedir = al.filter(a => a.est === 0).length, vig = al.filter(a => a.est === 1).length, camino = al.reduce((s,a) => s + (a.en_camino || 0), 0), sinDatos = al.filter(a => a.est === 3).length;
+  const al = seguro(repo, $("t-alertas")); if(!al) return;
+  const de = e => al.filter(a => a.estado === e), pedir = de("pedir_ya"), pronto = de("pronto"), sinV = de("sin_ventas").length, sinD = de("sin_datos").length;
+  const camino = al.reduce((s,a) => s + (a.en_camino || 0), 0), cuesta = pedir.reduce((s,a) => s + a.costo_bs, 0), P = D.parametros;
   $("al-kpis").innerHTML = `
-    <div class="kpi"><div class="t">Pedir esta semana${info("Pedir esta semana", "Repuestos cuyo stock, sumado a lo que viene en camino, ya no alcanza para cubrir la venta mientras llega un pedido nuevo. Conviene pedirlos ahora.")}</div><div class="v c-bad">${pedir}<small>${pal(pedir, "repuesto", "repuestos")}</small></div><div class="d">llegaron al mínimo para pedir</div></div>
-    <div class="kpi"><div class="t">En vigilancia${info("En vigilancia", "Repuestos que todavía tienen stock, pero que llegarán al mínimo para pedir antes de que pueda llegar un pedido nuevo. Conviene pedirlos pronto.")}</div><div class="v c-warn">${vig}<small>${pal(vig, "repuesto", "repuestos")}</small></div><div class="d">llegarán al mínimo antes de que pueda llegar un pedido nuevo</div></div>
-    <div class="kpi"><div class="t">En camino${info("En camino", "Unidades de pedidos ya hechos que todavía no llegaron al almacén. Se cuentan como stock futuro al decidir qué pedir.")}</div><div class="v">${nf(camino)}<small>${pal(camino, "unidad", "unidades")}</small></div><div class="d">de pedidos ya hechos que todavía no llegan</div></div>
-    <div class="kpi"><div class="t">Dólar de hoy${info("Dólar de hoy", "Tipo de cambio oficial publicado por el Banco Central de Bolivia: cuántos bolivianos cuesta un dólar. Con este valor se calcula el costo de lo que hay que pedir.")}</div><div class="v">${nf(tcHoy(),2)}<small>Bs</small></div><div class="d">oficial del Banco Central de Bolivia · actualizado el ${fecha(OF.fecha)}</div></div>`;
+    <div class="kpi"><div class="t">Pedir ya${info("Pedir ya", `Lo que hay en el almacén y en camino no alcanza para cubrir lo que tarda el proveedor más ${P.reserva_dias} días de reserva. Si no se pide hoy, el repuesto se acaba antes de que llegue el pedido.`)}</div><div class="v c-bad">${pedir.length}<small>${pal(pedir.length, "repuesto", "repuestos")}</small></div><div class="d">${pedir.length ? "reponerlos cuesta " + bs(cuesta) : "nada que pedir hoy"}</div></div>
+    <div class="kpi"><div class="t">Pedir pronto${info("Pedir pronto", `Repuestos cuya fecha límite para pedir cae dentro de los próximos ${P.umbral_pronto_dias} días.`)}</div><div class="v c-warn">${pronto.length}<small>${pal(pronto.length, "repuesto", "repuestos")}</small></div><div class="d">en los próximos ${P.umbral_pronto_dias} días</div></div>
+    <div class="kpi"><div class="t">En camino${info("En camino", "Unidades de pedidos ya hechos que todavía no llegaron al almacén. Se cuentan como stock futuro al decidir qué pedir.")}</div><div class="v">${nf(camino)}<small>${pal(camino, "unidad", "unidades")}</small></div><div class="d">de pedidos ya hechos que todavía no llegaron</div></div>
+    <div class="kpi"><div class="t">Sin ventas en 12 meses${info("Sin ventas en 12 meses", "Repuestos que no se vendieron en el último año. Nunca se sugiere pedirlos: el stock que tienen alcanza.")}</div><div class="v">${sinV}<small>${pal(sinV, "repuesto", "repuestos")}</small></div><div class="d">no se sugiere pedirlos</div></div>`;
   const filas = S.verTodas ? al : al.slice(0, 12);
-  $("t-alertas").innerHTML = `<thead><tr><th>Repuesto${info("Repuesto", "Debajo del código va el código en la base de ventas, cómo se vende (todos los meses, seguido o de vez en cuando) y su importancia en las ventas.")}</th><th>Estado</th><th>Stock<span class="ayuda">en almacén</span></th><th>En camino</th><th>Pedir cuando queden${info("Pedir cuando queden", "Cantidad de stock en la que hay que pedir. Cubre la venta esperada mientras llega el pedido, más una reserva para imprevistos por si se vende más o el proveedor se atrasa.")}</th><th>Plazo${info("Plazo", "Días que tarda el proveedor en entregar, desde que se hace el pedido hasta que llega al almacén.")}</th><th>Venta en el plazo${info("Venta en el plazo", "Unidades que se espera vender mientras llega el pedido, según el pronóstico. Si supera al stock más lo que viene en camino, faltará mercadería.")}</th><th>Cantidad sugerida${info("Cantidad sugerida", "Unidades a pedir para volver al nivel de reposición, descontando el stock y lo que viene en camino.")}</th><th>Costo final en Santa Cruz${info("Costo final en Santa Cruz", "Lo que cuesta tener el pedido en el almacén de Santa Cruz: precio de fábrica, flete y gastos de aduana, en bolivianos.")}</th><th style="text-align:left">Proveedor</th></tr></thead><tbody>` +
-    filas.map(a => { const r = REP[a.id], p = PRV[r.proveedor_id];
-      return `<tr class="alerta-fila" tabindex="0" data-rep="${a.id}" aria-label="${a.id}: ${a.etiqueta}. Abrir en el simulador"><td><b>${a.id}</b><span class="ayuda">base ${r.codigo_carparts} · ${PATRON[r.tipo_demanda] || r.tipo_demanda} · ${importa(r.clase_abc)}</span></td><td>${insignia(a.est)}${a.est === 3 ? `<span class="ayuda">${a.motivos.map(m => MOTIVO[m] || m).join("; ")}</span>` : ""}</td><td>${nf(a.stock)}</td><td>${nf(a.en_camino)}</td><td>${nf(a.punto_pedido)}</td><td>${a.plazo === null ? "—" : nf(a.plazo) + " d"}</td><td>${a.est === 3 ? "—" : nf(a.demanda_entrega,1) + " u" + (a.faltante_previsto > 0 ? ` <span class="insignia no">faltan ${nf(a.faltante_previsto,1)}</span>` : "")}</td><td>${a.est < 2 ? nf(a.cantidad_sugerida) : "—"}</td><td>${a.est < 2 ? bs(a.costo_bs) : "—"}</td><td style="text-align:left">${esc(nombreProv(p))} · ${esc(p.origen)} · ${incoTxt(p.incoterm)}</td></tr>`; }).join("") + "</tbody>";
-  $("b-mas").textContent = S.verTodas ? "Mostrar solo los 12 más urgentes" : "Mostrar los 30";
+  $("t-alertas").innerHTML = `<thead><tr><th style="text-align:left">Repuesto</th><th style="text-align:left">Estado</th><th style="text-align:left">Qué hacer</th><th>Alcanza para${info("Alcanza para", "Semanas de venta que cubre lo que hay en el almacén más lo que viene en camino, al ritmo de venta de los últimos 12 meses ajustado a la temporada.")}</th><th>Pedir antes del</th><th>Pedir${info("Pedir", `Unidades para cubrir lo que tarda el proveedor, ${P.reserva_dias} días de reserva y ${P.cobertura_dias} días más de venta, menos lo que ya hay.`)}</th><th>Costo final</th></tr></thead><tbody>` +
+    filas.map(a => `<tr class="alerta-fila" tabindex="0" data-rep="${a.id}" aria-label="${a.id}: ${esc(a.etiqueta)}. ${esc(a.texto)} Abrir en el simulador"><td style="text-align:left"><b>${esc(nombreRep(a.id))}</b><span class="ayuda">${a.id}</span></td><td style="text-align:left">${insigniaRepo(a)}</td><td style="text-align:left">${esc(a.texto)}</td><td>${semanasTxt(a)}</td><td>${fechaRepo(a)}</td><td>${a.cantidad_sugerida ? nf(a.cantidad_sugerida) : "—"}</td><td>${a.cantidad_sugerida ? bs(a.costo_bs) : "—"}</td></tr>`).join("") + "</tbody>";
+  $("b-mas").textContent = S.verTodas ? "Mostrar solo los 12 más urgentes" : `Mostrar los ${al.length}`;
   $("b-mas").setAttribute("aria-expanded", String(S.verTodas));
-  $("al-lec").textContent = pedir ? `${pedir} ${pedir === 1 ? "repuesto ya llegó" : "repuestos ya llegaron"} al mínimo: pedir esta semana.${vig ? ` ${vig} más ${vig === 1 ? "llegará" : "llegarán"} antes de que pueda llegar un pedido nuevo.` : ""}`
-    : vig ? `Ningún repuesto llegó al mínimo, pero ${vig} ${vig === 1 ? "llegará" : "llegarán"} antes de que pueda llegar un pedido nuevo: pedir pronto.` : "Ningún repuesto necesita pedido esta semana.";
-  $("al-pie").textContent = `${S.verTodas ? "Se muestran los 30." : "Se muestran los 12 más urgentes de 30."} El mínimo para pedir sale de la historia SCRUM-55 del proyecto. Al elegir una fila se abre el simulador con ese repuesto. La venta en el plazo es un promedio; el riesgo de cada escenario se ve en el simulador.${sinDatos ? ` ${sinDatos} sin datos suficientes: no se calculan.` : ""}`;
+  const n = x => `${x} ${x === 1 ? "repuesto" : "repuestos"}`;
+  $("al-lec").textContent = pedir.length ? `Hay que pedir ya ${n(pedir.length)}${pronto.length ? ` y, en los próximos ${P.umbral_pronto_dias} días, ${pronto.length} más` : ""}. El más urgente: ${nombreRep(pedir[0].id)}.`
+    : pronto.length ? `Nada que pedir hoy, pero ${n(pronto.length)} ${pronto.length === 1 ? "hay que pedirlo" : "hay que pedirlos"} en los próximos ${P.umbral_pronto_dias} días.` : "Ningún repuesto necesita pedido en el próximo mes.";
+  $("al-pie").textContent = `${S.verTodas ? `Se muestran los ${al.length}.` : `Se muestran los 12 más urgentes de ${al.length}.`} Ritmo de venta: los últimos 12 meses${VENTAS_REG.length ? ", con las ventas registradas en el portal," : ""} ajustados a la temporada. Fechas desde hoy, ${fecha(hoyBolivia())}.${STOCK_VIGENTE ? "" : " Stock y en camino: los de la base del 10-11-2026."} Al elegir una fila se abre el simulador con ese repuesto.${sinD ? ` A ${n(sinD)} les faltan datos para decidir.` : ""}`;
+/* técnico: inicio */
+  // Cómo funciona por dentro: la regla clásica (SCRUM-55) al lado de la nueva, para comparar.
+  const cl = seguro(alertas); if(!cl) return;
+  const CL = {}; cl.forEach(c => { CL[c.id] = c; });
+  $("al-clasica").innerHTML = tecnico(`<p>Regla nueva («pide antes del…», Motor.reposicion): venta diaria = unidades de los últimos 12 meses ÷ 365 × índice estacional general promedio de los días del plazo; días que alcanza = (stock + en camino) ÷ venta diaria; días para pedir = días que alcanza − (plazo + ${P.reserva_dias} de reserva). Regla clásica (Motor.alertas): punto de pedido s y nivel máximo S de la base de datos del proyecto, con el pronóstico SBA (alfa 0,1).</p><div class="scroll"><table><thead><tr><th style="text-align:left">Repuesto</th><th style="text-align:left">Regla clásica</th><th style="text-align:left">Regla nueva</th></tr></thead><tbody>` +
+    al.map(a => `<tr><td style="text-align:left">${a.id}</td><td style="text-align:left">${CL[a.id] ? esc(CL[a.id].etiqueta) : "—"}</td><td style="text-align:left">${esc(a.etiqueta)}</td></tr>`).join("") + "</tbody></table></div>", "Detalle técnico: regla nueva y regla clásica");
+/* técnico: fin */
 }
 function abrirEnSimulador(id){ if(!(D.ventas[id] || []).length) return; S.rep = id; S.cat = ""; S.prov = REP[id].proveedor_id; S.elegida = null; location.hash = "#simulador"; }
 $("t-alertas").addEventListener("click", e => { const tr = e.target.closest("tr[data-rep]"); if(tr) abrirEnSimulador(tr.dataset.rep); });
@@ -1638,9 +1661,9 @@ $("pv-rep").addEventListener("change", e => { S.pvRep = e.target.value; pintarPr
 
 /* ==================== PLAN CON PRESUPUESTO ==================== */
 function pintarPlan(){
-  const al = seguro(alertas, $("t-plan")); if(!al) return;
-  if(S.presu === null){ // por defecto, la mitad de lo que costaría pedir todo lo urgente, redondeado a 1.000
-    const urg = al.filter(a => a.est < 2).reduce((s,a) => s + a.costo_bs, 0);
+  const al = seguro(repo, $("t-plan")); if(!al) return;
+  if(S.presu === null){ // por defecto, la mitad de lo que costaría pedir todo lo que hay que pedir, redondeado a 1.000
+    const urg = al.filter(a => a.cantidad_sugerida > 0).reduce((s,a) => s + a.costo_bs, 0);
     S.presu = Math.max(1000, Math.round(urg / 2 / 1000) * 1000);
   }
   $("f-presu").value = S.presu;
@@ -1648,9 +1671,9 @@ function pintarPlan(){
   const filas = seguro(() => Motor.planPresupuesto(al, S.presu), $("t-plan")); if(!filas) return;
   const total = filas.length ? filas[filas.length - 1].acumulado_bs : 0, usado = filas.filter(f => f.alcanza).reduce((s,f) => s + f.costo_bs, 0);
   $("acum").style.width = (S.presu > 0 ? Math.min(100, usado / S.presu * 100) : 0) + "%";
-  $("usado-txt").textContent = `${bs(usado)} de ${bs(S.presu)}. Pedir todo costaría ${bs(total)}.`;
-  $("t-plan").innerHTML = `<thead><tr><th>Orden</th><th style="text-align:left">Repuesto</th><th style="text-align:left">Motivo${info("Motivo", "Estado del repuesto y días que faltan para que llegue al mínimo para pedir, es decir, al nivel en que hay que pedir.")}</th><th>Cantidad</th><th>Costo final</th><th>Acumulado${info("Acumulado", "Suma del costo de este pedido y de todos los anteriores en la lista. Cuando supera el presupuesto, el pedido queda fuera.")}</th></tr></thead><tbody>` +
-    filas.map((a,i) => `<tr${a.alcanza ? "" : ' class="fuera"'}><td>${i + 1}</td><td style="text-align:left"><b>${a.id}</b><span class="ayuda">${REP[a.id] ? importa(REP[a.id].clase_abc) : "repuesto nuevo"}</span></td><td style="text-align:left">${insignia(a.est)} ${a.margen_dias <= 0 ? "ya llegó al mínimo para pedir" : nf(a.margen_dias) + " días para llegar al mínimo"}</td><td>${nf(a.cantidad_sugerida)}</td><td>${bs(a.costo_bs)}</td><td>${bs(a.acumulado_bs)}${a.alcanza ? "" : ' <span class="insignia na">Fuera del presupuesto</span>'}</td></tr>`).join("") + "</tbody>";
+  $("usado-txt").textContent = filas.length ? `${bs(usado)} de ${bs(S.presu)}. Pedir todo costaría ${bs(total)}.` : "Hoy no hay nada que pedir.";
+  $("t-plan").innerHTML = `<thead><tr><th>Orden</th><th style="text-align:left">Repuesto</th><th style="text-align:left">Motivo${info("Motivo", "Por qué hay que pedirlo y hasta qué fecha: primero lo que hay que pedir ya, después lo que hay que pedir pronto, por fecha límite.")}</th><th>Cantidad</th><th>Costo final</th><th>Acumulado${info("Acumulado", "Suma del costo de este pedido y de todos los anteriores en la lista. Mientras no pase el presupuesto, el pedido entra.")}</th><th>¿Entra?</th></tr></thead><tbody>` +
+    filas.map((a,i) => `<tr${a.alcanza ? "" : ' class="fuera"'}><td>${i + 1}</td><td style="text-align:left"><b>${esc(nombreRep(a.id))}</b><span class="ayuda">${a.id}</span></td><td style="text-align:left">${insigniaRepo(a)} ${esc(a.texto)}</td><td>${nf(a.cantidad_sugerida)}</td><td>${bs(a.costo_bs)}</td><td>${bs(a.acumulado_bs)}</td><td>${a.alcanza ? '<span class="insignia si">Entra</span>' : '<span class="insignia na">No alcanza</span>'}</td></tr>`).join("") + "</tbody>";
 }
 let tPresu = null;
 $("f-presu").addEventListener("input", e => { const v = parseFloat(e.target.value); if(v >= 0){ clearTimeout(tPresu); tPresu = setTimeout(() => { S.presu = v; pintarPlan(); }, 150); } });
@@ -2168,7 +2191,7 @@ function mezclarRepuestos(lista){
     Object.assign(c, {nombre:r.nombre, categoria:r.categoria, descripcion:r.descripcion || "", imagen: imgCat[String(r.categoria).toLowerCase()] || null});
     if(!CATEGORIAS.includes(c.categoria)) CATEGORIAS.push(c.categoria);
   });
-  AL_TC = null;
+  AL_TC = null; RP_CLAVE = null;
 }
 // D6: stock vigente que calcula el servidor (stock al 10-11-2026 o el del alta, menos ventas confirmadas, más ajustes).
 // Reemplaza al que trae la página, en el catálogo, el cotizador, las alertas y el plan.
@@ -2179,7 +2202,9 @@ function aplicarStock(st){
   st.repuestos.forEach(x => { STOCK_REAL[x.repuesto_id] = x.stock; });
   // Un stock negativo (venta forzada) entra al motor como 0, igual que en el servidor: el motor toma un negativo por dato inválido.
   st.repuestos.forEach(x => { if(REP[x.repuesto_id]) REP[x.repuesto_id].stock_al_2026_11_10 = Math.max(0, x.stock); });
-  STOCK_VIGENTE = true; AL_TC = null;
+  // Piezta 3A: el en camino que calcula el servidor (el del dataset más los pedidos a proveedores todavía en camino).
+  st.repuestos.forEach(x => { if(REP[x.repuesto_id] && x.en_camino !== undefined) REP[x.repuesto_id].en_transito_al_2026_11_10 = x.en_camino; });
+  STOCK_VIGENTE = true; AL_TC = null; RP_CLAVE = null;
 }
 const BASE_CLI = D.clientes.lista.length, BASE_VEN = D.clientes.ventas.length;
 function quitarPrivado(){ D.clientes.lista.length = BASE_CLI; D.clientes.ventas.length = BASE_VEN; }
@@ -2191,7 +2216,7 @@ function aplicarAjustes(lista){
       proveedor_id:a.proveedor_id, proveedor:pv.nombre, origen:pv.origen, incoterm:pv.incoterm, plazo_normal_dias:pv.plazo_normal_dias,
       desvio_plazo_dias:pv.desvio_plazo_dias, pct_entregas_a_tiempo:pv.pct_entregas_a_tiempo});
     if(c) Object.assign(c, {nombre:a.nombre, categoria:a.categoria, descripcion:a.descripcion, imagen: IMG_CAT[a.categoria] || c.imagen}); });
-  AL_TC = null;
+  AL_TC = null; RP_CLAVE = null;
 }
 async function cargarServidor(){
   // D7: todo se pide en paralelo y se aplica de una vez, sin esperas en el medio: así una vista que se pinta mientras
@@ -2209,6 +2234,9 @@ async function cargarServidor(){
     if(ventas.some(v => v[2] === "CLI-WEB")) D.clientes.lista.push({cliente_id:"CLI-WEB", nombre:"Tienda web (sin cuenta)", tipo:"Tienda web", zona:"En línea"});
     ventas.forEach(v => D.clientes.ventas.push(v));
   }
+  // Piezta 3A: las ventas registradas en el portal entran a la regla «pide antes del…» como [mes, repuesto, unidades].
+  VENTAS_REG = imp ? ventas.map(v => [v[0], v[1], v[3]]) : [];
+  RP_CLAVE = null;
   VIVO.t = Date.now(); pintarActualizado();
 }
 
@@ -2699,16 +2727,19 @@ $("ing-sup").addEventListener("input", e => { const k = e.target.id.replace("ing
 /* ---- Mis repuestos, para el proveedor (SCRUM-78) ---- */
 async function pintarMiProv(){
   $("t-mp").innerHTML = '<tbody><tr><td style="text-align:left">Cargando…</td></tr></tbody>';
-  try { const d = await api("/api/proveedor"), al = d.repuestos;
+  try { const d = await api("/api/proveedor"), al = d.repuestos, ped = d.pedidos || [];
     $("mp-intro").textContent = `${nombreProv(d.proveedor)} · ${d.proveedor.origen} · precio ${incoTxt(d.proveedor.incoterm)} · plazo normal de ${d.proveedor.plazo_normal_dias} días.`;
-    const pedir = al.filter(a => a.est < 2), monto = pedir.reduce((s,a) => s + a.costo_bs, 0);
+    const pedir = al.filter(a => a.cantidad_sugerida > 0), monto = pedir.reduce((s,a) => s + a.costo_bs, 0), camino = ped.filter(p => p.estado === "en_camino");
     $("mp-kpis").innerHTML = `
       <div class="kpi"><div class="t">Sus repuestos</div><div class="v">${al.length}</div><div class="d">en Piezta</div><span class="ayuda">Solo los que usted provee.</span></div>
-      <div class="kpi"><div class="t">Se le pedirán pronto${info("Se le pedirán pronto", "Repuestos suyos que ya llegaron al mínimo para pedir («Pedir ya») o que llegarán antes de que pueda entregar un pedido nuevo («Vigilar»).")}</div><div class="v c-warn">${pedir.length}</div><div class="d">«Pedir ya» o «Vigilar»</div></div>
-      <div class="kpi"><div class="t">Monto estimado${info("Monto estimado", "Costo final en Santa Cruz de lo que se le pediría, en bolivianos con el dólar oficial del día.")}</div><div class="v">${bs(monto)}</div><div class="d">costo final en Santa Cruz</div><span class="ayuda">Con el dólar oficial del día.</span></div>
-      <div class="kpi"><div class="t">Entregas a tiempo</div><div class="v">${d.proveedor.pct_entregas_a_tiempo}</div><div class="d">de cada 100 pedidos</div><span class="ayuda">Según su historial de entregas.</span></div>`;
-    $("t-mp").innerHTML = `<thead><tr><th style="text-align:left">Repuesto</th><th style="text-align:left">Estado</th><th>Stock</th><th>En camino</th><th>Pedir cuando queden</th><th>Cantidad que se le pediría</th><th>Costo final</th></tr></thead><tbody>` +
-      al.map(a => `<tr><td style="text-align:left"><b>${esc(nombreRep(a.id))}</b><span class="ayuda">${a.id}</span></td><td style="text-align:left">${insignia(a.est)}</td><td>${nf(a.stock)}</td><td>${nf(a.en_camino)}</td><td>${nf(a.punto_pedido)}</td><td>${a.est < 2 ? nf(a.cantidad_sugerida) : "—"}</td><td>${a.est < 2 ? bs(a.costo_bs) : "—"}</td></tr>`).join("") + "</tbody>";
+      <div class="kpi"><div class="t">Se le pedirán pronto${info("Se le pedirán pronto", "Repuestos suyos que hay que pedir ya o dentro de las próximas semanas, según la venta de los últimos 12 meses y su plazo de entrega.")}</div><div class="v c-warn">${pedir.length}</div><div class="d">«Pedir ya» o «Pronto»</div></div>
+      <div class="kpi"><div class="t">Pedidos en camino${info("Pedidos en camino", "Pedidos que Piezta ya le hizo y todavía no recibió.")}</div><div class="v">${camino.length}</div><div class="d">${camino.length ? "a entregar" : "ninguno pendiente"}</div></div>
+      <div class="kpi"><div class="t">Monto estimado${info("Monto estimado", "Costo final en Santa Cruz de lo que se le pediría, en bolivianos con el dólar oficial del día.")}</div><div class="v">${bs(monto)}</div><div class="d">costo final en Santa Cruz</div><span class="ayuda">Con el dólar oficial del día.</span></div>`;
+    $("t-mp").innerHTML = `<thead><tr><th style="text-align:left">Repuesto</th><th style="text-align:left">Estado</th><th style="text-align:left">Qué pasa</th><th>Stock</th><th>En camino</th><th>Cantidad que se le pediría</th><th>Costo final</th></tr></thead><tbody>` +
+      al.map(a => `<tr><td style="text-align:left"><b>${esc(nombreRep(a.id))}</b><span class="ayuda">${a.id}</span></td><td style="text-align:left">${insigniaRepo(a)}</td><td style="text-align:left">${esc(a.texto)}</td><td>${nf(a.stock)}</td><td>${nf(a.en_camino)}</td><td>${a.cantidad_sugerida ? nf(a.cantidad_sugerida) : "—"}</td><td>${a.cantidad_sugerida ? bs(a.costo_bs) : "—"}</td></tr>`).join("") + "</tbody>";
+    $("t-mp-ped").innerHTML = ped.length ? `<thead><tr><th style="text-align:left">Pedido</th><th style="text-align:left">Repuesto</th><th>Cantidad</th><th>Pedido el</th><th>Llegada estimada</th><th style="text-align:left">Estado</th></tr></thead><tbody>` +
+      ped.map(p => `<tr><td style="text-align:left">${esc(p.numero)}</td><td style="text-align:left">${esc(nombreRep(p.repuesto_id))}<span class="ayuda">${esc(p.repuesto_id)}</span></td><td>${nf(p.cantidad)}${p.estado === "recibido" && p.cantidad_recibida !== p.cantidad ? `<span class="ayuda">llegaron ${nf(p.cantidad_recibida)}</span>` : ""}</td><td>${fecha(p.fecha_pedido)}</td><td>${fecha(p.fecha_llegada_estimada)}</td><td style="text-align:left">${p.estado === "en_camino" ? '<span class="insignia vig">En camino</span>' : p.estado === "recibido" ? '<span class="insignia si">Recibido</span>' : '<span class="insignia na">Cancelado</span>'}</td></tr>`).join("") + "</tbody>"
+      : '<tbody><tr><td style="text-align:left">Todavía no hay pedidos a usted.</td></tr></tbody>';
   } catch(err){ $("t-mp").innerHTML = `<tbody><tr><td style="text-align:left" class="err">${esc(err.message)}</td></tr></tbody>`; }
 }
 
