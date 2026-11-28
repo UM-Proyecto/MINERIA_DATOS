@@ -1,5 +1,5 @@
 /*
- * Servidor del portal de MULTIPARTES (SCRUM-73, SCRUM-77 y SCRUM-78), para Cloudflare Pages en modo avanzado
+ * Servidor del portal de Piezta, marca ficticia (SCRUM-73, SCRUM-77 y SCRUM-78), para Cloudflare Pages en modo avanzado
  * (_worker.js) con una base D1.
  *
  * armar_portal.py antepone a este archivo el motor del simulador (motor.js). En la versión completa también antepone
@@ -752,12 +752,9 @@ export default {
       await cargarRecursos(env);
       if (url.pathname.startsWith("/api/")) return await api(req, env, url);
       if (req.method !== "GET" && req.method !== "HEAD") return error(405, "Método no permitido.");
-      // Catálogos PDF, publicados junto al servidor como archivos estáticos de Pages (auditoría, error E3).
-      if (/^\/catalogos\/[a-z0-9_]+\.pdf$/.test(url.pathname)) {
-        if (!env.ASSETS) return error(404, "No existe ese catálogo.");
-        return env.ASSETS.fetch(req);
-      }
-      // «/» es la tienda pública (mejora del sitio de MULTIPARTES); «/empresa» es la app del importador y el
+      // Los catálogos PDF del sitio anterior (/catalogos/…) ya no se publican: eran de MULTIPARTES y Piezta es una marca
+      // ficticia (28-11-2026). Esas direcciones caen en el 404 de abajo.
+      // «/» es la tienda pública de Piezta; «/empresa» es la app del importador y el
       // proveedor. Qué pantallas ve cada rol lo decide la sesión, y cada dato guardado lo protege la API. El
       // marcador PORTAL hace que las dos páginas hablen con este servidor. Es un prototipo: no se indexa.
       const empresa = url.pathname === "/empresa" || url.pathname.startsWith("/empresa/");

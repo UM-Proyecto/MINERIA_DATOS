@@ -83,7 +83,9 @@ class TerminosTecnicos(unittest.TestCase):
         t = TIENDA.read_text(encoding="utf-8")
         self.assertNotIn('id="dist-nota"', t)
         self.assertNotIn("distribuidores_nota", visible(t))
-        self.assertIn('class="revisar"', t)   # la insignia «?» de Aisin y Advics se mantiene
+        # Piezta (28-11-2026): la sección de distribuidores, copiada del sitio anterior, ya no está (ni la insignia «?»).
+        self.assertNotIn('id="dist"', t)
+        self.assertNotIn('class="revisar"', t)
 
 
 @unittest.skipUnless(shutil.which("node"), "hace falta Node")

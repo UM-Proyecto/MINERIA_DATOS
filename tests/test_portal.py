@@ -166,18 +166,15 @@ class Portal(unittest.TestCase):
         self.assertIn(["REP-0022", "CLI-WEB", 10], [x[1:] for x in v])
         self.assertIn(["REP-0001", "CLI-01", 3], [x[1:] for x in v])
 
-    def test_catalogos_pdf_desde_el_portal_error_e3(self):
-        self.assertEqual(self.st("pdf_ok"), 200)
-        self.assertEqual(self.r["pdf_ok"]["tipo"], "application/pdf")
-        self.assertEqual(self.r["pdf_pedidos"], ["/catalogos/catalogo_baja.pdf"])  # la ruta rara no llega a ASSETS
-        self.assertEqual(self.st("pdf_raro"), 404)
-        self.assertEqual(self.st("pdf_sin_assets"), 404)
+    def test_ya_no_publica_los_catalogos_pdf_del_sitio_anterior(self):
+        # Piezta (28-11-2026): los catálogos PDF eran de MULTIPARTES. Antes se servían desde /catalogos/ (error E3);
+        # ahora esas direcciones dan 404, aunque haya archivos estáticos, y nunca se le piden a ASSETS.
+        for k in ("pdf_ok", "pdf_raro", "pdf_sin_assets"):
+            self.assertEqual(self.st(k), 404, k)
+        self.assertEqual(self.r["pdf_pedidos"], [])
 
-    def test_armar_copia_los_catalogos(self):
-        for pdf in ("catalogo_baja.pdf", "catalogo_30.pdf"):
-            f = Path(self.tmp.name) / "catalogos" / pdf
-            self.assertTrue(f.is_file(), pdf)
-            self.assertEqual(f.read_bytes()[:5], b"%PDF-")
+    def test_armar_no_copia_catalogos(self):
+        self.assertFalse((Path(self.tmp.name) / "catalogos").exists())
 
     def test_codigo_nuevo_sin_choque_tras_borrar(self):
         self.assertEqual(self.r["cli_2"]["cuerpo"]["cliente_id"], "CLI-N002")

@@ -1,7 +1,9 @@
-"""Tienda pública del portal: mejora del sitio www.multipartes.com.bo (aprobada por Sam el 14-11-2026).
+"""Tienda pública de Piezta, una marca ficticia (desde el 28-11-2026; antes era una mejora del sitio de MULTIPARTES).
 
-Comprueba que el contenido sale del sitio real (data/raw/tienda/contenido_sitio.json), que lo agregado está
-marcado como prototipo, que cada repuesto cae en un rubro del sitio y que la página no lleva datos de la empresa.
+Comprueba que la tienda generada está al día, que dice que es un prototipo con datos de demostración, que no lleva
+nada del sitio real (textos, sucursales, rubros, fotos, logotipo ni enlaces), que los datos que faltan van como
+marcadores entre corchetes, que las fotos son las del catálogo con licencia libre y que la página no lleva datos de la
+empresa. La prueba común de las tres páginas (tienda, empresa y cotización) está en tests/test_piezta.py.
 """
 import csv
 import hashlib
@@ -23,8 +25,8 @@ class Tienda(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.html = gt.generar(Path(cls.tmp.name) / "t.html")
-        cls.c = json.loads(gt.CONTENIDO.read_text(encoding="utf-8"))
         cls.t = json.loads(re.search(r'<script type="application/json" id="datos">(.*?)</script>', cls.html, re.S).group(1))
+        cls.visible = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", "", cls.html, flags=re.S)
 
     @classmethod
     def tearDownClass(cls):
@@ -33,38 +35,51 @@ class Tienda(unittest.TestCase):
     def test_versionado_igual_al_generado(self):
         self.assertEqual(gt.SALIDA.read_text(encoding="utf-8"), self.html)
 
-    def test_dice_que_es_prototipo_y_no_se_indexa(self):
+    def test_dice_que_es_prototipo_ficticio_y_no_se_indexa(self):
         self.assertIn('<meta name="robots" content="noindex, nofollow">', self.html)
-        self.assertIn("PROTOTIPO ACADÉMICO", self.html)
-        self.assertIn("No es el sitio oficial de MULTIPARTES", self.html)
-        self.assertIn('href="https://www.multipartes.com.bo/"', self.html)
+        self.assertIn("<title>Piezta · ", self.html)
+        self.assertIn('<b>Prototipo académico</b>', self.html)
+        self.assertIn("Piezta es una marca ficticia", self.visible)
+        self.assertIn("datos de demostración", self.visible)
 
-    def test_contenido_real_del_sitio(self):
-        d = self.t["contenido"]
-        self.assertEqual(d, self.c)
-        self.assertIn("Avenida Cristo Redentor Nº 282", d["oficina"])
-        self.assertEqual(len(d["sucursales"]), 7)
-        self.assertEqual(d["horario"], ["Lunes a viernes 07:45 a 18:30", "Sábados 07:45 a 14:00"])
-        self.assertEqual(len(d["rubros"]), 9)
-        self.assertTrue(d["whatsapp_portada"]["a_revisar"] and d["sucursales_a_revisar"])
+    def test_estilo_y_logotipo_de_piezta_incrustados(self):
+        for m in gt.MARCAS + (gt.MARCA_LOGO,):
+            self.assertNotIn(m, self.html)
+        self.assertIn(gt.ESTILO.read_text(encoding="utf-8"), self.html)
+        logo = gt.LOGO.read_text(encoding="utf-8").strip()
+        self.assertGreaterEqual(self.html.count(logo), 2)   # barra de arriba y pie
+        self.assertNotIn("fonts.googleapis", self.html)      # fuente del sistema, nada de internet
 
-    def test_cada_repuesto_en_un_rubro_del_sitio(self):
-        rubros = {r[0] for r in self.c["rubros"]}
-        for c in self.t["catalogo"]:
-            self.assertIn(gt.RUBRO_DE_CATEGORIA[c["categoria"]], rubros, c["repuesto_id"])
+    def test_sin_contenido_del_sitio_anterior(self):
+        # Ni el JSON del sitio anterior, ni sus rubros, sucursales, WhatsApp, redes, distribuidores o catálogos PDF.
+        self.assertEqual(set(self.t), {"imagenes", "catalogo", "repuestos", "proveedores", "tc", "aplicaciones"})
+        for t in ("contenido_sitio", "Grigotá", "Paraguá", "Casa Matriz", "wa.me", "facebook.com", "instagram.com",
+                  "catalogos/", "Bilstein", "Exedy", "Retenes, rodamientos", "07:45", "S.R.L."):
+            self.assertNotIn(t, self.html, t)
+        for i in ("sucs", "dist", "pdfs", "mision", "vision", "wa-fab", "wa-hero", "redes"):
+            self.assertNotIn(f'id="{i}"', self.html, i)
+
+    def test_marcadores_donde_faltan_datos(self):
+        for m in ("[Dirección de la tienda]", "[Teléfono de ventas]", "[Correo de contacto]", "[Horario de atención]"):
+            self.assertIn(m, self.visible)
+
+    def test_solo_fotos_del_catalogo_con_licencia_libre(self):
+        fuentes = {f["archivo"]: f for f in csv.DictReader(open(RAIZ / "data/raw/scrum-74/fuentes_imagenes.csv", encoding="utf-8"))}
+        self.assertEqual(set(self.t["imagenes"]), {c["imagen"] for c in self.t["catalogo"]})
+        for f in self.t["imagenes"]:
+            self.assertIn(f, fuentes)
+            self.assertRegex(fuentes[f]["licencia"], r"^CC BY")
+            self.assertEqual(hashlib.sha256((gt.IMG_CATALOGO / f).read_bytes()).hexdigest(), fuentes[f]["sha256"])
         self.assertEqual(len(self.t["catalogo"]), 30)
 
-    def test_imagenes_del_sitio_con_fuente(self):
-        fuentes = {f["archivo"]: f for f in csv.DictReader(open(RAIZ / "data/raw/tienda/fuentes_imagenes.csv", encoding="utf-8"))}
-        for _, f in self.c["rubros"]:
-            self.assertIn(f, fuentes)
-            self.assertTrue(fuentes[f]["original"].startswith("https://www.multipartes.com.bo/"))
-            self.assertEqual(hashlib.sha256((gt.IMG_SITIO / f).read_bytes()).hexdigest(), fuentes[f]["sha256"])
-            self.assertIn(f, self.t["imagenes"])
-        self.assertIn("logo_multipartes.jpg", self.t["imagenes"])
+    def test_categorias_y_marcas_salen_de_los_datos(self):
+        # Las categorías son las del catálogo (SCRUM-74) y las marcas, las de la tabla de compatibilidades (D9): la
+        # página las arma con el código, no hay listas escritas a mano.
+        self.assertIn("const rubroDe = c => c.categoria;", self.html)
+        self.assertIn('$("marcas").innerHTML = FV.marcas(APL)', self.html)
+        self.assertNotIn("TOYOTA", self.visible)
 
     def test_no_lleva_datos_de_la_empresa(self):
-        self.assertEqual(set(self.t), {"contenido", "imagenes", "catalogo", "repuestos", "proveedores", "tc", "rubro_de_categoria", "aplicaciones"})
         self.assertTrue(all(set(r) == set(gt.CAMPOS_REP) for r in self.t["repuestos"]))
         self.assertTrue(all(set(p) == set(gt.CAMPOS_PROV) for p in self.t["proveedores"]))
         self.assertNotIn("CLI-01", json.dumps(self.t, ensure_ascii=False))

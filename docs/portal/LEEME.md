@@ -1,4 +1,7 @@
-# Portal de MULTIPARTES (SCRUM-73, SCRUM-77 y SCRUM-78)
+# Portal de Piezta (SCRUM-73, SCRUM-77 y SCRUM-78)
+
+Piezta es una importadora de repuestos ficticia. Hasta el 28-11-2026 el portal usó la marca y el sitio de MULTIPARTES;
+las reglas de la marca nueva y del estilo compartido están en `docs/piezta/REGLAS.md`.
 
 El portal es la misma app del simulador, servida desde un servidor con base de datos. Con eso puede guardar lo que la
 app sola no guarda: cotizaciones, repuestos cargados y clientes dados de alta. Cada usuario ve lo que le corresponde.
@@ -11,24 +14,34 @@ demanda que no se cerró, y las que sí se convierten alimentan el tablero de cl
 
 | Dirección | Para quién | Qué es |
 |---|---|---|
-| `/` | Clientes, sin cuenta | Tienda pública: mejora del sitio actual de MULTIPARTES (www.multipartes.com.bo) |
+| `/` | Clientes, sin cuenta | Tienda pública de Piezta |
 | `/empresa` | Importador y proveedor, con usuario | La app del simulador y del portal; sin sesión solo muestra la pantalla de entrada |
 
-La tienda (`src/tienda/`, generada en `reports/tienda/MULTIPARTES_Tienda.html`) **mantiene** lo del sitio actual: barra
-verde con el logotipo, marcas de vehículos, «¿Por qué elegirnos?», los nueve rubros con sus fotos, los catálogos PDF,
-WhatsApp y redes. **Mejora** la portada (el carrusel del sitio se veía vacío), los rubros (los que tienen productos
-llevan al catálogo), los distribuidores (en texto, porque los logos del sitio no cargan) y suma sucursales y horario
-a la misma página. **Agrega** el catálogo con precio y stock, el cotizador (en la portada y en su sección) y el acceso
-a la empresa.
+La tienda (`src/tienda/`, generada en `reports/tienda/MULTIPARTES_Tienda.html`; el nombre del archivo no cambió) tiene:
 
-Todo el texto real sale de `data/raw/tienda/contenido_sitio.json`, copiado del sitio el 14-11-2026, y las imágenes
-de `data/raw/tienda/imagenes/`, con su origen en `fuentes_imagenes.csv`. Lo que hay que confirmar con MULTIPARTES
-va marcado «A CONFIRMAR» en la página: el WhatsApp de la portada (se usa el de ventas de Casa Matriz, 690 08189) y la
-cantidad de sucursales («Nosotros» dice cinco; «Contacto» lista seis más Accesorios, y se muestra lo de Contacto).
+- una barra fija con el logotipo de Piezta y el menú;
+- la portada con la cotización rápida;
+- las marcas de vehículos, sacadas de la tabla de compatibilidades de demostración (D9);
+- «¿Por qué Piezta?»;
+- las categorías del catálogo, con sus fotos de licencia libre;
+- el catálogo con precio y stock;
+- el cotizador;
+- «Quiénes somos» y el contacto;
+- el acceso a la empresa.
 
-Como usa la marca, los teléfonos y las sucursales reales pero con precios de prueba, la tienda dice siempre, en una
-franja fija arriba, que es un prototipo académico y no el sitio oficial, con el enlace al sitio oficial. Además pide
-no ser indexada (`<meta name="robots">` y la cabecera `X-Robots-Tag` en las dos páginas).
+Piezta no existe, así que la tienda no tiene dirección, teléfonos, correo ni horario. Esos datos van como marcadores
+entre corchetes, por ejemplo `[Dirección de la tienda]`; no se inventan datos que parezcan reales.
+
+Hasta el 28-11-2026 la tienda era una mejora del sitio de MULTIPARTES y mostraba sus textos, sucursales, rubros,
+fotos de rubros, distribuidores, WhatsApp, redes, logotipo y catálogos PDF. Nada de eso se publica ya:
+
+- `generar_tienda.py` no lee `data/raw/tienda/`, que queda en el repositorio como historia;
+- el servidor responde 404 en `/catalogos/…`;
+- `armar_portal.py` ya no copia los PDF.
+
+La tienda dice siempre, en una franja fija arriba, que es un prototipo académico y que Piezta es una marca ficticia
+con datos de demostración. Además pide no ser indexada (`<meta name="robots">` y la cabecera `X-Robots-Tag` en las
+dos páginas).
 
 ## Quién ve qué
 
@@ -188,13 +201,13 @@ el campo vacío o un correo mal escrito no se envía, y la pantalla dice por qu�
 
 Al enviar, **no sale ningún correo**: el envío es de demostración. El servidor guarda la dirección y la hora junto a
 la cotización. La pantalla confirma «Cotización N° … enviada a …» y muestra cómo llegaría el correo: para, de,
-asunto, cuerpo y el adjunto `Cotizacion_MULTIPARTES_NNNNNN.pdf`. Una etiqueta y una frase dicen que es una
+asunto, cuerpo y el adjunto `Cotizacion_Piezta_NNNNNN.pdf`. Una etiqueta y una frase dicen que es una
 demostración, para que nadie espere un correo de verdad.
 
 El adjunto es la cotización imprimible. La arma `src/portal/cotizacion_doc.js`, el mismo código en la tienda y en el
 área de la empresa (los dos generadores lo incrustan después del motor). Lleva:
 
-- el logotipo de MULTIPARTES, blanco sobre su verde #016726;
+- el logotipo de Piezta (SVG, el mismo de `src/estilo/logo.svg`) sobre su azul #3451C7;
 - la franja de prototipo académico;
 - número, fecha y validez de 7 días;
 - el cliente y su correo;

@@ -1,4 +1,10 @@
-# Minería de Datos: apoyo a las decisiones de compra de MULTIPARTES
+# Minería de Datos: apoyo a las decisiones de compra de Piezta
+
+> El proyecto se llamó MULTIPARTES hasta el 28-11-2026; ahora es Piezta, una marca ficticia. El portal (tienda,
+> área de la empresa y cotización) ya no lleva nada tomado del sitio real de MULTIPARTES; las reglas de la marca y del
+> estilo están en [`docs/piezta/REGLAS.md`](docs/piezta/REGLAS.md). Los nombres de archivos, rutas, IDs y el dominio
+> no cambiaron, y los informes de `reports/hu-*` quedan como historia. La pregunta enfocada, aprobada antes del
+> cambio, se mantiene tal como se escribió.
 
 Proyecto de Minería de Datos (Universidad Privada del Valle, VI semestre, 2026). Equipo: Sabrina Adrian Zelaya, Samuel
 Castillo y Fiorella Sandoval. Docente: Ing. William Mauricio. Tablero de trabajo:
@@ -128,7 +134,7 @@ Todas las historias son de Samuel. Cada una tiene sus criterios de aceptación e
 | Jira | Qué hace | Código | Documento |
 |---|---|---|---|
 | [SCRUM-54](https://fsandoval09.atlassian.net/browse/SCRUM-54) | Lee el tipo de cambio oficial diario del BCB, guarda la página con su sha256 y valida la serie | [`src/scrum-54`](src/scrum-54) | [`docs/scrum-54`](docs/scrum-54/LEEME.md) |
-| [SCRUM-55](https://fsandoval09.atlassian.net/browse/SCRUM-55) | Adapta las ventas reales de carparts a 30 repuestos de MULTIPARTES, con proveedores y stock SINTÉTICOS | [`src/scrum-55`](src/scrum-55) | [`docs/scrum-55`](docs/scrum-55/LEEME.md) |
+| [SCRUM-55](https://fsandoval09.atlassian.net/browse/SCRUM-55) | Adapta las ventas reales de carparts a 30 repuestos de Piezta, con proveedores y stock SINTÉTICOS | [`src/scrum-55`](src/scrum-55) | [`docs/scrum-55`](docs/scrum-55/LEEME.md) |
 | [SCRUM-53](https://fsandoval09.atlassian.net/browse/SCRUM-53), [SCRUM-56](https://fsandoval09.atlassian.net/browse/SCRUM-56) a [SCRUM-63](https://fsandoval09.atlassian.net/browse/SCRUM-63) | Motor: costo puesto con Incoterm y flete, dólar a 90 días, venta, atraso del proveedor, riesgo de quedarse sin stock, capital inmovilizado, cuatro alternativas con puntaje, dólar de quiebre y qué supuesto pesa más | [`src/simulador/motor.js`](src/simulador/motor.js) y su referencia [`motor_ref.py`](src/simulador/motor_ref.py) | [`docs/simulador/MOTOR.md`](docs/simulador/MOTOR.md) |
 | [SCRUM-64](https://fsandoval09.atlassian.net/browse/SCRUM-64) | La app, con la explicación de cada campo | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-66](https://fsandoval09.atlassian.net/browse/SCRUM-66) a [SCRUM-70](https://fsandoval09.atlassian.net/browse/SCRUM-70) | Alertas de reposición, comparar proveedores y plan con presupuesto (las vistas de clasificación y «¿qué hubiera pasado?» se quitaron el 16-11-2026) | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
@@ -161,7 +167,7 @@ aunque no haya comprado.
 | [SCRUM-74](https://fsandoval09.atlassian.net/browse/SCRUM-74) | Catálogo con foto, nombres ILUSTRATIVOS y fotos con licencia libre | [`src/scrum-74`](src/scrum-74) | [`data/raw/scrum-74/fuentes_imagenes.csv`](data/raw/scrum-74/fuentes_imagenes.csv) |
 | [SCRUM-76](https://fsandoval09.atlassian.net/browse/SCRUM-76) | Clientes que más compran, en temporada y fuera de ella (clientes SINTÉTICOS) | [`src/scrum-76`](src/scrum-76) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-73](https://fsandoval09.atlassian.net/browse/SCRUM-73), [SCRUM-77](https://fsandoval09.atlassian.net/browse/SCRUM-77) y [SCRUM-78](https://fsandoval09.atlassian.net/browse/SCRUM-78) | Portal con roles: cotizaciones guardadas, carga de repuestos y clientes, vista del proveedor | [`src/portal`](src/portal) | [`docs/portal/LEEME.md`](docs/portal/LEEME.md) |
-| Mejora v2 (14-11-2026) | Tienda pública en `/`, como mejora del sitio actual de MULTIPARTES, y área de la empresa aparte en `/empresa` | [`src/tienda`](src/tienda) | [`docs/portal/LEEME.md`](docs/portal/LEEME.md) |
+| Mejora v2 (14-11-2026) | Tienda pública en `/` (desde el 28-11-2026, de la marca ficticia Piezta) y área de la empresa aparte en `/empresa` | [`src/tienda`](src/tienda) | [`docs/portal/LEEME.md`](docs/portal/LEEME.md) |
 
 ## Estructura
 

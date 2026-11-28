@@ -1,11 +1,12 @@
-"""Arma la app del simulador de compras de MULTIPARTES en un solo archivo HTML (SCRUM-64).
+"""Arma el área de la empresa de Piezta (simulador de compras) en un solo archivo HTML (SCRUM-64).
 
-Incrusta en `plantilla_app.html` tres cosas, igual que `src/hu-12/generar_panel.py`:
+Incrusta en `plantilla_app.html`:
 - `datos_app.json` (lo genera `preparar_datos.py`),
 - el motor de cálculo `motor.js` (frente A; se puede indicar otro con --motor),
-- el logotipo de MULTIPARTES.
+- el sistema visual compartido de Piezta (`src/estilo/piezta.css`) y su logotipo en SVG (`src/estilo/logo.svg`).
 
-El resultado abre con doble clic, sin servidor y sin conexión (sin conexión la letra pasa a la del sistema).
+El resultado abre con doble clic, sin servidor y sin conexión. Usa la fuente del sistema: no carga nada de internet.
+El nombre del archivo de salida no cambia (MULTIPARTES_…): el proyecto se llamó así hasta el 28-11-2026.
 
 Uso, desde la raíz del repositorio:
     python3 src/simulador/preparar_datos.py
@@ -27,10 +28,12 @@ MOTOR = BASE / "src/simulador/motor.js"
 COTDOC = BASE / "src/portal/cotizacion_doc.js"  # cotización imprimible y correo simulado (SCRUM-83), va después del motor
 FILTRO = BASE / "src/portal/filtro_vehiculo.js"  # filtro del catálogo por marca → modelo → año (D9), va después de COTDOC
 IMAGENES = BASE / "data/raw/scrum-74/imagenes"  # fotos del catálogo (SCRUM-74), con licencia libre
-LOGO = BASE / "src/hu-12/logo_multipartes.jpg"  # logotipo publicado en multipartes.com.bo
+ESTILO = BASE / "src/estilo/piezta.css"  # sistema visual de Piezta, compartido con la tienda (docs/piezta/REGLAS.md)
+LOGO = BASE / "src/estilo/logo.svg"  # logotipo de Piezta, SVG en línea
 SALIDA = BASE / "reports/simulador/MULTIPARTES_Simulador_Compras.html"
 
-MARCAS = ("__LOGO__", "__DATA__", "__MOTOR__")
+MARCAS = ("__ESTILO__", "__DATA__", "__MOTOR__")
+MARCA_LOGO = "__LOGO_PIEZTA__"  # puede aparecer varias veces (menú y pantalla de entrada)
 
 
 def seguro_en_script(texto):
@@ -51,6 +54,8 @@ def generar(motor, salida):
     for marca in MARCAS:
         if plantilla.count(marca) != 1:
             raise SystemExit(f"La plantilla debe tener una única marca {marca}")
+    if MARCA_LOGO not in plantilla:
+        raise SystemExit(f"La plantilla no tiene la marca {MARCA_LOGO}")
     codigo = motor.read_text(encoding="utf-8")
     if "module.exports = Motor" not in codigo:
         raise SystemExit(f"{motor} no parece el motor del contrato (falta «module.exports = Motor»)")
@@ -64,9 +69,9 @@ def generar(motor, salida):
             raise SystemExit(f"Falta la foto del catálogo {ruta.relative_to(BASE)}")
         datos["imagenes"][nombre] = "data:image/jpeg;base64," + base64.b64encode(ruta.read_bytes()).decode()
     texto = seguro_en_script(json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
-    logo = "data:image/jpeg;base64," + base64.b64encode(LOGO.read_bytes()).decode()
-    # El motor va al final: si se reemplazara antes, un '__DATA__' dentro de su código se tocaría.
-    html = plantilla.replace("__LOGO__", logo).replace("__DATA__", texto).replace("__MOTOR__", seguro_en_script(codigo + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
+    # Estilo y logotipo primero; el motor va al final: si se reemplazara antes, un '__DATA__' dentro de su código se tocaría.
+    html = plantilla.replace("__ESTILO__", ESTILO.read_text(encoding="utf-8")).replace(MARCA_LOGO, LOGO.read_text(encoding="utf-8").strip())
+    html = html.replace("__DATA__", texto).replace("__MOTOR__", seguro_en_script(codigo + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(html, encoding="utf-8")
     return datos, html

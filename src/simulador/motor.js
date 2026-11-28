@@ -1,5 +1,5 @@
 /*
- * Motor del simulador de compras de MULTIPARTES (SCRUM-53, 56 a 63, 66, 67, 69 y 70).
+ * Motor del simulador de compras de Piezta, marca ficticia (SCRUM-53, 56 a 63, 66, 67, 69 y 70).
  *
  * Un solo motor para la app y para las pruebas: no toca el DOM y corre igual en el navegador y en Node.
  * motor_ref.py repite cada cálculo en Python, paso por paso, para la prueba de equivalencia. Por eso:
