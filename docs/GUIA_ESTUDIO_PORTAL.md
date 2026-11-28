@@ -1,4 +1,4 @@
-# Guía de estudio del portal MULTIPARTES
+# Guía de estudio del portal Piezta
 
 Esta guía es para que el equipo (Samuel, Sabrina y Fiorella) pueda explicar cada parte del portal sin ayuda: qué
 muestra cada pantalla, de dónde sale cada dato, cómo se calcula cada cifra y qué es real y qué es de demostración.
@@ -24,12 +24,13 @@ Contenido:
 
 ## 1. El portal en una página
 
-El portal es un prototipo académico de Minería de Datos (Univalle) para MULTIPARTES, una importadora de repuestos de
-Santa Cruz. Responde a una pregunta de negocio: **qué repuestos comprar, cuántos y cuándo**, teniendo en cuenta la
+El portal es un prototipo académico de Minería de Datos (Univalle) para Piezta, una importadora de repuestos
+**ficticia** de Santa Cruz. Hasta el 28-11-2026 el proyecto usó la marca y el sitio de MULTIPARTES, una importadora
+real; desde esa fecha no lleva nada tomado de su sitio (reglas en `docs/piezta/REGLAS.md`). Responde a una pregunta de negocio: **qué repuestos comprar, cuántos y cuándo**, teniendo en cuenta la
 demanda, el precio del dólar y el plazo de los proveedores.
 
 - Dirección: <https://multipartes-univalle.pages.dev>
-- **Tienda** (la raíz del sitio, `/`): es una propuesta de mejora del sitio actual de MULTIPARTES. Muestra el catálogo
+- **Tienda** (la raíz del sitio, `/`): es la tienda en línea de Piezta. Muestra el catálogo
   con precios en bolivianos y permite cotizar sin cuenta.
 - **Área de la empresa** (`/empresa`): se entra con usuario.
   - `importador` / `demo-importador`: el personal de compras, con trece pantallas.
@@ -48,7 +49,7 @@ El área de la empresa tiene trece pantallas, agrupadas en el menú:
 | Entender la demanda | Importancia y rotación (ABC) | ¿Qué repuestos son importantes y cuáles se acumulan? | SCRUM-81 |
 | Entender la demanda | Temporadas de venta | ¿En qué meses se vende más? | SCRUM-75 |
 | Entender la demanda | Clientes que más compran | ¿De qué clientes dependen las ventas? | SCRUM-76 |
-| Gestionar | Catálogo | ¿Qué vende MULTIPARTES? | SCRUM-74 |
+| Gestionar | Catálogo | ¿Qué vende Piezta? | SCRUM-74 |
 | Gestionar | Cotizar por cantidad | ¿Cuánto cuesta un pedido? | SCRUM-72 |
 | Gestionar | Cotizaciones guardadas | ¿Qué pidieron los clientes, aunque no hayan comprado? | SCRUM-73 |
 | Gestionar | Registrar repuestos y clientes | ¿Cómo se agregan datos nuevos? | SCRUM-77 |
@@ -72,7 +73,7 @@ historia».
   - Paquete R `expsmooth`, licencia GPL: <https://cran.r-project.org/package=expsmooth>
   - La copia que usamos está en `data/raw/scrum-55/expsmooth_data.zip`, con su huella sha256 para comprobar que no
     cambió.
-- **Por qué se eligió.** MULTIPARTES no nos entregó sus ventas. carparts es la referencia académica para pronosticar
+- **Por qué se eligió.** La empresa real que inspiró el proyecto no nos entregó sus ventas. carparts es la referencia académica para pronosticar
   demanda de repuestos, porque la mayoría de los meses no hay venta, como pasa con los repuestos reales: de las
   2.674 series, 2.294 son de venta intermitente y 347
   irregular.
@@ -115,7 +116,7 @@ historia».
 
 ### 2.4 Lo que es de demostración y con qué regla se generó
 
-MULTIPARTES no nos dio sus proveedores, precios, stock ni clientes. Para que el portal funcione, el equipo los
+La empresa real que inspiró el proyecto no nos dio sus proveedores, precios, stock ni clientes. Para que el portal funcione, el equipo los
 generó con reglas escritas y una semilla fija: con la misma semilla, el resultado sale idéntico cada vez.
 
 | Dato | Regla | Archivo |
@@ -159,6 +160,9 @@ Clientes, proveedores, precios y stock: datos de demostración.» (decisión de 
   copia en Python (`motor_ref.py`) que solo sirve para probarlo: las dos versiones deben dar el mismo resultado.
 - **Los generadores.** `generar_app.py` y `generar_tienda.py` arman cada página en un solo archivo HTML, con los
   datos, el motor y las fotos adentro. Por eso también se pueden abrir sin internet desde `reports/`.
+- **El estilo (`src/estilo/piezta.css` y `src/estilo/logo.svg`).** Los dos generadores incrustan el mismo sistema
+  visual de Piezta: colores, letra del sistema, tarjetas, botones, menú translúcido y movimiento. Sus reglas están
+  en `docs/piezta/REGLAS.md`.
 - **El servidor (`src/portal/worker_api.js`).** Corre en Cloudflare.
   - Entrega la tienda en `/` y el área de la empresa en `/empresa`.
   - Controla quién entra (sesión firmada, con un rol por usuario).
@@ -183,11 +187,15 @@ sirve. Los íconos «i» explican cada indicador, gráfico y columna.
 
 ### 4.1 Tienda (`/`) — SCRUM-72, 74 y 78
 
-- **Qué muestra:** el sitio de MULTIPARTES con su información real (textos, sucursales, rubros y logotipo, tomados
-  de su sitio público) más lo agregado:
+- **Qué muestra:** la tienda de Piezta:
+  - categorías, con fotos de licencia libre;
   - catálogo con foto, precio en bolivianos y stock;
   - cotizador con descuento por cantidad;
+  - quiénes somos y contacto, con marcadores entre corchetes (por ejemplo `[Dirección de la tienda]`), porque
+    Piezta no existe;
   - acceso al área de la empresa.
+- **Antes:** hasta el 28-11-2026 era una mejora del sitio de MULTIPARTES y mostraba sus textos, sucursales, rubros,
+  logotipo y catálogos PDF. Ya no lleva nada de eso.
 - **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de
   demanda, aunque el cliente no compre.
 - **Datos:**
@@ -360,7 +368,7 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
   envío y muestra cómo llegaría el correo: para, asunto, cuerpo y la cotización en PDF como adjunto.
 - **El envío es de demostración:** no sale ningún correo. El servidor guarda la dirección y la hora junto a la
   cotización, y aparecen en Cotizaciones guardadas.
-- **La cotización imprimible:** lleva el logotipo de MULTIPARTES sobre su verde, la franja de prototipo académico,
+- **La cotización imprimible:** lleva el logotipo de Piezta sobre su azul, la franja de prototipo académico,
   el número, el cliente, el repuesto con su descuento, el total con el dólar del día, los tramos y una validez de 7
   días. La arma `src/portal/cotizacion_doc.js`, el mismo código en la tienda y en el área de la empresa.
 - **En la empresa:** Cotizaciones guardadas muestra a qué correo se envió cada cotización y la abre con «Ver PDF».
@@ -555,15 +563,16 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
 | Unidades vendidas por repuesto y mes (carparts, con las fechas trasladadas) | Proveedores, plazos y puntualidad |
 | Dólar oficial diario del BCB | Costos de fábrica, márgenes y precios |
 | Flete desde China (INE) | Stock y pedidos en camino |
-| Textos, sucursales y logotipo de MULTIPARTES (su sitio público) | Nombres y categorías de los repuestos |
+| — | La marca Piezta: es ficticia, sin dirección ni teléfonos |
+| — | Nombres y categorías de los repuestos |
 | Fotos de categorías (licencia libre) | Clientes y a quién se vendió cada unidad |
 | Cotizaciones que se emiten en el portal | Tramos de descuento, costo por pedido y costo del dinero |
 
-**Por qué:** MULTIPARTES no entregó sus datos internos. Se eligió una base real y pública para la demanda, que es
+**Por qué:** la empresa real que inspiró el proyecto no entregó sus datos internos. Se eligió una base real y pública para la demanda, que es
 lo que se pronostica y se mide, y una capa de demostración, con reglas escritas y semilla fija, para lo demás.
 
 - Así cada cálculo es real en su método.
-- Si MULTIPARTES entrega sus datos, basta con reemplazar los archivos de `data/processed/scrum-55/` y regenerar: el
+- Si una importadora real entrega sus datos, basta con reemplazar los archivos de `data/processed/scrum-55/` y regenerar: el
   motor y las pantallas no cambian.
 
 ---
@@ -573,7 +582,7 @@ lo que se pronostica y se mide, y una capa de demostración, con reglas escritas
 1. **¿Los datos son reales?** Las ventas, sí: carparts (Hyndman y otros, 2008), 2.674 repuestos con
    51 meses. El dólar también, del BCB. Proveedores, precios, stock y clientes son de demostración, con reglas
    escritas.
-2. **¿Por qué carparts y no datos de MULTIPARTES?** Porque no nos entregaron sus ventas, y carparts es la referencia
+2. **¿Por qué carparts y no datos de una importadora real?** Porque la empresa que inspiró el proyecto no entregó sus ventas, y carparts es la referencia
    académica para demanda intermitente de repuestos.
 3. **¿Las ventas son de Santa Cruz?** No. Son de 1998 a 2002 y se trasladaron a ago-2022 a oct-2026 sin
    cambiar las cantidades.
@@ -630,7 +639,7 @@ lo que se pronostica y se mide, y una capa de demostración, con reglas escritas
     Python que debe dar lo mismo.
 28. **¿El correo de la cotización se manda de verdad?** No: es de demostración. Se registra el correo y se muestra
     cómo llegaría.
-29. **¿Qué tendría que darles MULTIPARTES para usarlo de verdad?** Sus ventas, proveedores, costos, stock y
+29. **¿Qué tendría que darles una importadora real para usarlo de verdad?** Sus ventas, proveedores, costos, stock y
     clientes. Se reemplazan los archivos de datos y se regenera.
 30. **¿Qué limitaciones tiene?**
     - Las ventas no son de Santa Cruz ni de estos años.

@@ -3,34 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Poppins es la tipografía del sitio de MULTIPARTES. Sin conexión, la app usa la fuente del sistema. -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,800&display=swap">
-<title>MULTIPARTES · Simulador de compras</title>
+<title>Piezta · Simulador de compras</title>
 <!--
-  Simulador de compras de MULTIPARTES (Minería de Datos, SCRUM-64 y siguientes).
+  Simulador de compras de Piezta, una marca ficticia (Minería de Datos, SCRUM-64 y siguientes). Hasta el 28-11-2026
+  el proyecto usó otra marca (ver el README). El estilo de Piezta (src/estilo/piezta.css) va al final del <head> y manda
+  sobre este CSS: colores, letra, tarjetas, botones, menú y movimiento (docs/piezta/REGLAS.md).
   Diez funciones en un menú lateral; se cambia de una a otra sin recargar (#alertas, #simulador, ...).
   El CSS de las secciones 1 a 9 es el de la pantalla de decisión de compra (src/hu-12/plantilla_panel.html), sin
   cambios, para que las dos pantallas se vean iguales. Lo propio del simulador va en la sección 10.
-  Archivo autónomo: generar_app.py pone los datos, el motor de cálculo y el logotipo en sus marcas.
+  Archivo autónomo: generar_app.py pone los datos, el motor de cálculo, el estilo y el logotipo en sus marcas.
   Toda cifra sale del motor (src/simulador/motor.js); esta página solo pide, ordena y dibuja.
 -->
 <style>
-/* 1. VARIABLES */
+/* 1. VARIABLES (paleta de Piezta; src/estilo/piezta.css las vuelve a fijar desde sus tokens) */
 :root{
-  --side:#016726;          /* fondo exacto del logotipo de multipartes.com.bo */
-  --side-2:#015a21; --side-ink:#d7eadc; --side-mute:#a6cdb1;
-  --brand:#01863e; --brand-dark:#016a31; --brand-soft:#e3f2e8;
-  --ink:#161922; --ink-2:#3f4650; --ink-3:#5f6670;
-  --bg:#f4f5f3; --card:#fff; --line:#e3e6e2; --line-2:#cdd2cc;
-  --graphite:#1b1f24;
+  --side:#3451C7;
+  --side-2:rgba(52,81,199,.08); --side-ink:#1D1D1F; --side-mute:#5E6272;
+  --brand:#3451C7; --brand-dark:#24399A; --brand-soft:#E6EBFF;
+  --ink:#1D1D1F; --ink-2:#3E4252; --ink-3:#5E6272;
+  --bg:#F3F4F9; --card:#fff; --line:#ECEDF3; --line-2:#D9DBE5;
+  --graphite:#1D1D1F;
   --s1:#2f6f9f; --s2:#a8741a; --s3:#b0307a;          /* técnicas de pronóstico (validadas) */
-  --ok:#1d7a52; --ok-soft:#e1f1e8; --warn:#9a6700; --warn-soft:#fbf1d9; --bad:#b42318; --bad-soft:#fbe7e4;
-  --r:11px; --ease:cubic-bezier(.2,.8,.2,1);
+  --ok:#1B5E2E; --ok-soft:#ECF8EF; --warn:#7A4A00; --warn-soft:#FFF4E0; --bad:#D92D20; --bad-soft:#FFF1F0;
+  --r:20px; --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
@@ -155,11 +154,11 @@ tr[data-sel=true] td{background:var(--brand-soft)}
 .sens td.gana{font-weight:700;background:var(--brand-soft);color:var(--brand-dark)}
 td .barra{display:block;height:6px;border-radius:3px;background:var(--graphite);margin-top:5px;min-width:2px}
 .insignia{font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px;white-space:nowrap}
-.insignia.si{background:var(--ok-soft);color:#1d5a3e} .insignia.no{background:var(--bad-soft);color:#8a2a1c} .insignia.na{background:#eceae5;color:var(--ink-3)}
+.insignia.vig{background:var(--warn-soft);color:var(--warn)} .insignia.si{background:var(--ok-soft);color:#1d5a3e} .insignia.no{background:var(--bad-soft);color:#8a2a1c} .insignia.na{background:#eceae5;color:var(--ink-3)}
 .dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
 .chartbox{position:relative}
 svg.chart{display:block;width:100%;height:auto;overflow:visible}
-svg.chart text{font:11.5px Poppins,system-ui,sans-serif;fill:var(--ink-3)}
+svg.chart text{font:11.5px system-ui,sans-serif;fill:var(--ink-3)}
 svg.chart .lbl{font-weight:600;font-size:12px}
 svg.chart .grid{stroke:var(--line);stroke-width:1}
 .tip{position:absolute;pointer-events:none;background:var(--graphite);color:#fff;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.45;min-width:150px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s var(--ease);z-index:3}
@@ -253,7 +252,7 @@ summary{cursor:pointer;color:var(--ink-2);font-weight:600;min-height:32px;displa
 .paralelo .v{font-size:22px;font-weight:600;color:var(--ink-2)}
 .spark svg{width:100%;height:auto;display:block}
 .spark .l{fill:none;stroke:var(--brand);stroke-width:2}
-.spark text{font:11px Poppins,system-ui;fill:var(--ink-3)}
+.spark text{font:11px system-ui;fill:var(--ink-3)}
 .sims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:16px 22px;align-items:start}
 .sim .val{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px}
 .sim .val small{font-size:12.5px;font-weight:600;color:var(--ink-3);margin-left:4px}
@@ -497,7 +496,7 @@ svg.chart .pm{fill:none;stroke:var(--graphite);stroke-width:2}
 .info:hover,.info[aria-expanded="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
 .side .info{border-color:var(--side-mute);color:var(--side-mute)}
 #info-pop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));background:var(--graphite);color:#fff;border-radius:8px;
-  padding:10px 12px;font:400 12.5px/1.5 Poppins,system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 24px rgba(0,0,0,.22)}
+  padding:10px 12px;font:400 12.5px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 #info-pop[hidden]{display:none}
 #info-pop b{display:block;font-weight:600;margin-bottom:3px}
 /* 17. MINERÍA DE DATOS (proyecto integrador): apartado en ámbar, separado del verde del resto del portal (boceto de
@@ -583,10 +582,13 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:1400px){.alts.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.alts.n2,.alts.n3{grid-template-columns:1fr}}
 </style>
+<style>
+__ESTILO__
+</style>
 </head>
 <body>
 <aside class="side" aria-label="Navegación">
-  <img class="logo" src="__LOGO__" alt="MULTIPARTES Santa Cruz" width="300" height="111">
+  <span class="pz-logo logo" role="img" aria-label="Piezta">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></span>
   <div class="sub">Inteligencia de compras</div>
   <div class="navt">Funciones del portal</div>
   <nav id="menu"></nav>
@@ -749,7 +751,7 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
     <section class="card">
       <div class="selrep"><label for="tm-rep">Repuesto<span class="ayuda">Puede ver los 30 juntos o uno solo.</span></label><select id="tm-rep"></select></div>
       <div class="grid-k" id="tm-kpis" aria-live="polite" style="margin-top:0"></div>
-      <div class="card-h" style="margin-top:18px"><div><h2 id="tm-tit"></h2><p class="lectura" id="tm-lec"></p><p>En verde, los meses que venden más que un mes normal.</p></div></div>
+      <div class="card-h" style="margin-top:18px"><div><h2 id="tm-tit"></h2><p class="lectura" id="tm-lec"></p><p>En azul, los meses que venden más que un mes normal.</p></div></div>
       <div class="chartbox" id="chart-tm"></div>
       <div class="legend"><span><i class="sw" style="background:var(--brand)"></i>Temporada alta: vende más que un mes normal</span><span><i class="sw" style="background:#c9cec8"></i>Temporada baja</span><span><i class="sw" style="background:var(--graphite);height:2px;vertical-align:3px"></i>Un mes normal (promedio del año)</span></div>
       <details><summary>Ver los datos del gráfico como tabla</summary><div class="scroll"><table id="t-tm"></table></div></details>
@@ -873,7 +875,7 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 
   <!-- ============ CATÁLOGO (SCRUM-74) ============ -->
   <section class="vista" id="v-catalogo" hidden aria-labelledby="h1-catv">
-    <div class="hero"><div><div class="eyebrow">Para el cliente: qué vende MULTIPARTES</div><h1 id="h1-catv">Catálogo de repuestos</h1>
+    <div class="hero"><div><div class="eyebrow">Para el cliente: qué vende Piezta</div><h1 id="h1-catv">Catálogo de repuestos</h1>
       <p>Cada repuesto con su foto, para qué sirve, su precio con el dólar oficial del día y las unidades disponibles en el almacén.</p></div></div>
     <section class="card">
       <div class="cat-fil">
@@ -922,13 +924,13 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
   <!-- ============ ENTRAR (SCRUM-78) ============ -->
   <section class="vista" id="v-entrar" hidden aria-labelledby="h1-ent">
     <div class="acc">
-      <div class="acc-izq"><a class="acc-volver" href="/">← Volver a la tienda</a><img id="acc-logo" alt="MULTIPARTES Santa Cruz" width="300" height="111">
+      <div class="acc-izq"><a class="acc-volver" href="/">← Volver a la tienda</a><span class="pz-logo acc-logo" id="acc-logo" role="img" aria-label="Piezta">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></span>
         <h1 id="h1-ent">Área de la empresa</h1>
-        <p>Acceso para el personal de MULTIPARTES y sus proveedores. Los clientes no necesitan cuenta: pueden cotizar desde la tienda.</p>
-        <div class="acc-rol"><b>Personal de MULTIPARTES</b><span>Ventas, predicciones, alertas de reposición, simulador de compra, cotizaciones y registro de datos.</span></div>
-        <div class="acc-rol"><b>Proveedores</b><span>Sus repuestos en MULTIPARTES, qué se les pedirá pronto y su puntualidad de entrega.</span></div></div>
+        <p>Acceso para el personal de Piezta y sus proveedores. Los clientes no necesitan cuenta: pueden cotizar desde la tienda.</p>
+        <div class="acc-rol"><b>Personal de Piezta</b><span>Ventas, predicciones, alertas de reposición, simulador de compra, cotizaciones y registro de datos.</span></div>
+        <div class="acc-rol"><b>Proveedores</b><span>Sus repuestos en Piezta, qué se les pedirá pronto y su puntualidad de entrega.</span></div></div>
       <div class="acc-der"><div class="acc-f">
-        <h2>Entrar</h2><div class="s">Ingrese con el usuario y la clave que le asignó MULTIPARTES.</div>
+        <h2>Entrar</h2><div class="s">Ingrese con el usuario y la clave que le asignó Piezta.</div>
         <p class="nota-sit" id="ent-aviso" hidden></p>
         <form class="entrar" id="f-entrar" autocomplete="on">
           <div><label for="ent-u">Usuario</label><input id="ent-u" autocomplete="username" required></div>
@@ -1018,7 +1020,7 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 
   <!-- ============ MI PROVEEDOR (SCRUM-78) ============ -->
   <section class="vista" id="v-miprov" hidden aria-labelledby="h1-mp">
-    <div class="hero"><div><div class="eyebrow">Para el proveedor</div><h1 id="h1-mp">Sus repuestos en MULTIPARTES</h1>
+    <div class="hero"><div><div class="eyebrow">Para el proveedor</div><h1 id="h1-mp">Sus repuestos en Piezta</h1>
       <p id="mp-intro">Qué repuestos suyos están por pedirse y cuánto se le pediría.</p></div></div>
     <div class="grid-k" id="mp-kpis" aria-live="polite"></div>
     <section class="card" style="margin-top:18px">
@@ -1040,7 +1042,7 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
       <div class="cot-res" id="cot-res" aria-live="polite"></div>
       <div class="cot-guardar" id="cot-guardar" hidden>
         <div><label for="cot-nom" data-i="Su nombre o empresa|Dato opcional que queda guardado con la cotización, para poder encontrarla después.">Su nombre o empresa<span class="ayuda">Opcional. Sirve para encontrar la cotización después.</span></label><input id="cot-nom" maxlength="80" autocomplete="organization"></div>
-        <div id="cot-cli-box" hidden><label for="cot-cli" data-i="Cliente registrado|Solo para el personal de MULTIPARTES: asocia la cotización a un cliente registrado, para que cuente en sus compras si se marca como venta.">Cliente registrado<span class="ayuda">Asocia la cotización a un cliente registrado.</span></label><select id="cot-cli"></select></div>
+        <div id="cot-cli-box" hidden><label for="cot-cli" data-i="Cliente registrado|Solo para el personal de Piezta: asocia la cotización a un cliente registrado, para que cuente en sus compras si se marca como venta.">Cliente registrado<span class="ayuda">Asocia la cotización a un cliente registrado.</span></label><select id="cot-cli"></select></div>
         <button class="btn1" id="cot-emitir" type="button">Emitir cotización</button>
       </div>
       <p class="msg" id="cot-msg" aria-live="polite"></p>
@@ -1051,7 +1053,7 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
   <!-- ============ MINERÍA DE DATOS (proyecto integrador) ============ -->
   <section class="vista" id="v-mineria" hidden aria-labelledby="h1-mn">
     <div class="hero"><div><div class="eyebrow">Proyecto integrador · Minería de datos</div><h1 id="h1-mn">Las técnicas de minería de datos y lo que permiten decidir</h1>
-      <p>Elija una técnica. Debajo aparecen las funciones y gráficas del portal que la usan, con los datos de MULTIPARTES. Algunas también están en el menú verde: aquí se muestran juntas, ordenadas por técnica.</p></div></div>
+      <p>Elija una técnica. Debajo aparecen las funciones y gráficas del portal que la usan, con los datos del portal. Algunas también están en el menú: aquí se muestran juntas, ordenadas por técnica.</p></div></div>
     <nav class="mn-sub" id="mn-sub" aria-label="Técnicas de minería de datos"></nav>
     <div class="mn-intro" id="mn-intro" aria-live="polite"></div>
 
@@ -1105,7 +1107,7 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
     <section class="card mn-fn" id="mn-f-ing" hidden>
       <div class="card-h"><div><h2 id="ing-tit">¿Con cuántas empresas se cubren los gastos del servicio?<span class="nueva">NUEVA</span></h2><p class="lectura" id="ing-lec"></p>
         <p>Simulación de la suscripción mensual frente a los gastos fijos y variables. Cambie cualquier valor y el cálculo se actualiza.</p></div></div>
-      <p class="aviso-sup"><b>Todos los valores de esta función son SUPUESTOS del equipo</b> para la idea de negocio (bloques de ingresos y gastos del modelo). No son datos de MULTIPARTES ni del mercado: sirven para ver cómo cambia el resultado.</p>
+      <p class="aviso-sup"><b>Todos los valores de esta función son SUPUESTOS del equipo</b> para la idea de negocio (bloques de ingresos y gastos del modelo). No son datos de Piezta ni del mercado: sirven para ver cómo cambia el resultado.</p>
       <div class="mn-sup" id="ing-sup" style="margin-top:14px"></div>
       <div class="grid-k" id="ing-kpis" aria-live="polite"></div>
       <div class="chartbox" id="chart-ing" style="margin-top:14px"></div>
@@ -1217,7 +1219,11 @@ const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones
 const GRUPOS = [["Resumen",["dashboard","predicciones"]],["Decidir",["alertas","simulador","proveedores","plan"]],["Entender la demanda",["rotacion","temporadas","clientes"]],
   ["Gestionar",["cotizaciones","cargar","catalogo","cotizar"]],["",["mineria"]],["Proveedor",["miprov"]],["",["entrar"]]];
 // «Minería de datos» (proyecto integrador) va en ámbar, separado del verde: así lo pidió Sam en su boceto del 20-11.
-const enlaceMenu = ([k,t,i,h]) => `<a href="#${k}" data-v="${k}"${k === "mineria" ? ' class="mn"' : ""} aria-label="${t}" title="${t}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${IC[i]}</svg><span>${t}</span></a>`;
+// Piezta: insignia roja con cuántos repuestos hay que pedir ya (estado 0 de Motor.alertas). Antes de que existan las
+// alertas (primer pintado del menú) vale 0 y no se muestra; el menú se vuelve a pintar después de definirlas.
+function pedirYa(){ try { return alertas().filter(a => a.est === 0).length; } catch(e){ return 0; } }
+const enlaceMenu = ([k,t,i,h]) => { const n = k === "alertas" ? pedirYa() : 0, et = n ? `${t}: ${n} ${n === 1 ? "repuesto" : "repuestos"} para pedir ya` : t;
+  return `<a href="#${k}" data-v="${k}"${k === "mineria" ? ' class="mn"' : ""} aria-label="${et}" title="${et}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${IC[i]}</svg><span>${t}</span>${n ? `<b class="pz-num" aria-hidden="true">${n}</b>` : ""}</a>`; };
 function pintarMenu(){
   $("menu").innerHTML = GRUPOS.map(([g, vs]) => { const items = VISTAS.filter(x => vs.includes(x[0]) && puede(x[0]));
     return items.length ? (g ? `<div class="navg">${g}</div>` : "") + items.map(enlaceMenu).join("") : ""; }).join("");
@@ -1293,12 +1299,13 @@ const todos = () => D.nuevos.length ? D.repuestos.concat(D.nuevos) : D.repuestos
 const DM = () => D.nuevos.length ? Object.assign({}, D, {repuestos: todos()}) : D;
 
 /* ==================== ALERTAS ==================== */
-const insignia = e => e === 0 ? '<span class="insignia no">Pedir ya</span>' : e === 1 ? '<span class="insignia" style="background:var(--warn-soft);color:var(--warn)">Vigilar</span>' : e === 2 ? '<span class="insignia si">Cubierto</span>' : '<span class="insignia na">Sin datos</span>';
+const insignia = e => e === 0 ? '<span class="insignia no">Pedir ya</span>' : e === 1 ? '<span class="insignia vig">Vigilar</span>' : e === 2 ? '<span class="insignia si">Cubierto</span>' : '<span class="insignia na">Sin datos</span>';
 // Motivos de «Sin datos» en palabras: un dato que falta no se reemplaza por cero (criterio de HU-09).
 const PATRON = {intermitente:"se vende de vez en cuando", irregular:"se vende seguido, en cantidades variables", suave:"se vende todos los meses", erratica:"se vende de vez en cuando y en cantidades variables"};
 const MOTIVO = {STOCK_FALTANTE:"falta el stock", PLAZO_FALTANTE:"falta el plazo del proveedor", DEMANDA_FALTANTE:"falta el historial de venta", REGLA_FALTANTE:"falta el mínimo para pedir"};
 let AL = null, AL_TC = null;
 function alertas(){ if(AL_TC !== tcHoy()){ AL = Motor.alertas(DM(), tcHoy()); AL_TC = tcHoy(); } return AL; }
+pintarMenu();   // ahora sí con la insignia de «Pedir ya»
 function pintarAlertas(){
   const al = seguro(alertas, $("t-alertas")); if(!al) return;
   const pedir = al.filter(a => a.est === 0).length, vig = al.filter(a => a.est === 1).length, camino = al.reduce((s,a) => s + (a.en_camino || 0), 0), sinDatos = al.filter(a => a.est === 3).length;
@@ -1667,7 +1674,7 @@ function pintarTemporadas(){
   $("tm-kpis").innerHTML = `
     <div class="kpi"><div class="t">Mes de mayor venta${info("Mes de mayor venta", "El mes del año con la venta promedio más alta, comparada con el promedio de los 12 meses. Conviene tener stock antes de que empiece.")}</div><div class="v">${capital(MES_L[p.mes_pico - 1])}</div><div class="d">vende ${vsNormal(ip)}</div></div>
     <div class="kpi"><div class="t">Mes de menor venta${info("Mes de menor venta", "El mes del año con la venta promedio más baja. Conviene no acumular stock para ese mes.")}</div><div class="v">${capital(MES_L[p.mes_flojo - 1])}</div><div class="d">vende ${vsNormal(iflo)}</div></div>
-    <div class="kpi"><div class="t">Meses de temporada alta${info("Meses de temporada alta", "Cantidad de meses del año que venden más que un mes normal. Son las barras verdes del gráfico.")}</div><div class="v">${p.meses_fuertes.length}<small>de 12</small></div><div class="d">venden más que un mes normal</div></div>
+    <div class="kpi"><div class="t">Meses de temporada alta${info("Meses de temporada alta", "Cantidad de meses del año que venden más que un mes normal. Son las barras azules del gráfico.")}</div><div class="v">${p.meses_fuertes.length}<small>de 12</small></div><div class="d">venden más que un mes normal</div></div>
     <div class="kpi"><div class="t">Venta promedio${info("Venta promedio", "Unidades vendidas por mes en promedio, considerando los 12 meses del año. Es la línea oscura del gráfico.")}</div><div class="v">${nf(p.media,1)}<small>${pal(p.media, "unidad", "unidades", 1)} por mes</small></div><div class="d">promedio de los 12 meses</div></div>`;
   const W = Math.max(320, Math.round($("chart-tm").clientWidth || 900)), H = 260, pl = 48, pb = 44, pr = 12;
   const mx = Math.max(...p.promedio_mes.map(v => v || 0), p.media) * 1.15, bw = (W - pl - pr) / 12;
@@ -1766,7 +1773,7 @@ $("cli-per").addEventListener("click", e => { const b = e.target.closest("button
 
 /* ==================== TÉCNICA DE CADA PANTALLA ==================== */
 /* Objetivo general del trabajo: determinar las técnicas de análisis de datos que apoyan las decisiones de compra de
-   MULTIPARTES. Cada pantalla del importador dice en una línea qué técnica usa y para qué decisión sirve. */
+   una importadora de repuestos de Santa Cruz (en el portal, Piezta). Cada pantalla del importador dice en una línea qué técnica usa y para qué decisión sirve. */
 /* Lo que sigue se dibuja dentro de un «Detalle técnico» plegado: puede usar los términos técnicos (prueba test_lenguaje_simple). */
 /* técnico: inicio */
 const TECNICA = {
@@ -1906,7 +1913,7 @@ function pintarPredicciones(){
     filaM("Especificidad", "especificidad", "de los meses sin venta, cuántos previó") +
     filaM("AUC", "auc", "qué tan bien ordena: 0,5 es azar, 1 es perfecto") +
     filaM("Puntaje de Brier", "brier", `error promedio entre la probabilidad dada y lo que pasó; menor es mejor. Decir siempre ${nf(V.tasa_base_entreno * 100)} % da ${nf(V.brier_tasa_base, 3)}`, 3, true) + "</tbody>";
-  $("pr-met-pie").textContent = `En verde, el mejor valor de cada fila. Desde 50 % el modelo acierta más en total, pero prevé pocas ventas, porque los meses con venta son minoría. El límite de ${nf(cY * 100)} % se eligió con los datos de aprendizaje, con el índice de Youden, que equilibra los aciertos de venta y de no venta: prevé más ventas a cambio de más ventas previstas que no ocurren. El AUC y el puntaje de Brier no dependen del límite elegido.`;
+  $("pr-met-pie").textContent = `En azul, el mejor valor de cada fila. Desde 50 % el modelo acierta más en total, pero prevé pocas ventas, porque los meses con venta son minoría. El límite de ${nf(cY * 100)} % se eligió con los datos de aprendizaje, con el índice de Youden, que equilibra los aciertos de venta y de no venta: prevé más ventas a cambio de más ventas previstas que no ocurren. El AUC y el puntaje de Brier no dependen del límite elegido.`;
   $("pr-corte").innerHTML = [["50", "Desde 50 %"], ["y", `Desde ${nf(cY * 100)} %`], ["r", "Regla de referencia"]].map(([k,t]) => `<button class="chip" type="button" data-v="${k}" aria-pressed="${S.prCorte === k}">${t}</button>`).join("");
   const C = S.prCorte === "50" ? M : S.prCorte === "y" ? MY : R;
   $("pr-conf").innerHTML = `<table><thead><tr><th></th><th style="text-align:center">Predijo «se vende»</th><th style="text-align:center">Predijo «no se vende»</th></tr></thead><tbody>
@@ -2258,7 +2265,6 @@ async function iniciarPortal(){
 }
 
 /* ---- Entrar ---- */
-$("acc-logo").src = document.querySelector(".side .logo").src;
 function pintarEntrar(){ $("ent-msg").textContent = ""; }
 $("f-entrar").addEventListener("submit", async e => {
   e.preventDefault(); $("ent-b").disabled = true; $("ent-msg").className = "msg"; $("ent-msg").textContent = "Entrando…";
@@ -2321,7 +2327,7 @@ async function pintarCotizaciones(){
 }
 // SCRUM-83: la cotización imprimible es la misma que va «adjunta» en el correo de la tienda.
 let CZ_FILAS = {};
-const OP_DOC = () => ({logo: document.querySelector(".side .logo").src, tramos: Motor.TRAMOS_EJEMPLO, validez_dias: 7});
+const OP_DOC = () => ({tramos: Motor.TRAMOS_EJEMPLO, validez_dias: 7});
 const docDe = f => CotizacionDoc.documento(Object.assign({}, f, {repuesto_nombre: nombreRep(f.repuesto_id), cliente_nombre: (f.cliente_id && cli0(f.cliente_id)) || f.cliente_nombre}), OP_DOC());
 const cli0 = id => { const c = D.clientes.lista.find(x => x.cliente_id === id); return c ? c.nombre.replace(" (ficticio)", "") : ""; };
 $("t-cz").addEventListener("click", e => { const b = e.target.closest("button[data-pdf]"); if(b && CZ_FILAS[b.dataset.pdf]) CotizacionDoc.abrir(docDe(CZ_FILAS[b.dataset.pdf])); });
@@ -2358,7 +2364,7 @@ $("vt-ok").addEventListener("click", async () => { if(!VT) return;
   finally { $("vt-ok").disabled = false; } });
 $("cz-csv").addEventListener("click", async () => {
   try { const q = filtrosCz(); q.set("formato", "csv"); const r = await api("/api/cotizaciones?" + q.toString(), {crudo:true});
-    const url = URL.createObjectURL(await r.blob()), a = document.createElement("a"); a.href = url; a.download = "cotizaciones_multipartes.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement("a"); a.href = url; a.download = "cotizaciones_piezta.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   } catch(err){ $("cz-msg").className = "msg mal"; $("cz-msg").textContent = err.message; } });
 
 /* ---- Cargar repuestos y clientes (SCRUM-77) ---- */
@@ -2390,7 +2396,7 @@ $("f-cli").addEventListener("submit", async e => { e.preventDefault(); const m =
 let CSV_TEXTO = null;
 $("csv-plantilla").addEventListener("click", async () => {
   try { const r = await api("/api/repuestos/plantilla.csv", {crudo:true});
-    const url = URL.createObjectURL(await r.blob()), a = document.createElement("a"); a.href = url; a.download = "plantilla_repuestos_multipartes.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement("a"); a.href = url; a.download = "plantilla_repuestos_piezta.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   } catch(err){ $("csv-msg").className = "msg mal"; $("csv-msg").textContent = err.message; } });
 async function enviarCsv(aplicar){
   const r = await fetch("/api/repuestos/csv" + (aplicar ? "?aplicar=1" : ""), {method:"POST", headers:{"content-type":"text/csv; charset=utf-8", "authorization":"Bearer " + SES.token}, body: CSV_TEXTO});
@@ -2491,7 +2497,7 @@ function pintarMineria(){
   (tab.prest || []).filter(puede).forEach(v => {
     const s = $("v-" + v); if(!PREST[v]){ PREST[v] = document.createComment("lugar de v-" + v); s.before(PREST[v]); }
     const w = document.createElement("div"); w.className = "mn-prest";
-    w.innerHTML = `<p class="de">Pantalla del portal: <a href="#${v}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>, también en el menú verde.</p>`;
+    w.innerHTML = `<p class="de">Pantalla del portal: <a href="#${v}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>, también en el menú.</p>`;
     w.appendChild(s); $("mn-prestadas").appendChild(w); s.hidden = false;
     seguro(MN_PINTAR[v]); pintado[v] = true;
   });
@@ -2697,7 +2703,7 @@ async function pintarMiProv(){
     $("mp-intro").textContent = `${nombreProv(d.proveedor)} · ${d.proveedor.origen} · precio ${incoTxt(d.proveedor.incoterm)} · plazo normal de ${d.proveedor.plazo_normal_dias} días.`;
     const pedir = al.filter(a => a.est < 2), monto = pedir.reduce((s,a) => s + a.costo_bs, 0);
     $("mp-kpis").innerHTML = `
-      <div class="kpi"><div class="t">Sus repuestos</div><div class="v">${al.length}</div><div class="d">en MULTIPARTES</div><span class="ayuda">Solo los que usted provee.</span></div>
+      <div class="kpi"><div class="t">Sus repuestos</div><div class="v">${al.length}</div><div class="d">en Piezta</div><span class="ayuda">Solo los que usted provee.</span></div>
       <div class="kpi"><div class="t">Se le pedirán pronto${info("Se le pedirán pronto", "Repuestos suyos que ya llegaron al mínimo para pedir («Pedir ya») o que llegarán antes de que pueda entregar un pedido nuevo («Vigilar»).")}</div><div class="v c-warn">${pedir.length}</div><div class="d">«Pedir ya» o «Vigilar»</div></div>
       <div class="kpi"><div class="t">Monto estimado${info("Monto estimado", "Costo final en Santa Cruz de lo que se le pediría, en bolivianos con el dólar oficial del día.")}</div><div class="v">${bs(monto)}</div><div class="d">costo final en Santa Cruz</div><span class="ayuda">Con el dólar oficial del día.</span></div>
       <div class="kpi"><div class="t">Entregas a tiempo</div><div class="v">${d.proveedor.pct_entregas_a_tiempo}</div><div class="d">de cada 100 pedidos</div><span class="ayuda">Según su historial de entregas.</span></div>`;

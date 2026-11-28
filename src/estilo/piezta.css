@@ -1,0 +1,186 @@
+/* =====================================================================================================================
+   Piezta · sistema visual compartido (docs/piezta/REGLAS.md)
+   generar_app.py y generar_tienda.py lo incrustan en las dos páginas, DESPUÉS del CSS propio de cada una: así sus
+   reglas mandan sobre las de antes sin tocar el contenido, los cálculos ni el menú. Las páginas siguen siendo un solo
+   HTML autocontenido. Secciones:
+     1. Tokens  2. Base  3. Logotipo  4. Botones  5. Tarjetas  6. Control segmentado, insignias y puntos
+     7. Movimiento  8. Preferencias del sistema  9. Área de la empresa  10. Tienda
+   ===================================================================================================================== */
+
+/* 1. TOKENS ----------------------------------------------------------------------------------------------------------- */
+:root{
+  --pz-azul:#3451C7; --pz-azul-hover:#24399A; --pz-tinte:#E6EBFF; --pz-info:#EEF1FF; --pz-info-borde:#DCE2FB;
+  --pz-info-texto:#1E2A66;
+  --pz-ambar:#FFB547;
+  --pz-fondo:#F3F4F9; --pz-tarjeta:#FFFFFF; --pz-texto:#1D1D1F; --pz-texto-2:#5E6272; --pz-sep:#ECEDF3;
+  --pz-borde:#D9DBE5; --pz-seg:#E4E6EE; --pz-suave:#F7F8FB;
+  /* Gráficos, de oscuro a claro */
+  --pz-g1:#3451C7; --pz-g2:#7B93F0; --pz-g3:#B7C5FA; --pz-g4:#DFE4F2;
+  /* Semáforo: solo para estados */
+  --pz-rojo:#D92D20; --pz-rojo-f:#FFF1F0; --pz-rojo-t:#8A1C12;
+  --pz-ambar-e:#F5A524; --pz-ambar-f:#FFF4E0; --pz-ambar-t:#7A4A00; --pz-ambar-borde:#F7D9A0;
+  --pz-verde:#2E9E4F; --pz-verde-f:#ECF8EF; --pz-verde-t:#1B5E2E;
+  --pz-fuente:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+  --pz-radio:22px; --pz-radio-chico:12px;
+  --pz-sombra:0 1px 2px rgba(16,24,64,.06),0 8px 24px rgba(16,24,64,.05);
+  --pz-sombra-alta:0 2px 6px rgba(16,24,64,.08),0 18px 48px rgba(16,24,64,.14);
+  --pz-curva:cubic-bezier(.22,1,.36,1); --pz-dur:300ms;
+  --pz-translucido:rgba(255,255,255,.72); --pz-desenfoque:blur(20px) saturate(180%);
+}
+
+/* 2. BASE ------------------------------------------------------------------------------------------------------------ */
+body{font-family:var(--pz-fuente);letter-spacing:0;line-height:1.5;background:var(--pz-fondo);color:var(--pz-texto);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3{letter-spacing:-.02em;text-wrap:balance}
+h1{letter-spacing:-.025em;line-height:1.12}
+:focus-visible{outline:3px solid rgba(52,81,199,.45);outline-offset:2px}
+svg text{font-family:var(--pz-fuente)}
+::selection{background:var(--pz-tinte)}
+
+/* 3. LOGOTIPO -------------------------------------------------------------------------------------------------------- */
+.pz-logo{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.25rem;letter-spacing:-.02em;
+  color:var(--pz-texto);text-decoration:none;line-height:1}
+.pz-logo .pz-logo-ico{width:32px;height:32px;flex:none;display:block}
+
+/* 4. BOTONES --------------------------------------------------------------------------------------------------------- */
+.pz-btn,.btn1,.btn2,.b1,.bo,.bt,.b2,.limpiar,.elegir{min-height:44px;border-radius:var(--pz-radio-chico)}
+.pz-btn,.btn1,.b1,.bt{background:var(--pz-azul);color:#fff;border:0;font-weight:600;letter-spacing:0;text-transform:none}
+.pz-btn:hover,.btn1:hover,.b1:hover,.bt:hover:not(:disabled){background:var(--pz-azul-hover)}
+.pz-btn-2,.btn2,.b2,.bo,.limpiar{background:#fff;color:var(--pz-texto);border:1px solid var(--pz-borde);font-weight:600;
+  letter-spacing:0;text-transform:none}
+.pz-btn-2:hover,.btn2:hover,.b2:hover,.bo:hover,.limpiar:hover:not(:disabled){background:var(--pz-suave);border-color:#C4C8D6}
+/* Todo lo que se presiona reacciona: escala .97 en 100 ms. */
+button,.pz-btn,.btn1,.btn2,.b1,.bo,.bt,.b2,.chip,a.ec-a{transition:transform 100ms ease-out,background-color 150ms,
+  border-color 150ms,box-shadow 150ms}
+button:active:not(:disabled),.pz-btn:active,.btn1:active,.btn2:active,.b1:active,.bo:active,.b2:active,.chip:active{transform:scale(.97)}
+
+/* 5. TARJETAS -------------------------------------------------------------------------------------------------------- */
+.pz-tarjeta,.card,.kpi,.alt,.fi,.ficha,.pa,.cot,.qc,.enviado,.ec,.pz-contacto{background:var(--pz-tarjeta);
+  border:0;border-radius:var(--pz-radio);box-shadow:var(--pz-sombra)}
+/* Sin bordes de color a la izquierda. */
+.tecnica,.mn-intro,.guia,.su{border-left:0}
+
+/* 6. CONTROL SEGMENTADO, INSIGNIAS Y PUNTOS -------------------------------------------------------------------------- */
+.pz-seg,.seg{display:inline-flex;gap:2px;padding:3px;background:var(--pz-seg);border-radius:var(--pz-radio-chico)}
+.pz-seg button,.seg .chip{min-height:38px;border:0;border-radius:9px;background:transparent;padding:0 14px;
+  font-weight:500;color:var(--pz-texto);box-shadow:none}
+.pz-seg button[aria-pressed=true],.seg .chip[aria-pressed=true]{background:#fff;font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,64,.12),0 2px 8px rgba(16,24,64,.06)}
+.pz-num{display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .375rem;border-radius:.625rem;
+  background:var(--pz-rojo);color:#fff;font-size:.6875rem;font-weight:700;line-height:1;margin-left:auto;
+  font-variant-numeric:tabular-nums}
+.pz-punto{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;flex:none;vertical-align:.08em}
+.pz-punto.rojo{background:var(--pz-rojo)}.pz-punto.ambar{background:var(--pz-ambar-e)}.pz-punto.verde{background:var(--pz-verde)}
+.pz-punto.gris{background:#A3A8B8}
+
+/* 7. MOVIMIENTO ------------------------------------------------------------------------------------------------------ */
+/* Entran desde el elemento que los abrió (transform-origin), sin rebote, y salen por el mismo camino. La clase
+   .pz-sale la pone el código al cerrar; mientras anima no se bloquea nada: el puntero sigue activo. */
+@keyframes pz-entra{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes pz-sale{from{opacity:1;transform:none}to{opacity:0;transform:scale(.96)}}
+@keyframes pz-fundido{from{opacity:0}to{opacity:1}}
+@keyframes pz-baja{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+dialog[open]{animation:pz-entra var(--pz-dur) var(--pz-curva);transform-origin:var(--pz-origen,50% 50%)}
+dialog.pz-sale{animation:pz-sale 200ms ease-in forwards}
+dialog::backdrop{background:rgba(16,24,64,.28);animation:pz-fundido var(--pz-dur) ease-out}
+#info-pop:not([hidden]){animation:pz-entra 220ms var(--pz-curva);transform-origin:var(--pz-origen,50% 0)}
+#info-pop.pz-sale{animation:pz-sale 160ms ease-in forwards}
+details[open]>:not(summary){animation:pz-baja var(--pz-dur) var(--pz-curva);transform-origin:top left}
+.enviado:not([hidden]),.msg.ok,.msg.mal{animation:pz-baja var(--pz-dur) var(--pz-curva)}
+
+/* 8. PREFERENCIAS DEL SISTEMA ---------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-name:pz-fundido !important;animation-duration:150ms !important;scroll-behavior:auto !important;
+    transition-property:opacity,background-color,border-color,color !important}
+  button:active,.pz-btn:active,.btn1:active,.btn2:active,.b1:active,.bo:active,.b2:active,.chip:active{transform:none !important}
+  dialog.pz-sale,#info-pop.pz-sale{animation:none !important;opacity:0}
+}
+@media (prefers-reduced-transparency:reduce){
+  .side,.pz-barra,header.pz-cab,.side .side-nota{background:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+}
+@media (prefers-contrast:more){
+  :root{--pz-texto-2:#3A3D48;--pz-sep:#9EA2B3;--pz-borde:#6B6F80}
+  .pz-tarjeta,.card,.kpi,.alt,.fi,.ficha,.pa,.cot,.qc,.enviado,.pz-contacto{border:1px solid #6B6F80}
+  .side{border-right:1px solid #6B6F80}
+}
+
+/* 9. ÁREA DE LA EMPRESA (plantilla_app.html) ------------------------------------------------------------------------ */
+/* Las variables de la app apuntan a la paleta Piezta: todo lo que ya las usaba cambia de color sin tocarlo. */
+:root{
+  --side:var(--pz-azul); --side-2:rgba(52,81,199,.08); --side-ink:var(--pz-texto); --side-mute:var(--pz-texto-2);
+  --brand:var(--pz-azul); --brand-dark:var(--pz-azul-hover); --brand-soft:var(--pz-tinte);
+  --ink:var(--pz-texto); --ink-2:#3E4252; --ink-3:var(--pz-texto-2);
+  --bg:var(--pz-fondo); --card:var(--pz-tarjeta); --line:var(--pz-sep); --line-2:var(--pz-borde);
+  --graphite:#1D1D1F;
+  --ok:var(--pz-verde-t); --ok-soft:var(--pz-verde-f); --warn:var(--pz-ambar-t); --warn-soft:var(--pz-ambar-f);
+  --bad:var(--pz-rojo); --bad-soft:var(--pz-rojo-f);
+  --r:20px;
+  --mina:var(--pz-ambar); --mina-hover:#FFC56E; --mina-ink:#3D2600; --mina-dark:var(--pz-ambar-t);
+  --mina-soft:var(--pz-ambar-f); --mina-line:var(--pz-ambar-borde);
+}
+/* Menú lateral translúcido; en el celular se apila arriba (la regla de 760 px de la app ya lo pone arriba). */
+.side{background:var(--pz-translucido);-webkit-backdrop-filter:var(--pz-desenfoque);backdrop-filter:var(--pz-desenfoque);
+  color:var(--pz-texto);border-right:1px solid var(--pz-sep);scrollbar-color:#C4C8D6 transparent}
+.side::-webkit-scrollbar-thumb{background:#C4C8D6}
+.side .pz-logo{margin:0 0 6px 4px}
+.side .sub,.side .navt{color:var(--pz-texto-2)}
+.side nav a{color:var(--pz-texto);border-radius:10px}
+.side nav a:hover{background:rgba(52,81,199,.08)}
+.side nav a[aria-current=page]{background:var(--pz-tinte);color:var(--pz-azul);font-weight:600}
+.side .foot{border-top-color:var(--pz-sep);color:var(--pz-texto-2)}
+.side .foot strong{color:var(--pz-texto)}
+.side .side-nota{background:rgba(255,255,255,.94);-webkit-backdrop-filter:var(--pz-desenfoque);backdrop-filter:var(--pz-desenfoque);
+  border-top-color:var(--pz-sep);color:var(--pz-texto-2)}
+.side nav a.mn[aria-current=page]{box-shadow:inset 0 0 0 2px var(--pz-ambar-t)}
+@media (max-width:760px){.side{border-right:0;border-bottom:1px solid var(--pz-sep)}
+  .side .pz-logo{margin:0;font-size:1.0625rem}.side .pz-num{position:absolute;margin:-18px 0 0 10px;min-width:1rem;height:1rem;font-size:.625rem}}
+.hero h1{font-size:2rem;font-weight:700;letter-spacing:-.025em;line-height:1.12}
+.eyebrow{color:var(--pz-texto-2)}
+.topbar{border-bottom-color:var(--pz-sep)}
+.kpi .v{letter-spacing:-.025em}
+.nota-sit{background:var(--pz-info);border:1px solid var(--pz-info-borde);color:var(--pz-info-texto);border-radius:16px}
+.nota-sit strong{color:var(--pz-info-texto)}
+.como,.alerta-fila:hover td,.alts-ocultas{background:var(--pz-suave)}
+.tecnica{background:var(--pz-info);border-radius:12px}
+.pill{border-color:var(--pz-ambar-borde);background:var(--pz-ambar-f);color:var(--pz-ambar-t)}
+.pill::before{background:var(--pz-ambar-e)}
+.meter,.acum,.pbar{background:var(--pz-g4)}
+.tool,th,.paralelo,tr.fuera td,.tm-mapa th:first-child,details.tecnico{background:var(--pz-suave)}
+.elegir{background:var(--pz-azul);color:#fff}.elegir:hover{background:var(--pz-azul-hover)}
+.insignia.si{background:var(--pz-verde-f);color:var(--pz-verde-t)}
+.insignia.no{background:var(--pz-rojo-f);color:var(--pz-rojo-t)}
+.insignia.na,.badge-priv,.ten.estable,.ten.nuevo,.ten.sin,.niv.baja{background:var(--pz-sep);color:#3E4252}
+.pr-conf td.ok{color:var(--pz-verde-t)}.pr-conf td.mal,.al-chip.sobra{color:var(--pz-rojo-t)}
+.rt-mat td.cel.p1{background:var(--pz-tinte)}.rt-mat td.cel.p2{background:#F3F5FF}
+.rt-mat td.cel.p3{background:var(--pz-ambar-f)}.rt-mat td.cel.p4{background:var(--pz-rojo-f)}
+.aviso-sup{border-color:var(--pz-ambar-borde);color:var(--pz-ambar-t)}
+.pbar span.media{background:var(--pz-ambar-e)}.pbar span.baja{background:#A3A8B8}
+.ficha .sinfoto,.ficha .foto{background:var(--pz-suave)}
+.cat-veh select:disabled{background:var(--pz-suave)}
+.quiebre .za{background:var(--pz-sep)}
+/* Gráficos: barras redondeadas, cuadrícula liviana, grises pasan a los azules claros. */
+/* Puntos de semáforo en cada estado: rojo pedir ya o vendida no, ámbar vigilar, verde cubierto o vendida. */
+.insignia,.est{display:inline-flex;align-items:center;gap:.35rem}
+.insignia::before,.est::before{content:"";width:.45rem;height:.45rem;border-radius:50%;flex:none;background:#A3A8B8}
+.insignia.no::before,.est.bad::before{background:var(--pz-rojo)}
+.insignia.vig::before,.est.warn::before{background:var(--pz-ambar-e)}
+.insignia.si::before,.est.ok::before{background:var(--pz-verde)}
+.insignia.vig{background:var(--pz-ambar-f);color:var(--pz-ambar-t)}
+/* Logotipo en el menú y en la pantalla de entrada (fondo azul: el ícono lleva un borde blanco para no perderse). */
+.side .pz-logo.logo{display:flex;width:auto;max-width:none;height:auto;margin:0 0 6px 4px}
+.side nav a{position:relative}
+.acc-izq{background:linear-gradient(160deg,var(--pz-azul) 0%,var(--pz-azul-hover) 100%)}
+.acc-izq .pz-logo{color:#fff;font-size:1.5rem}
+.acc-izq .pz-logo-ico{box-shadow:0 0 0 2px rgba(255,255,255,.85);border-radius:9px}
+.acc-izq p,.acc-rol span{color:rgba(255,255,255,.88)}
+.acc-rol{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);border-radius:16px}
+.acc-f{border:0;border-radius:var(--pz-radio);box-shadow:var(--pz-sombra)}
+svg.chart .grid{stroke:var(--pz-sep)}
+svg.chart .bm,svg.chart .br{fill:var(--pz-g3)}
+svg.chart rect{rx:4px}
+.sw{border-radius:3px}
+
+/* 10. TIENDA (plantilla_tienda.html) --------------------------------------------------------------------------------- */
+:root{--g:var(--pz-azul);--gd:var(--pz-azul-hover);--gs:var(--pz-tinte);--ink:var(--pz-texto);--gr:var(--pz-texto-2);
+  --line:var(--pz-sep);--ws:var(--pz-ambar-f);--warn:var(--pz-ambar-t);--bad:var(--pz-rojo);--ok:var(--pz-verde-t)}

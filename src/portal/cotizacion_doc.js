@@ -1,5 +1,5 @@
 /*
- * Cotización imprimible y correo simulado de MULTIPARTES (SCRUM-83).
+ * Cotización imprimible y correo simulado de Piezta, marca ficticia (SCRUM-83).
  *
  * Lo usan la tienda (src/tienda/plantilla_tienda.html) y el área de la empresa (src/simulador/plantilla_app.html):
  * los dos generadores lo incrustan justo después del motor. No calcula precios: recibe la cotización tal como la
@@ -12,7 +12,8 @@
  *
  * q: numero, fecha (ISO), cantidad, precio_lista_bs, pct_aplicado, total_bs, tc, tc_fecha, repuesto_id, y si las hay,
  *    correo, cliente_nombre, repuesto_nombre, precio_unitario_bs, subtotal_bs y descuento_bs (si faltan, se derivan).
- * op: logo (data URI del logotipo blanco sobre verde), tramos (los de Motor.TRAMOS_EJEMPLO) y validez_dias (7).
+ * op: tramos (los de Motor.TRAMOS_EJEMPLO) y validez_dias (7). El logotipo de Piezta va aquí mismo (LOGO), igual a
+ *     src/estilo/logo.svg (lo comprueba tests/test_piezta.py).
  *
  * El envío del correo es SIMULADO: el servidor solo registra la dirección y la hora; no se manda nada.
  */
@@ -21,6 +22,8 @@ var CotizacionDoc = (function () {
   var MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración.";
   var DATASET = "https://robjhyndman.com/expsmooth/";
+  var LOGO = '<svg class="pz-logo-ico" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#3451C7"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="16" cy="16" r="2.4" fill="#FFB547"/></svg>';
+  var MARCA = "Piezta";
 
   function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
   function nf(x, d) {
@@ -56,7 +59,7 @@ var CotizacionDoc = (function () {
     var vence = fecha(sumarDias(q.fecha, op.validez_dias || 7)), nom = q.repuesto_nombre || q.repuesto_id;
     return {
       para: q.correo || "",
-      asunto: "Cotización N° " + numeroTxt(q.numero) + " de MULTIPARTES: " + nom,
+      asunto: "Cotización N° " + numeroTxt(q.numero) + " de " + MARCA + ": " + nom,
       cuerpo: "Estimado cliente:\n\n" +
         "Le enviamos la cotización N° " + numeroTxt(q.numero) + ", emitida el " + fecha(q.fecha) + ":\n\n" +
         "  " + nom + " (" + q.repuesto_id + ")\n" +
@@ -64,9 +67,9 @@ var CotizacionDoc = (function () {
         "  Precio por unidad: " + bs(q.precio_unitario_bs) + (q.pct_aplicado ? " (incluye " + nf(q.pct_aplicado, Number.isInteger(q.pct_aplicado) ? 0 : 2) + " % de descuento por cantidad)" : "") + "\n" +
         "  Total: " + bs(q.total_bs) + "\n\n" +
         "Los precios están en bolivianos con el dólar oficial del Banco Central de Bolivia de " + nf(q.tc, 2) + " Bs (" + fecha(q.tc_fecha) + "). " +
-        "La cotización es válida hasta el " + vence + ". Para hacer el pedido, presente este número en cualquiera de nuestras sucursales.\n\n" +
-        "Adjuntamos la cotización en PDF.\n\nAtentamente,\nMULTIPARTES · Santa Cruz de la Sierra",
-      adjunto: "Cotizacion_MULTIPARTES_" + numeroTxt(q.numero) + ".pdf",
+        "La cotización es válida hasta el " + vence + ". Para hacer el pedido, presente este número en la tienda.\n\n" +
+        "Adjuntamos la cotización en PDF.\n\nAtentamente,\n" + MARCA + " · Santa Cruz de la Sierra\n(" + MARCA + " es una marca ficticia de un prototipo académico.)",
+      adjunto: "Cotizacion_" + MARCA + "_" + numeroTxt(q.numero) + ".pdf",
     };
   }
 
@@ -75,36 +78,35 @@ var CotizacionDoc = (function () {
     var vence = fecha(sumarDias(q.fecha, op.validez_dias || 7)), nom = q.repuesto_nombre || q.repuesto_id;
     var pctTxt = q.pct_aplicado ? nf(q.pct_aplicado, Number.isInteger(q.pct_aplicado) ? 0 : 2) + " %" : "—";
     return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">' +
-      "<title>Cotización N° " + numeroTxt(q.numero) + " · MULTIPARTES</title><style>" +
+      "<title>Cotización N° " + numeroTxt(q.numero) + " · " + MARCA + "</title><style>" +
       "@page{size:A4;margin:14mm}" +
-      "*{box-sizing:border-box}body{margin:0;background:#eef0ed;color:#161922;font:13px/1.5 Poppins,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}" +
-      ".hoja{max-width:794px;margin:24px auto;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.12)}" +
-      ".proto{background:#000;color:#f1f3f5;font-size:11px;padding:6px 28px}.proto b{color:#ffd166}" +
-      ".cab{background:#016726;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px}" +
-      ".cab img{height:64px;width:auto;display:block}.cab .n{text-align:right}.cab .n b{display:block;font-size:20px;letter-spacing:.02em}.cab .n span{font-size:12px;opacity:.9}" +
+      "*{box-sizing:border-box}body{margin:0;background:#F3F4F9;color:#1D1D1F;font:13px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}" +
+      ".hoja{max-width:794px;margin:24px auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,64,.06),0 8px 24px rgba(16,24,64,.05)}" +
+      ".proto{background:#EEF1FF;color:#1E2A66;font-size:11px;padding:6px 28px}" +
+      ".cab{background:#3451C7;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px}" +
+      ".pz-logo{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:22px;letter-spacing:-.02em}.pz-logo svg{width:36px;height:36px;border-radius:9px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}.cab .n{text-align:right}.cab .n b{display:block;font-size:20px;letter-spacing:.02em}.cab .n span{font-size:12px;opacity:.9}" +
       ".cuerpo{padding:22px 28px 26px}" +
-      ".dos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}.dos h2{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#5f6670;margin:0 0 4px}" +
+      ".dos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}.dos h2{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:#5E6272;margin:0 0 4px}" +
       ".dos p{margin:0}" +
-      "table{width:100%;border-collapse:collapse}th{font-size:11px;text-align:left;color:#5f6670;font-weight:600;border-bottom:2px solid #016726;padding:6px 8px}" +
-      "td{padding:8px;border-bottom:1px solid #e3e6e2;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}td small{display:block;color:#5f6670;font-size:11px}" +
-      ".tot{margin-left:auto;width:360px;margin-top:10px}.tot td{border:0;padding:3px 8px}.tot tr.t td{border-top:2px solid #016726;font-weight:700;font-size:16px;padding-top:8px}" +
-      ".tc{margin-top:14px;font-size:12px;color:#3f4650}" +
-      ".tr{width:auto;margin-top:6px}.tr td{border:0;padding:2px 14px 2px 0;font-size:12px}.tr tr.on td{font-weight:700;color:#016a31}" +
+      "table{width:100%;border-collapse:collapse}th{font-size:11px;text-align:left;color:#5E6272;font-weight:600;border-bottom:2px solid #3451C7;padding:6px 8px}" +
+      "td{padding:8px;border-bottom:1px solid #ECEDF3;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}td small{display:block;color:#5E6272;font-size:11px}" +
+      ".tot{margin-left:auto;width:360px;margin-top:10px}.tot td{border:0;padding:3px 8px}.tot tr.t td{border-top:2px solid #3451C7;font-weight:700;font-size:16px;padding-top:8px}" +
+      ".tc{margin-top:14px;font-size:12px;color:#3E4252}" +
+      ".tr{width:auto;margin-top:6px}.tr td{border:0;padding:2px 14px 2px 0;font-size:12px}.tr tr.on td{font-weight:700;color:#24399A}" +
       "h3{font-size:12px;margin:18px 0 0}" +
-      ".cond{margin-top:18px;border-top:1px solid #e3e6e2;padding-top:12px;font-size:11.5px;color:#3f4650}.cond p{margin:0 0 4px}" +
-      ".pie{margin-top:12px;font-size:11px;color:#5f6670}.pie a{color:inherit}" +
-      ".acc{max-width:794px;margin:0 auto 24px;text-align:center}.acc button{font:inherit;font-weight:600;background:#01863e;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}" +
+      ".cond{margin-top:18px;border-top:1px solid #ECEDF3;padding-top:12px;font-size:11.5px;color:#3E4252}.cond p{margin:0 0 4px}" +
+      ".pie{margin-top:12px;font-size:11px;color:#5E6272}.pie a{color:inherit}" +
+      ".acc{max-width:794px;margin:0 auto 24px;text-align:center}.acc button{font:inherit;font-weight:600;background:#3451C7;color:#fff;border:0;border-radius:12px;min-height:44px;padding:10px 18px;cursor:pointer}.acc button:hover{background:#24399A}" +
       "@media (max-width:600px){.cab{flex-direction:column;align-items:flex-start}.cab .n{text-align:left}.dos{grid-template-columns:1fr}.tot{width:100%}.cuerpo,.cab,.proto{padding-left:16px;padding-right:16px}.hoja{margin:0}" +
       ".items th:nth-child(3),.items td:nth-child(3),.items th:nth-child(4),.items td:nth-child(4){display:none}.items th,.items td{padding:6px 4px;font-size:12px}.items small{white-space:nowrap}}" +
       "@media print{body{background:#fff}.hoja{box-shadow:none;margin:0;max-width:none}.acc{display:none}.cab,.proto{-webkit-print-color-adjust:exact;print-color-adjust:exact}}" +
       "</style></head><body><div class=\"hoja\">" +
-      '<div class="proto"><b>PROTOTIPO ACADÉMICO</b> (Minería de Datos, Univalle). No es una cotización oficial de MULTIPARTES.</div>' +
-      '<div class="cab">' + (op.logo ? '<img src="' + esc(op.logo) + '" alt="MULTIPARTES Santa Cruz">' : "<b>MULTIPARTES</b>") +
+      '<div class="proto"><b>PROTOTIPO ACADÉMICO</b> (Minería de Datos, Univalle). ' + MARCA + ' es una marca ficticia: esta cotización es de demostración.</div>' +
+      '<div class="cab"><span class="pz-logo" role="img" aria-label="' + MARCA + '">' + LOGO + '<span aria-hidden="true">' + MARCA + '</span></span>' +
       '<div class="n"><b>COTIZACIÓN N° ' + numeroTxt(q.numero) + "</b><span>Emitida el " + fecha(q.fecha) + " · válida hasta el " + vence + "</span></div></div>" +
       '<div class="cuerpo"><div class="dos"><div><h2>Cliente</h2><p>' + (q.cliente_nombre ? esc(q.cliente_nombre) : "Cliente de la tienda en línea") + "</p>" +
       (q.correo ? "<p>" + esc(q.correo) + "</p>" : "") + "</div>" +
-      "<div><h2>Emitida por</h2><p>MULTIPARTES · Santa Cruz de la Sierra</p><p>Tienda en línea</p></div></div>" +
+      "<div><h2>Emitida por</h2><p>" + MARCA + " · Santa Cruz de la Sierra</p><p>Tienda en línea</p></div></div>" +
       '<div style="overflow-x:auto"><table class="items"><thead><tr><th>Repuesto</th><th class="n">Cantidad</th><th class="n">Precio de lista</th><th class="n">Descuento</th><th class="n">Precio por unidad</th><th class="n">Importe</th></tr></thead><tbody>' +
       "<tr><td><b>" + esc(nom) + "</b><small>Código " + esc(q.repuesto_id) + "</small></td><td class=\"n\">" + nf(q.cantidad, 0) + '</td><td class="n">' + bs(q.precio_lista_bs) +
       '</td><td class="n">' + pctTxt + '</td><td class="n">' + bs(q.precio_unitario_bs) + '</td><td class="n">' + bs(q.total_bs) + "</td></tr></tbody></table></div>" +
@@ -115,7 +117,7 @@ var CotizacionDoc = (function () {
       "<h3>Descuento por cantidad</h3><table class=\"tr\">" + tramosTxt(op.tramos, q.pct_aplicado) + "</table>" +
       '<div class="cond"><p><b>Validez:</b> esta cotización vale hasta el ' + vence + ". Pasada esa fecha, el precio se recalcula con el dólar oficial del día.</p>" +
       "<p><b>Disponibilidad:</b> sujeta al stock al momento del pedido; lo que falte llega en el plazo del proveedor.</p>" +
-      "<p><b>Cómo pedir:</b> presente el número de cotización en cualquiera de nuestras sucursales.</p></div>" +
+      "<p><b>Cómo pedir:</b> presente el número de cotización en la tienda.</p></div>" +
       '<p class="pie">' + NOTA + ' Base de datos de ventas: <a href="' + DATASET + '">' + DATASET + "</a>.</p>" +
       '</div></div><div class="acc"><button type="button" onclick="window.print()">Imprimir o guardar en PDF</button></div></body></html>';
   }

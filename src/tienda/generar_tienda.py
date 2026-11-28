@@ -1,7 +1,9 @@
-"""Arma la tienda pública del portal de MULTIPARTES en un solo HTML (reports/tienda/MULTIPARTES_Tienda.html).
+"""Arma la tienda pública de Piezta en un solo HTML (reports/tienda/MULTIPARTES_Tienda.html).
 
-Es la mejora del sitio www.multipartes.com.bo aprobada por Sam el 14-11-2026. Incrusta en plantilla_tienda.html:
-- el contenido real del sitio (data/raw/tienda/contenido_sitio.json) y sus imágenes (data/raw/tienda/imagenes/);
+Piezta es una importadora de repuestos ficticia (docs/piezta/REGLAS.md). Hasta el 28-11-2026 la tienda era una mejora
+del sitio de MULTIPARTES y llevaba sus textos, sucursales, rubros, fotos y logotipo (data/raw/tienda/, que queda como
+historia y ya no se lee aquí). El nombre del archivo de salida no cambia. Incrusta en plantilla_tienda.html:
+- el sistema visual de Piezta (src/estilo/piezta.css) y su logotipo en SVG (src/estilo/logo.svg);
 - el catálogo de SCRUM-74 (nombres ILUSTRATIVOS, fotos con licencia libre) con lo justo para cotizar: precio de
   venta, costo, stock y proveedor de cada repuesto (SINTÉTICOS, SCRUM-55);
 - las aplicaciones ILUSTRATIVAS repuesto ↔ vehículo (decisión D9) para filtrar por marca, modelo y año;
@@ -22,8 +24,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
 PLANTILLA = BASE / "src/tienda/plantilla_tienda.html"
-CONTENIDO = BASE / "data/raw/tienda/contenido_sitio.json"
-IMG_SITIO = BASE / "data/raw/tienda/imagenes"
+ESTILO = BASE / "src/estilo/piezta.css"
+LOGO = BASE / "src/estilo/logo.svg"
 IMG_CATALOGO = BASE / "data/raw/scrum-74/imagenes"
 DATOS = BASE / "data/processed/simulador/datos_app.json"
 MOTOR = BASE / "src/simulador/motor.js"
@@ -31,17 +33,8 @@ COTDOC = BASE / "src/portal/cotizacion_doc.js"  # cotización imprimible y corre
 FILTRO = BASE / "src/portal/filtro_vehiculo.js"  # filtro marca → modelo → año (D9), va después de COTDOC
 SALIDA = BASE / "reports/tienda/MULTIPARTES_Tienda.html"
 
-# Categoría ILUSTRATIVA del catálogo (SCRUM-74) → rubro del sitio de MULTIPARTES.
-RUBRO_DE_CATEGORIA = {
-    "Bujía de encendido": "Sistema eléctrico",
-    "Filtro de aceite": "Filtros",
-    "Pastillas de freno": "Frenos y embrague",
-    "Disco de freno": "Frenos y embrague",
-    "Kit de embrague": "Frenos y embrague",
-    "Correa de distribución": "Retenes, rodamientos, crucetas y correas",
-    "Cubo y rodamiento de rueda": "Retenes, rodamientos, crucetas y correas",
-    "Amortiguador": "Suspensión/Dirección",
-}
+MARCAS = ("__TIENDA__", "__MOTOR__", "__ESTILO__")  # una vez cada una
+MARCA_LOGO = "__LOGO_PIEZTA__"  # una o más veces (barra de arriba y pie)
 CAMPOS_REP = ("repuesto_id", "proveedor_id", "precio_venta_usd", "costo_unitario_usd", "stock_al_2026_11_10")
 CAMPOS_PROV = ("proveedor_id", "incoterm", "flete_pct_aplicado", "gastos_pct_cif", "plazo_normal_dias")
 
@@ -55,42 +48,35 @@ def seguro_en_script(texto):
 
 
 def datos_tienda():
-    contenido = json.loads(CONTENIDO.read_text(encoding="utf-8"))
     d = json.loads(DATOS.read_text(encoding="utf-8"))
     catalogo = sorted(d["catalogo"]["repuestos"], key=lambda c: c["repuesto_id"])
-    faltan = {c["categoria"] for c in catalogo} - set(RUBRO_DE_CATEGORIA)
-    if faltan:
-        raise SystemExit(f"Categorías sin rubro del sitio: {sorted(faltan)}")
-    rubros = {r[0] for r in contenido["rubros"]}
-    if not set(RUBRO_DE_CATEGORIA.values()) <= rubros:
-        raise SystemExit("RUBRO_DE_CATEGORIA usa un rubro que no está en el sitio")
-    imagenes = {"logo_multipartes.jpg": uri(IMG_SITIO / "logo_multipartes.jpg")}
-    for _, f in contenido["rubros"]:
-        imagenes[f] = uri(IMG_SITIO / f)
+    # Solo las fotos del catálogo, con licencia libre (data/raw/scrum-74/fuentes_imagenes.csv).
+    imagenes = {}
     for f in sorted({c["imagen"] for c in catalogo}):
         imagenes[f] = uri(IMG_CATALOGO / f)
     return {
-        "contenido": contenido,
         "imagenes": imagenes,
         "catalogo": [{k: c[k] for k in ("repuesto_id", "nombre", "categoria", "descripcion", "imagen")} for c in catalogo],
         "repuestos": [{k: r[k] for k in CAMPOS_REP} for r in d["repuestos"]],
         "proveedores": [{k: p[k] for k in CAMPOS_PROV} for p in d["proveedores"]],
         "tc": {"valor": d["tc"]["oficial"]["valor"], "fecha": d["tc"]["oficial"]["fecha"]},
-        "rubro_de_categoria": RUBRO_DE_CATEGORIA,
         "aplicaciones": d["catalogo"]["aplicaciones"],
     }
 
 
 def generar(salida=SALIDA):
     plantilla = PLANTILLA.read_text(encoding="utf-8")
-    for m in ("__TIENDA__", "__MOTOR__"):
+    for m in MARCAS:
         if plantilla.count(m) != 1:
             raise SystemExit(f"La plantilla debe tener una única marca {m}")
+    if MARCA_LOGO not in plantilla:
+        raise SystemExit(f"La plantilla no tiene la marca {MARCA_LOGO}")
     motor = MOTOR.read_text(encoding="utf-8")
     if "module.exports = Motor" not in motor:
         raise SystemExit("motor.js no tiene la forma esperada")
     t = seguro_en_script(json.dumps(datos_tienda(), ensure_ascii=False, separators=(",", ":")))
-    html = plantilla.replace("__TIENDA__", t).replace("__MOTOR__", seguro_en_script(motor + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
+    html = plantilla.replace("__ESTILO__", ESTILO.read_text(encoding="utf-8")).replace(MARCA_LOGO, LOGO.read_text(encoding="utf-8").strip())
+    html = html.replace("__TIENDA__", t).replace("__MOTOR__", seguro_en_script(motor + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(html, encoding="utf-8")
     return html

@@ -45,7 +45,7 @@ with sync_playwright() as p:
         chk(doc.evaluate("document.documentElement.scrollWidth") <= w, f"{w}: la cotización no desborda")
         doc.screenshot(path=f"{out}/cotizacion_pdf_{w}.png", full_page=True)
         if not movil:
-            doc.pdf(path=f"{out}/Cotizacion_MULTIPARTES_ejemplo.pdf", format="A4", print_background=True) if hasattr(doc, "pdf") else None
+            doc.pdf(path=f"{out}/Cotizacion_Piezta_ejemplo.pdf", format="A4", print_background=True) if hasattr(doc, "pdf") else None
         doc.close()
         chk(not errs, f"{w}: tienda sin errores de consola {errs}")
         # área de la empresa: queda registrada con su correo y su PDF

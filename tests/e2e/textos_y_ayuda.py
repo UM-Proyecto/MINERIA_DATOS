@@ -1,4 +1,4 @@
-"""E2E de SCRUM-82 en el portal local: cada vista del importador y del proveedor, y la tienda, a 1920 y 390.
+"""E2E de SCRUM-82 y de Piezta en el portal local: cada vista del importador y del proveedor, y la tienda, a 1920 y 390.
 Mide en el texto VISIBLE (innerText): marcas de dato simulado, la nota única, íconos «i» que abren, errores de consola
 y desborde horizontal. También busca etiquetas SCRUM o HU visibles fuera de las notas al pie. Uso: python tests/e2e/textos_y_ayuda.py <url base> <carpeta>."""
 import re, sys
@@ -9,11 +9,13 @@ IMP = ["dashboard", "predicciones", "alertas", "simulador", "proveedores", "plan
        "catalogo", "cotizar", "cotizaciones", "cargar", "mineria"]
 MARCAS = re.compile(r"SINTÉTIC|ILUSTRATIV|\bsimulad[oa]s?\b|TRAMOS DE EJEMPLO|ficticio|historia nueva|\$\{|(?-i:\bundefined\b|\bNaN\b)", re.I)
 NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración."
+# Piezta (28-11-2026): ninguna pantalla muestra la marca anterior ni datos de su sitio.
+MARCA_ANTERIOR = re.compile(r"multipartes|cristo\s+redentor|desde 1980", re.I)
 falla = []
 
 def revisar(pg, nombre, w, errs, raiz_js):
     txt = pg.evaluate(f"({raiz_js}).innerText")
-    m = sorted(set(x.group(0) for x in MARCAS.finditer(txt)))
+    m = sorted(set(x.group(0) for x in MARCAS.finditer(txt))) + sorted(set(x.group(0) for x in MARCA_ANTERIOR.finditer(txt)))
     # Etiquetas de historia (SCRUM-xx, HU-xx) visibles fuera de las notas al pie (.pie): no debe haber ninguna.
     sc = pg.evaluate("(r) => [...r.querySelectorAll('*')].filter(e => e.getClientRects().length && !e.closest('.pie') && [...e.childNodes].some(n => n.nodeType === 3 && /SCRUM-\\d|HU-\\d/.test(n.textContent))).map(e => e.tagName + '.' + e.className + ': ' + e.textContent.trim().slice(0, 70))",
                      pg.evaluate_handle(raiz_js))

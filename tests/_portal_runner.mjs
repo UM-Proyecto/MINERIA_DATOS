@@ -131,7 +131,7 @@ await pedir(w, env, "ventas_cli", "GET", "/api/ventas-clientes", undefined, imp)
 await pedir(w, env, "venta_web", "POST", "/api/cotizaciones/1/venta", { forzar: true }, imp);  // REP-0022 tiene stock 1: con D6 la venta de 10 se fuerza
 await pedir(w, env, "ventas_cli_web", "GET", "/api/ventas-clientes", undefined, imp);
 await pedir(w, env, "csv", "GET", "/api/cotizaciones?formato=csv", undefined, imp, true);
-// Error E3: los catálogos PDF se sirven desde el portal (archivos estáticos de Pages, env.ASSETS).
+// Error E3 y Piezta (28-11-2026): los catálogos PDF del sitio anterior ya no se sirven; aunque haya ASSETS, dan 404.
 {
   const pedidos = [];
   const envA = { DB: d1(), SECRETO: SEC, ASSETS: { fetch: async req => { pedidos.push(new URL(req.url).pathname); return new Response("%PDF-1.7", { headers: { "content-type": "application/pdf" } }); } } };
