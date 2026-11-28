@@ -69,6 +69,23 @@ pon("ej_posicion_vs_s", a.stock + a.en_camino <= r.punto_pedido_s ? "está en el
 pon("ej_estado", a.etiqueta); pon("ej_cant_sugerida", a.cantidad_sugerida); pon("ej_costo_sugerido", bs(a.costo_bs, 2));
 pon("al_pedir", al.filter(x => x.est === 0).length); pon("al_vigilar", al.filter(x => x.est === 1).length); pon("al_cubierto", al.filter(x => x.est === 2).length);
 
+// Regla «pide antes del…» (Motor.reposicion, Piezta 3A). La guía usa como «hoy» la fecha de corte de los datos, no el
+// día en que se genera: así no cambia de un día para otro si los datos no cambian.
+const RP = M.reposicion(d, tc, d.corte), RPI = {}; RP.forEach(x => { RPI[x.id] = x; });
+const ALI = {}; al.forEach(x => { ALI[x.id] = x; });
+const cuenta = e => RP.filter(x => x.estado === e).length;
+pon("rp_hoy", fecha(d.corte)); pon("rp_pedir", cuenta("pedir_ya")); pon("rp_pronto", cuenta("pronto")); pon("rp_bien", cuenta("bien")); pon("rp_sin_ventas", cuenta("sin_ventas"));
+pon("rp_reserva", d.parametros.reserva_dias); pon("rp_cobertura", d.parametros.cobertura_dias); pon("rp_umbral", d.parametros.umbral_pronto_dias);
+for (const [k, id] of [["22", "REP-0022"], ["30", "REP-0030"], ["23", "REP-0023"], ["29", "REP-0029"]]) {
+  const x = RPI[id];
+  pon("rp" + k + "_u12", x.unidades_12m); pon("rp" + k + "_estado", x.etiqueta); pon("rp" + k + "_clasica", ALI[id].etiqueta);
+  pon("rp" + k + "_texto", x.texto);
+}
+pon("rp22_sba", nf(ALI["REP-0022"].venta_mes, 2)); pon("rp22_indice", nf(RPI["REP-0022"].indice_temporada, 2));
+pon("rp22_dias", nf(RPI["REP-0022"].dias_para_pedir, 1));
+pon("rp22_sin_temporada", nf(RPI["REP-0022"].posicion / (RPI["REP-0022"].unidades_12m / 365) - (RPI["REP-0022"].plazo + d.parametros.reserva_dias), 1));
+pon("rp_cambian", RP.filter(x => ({ pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" })[x.estado] !== ALI[x.id].etiqueta).length);
+
 // Monte Carlo
 const sup = {tc_base: tc, tc_90: tc, venta_pct: 0, atraso_dias: 0, precio_sigue_dolar: true};
 const S = M.simular(d, ID, r.proveedor_id, sup, {n: d.parametros.simulaciones, semilla: d.parametros.semilla, horizonte_dias: 90});

@@ -38,7 +38,8 @@ class DatosApp(unittest.TestCase):
     def test_claves_del_contrato(self):
         self.assertEqual(set(self.d), CLAVES)
         self.assertEqual(set(self.d["tc"]), {"oficial", "serie", "paralelo"})
-        self.assertEqual(set(self.d["parametros"]), {"costo_pedido_bs", "costo_capital_mensual", "simulaciones", "semilla"})
+        self.assertEqual(set(self.d["parametros"]), {"costo_pedido_bs", "costo_capital_mensual", "simulaciones", "semilla",
+                                                       "reserva_dias", "cobertura_dias", "umbral_pronto_dias"})  # Piezta 3A
         self.assertEqual(self.d["corte"], self.d["tc"]["oficial"]["fecha"])
 
     def test_treinta_repuestos_con_numeros(self):

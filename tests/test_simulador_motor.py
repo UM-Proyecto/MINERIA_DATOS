@@ -59,7 +59,7 @@ CASOS = [
     {"f": "quiebreDolar", "rep": "REP-0022", "prov": "PROV-CN-02", "sup": sup(atraso_dias=15), "opc": {"n": 120, "semilla": 5}},
     {"f": "sensibilidad", "rep": "REP-0020", "prov": None, "sup": sup(tc_90=12.0), "opc": {"n": 120}},
     {"f": "alertas", "tc": 11.75},
-    {"f": "planPresupuesto", "tc": 11.99, "presupuesto": 5000},
+    {"f": "planPresupuesto", "tc": 11.99, "presupuesto": 5000, "hoy": "2026-11-27"},
     {"f": "pasado", "politica": "lo_justo"},
     {"f": "pasado", "politica": "cubrir_60"},
     {"f": "pasado", "politica": "dos_pedidos"},
@@ -81,7 +81,7 @@ function correr(c) {
     case "quiebreDolar": return M.quiebreDolar(D, c.rep, c.prov, c.sup, c.opc);
     case "sensibilidad": return M.sensibilidad(D, c.rep, c.prov, c.sup, c.opc);
     case "alertas": return M.alertas(D, c.tc);
-    case "planPresupuesto": return M.planPresupuesto(M.alertas(D, c.tc), c.presupuesto);
+    case "planPresupuesto": return M.planPresupuesto(M.reposicion(D, c.tc, c.hoy), c.presupuesto);
     case "pasado": return M.pasado(D, c.politica);
     case "mulberry": { const r = M._interno.mulberry32(c.semilla); const v = []; for (let i = 0; i < c.k; i++) v.push(r()); return v; }
     case "costosAsignados": return D.repuestos.map(r => M.costoPuesto(r, prov(r.proveedor_id), c.tc).total_bs);
@@ -124,7 +124,7 @@ def correr_ref(datos, c):
     elif f == "alertas":
         r = ref.alertas(datos, c["tc"])
     elif f == "planPresupuesto":
-        r = ref.plan_presupuesto(ref.alertas(datos, c["tc"]), c["presupuesto"])
+        r = ref.plan_presupuesto(ref.reposicion(datos, c["tc"], c["hoy"]), c["presupuesto"])
     elif f == "pasado":
         r = ref.pasado(datos, c["politica"])
     elif f == "mulberry":
@@ -330,22 +330,29 @@ class Alertas(_ConDatos):
 
 
 class PlanPresupuesto(_ConDatos):
-    """(f) Acumulado que no baja y `alcanza` falso desde el primero que pasa el presupuesto."""
+    """(f) Acumulado que no baja y `alcanza` falso desde el primero que pasa el presupuesto. Piezta 3A: sobre las filas
+    de Motor.reposicion, por estado y fecha límite."""
 
     def test_plan(self):
-        alertas = ref.alertas(self.datos, 11.75)
-        total = sum(f["costo_bs"] for f in alertas)
+        # Con el almacén vacío hay muchos repuestos para pedir: así el orden y el corte se prueban con varias filas.
+        vacio = copy.deepcopy(self.datos)
+        for r in vacio["repuestos"]:
+            r["stock_al_2026_11_10"], r["en_transito_al_2026_11_10"] = 0, 0
+        repo = ref.reposicion(vacio, 11.75, "2026-11-27")
+        total = sum(f["costo_bs"] for f in repo)
+        self.assertGreater(sum(1 for f in repo if f["cantidad_sugerida"] > 0), 2)
         for presupuesto in (0, 1500, 5000, total / 2, total + 1):
             with self.subTest(presupuesto=presupuesto):
-                filas = ref.plan_presupuesto(alertas, presupuesto)
+                filas = ref.plan_presupuesto(repo, presupuesto)
                 acum = [f["acumulado_bs"] for f in filas]
                 self.assertEqual(acum, sorted(acum))
                 primero = next((i for i, f in enumerate(filas) if f["acumulado_bs"] > presupuesto + 1e-9), len(filas))
                 self.assertEqual([f["alcanza"] for f in filas], [i < primero for i in range(len(filas))])
-                orden = [(f["est"], "ABC".index(f["clase"])) for f in filas]
+                orden = [(f["orden"], f["fecha_limite"]) for f in filas]
                 self.assertEqual(orden, sorted(orden))
-        # Con 1.500 Bs entra una parte y otra no: la regla se prueba en los dos lados del corte.
-        plan = ref.plan_presupuesto(alertas, 1500)
+                self.assertTrue(all(f["estado"] in ("pedir_ya", "pronto") for f in filas))
+        # Con la mitad del total entra una parte y otra no: la regla se prueba en los dos lados del corte.
+        plan = ref.plan_presupuesto(repo, total / 2)
         self.assertTrue(plan[0]["alcanza"])
         self.assertFalse(plan[-1]["alcanza"])
         self.assertTrue(all(isinstance(f["cantidad_sugerida"], int) for f in plan))

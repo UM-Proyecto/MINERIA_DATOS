@@ -79,9 +79,62 @@ Una fila por repuesto con su estado de reposición, usando el proveedor asignado
 
 La cantidad sugerida es la que lleva el stock al nivel máximo de SCRUM-55 (nivel máximo menos stock y en camino), con un mínimo de 1 si el estado es «Pedir ya» o «Vigilar». Las filas salen ordenadas por estado y, dentro de cada estado, por los días que faltan para el punto de pedido.
 
-### `planPresupuesto(alertas, presupuesto)`
+La pantalla de alertas ya no usa esta función: desde Piezta 3A usa `reposicion`. `alertas` queda igual, como **regla clásica**, en el «Detalle técnico» de la pantalla y en la exportación de HU-09.
 
-Ordena los pedidos sugeridos por urgencia (estado), después por clase (A, B, C) y después por los días que faltan, y va sumando el costo. Marca `alcanza` mientras el acumulado no pase el presupuesto. Desde el primer pedido que lo pasa, todos los siguientes quedan como «no alcanza», aunque alguno más barato entrara: el plan respeta el orden de urgencia.
+### `reposicion(datos, dolar, hoy)` — regla «pide antes del…» (Piezta 3A)
+
+La regla que usan las pantallas de negocio (alertas, plan con presupuesto, insignia del menú y vista del proveedor). Por repuesto:
+
+- **venta diaria** = unidades de los últimos 12 meses ÷ 365 × el índice estacional **general** (`temporadas(datos).total.indice`) promediado día por día sobre los días que tarda el proveedor desde `hoy`. La ventana de 12 meses termina en el último mes del histórico del repuesto. Las ventas registradas en el portal (`datos.ventas_registradas`, `[[mes, repuesto, unidades], …]`) se suman a sus meses, y también las posteriores al histórico. El CSV de carparts no se toca.
+- **posición** = stock vigente + en camino (en el portal: el del dataset más los pedidos a proveedores todavía en camino).
+- **días que alcanza** = posición ÷ venta diaria; **semanas que alcanza** = días ÷ 7.
+- **días para pedir** = días que alcanza − (plazo del proveedor + reserva); **fecha límite** = hoy + días para pedir, redondeados hacia abajo (hoy, si ya pasó).
+- **estado:**
+  - `pedir_ya`: días para pedir ≤ 0;
+  - `pronto`: días para pedir ≤ el umbral;
+  - `bien`: el resto;
+  - `sin_ventas`: no vendió nada en 12 meses (**nunca** se sugiere pedirlo);
+  - `sin_datos`: falta el stock o el plazo.
+- **cantidad sugerida** = lo que cubre plazo + reserva + cobertura, menos la posición, redondeado hacia arriba. Al menos 1 en `pedir_ya` y `pronto`; 0 en los demás estados. Su costo sale de `costoPuesto`.
+- **texto**, armado con las mismas cifras: «Pide antes del 25 de diciembre: lo que tienes alcanza para 12 semanas y el proveedor tarda 42 días.», «Pide ya: …» o «No se vendió en los últimos 12 meses: no hace falta pedir.».
+
+Las filas salen ordenadas por estado y, dentro de cada estado, por los días para pedir. Los parámetros están en `datos.parametros` (los pone `preparar_datos.py`); si falta alguno, la función avisa en vez de suponerlo:
+
+| Parámetro | Valor | Qué es |
+|---|---|---|
+| `reserva_dias` | 15 | días de venta de reserva, además del plazo del proveedor |
+| `cobertura_dias` | 30 | días de venta que cubre cada pedido, además del plazo y la reserva |
+| `umbral_pronto_dias` | 30 | con esa cantidad de días para pedir o menos, el repuesto está «pronto» |
+
+Las fechas se calculan con un calendario de enteros propio (`fechaMas`), igual en JavaScript y en Python, sin `Date` ni husos horarios.
+
+**Por qué reemplaza a la clásica.** La clásica (punto de pedido s y nivel máximo S de SCRUM-55, con el pronóstico SBA de alfa 0,1) daba resultados que una persona no entiende:
+
+- REP-0030 (disco ventilado delantero) salía «Pedir ya» aunque vendió 1 unidad en 12 meses;
+- REP-0023 y REP-0029 salían «Vigilar» sin ninguna venta en 12 meses;
+- REP-0022 (bujía de iridio) vendió 27 en 12 meses y el SBA estimaba 0,45 por mes.
+
+**Índice estacional: el general, no el de cada repuesto** (decisión del equipo del 28-11-2026). El de cada repuesto tiene 4 o 5 datos por mes y va de 0 a 5,6, así que la fecha saltaría con cada venta suelta. El general (los 30 juntos) va de 0,7 a 1,4. Con él REP-0022 sale «Pedir ya» al 27-11-2026, porque noviembre a enero venden cerca de un 20 % más que un mes normal; sin temporada saldría «pronto», unos 6 días después.
+
+Con los datos al 27-11-2026 (dólar de 11,85 Bs), 9 de los 30 repuestos cambian de estado (la clásica «Vigilar» equivale a «Pronto» y «Cubierto» a «Bien»):
+
+| Repuesto | Nombre | Vendió en 12 meses | Regla clásica | Regla nueva | Días para pedir |
+|---|---|---|---|---|---|
+| REP-0028 | Disco de freno sólido, trasero | 13 | Cubierto | Pronto | 29 |
+| REP-0020 | Bujía de encendido de cobre | 25 | Pedir ya | Bien | 123 |
+| REP-0019 | Correa de distribución para motor diésel 2.5 | 11 | Vigilar | Bien | 236 |
+| REP-0003 | Filtro de aceite de alto caudal | 4 | Vigilar | Bien | 377 |
+| REP-0030 | Disco de freno ventilado, delantero | 1 | Pedir ya | Bien | 494 |
+| REP-0008 | Pastillas de freno delanteras, cerámicas | 0 | Cubierto | Sin ventas | — |
+| REP-0023 | Bujía de encendido de níquel | 0 | Vigilar | Sin ventas | — |
+| REP-0025 | Correa de distribución para motor 1.4 | 0 | Cubierto | Sin ventas | — |
+| REP-0029 | Disco de freno ventilado, para camioneta | 0 | Vigilar | Sin ventas | — |
+
+REP-0022 sale «Pedir ya» con las dos reglas, pero con la nueva por la venta real: le quedan −6 días para pedir.
+
+### `planPresupuesto(filasReposicion, presupuesto)`
+
+Toma las filas de `reposicion` que tienen cantidad sugerida (solo `pedir_ya` y `pronto`: los `sin_ventas` nunca entran) y las ordena por estado y por fecha límite. Después va sumando el costo. Marca `alcanza` mientras el acumulado no pase el presupuesto. Desde el primer pedido que lo pasa, todos los siguientes quedan como «no alcanza», aunque alguno más barato entrara: el plan respeta el orden de urgencia. Hasta Piezta 3A recibía las filas de `alertas` y ordenaba por estado, clase y días.
 
 ### `compararProveedores(datos, repuesto, dolar)`
 
@@ -106,6 +159,7 @@ Estos valores no salen de MULTIPARTES ni de una fuente pública. Son supuestos d
 | Costo por pedido (trámites y despacho) | 350 Bs por pedido | `parametros.costo_pedido_bs` |
 | Costo del capital | 1,5 % al mes | `parametros.costo_capital_mensual` |
 | Atraso extra cuando el proveedor no cumple | uniforme de 5 a 20 días | constante en `motor.js` |
+| Reserva, cobertura y umbral de la regla «pide antes del…» | 15, 30 y 30 días | `parametros.reserva_dias`, `parametros.cobertura_dias`, `parametros.umbral_pronto_dias` |
 | Llegada de lo que ya está en camino | a la mitad del plazo normal del proveedor asignado | constante en `motor.js` |
 | Proveedores, plazos, costos en USD, precios, stock, punto de pedido y nivel máximo | ver `docs/scrum-55/LEEME.md` | `repuestos.csv`, `proveedores.csv` |
 

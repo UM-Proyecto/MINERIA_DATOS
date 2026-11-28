@@ -247,15 +247,19 @@ horas y va firmada con una clave secreta guardada en Cloudflare.
 
 ### 4.5 Alertas de reposición — SCRUM-66 (HU-09)
 
-- **Qué muestra:** los 30 repuestos ordenados por urgencia: {{al_pedir}} «Pedir ya», {{al_vigilar}} en vigilancia y
-  {{al_cubierto}} cubiertos.
-  - Muestra también el stock, lo que viene en camino, el punto de pedido, el plazo del proveedor, la venta esperada
-    en ese plazo, la cantidad sugerida y su costo.
-- **Técnica:** política de reposición (s, S) sobre el pronóstico (ver 5.6). Función `Motor.alertas`.
-- **Ejemplo:** {{ej_id}} tiene {{ej_stock}} unidad en almacén y {{ej_camino}} en camino.
-  - Su punto de pedido es {{ej_s}} y su nivel máximo {{ej_S}}, así que está en «{{ej_estado}}».
-  - Cantidad sugerida: {{ej_cant_sugerida}} unidades, que cuestan {{ej_costo_sugerido}} puestas en Santa Cruz.
-- **Para qué:** saber qué pedir esta semana y cuánto. Al elegir una fila se abre el simulador con ese repuesto.
+- **Qué muestra (desde Piezta 3A, regla «pide antes del…»):** los 30 repuestos ordenados por urgencia. Con los
+  datos al {{rp_hoy}}: {{rp_pedir}} «Pedir ya», {{rp_pronto}} «Pronto», {{rp_bien}} «Bien» y {{rp_sin_ventas}} «Sin
+  ventas».
+  - Cada fila dice, en una frase, qué hacer: por ejemplo, «{{rp22_texto}}».
+  - Muestra también para cuántas semanas alcanza lo que hay, hasta qué fecha pedir, cuánto pedir y su costo.
+- **Cómo se calcula:** ver 5.13. Función `Motor.reposicion`.
+- **Regla clásica:** la de antes (punto de pedido y nivel máximo de SCRUM-55, ver 5.6; función `Motor.alertas`) queda
+  en el «Detalle técnico» de la pantalla, al lado de la nueva. Con los mismos datos daría {{al_pedir}} «Pedir ya»,
+  {{al_vigilar}} en vigilancia y {{al_cubierto}} cubiertos.
+  - Ejemplo con la regla clásica: {{ej_id}} tiene {{ej_stock}} unidad en almacén y {{ej_camino}} en camino. Su punto
+    de pedido es {{ej_s}} y su nivel máximo {{ej_S}}, así que está en «{{ej_estado}}». Cantidad sugerida:
+    {{ej_cant_sugerida}} unidades, que cuestan {{ej_costo_sugerido}} puestas en Santa Cruz.
+- **Para qué:** saber qué pedir y hasta cuándo. Al elegir una fila se abre el simulador con ese repuesto.
 
 ### 4.6 Simulador de compra — SCRUM-53 a SCRUM-64
 
@@ -298,9 +302,10 @@ horas y va firmada con una clave secreta guardada en Cloudflare.
 
 ### 4.8 Plan de compra con presupuesto — SCRUM-67 a 70
 
-- **Qué muestra:** con un presupuesto dado, ordena los pedidos sugeridos por urgencia (y a igual urgencia, primero
-  la clase A), y marca hasta dónde alcanza el dinero.
-- **Función:** `Motor.planPresupuesto`.
+- **Qué muestra:** con un presupuesto dado, ordena lo que hay que pedir según la regla «pide antes del…»: primero
+  «Pedir ya» y después «Pronto», por fecha límite. Marca hasta dónde alcanza el dinero. Los repuestos sin ventas en 12
+  meses nunca entran.
+- **Función:** `Motor.planPresupuesto`, sobre las filas de `Motor.reposicion`.
 
 ### 4.9 Importancia y rotación (ABC) — SCRUM-81
 
@@ -553,6 +558,31 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
 - **Dólar a 90 días:** es un supuesto que mueve quien decide.
 - **Dólar paralelo:** se muestra, pero no se usa en los cálculos.
 - **Pedidos de demostración del pasado:** se convirtieron con el dólar oficial del día de la orden.
+
+### 5.13 Regla «pide antes del…» (Piezta 3A)
+
+- **Qué es:** la regla que usan las pantallas de negocio para decidir qué pedir y hasta cuándo. Reemplaza a la
+  clásica (5.6) porque la clásica daba resultados que una persona no entiende.
+- **Cálculo, por repuesto:**
+  - venta diaria = unidades de los últimos 12 meses ÷ 365, multiplicada por el índice estacional general (5.11)
+    promedio de los días que tarda el proveedor desde hoy;
+  - días que alcanza = (stock + en camino) ÷ venta diaria;
+  - días para pedir = días que alcanza − (plazo del proveedor + {{rp_reserva}} días de reserva); la fecha límite es hoy
+    más esos días;
+  - estado: «Pedir ya» si los días para pedir son 0 o menos; «Pronto» si son {{rp_umbral}} o menos; «Bien» si son
+    más; «Sin ventas» si no vendió nada en 12 meses (nunca se sugiere pedirlo);
+  - cantidad: lo que cubre el plazo, la reserva y {{rp_cobertura}} días más de venta, menos lo que hay, redondeado
+    hacia arriba.
+- **Las ventas del portal cuentan:** las cotizaciones marcadas como venta se suman a las del mes en que se vendieron,
+  sin tocar el histórico de carparts. Los pedidos a proveedores todavía en camino se suman a lo que viene en camino.
+- **Por qué reemplaza a la clásica (datos al {{rp_hoy}}):**
+  - REP-0030 vendió {{rp30_u12}} unidad en 12 meses: la clásica lo daba «{{rp30_clasica}}», la nueva «{{rp30_estado}}».
+  - REP-0023 y REP-0029 no vendieron nada en 12 meses ({{rp23_u12}} y {{rp29_u12}} unidades): la clásica los daba
+    «{{rp23_clasica}}» y «{{rp29_clasica}}»; la nueva, «{{rp23_estado}}».
+  - REP-0022 vendió {{rp22_u12}} unidades, pero el pronóstico de la clásica estimaba {{rp22_sba}} por mes. La nueva
+    usa la venta real y la temporada (índice {{rp22_indice}} en su plazo): sale «{{rp22_estado}}», con
+    {{rp22_dias}} días para pedir. Sin temporada serían {{rp22_sin_temporada}} días: la temporada adelanta la fecha.
+  - En total, {{rp_cambian}} de los 30 repuestos cambian de estado de una regla a la otra.
 
 ---
 

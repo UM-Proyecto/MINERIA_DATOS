@@ -224,6 +224,12 @@ python -m unittest discover -s tests -p "test_comparar_escenarios.py" -v
 
 ## Alertas de reposición (HU-09 y SCRUM-66)
 
+> **Piezta 3A (28-11-2026).** Las pantallas de negocio usan la regla nueva «pide antes del…» (`Motor.reposicion`):
+> venta de los últimos 12 meses con la temporada, para cuántas semanas alcanza lo que hay y hasta qué fecha pedir.
+> Suma las ventas registradas en el portal y los pedidos a proveedores en camino (API `/api/pedidos`). La regla de
+> abajo queda como «regla clásica» en el detalle técnico y en esta exportación. Fórmulas, parámetros y comparación:
+> [`docs/simulador/MOTOR.md`](docs/simulador/MOTOR.md); API de pedidos: [`docs/portal/LEEME.md`](docs/portal/LEEME.md).
+
 Las alertas tienen una sola lógica, la del motor del simulador, con los criterios de faltante y de calidad de datos de
 la HU-09 de Sabrina: un dato que falta no se vuelve cero, la igualdad no es alerta y no se redondea antes de comparar.
 La app las muestra en «Alertas de reposición» y `python src/hu-09/generar_alertas.py` las exporta a

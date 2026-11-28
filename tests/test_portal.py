@@ -148,7 +148,9 @@ class Portal(unittest.TestCase):
         propios = {r["repuesto_id"] for r in self.d["repuestos"] if r["proveedor_id"] == "PROV-CN-03"} | {"REP-N001"}
         self.assertEqual({a["id"] for a in m["repuestos"]}, propios)
         nuevo = next(a for a in m["repuestos"] if a["id"] == "REP-N001")
-        self.assertEqual(nuevo["etiqueta"], "Sin datos")  # sin historial: no se inventa
+        # Piezta 3A: con la regla «pide antes del…», sin ventas en 12 meses nunca se sugiere pedir.
+        self.assertEqual((nuevo["estado"], nuevo["etiqueta"], nuevo["cantidad_sugerida"]), ("sin_ventas", "Sin ventas", 0))
+        self.assertEqual(m["pedidos"], [])
 
     def test_marcar_venta_y_tablero(self):
         self.assertEqual(self.st("venta_prov"), 403)

@@ -45,6 +45,10 @@ PARAMETROS = {
     "costo_capital_mensual": 0.015,  # costo de tener dinero en stock, 1,5 % al mes (supuesto del equipo)
     "simulaciones": 1500,
     "semilla": 20261112,
+    # Regla «pide antes del…» (Motor.reposicion, fase 3A de Piezta). Supuestos del equipo, no datos de la empresa.
+    "reserva_dias": 15,          # días de venta que se guardan de reserva además del plazo del proveedor
+    "cobertura_dias": 30,        # días de venta que cubre cada pedido, además del plazo y la reserva
+    "umbral_pronto_dias": 30,    # si faltan 30 días o menos para la fecha límite, el repuesto está «pronto»
 }
 
 # Columnas que son códigos aunque parezcan números.
