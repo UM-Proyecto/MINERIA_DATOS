@@ -643,6 +643,40 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 18. ¿CUÁNTO PIDO Y A QUIÉN? (Piezta fase 6) */
+.cu-cab{padding:28px 0 20px}
+.cu-rep{display:block;font-size:.875rem;font-weight:600;color:var(--pz-texto-2);margin-bottom:6px}
+#cu-rep{min-height:44px;width:min(100%,32rem);padding:0 12px;border:1px solid var(--pz-borde);border-radius:12px;background:#fff;font-size:1rem;margin-bottom:18px}
+.cu-cab h1{margin-top:8px;font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.15;letter-spacing:-.025em;font-weight:700;max-width:46rem}
+.cu-n{font-size:.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pz-azul)}
+.cu-provs{display:flex;flex-direction:column;gap:8px}
+.cu-prov{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;text-align:left;min-height:44px;padding:12px 14px;border:1px solid var(--pz-sep);border-radius:14px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.cu-prov[aria-pressed=true]{border-color:var(--pz-azul);background:var(--pz-tinte)}
+.cu-prov-n{font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cu-barra{grid-column:1/-1;width:100%;display:block}.cu-barra rect{fill:var(--pz-g3)}.cu-barra rect.alto{fill:var(--pz-g1)}
+.cu-prov-d{grid-column:1/-1;font-size:.8125rem;color:var(--pz-texto-2)}
+.cu-tag{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--pz-azul);color:#fff}
+.cu-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.cu-ops[aria-busy=true]{opacity:.6}
+.cu-op{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--pz-sep);border-radius:18px;background:#fff}
+.cu-op.rec{border:2px solid var(--pz-azul);background:var(--pz-tinte)}
+.cu-op.sel{box-shadow:0 0 0 3px rgba(52,81,199,.25)}
+.cu-op h3{font-size:1.0625rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cu-gana{font-size:.875rem;font-weight:600;color:var(--pz-azul-hover)}
+.cu-q{font-size:1.625rem;font-weight:700;letter-spacing:-.02em}
+.cu-d{font-size:.8125rem;color:var(--pz-texto-2);margin-top:-6px}
+.cu-op dl{display:flex;flex-direction:column;gap:8px;margin:0}
+.cu-op dt{font-size:.8125rem;color:var(--pz-texto-2);display:flex;align-items:center;gap:4px}
+.cu-op dd{margin:0;font-weight:600}.cu-op dd small{display:block;font-weight:400;font-size:.75rem;color:var(--pz-texto-2)}
+.cu-elegir{margin-top:auto;min-height:44px}
+.cu-acc{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cu-acc .btn1{min-height:44px}
+.cu-ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.cu-ctrl>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.cu-ctrl label{font-weight:600;font-size:.9375rem}.cu-ctrl output{font-weight:700;color:var(--pz-azul-hover)}
+.cu-ctrl input[type=range]{grid-column:1/-1;width:100%;min-height:44px;accent-color:var(--pz-azul)}
+.cu-como a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+
 /* 17. ¿CÓMO VAMOS? (Piezta fase 5) */
 .cv-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 0 20px}
 .cv-cab-t{max-width:40rem}
@@ -796,6 +830,47 @@ __ESTILO__
   </dialog>
 
   <!-- ============ SIMULADOR ============ -->
+  <section class="vista cu" id="v-cuanto" hidden aria-labelledby="h1-cu">
+    <!-- Piezta fase 6: junta «Comparar proveedores» y el «Simulador de compra». Las cifras salen de
+         Motor.compararProveedores, simular, quiebreDolar y sensibilidad; el motor no cambia. -->
+    <header class="cu-cab">
+      <label class="cu-rep" for="cu-rep">Repuesto</label>
+      <select id="cu-rep"></select>
+      <p class="cv-preg">¿Cuánto pido y a quién?</p>
+      <h1 id="h1-cu" aria-live="polite"></h1>
+    </header>
+    <section class="cv-card" aria-labelledby="cu-p1-tit">
+      <p class="cu-n">Paso 1</p><h2 id="cu-p1-tit">¿A quién?</h2><p class="cv-sub" id="cu-p1-sub"></p>
+      <div class="cu-provs" id="cu-provs" role="group" aria-labelledby="cu-p1-tit"></div>
+    </section>
+    <section class="cv-card" aria-labelledby="cu-p2-tit">
+      <p class="cu-n">Paso 2</p><h2 id="cu-p2-tit">¿Cuánto?</h2><p class="cv-sub" id="cu-p2-sub"></p>
+      <div class="cu-ops" id="cu-ops" aria-busy="false"></div>
+      <div class="cu-acc"><button class="btn1" type="button" id="b-cu-pedir">Pedir esta opción</button><p class="msg" id="cu-msg" role="status"></p></div>
+    </section>
+    <section class="cv-card" aria-labelledby="cu-si-tit">
+      <h2 id="cu-si-tit">¿Y si cambia algo?</h2><p class="cv-sub">Mueve un supuesto: todo se vuelve a calcular al instante.</p>
+      <div class="cu-ctrl">
+        <div><label for="cu-tc">Dólar en 90 días</label><output id="cu-tc-v" for="cu-tc"></output>
+          <input id="cu-tc" type="range" min="9" max="15" step="0.05"></div>
+        <div><label for="cu-ven">Ventas</label><output id="cu-ven-v" for="cu-ven"></output>
+          <input id="cu-ven" type="range" min="-30" max="30" step="5"></div>
+        <div><label for="cu-atr">Atraso del proveedor</label><output id="cu-atr-v" for="cu-atr"></output>
+          <input id="cu-atr" type="range" min="0" max="30" step="1"></div>
+      </div>
+      <p class="cv-aviso" id="cu-sens" aria-live="polite"></p>
+    </section>
+    <details class="cv-card cv-detalle" id="cu-como-d">
+      <summary>Cómo lo calculamos</summary>
+      <p class="cu-como" id="cu-como"></p>
+    </details>
+    <p class="cv-pie" id="cu-pie"></p>
+    <dialog id="cu-ped-dlg" class="alm-dlg" aria-labelledby="cu-ped-tit">
+      <h2 id="cu-ped-tit">¿Hacer este pedido?</h2><div id="cu-ped-cuerpo"></div><p class="msg" id="cu-ped-msg" aria-live="polite"></p>
+      <div class="alm-dlg-acc"><button class="btn1" type="button" id="cu-ped-ok">Hacer el pedido</button><button class="btn2" type="button" data-cerrar>Cancelar</button></div>
+    </dialog>
+  </section>
+
   <section class="vista" id="v-simulador" hidden aria-labelledby="h1-sim">
     <div class="hero"><div><div class="eyebrow">Simulador de decisiones de compra</div><h1 id="h1-sim">¿Cuánto pedir y cuándo?</h1>
       <p id="sim-intro"></p></div>
@@ -901,17 +976,6 @@ __ESTILO__
   </section>
 
   <!-- ============ PROVEEDORES ============ -->
-  <section class="vista" id="v-proveedores" hidden aria-labelledby="h1-pv">
-    <div class="hero"><div><div class="eyebrow">Todos los proveedores de un repuesto, uno al lado del otro</div><h1 id="h1-pv">¿A qué proveedor conviene comprar?</h1>
-      <p>El proveedor más barato en fábrica no siempre es el más barato en Santa Cruz: lo que incluye su precio, el flete y la puntualidad cambian el costo final.</p></div></div>
-    <section class="card">
-      <div class="selrep"><label for="pv-rep">Repuesto</label><select id="pv-rep"></select></div>
-      <div class="card-h"><div><h2 id="pv-tit"></h2><p class="lectura" id="pv-lec"></p><p>Se usa el mismo precio de fábrica para todos; cambia lo que suma cada proveedor por envío, aduana y plazo.</p></div></div>
-      <div class="scroll"><table id="t-pv"></table></div>
-      <div id="pv-tec"></div>
-      <p class="nota-sit" style="margin-top:14px" id="pv-nota"></p>
-      <p class="pie">Flete desde China: Instituto Nacional de Estadística (historia HU-31 del proyecto); flete desde Brasil y EE. UU.: supuestos del equipo. Gastos de aduana: historia HU-31.</p>
-    </section>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -1373,7 +1437,7 @@ const vsNormal = i => { if(i === null || i === undefined) return "—"; const d 
 
 /* ---- Estado ---- */
 const INI = {tc90:OF.valor, venta:0, atraso:0, sigue:true};
-const S = Object.assign({vista:"dashboard", cat:"", rep:"", prov:"", elegida:null, verTodas:false, presu:null, pvRep:""}, INI);
+const S = Object.assign({vista:"dashboard", cat:"", rep:"", prov:"", elegida:null, verTodas:false, presu:null}, INI);
 // El cálculo usa siempre el dólar oficial del BCB (pedido de Fio y Sam, 16-11-2026: sin selector de dólar).
 const tcHoy = () => OF.valor;
 // Cada resultado calculado con un dólar que no es el oficial lo dice (pedido de Sam: no confundir con el dato real).
@@ -1401,7 +1465,7 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<
    cliente cotiza en la tienda pública (/). Piezta fase 4: el proveedor ve solo «Mis repuestos»; para cotizar usa la tienda. */
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
-const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", alertas:"imp", almacen:"imp", simulador:"imp", proveedores:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
+const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
   catalogo:"imp", cotizar:"imp", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
@@ -1410,7 +1474,7 @@ function puede(v){ const q = QUIEN[v], r = rol();
   if(q === "prov") return PORTAL && r === "proveedor";
   return r === "importador"; }
 const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],
-  ["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["proveedores","Comparar proveedores","prov","nuevo"],
+  ["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["cuanto","¿Cuánto pido y a quién?","sim","nuevo"],
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
   ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
   ["cotizaciones","Cotizaciones guardadas","cz","nuevo"],["cargar","Registrar repuestos y clientes","cg","nuevo"],["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
@@ -1421,7 +1485,7 @@ const PREGUNTAS = [
   {k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"], propia:true},
   {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},
   {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]},
-  {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["proveedores","simulador"]},
+  {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["cuanto"], propia:true},
   {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["rotacion","temporadas","predicciones"]},
   {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["clientes"]},
   // «Cotizar» va primero para que #cotizar, que antes era esa pantalla, siga abriendo lo mismo arriba de todo.
@@ -1433,15 +1497,19 @@ const PREG_DE = {}; PREGUNTAS.forEach(q => q.vistas.forEach(v => { PREG_DE[v] = 
 const preg = k => PREGUNTAS.find(q => q.k === k);
 // Las preguntas son del importador; el proveedor y quien no entró ven solo su pantalla suelta.
 const vistasDe = k => preg(k) ? (rol() === "importador" ? preg(k).vistas.filter(puede) : []) : (SUELTAS[k] && puede(k) ? [k] : []);
+// Pantallas de antes que se juntaron en una nueva (fase 6): su dirección lleva a la nueva.
+const ALIAS = {simulador:"cuanto", proveedores:"cuanto"};
 function ruta(h){
   const [a, b] = String(h || "").split("/");
+  if(preg(a) && /^REP-\d+$/.test(b || "")) return {p:a, sec:null, rep:b};   // #cuanto-y-a-quien/REP-0022
   if(preg(a)) return {p:a, sec: b && PREG_DE[b] === a ? b : null};
+  if(ALIAS[a]) return {p:PREG_DE[ALIAS[a]], sec:null};
   if(PREG_DE[a]) return {p:PREG_DE[a], sec:a};        // enlace viejo: su pregunta y su sección
   if(SUELTAS[a]) return {p:a, sec:null};
   return null;
 }
 // La ruta nueva de una vista: #pregunta si es la única, #pregunta/vista si la pregunta junta varias.
-const rutaDe = v => !PREG_DE[v] ? "#" + v : preg(PREG_DE[v]).vistas.length === 1 ? "#" + PREG_DE[v] : "#" + PREG_DE[v] + "/" + v;
+const rutaDe = w => { const v = ALIAS[w] || w; return !PREG_DE[v] ? "#" + v : preg(PREG_DE[v]).vistas.length === 1 ? "#" + PREG_DE[v] : "#" + PREG_DE[v] + "/" + v; };
 function irA(v){ const h = rutaDe(v); if(location.hash === h) ir(h.slice(1)); else location.hash = h; }
 const enPantalla = v => (S.secs || []).includes(v);
 // Piezta: insignia roja con cuántos repuestos hay que pedir ya (estado pedir_ya de Motor.reposicion). Antes de que existan las
@@ -1484,7 +1552,8 @@ function ir(h){
     if(location.hash.slice(1) !== r.p) history.replaceState(null, "", "#" + r.p);
   }
   // Un enlace viejo (#alertas) queda escrito con su ruta nueva (#comprar/alertas), sin sumar un paso al «Atrás».
-  const nueva = r.sec ? rutaDe(r.sec) : "#" + r.p;
+  if(r.rep && REP[r.rep] && r.rep !== S.cuRep){ S.cuRep = r.rep; S.cuProv = ""; S.cuOp = null; }
+  const nueva = r.rep ? "#" + r.p + "/" + r.rep : r.sec ? rutaDe(r.sec) : "#" + r.p;
   if(location.hash && location.hash !== nueva) history.replaceState(null, "", nueva);
   if(r.p !== "como-funciona") devolverPrestadas();   // las pantallas mostradas en «Cómo funciona por dentro» vuelven a su lugar
   S.vista = r.p; S.secs = vs;
@@ -1504,7 +1573,7 @@ function ir(h){
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
-const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, proveedores:pintarProveedoresVista, plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
+const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
 window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
@@ -1592,7 +1661,8 @@ function pintarAlertas(){
     al.map(a => `<tr><td style="text-align:left">${a.id}</td><td style="text-align:left">${CL[a.id] ? esc(CL[a.id].etiqueta) : "—"}</td><td style="text-align:left">${esc(a.etiqueta)}</td></tr>`).join("") + "</tbody></table></div>", "Detalle técnico: regla nueva y regla clásica");
 /* técnico: fin */
 }
-function abrirEnSimulador(id){ if(!(D.ventas[id] || []).length) return; S.rep = id; S.cat = ""; S.prov = REP[id].proveedor_id; S.elegida = null; irA("simulador"); }
+// Desde una fila de alertas se abre «¿Cuánto pido y a quién?» con ese repuesto.
+function abrirEnSimulador(id){ if(!(D.ventas[id] || []).length) return; S.cuRep = id; S.cuProv = ""; S.cuOp = null; location.hash = "#cuanto-y-a-quien/" + id; }
 $("t-alertas").addEventListener("click", e => { const tr = e.target.closest("tr[data-rep]"); if(tr) abrirEnSimulador(tr.dataset.rep); });
 $("t-alertas").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-rep]"); if(tr && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); abrirEnSimulador(tr.dataset.rep); } });
 $("b-mas").addEventListener("click", () => { S.verTodas = !S.verTodas; pintarAlertas(); });
@@ -2070,23 +2140,6 @@ document.addEventListener("click", e => { const t = e.target.closest("[data-ir]"
 $("b-reset").addEventListener("click", () => { Object.assign(S, INI, {elegida:null, cat:"", prov:REP[S.rep].proveedor_id}); AL_TC = null; controles(); pintarFijos(); recalcular(); });
 
 /* ==================== PROVEEDORES ==================== */
-function pintarProveedoresVista(){
-  if(!S.pvRep) S.pvRep = S.rep || (seguro(alertas) || [{id:D.repuestos[0].repuesto_id}])[0].id;
-  $("pv-rep").innerHTML = D.repuestos.map(r => `<option value="${r.repuesto_id}">${r.repuesto_id} · ${esc(nombreRep(r.repuesto_id))}</option>`).join("");
-  $("pv-rep").value = S.pvRep;
-  const f = seguro(() => Motor.compararProveedores(D, S.pvRep, tcHoy()), $("t-pv")); if(!f) return;
-  const r = REP[S.pvRep], max = f[f.length - 1].total_bs;
-  $("pv-tit").innerHTML = `${S.pvRep} · ${esc(nombreRep(S.pvRep))}: costo final en Santa Cruz con el dólar oficial (${nf(OF.valor,2)})`;
-  // «¿Cumple el plazo?» en palabras (veredicto #31): hasta 5 días de variación, sí; hasta 8, a veces; más, no.
-  const cumple = d => d <= 5 ? "Sí" : d <= 8 ? "A veces" : "No";
-  $("t-pv").innerHTML = `<thead><tr><th>Proveedor</th><th>Origen</th><th>Costo final en Santa Cruz${info("Costo final en Santa Cruz", "Precio de fábrica más flete y gastos de aduana, en bolivianos: lo que cuesta tener una unidad en el almacén de Santa Cruz.")}</th><th>Plazo normal${info("Plazo normal", "Días que tarda habitualmente el proveedor desde el pedido hasta la llegada al almacén.")}</th><th>¿Cumple el plazo?${info("¿Cumple el plazo?", "Sí: suele entregar con hasta 5 días de diferencia sobre su plazo normal. A veces: hasta 8 días. No: más de 8 días.")}</th><th>Entregas a tiempo${info("Entregas a tiempo", "De cada 100 pedidos pasados, cuántos llegaron dentro del plazo.")}</th></tr></thead><tbody>` +
-    f.map((p,i) => `<tr${i === 0 ? ' data-sel="true"' : ""}><td><b>${esc(nombreProv(p))}</b>${i === 0 ? ' <span class="tag">Menor costo</span>' : ""}${p.proveedor_id === r.proveedor_id ? ' <span class="tag" style="background:#eceae5;color:var(--ink-2)">El de hoy</span>' : ""}</td><td>${esc(p.origen)}</td><td>Bs ${nf(p.total_bs,2)}<span class="barra" style="width:${Math.round(p.total_bs / max * 100)}%"></span></td><td>${p.plazo_normal_dias} d</td><td>${cumple(p.desvio_plazo_dias)}<span class="ayuda">± ${p.desvio_plazo_dias} días</span></td><td class="${p.pct_entregas_a_tiempo < 80 ? "c-warn" : ""}">${p.pct_entregas_a_tiempo}</td></tr>`).join("") + "</tbody>";
-  $("pv-lec").textContent = `${nombreProv(f[0])} sale ${bs(f[0].total_bs)} en Santa Cruz y llega a tiempo ${nf(Math.round(f[0].pct_entregas_a_tiempo / 10))} de cada 10 veces.`;
-  $("pv-tec").innerHTML = tecnico(`<p class="pie" style="margin-top:0">Condición de envío (Incoterm) de cada proveedor: ${f.map(p => `${esc(nombreProv(p))}, ${p.incoterm} (${incoTxt(p.incoterm)})`).join("; ")}. EXW: se retira en la fábrica; FOB: puesto en el barco de origen; CIF: incluye flete y seguro hasta el puerto de destino.</p>`, "Detalle técnico: qué incluye el precio de cada proveedor");
-  const hoy = f.find(p => p.proveedor_id === r.proveedor_id), lentos = f.filter(p => p.pct_entregas_a_tiempo < 80).length;
-  $("pv-nota").innerHTML = `<strong>Conclusión:</strong> el más barato en Santa Cruz es ${esc(nombreProv(f[0]))}, con Bs ${nf(f[0].total_bs,2)} por unidad${hoy && hoy !== f[0] ? (hoy.total_bs - f[0].total_bs >= 0.005 ? `; el proveedor actual cuesta Bs ${nf(hoy.total_bs - f[0].total_bs,2)} más` : "; el proveedor actual cuesta lo mismo") : hoy === f[0] ? ", y es el proveedor actual" : ""}. ${lentos ? `Atención: ${lentos} ${lentos === 1 ? "proveedor entrega" : "proveedores entregan"} a tiempo menos de 80 de cada 100 pedidos; el simulador les suma el riesgo de atraso.` : ""}`;
-}
-$("pv-rep").addEventListener("change", e => { S.pvRep = e.target.value; pintarProveedoresVista(); });
 
 /* ==================== PLAN CON PRESUPUESTO ==================== */
 function pintarPlan(){
@@ -2235,7 +2288,6 @@ const TECNICA = {
   rotacion:["Análisis ABC: los repuestos se ordenan por valor vendido; los que suman el primer 80 % son clase A, hasta el 95 % clase B y el resto clase C. Se cruza con la rotación, es decir, con qué rapidez se vende el stock","dar prioridad a lo importante que se vende rápido y frenar la compra de lo que se acumula"],
   alertas:["Punto de pedido con stock de seguridad: cuando el stock baja de un nivel (s) se pide hasta llegar a otro (S); los dos niveles salen del pronóstico de cada repuesto","saber qué pedir esta semana y en qué cantidad"],
   simulador:["Simulación de Monte Carlo: el cálculo se repite en 1.500 escenarios generados al azar alrededor del pronóstico de venta, del precio del dólar y del plazo del proveedor","elegir cuánto pedir entre cuatro alternativas, conociendo el riesgo de cada una"],
-  proveedores:["Comparación del costo puesto en Santa Cruz y del cumplimiento de plazos","elegir a qué proveedor comprar"],
   plan:["Priorización por urgencia y por clase ABC dentro de un presupuesto","decidir qué comprar primero cuando el presupuesto no alcanza para todo"],
   temporadas:["Índice estacional: venta de cada mes comparada con el promedio del año (1,0 es un mes normal)","pedir con anticipación a los meses de mayor venta"],
   clientes:["Clientes ordenados por compras y concentración de las ventas (principio de Pareto: pocos clientes explican la mayor parte)","saber de qué clientes dependen las ventas"]};
@@ -2247,6 +2299,126 @@ Object.entries(TECNICA).forEach(([v, [t, d]]) => { const h = document.querySelec
 const nomCli = n => String(n).replace(" (ficticio)", "");
 const mesL = m => MES[+m.slice(5,7) - 1] + "-" + m.slice(0,4);
 const pct = (x, d = 0) => x === null || x === undefined ? "—" : nf(x, d) + " %";
+
+/* ==================== ¿CUÁNTO PIDO Y A QUIÉN? (Piezta fase 6) ==================== */
+// Junta «Comparar proveedores» y el «Simulador de compra». Todas las cifras salen de Motor.compararProveedores,
+// simular, quiebreDolar y sensibilidad (el motor no cambia); la página solo las acomoda. «X de cada 10» redondea a la
+// decena el «de cada 100» que da el motor.
+const OPCIONES = {A:"Lo justo", B:"Para 1 mes más", C:"Para 2 meses más", D:"En dos partes"};
+const SUPUESTO = {dolar:"el precio del dólar", venta:"cuánto vendas", atraso:"el atraso del proveedor"};
+const deCada10 = x => Math.round(x / 10);
+const unid = n => `${nf(n)} ${pal(n, "unidad", "unidades")}`;
+if(S.cuRep === undefined) Object.assign(S, {cuRep:"", cuProv:"", cuOp:null, cuTc:OF.valor, cuVen:0, cuAtr:0});
+const CU = {gen:0, R:null, Q:undefined, T:null, lista:null};
+const cuSup = () => ({tc_base:tcHoy(), tc_90:S.cuTc, venta_pct:S.cuVen, atraso_dias:S.cuAtr, precio_sigue_dolar:true});
+function pintarCuanto(){
+  const reps = D.repuestos.filter(r => (D.ventas[r.repuesto_id] || []).length);
+  if(!S.cuRep || !reps.some(r => r.repuesto_id === S.cuRep)){   // sin enlace: el más urgente
+    const u = (seguro(repo) || []).find(a => a.fecha_limite !== null); S.cuRep = u ? u.id : reps[0].repuesto_id; S.cuProv = ""; S.cuOp = null; }
+  $("cu-rep").innerHTML = reps.map(r => `<option value="${r.repuesto_id}">${esc(nombreRep(r.repuesto_id))} · ${r.repuesto_id}</option>`).join("");
+  $("cu-rep").value = S.cuRep;
+  CU.lista = seguro(() => Motor.compararProveedores(D, S.cuRep, tcHoy()), $("cu-provs")); if(!CU.lista) return;
+  if(!CU.lista.some(x => x.proveedor_id === S.cuProv)) S.cuProv = CU.lista[0].proveedor_id;
+  pintarProvsCu(); controlesCu();
+  const P = seguro(() => Motor.comoVamos(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia(), "12m", OF.fecha));
+  $("cu-pie").textContent = P ? P.pie : "";
+  $("cu-como").innerHTML = `Probamos ${nf(OPC.n)} futuros posibles con las ventas reales, el plazo del proveedor y el dólar. En cada uno, cada opción vende lo que puede durante ${nf(OPC.horizonte_dias)} ${pal(OPC.horizonte_dias, "día", "días")}; gana la que deja más dinero. <a href="#como-funciona" id="cu-ir-mc">Ver cómo funciona por dentro →</a>`;
+  calcularCu();
+}
+function pintarProvsCu(){
+  const L = CU.lista, max = L[L.length - 1].total_bs;
+  $("cu-p1-tit").innerHTML = "¿A quién?" + info("¿A quién?", "Costo final de una unidad en Santa Cruz con cada proveedor; el más conveniente es el de menor costo.");
+  $("cu-p1-sub").textContent = `Costo final de una unidad en Santa Cruz, con flete y aduana, con el dólar oficial de hoy (Bs ${nf(tcHoy(), 2)}). Elige uno y todo se recalcula.`;
+  $("cu-provs").innerHTML = L.map((x, i) => `<button type="button" class="cu-prov" data-prov="${x.proveedor_id}" aria-pressed="${x.proveedor_id === S.cuProv}">
+      <span class="cu-prov-n">${esc(nombreProv(x))}${i === 0 ? '<span class="cu-tag">Más conveniente</span>' : ""}</span><b>${bs(x.total_bs)}</b>
+      <svg class="cu-barra" height="10" role="img" aria-label="${esc(nombreProv(x))}: ${bs(x.total_bs)} por unidad, llega en ${x.plazo_normal_dias} días"><rect width="${(x.total_bs / max * 100).toFixed(1)}%" height="10" rx="5" class="${i === 0 ? "alto" : ""}"/></svg>
+      <span class="cu-prov-d">${esc(x.origen)} · llega en ${nf(x.plazo_normal_dias)} ${pal(x.plazo_normal_dias, "día", "días")} · cumple a tiempo ${deCada10(x.pct_entregas_a_tiempo)} de cada 10 veces</span></button>`).join("");
+}
+function controlesCu(){
+  $("cu-tc").value = S.cuTc; $("cu-ven").value = S.cuVen; $("cu-atr").value = S.cuAtr;
+  $("cu-tc-v").textContent = `${nf(S.cuTc, 2)} Bs`; $("cu-ven-v").textContent = `${S.cuVen > 0 ? "+" : S.cuVen < 0 ? "−" : ""}${nf(Math.abs(S.cuVen))} %`;
+  $("cu-atr-v").textContent = `${nf(S.cuAtr)} ${pal(S.cuAtr, "día", "días")}`;
+}
+/* Como en el simulador: primero las cuatro opciones; el dólar en que cambia la respuesta y lo que más mueve la ganancia,
+   que corren el motor varias veces, después y en tareas aparte. Si algo cambia antes, `gen` descarta lo viejo. */
+function calcularCu(){
+  const g = ++CU.gen, s = cuSup(), rep = S.cuRep, prov = S.cuProv;
+  $("cu-ops").setAttribute("aria-busy", "true"); CU.Q = undefined; CU.T = null; $("cu-sens").textContent = "";
+  setTimeout(() => { if(g !== CU.gen) return;
+    CU.R = seguro(() => Motor.simular(D, rep, prov, s, OPC), $("cu-ops")); $("cu-ops").setAttribute("aria-busy", "false");
+    if(!CU.R) return;
+    if(!S.cuOp) S.cuOp = CU.R.mejor;
+    pintarOpsCu(); fraseCu();
+    setTimeout(() => { if(g !== CU.gen) return;
+      CU.Q = seguro(() => Motor.quiebreDolar(D, rep, prov, s, OPC)); fraseCu();
+      setTimeout(() => { if(g !== CU.gen) return;
+        CU.T = seguro(() => Motor.sensibilidad(D, rep, prov, s, OPC));
+        $("cu-sens").textContent = CU.T && CU.T.length ? `Lo que más cambia tu ganancia es ${SUPUESTO[CU.T[0].supuesto] || CU.T[0].supuesto}.` : "";
+      }, 0); }, 0); }, 0);
+}
+const cuTodasCero = R => ["A","B","C","D"].every(k => R[k].cantidad === 0);
+function fraseCu(){
+  const R = CU.R, m = R.mejor, o = R[m], prov = CU.lista.find(x => x.proveedor_id === S.cuProv), Q = CU.Q;
+  if(cuTodasCero(R)){ $("h1-cu").textContent = `Hoy no hace falta pedir ${nombreRep(S.cuRep)}: lo que tienes y lo que viene en camino alcanza.`; return; }
+  let f = `Te conviene pedir ${unid(o.cantidad)} a ${nombreProv(prov)}` + (m === "D" ? `, en dos partes: ${nf(o.cantidad_hoy)} hoy y ${nf(o.cantidad_30_dias)} en 30 días.` : ".");
+  if(Q && Q.valor){
+    const sube = S.cuTc < Q.valor, k = sube ? Q.despues : Q.antes, x = R[k];
+    f += ` Si el dólar ${sube ? "pasa de" : "baja de"} ${nf(Q.valor, 2)} Bs, pide ${unid(x.cantidad)}${k === "D" ? " en dos partes" : x.cantidad === o.cantidad ? " de una vez" : ""}.`;
+  } else if(Q === null) f += " Aunque el dólar suba o baje, esta sigue siendo la mejor opción.";
+  $("h1-cu").textContent = f;
+}
+function pintarOpsCu(){
+  const R = CU.R, cero = cuTodasCero(R), H = OPC.horizonte_dias;
+  $("cu-p2-tit").innerHTML = "¿Cuánto?" + info("¿Cuánto?", "Cuatro formas de pedir, probadas en los mismos futuros posibles; la recomendada es la que más veces deja más ganancia.");
+  $("cu-p2-sub").textContent = `Cuatro formas de pedir a ${nombreProv(CU.lista.find(x => x.proveedor_id === S.cuProv))}, probadas en ${nf(OPC.n)} futuros posibles de ${nf(H)} ${pal(H, "día", "días")}.`;
+  $("cu-ops").innerHTML = ["A","B","C","D"].map(k => { const o = R[k], c = o.costo, rec = k === R.mejor && !cero, sel = k === S.cuOp;
+    return `<article class="cu-op${rec ? " rec" : ""}${sel ? " sel" : ""}" aria-label="${OPCIONES[k]}${rec ? ", recomendada" : ""}">
+      <h3>${OPCIONES[k]}${rec ? '<span class="cu-tag">Recomendada</span>' : ""}</h3>
+      ${rec ? `<p class="cu-gana">Gana en ${nf(o.puntaje)} de cada 100 futuros</p>` : ""}
+      <p class="cu-q">${o.cantidad ? unid(o.cantidad) : "Nada por ahora"}</p>
+      ${k === "D" && o.cantidad ? `<p class="cu-d">${nf(o.cantidad_hoy)} hoy y ${nf(o.cantidad_30_dias)} en 30 días</p>` : ""}
+      <dl>
+        <div><dt>Costo final${info("Costo final", "Lo que se paga por el pedido puesto en Santa Cruz, con flete y aduana; aparte, el trámite de cada envío.")}</dt>
+          <dd>${bs(c.total_bs)}<small>más ${bs(c.pedidos_bs)} de trámite${o.pedidos === 2 ? " (dos envíos)" : ""}</small></dd></div>
+        <div><dt>¿Te quedarías sin stock?${info("¿Te quedarías sin stock?", "En cuántos de cada 10 futuros posibles se pierde al menos una venta por no tener el repuesto.")}</dt>
+          <dd>${deCada10(o.riesgo_quiebre)} de cada 10 veces te quedarías sin stock</dd></div>
+        <div><dt>Ganancia esperada${info("Ganancia esperada", `Lo que queda en promedio en ${nf(H)} ${pal(H, "día", "días")}: ventas menos el pedido, el trámite y el dinero parado.`)}</dt>
+          <dd>${bs(o.ganancia_media_bs)}</dd></div>
+      </dl>
+      <button type="button" class="btn2 cu-elegir" data-op="${k}" aria-pressed="${sel}"${o.cantidad ? "" : " disabled"}>${sel ? "Elegida ✓" : "Elegir esta"}</button>
+    </article>`; }).join("");
+  const o = R[S.cuOp], puede = PORTAL && SES.rol === "importador";
+  $("b-cu-pedir").disabled = !puede || !o.cantidad_hoy;
+  $("b-cu-pedir").textContent = `Pedir esta opción: ${OPCIONES[S.cuOp]}`;
+  $("cu-msg").className = "msg"; $("cu-msg").textContent = !puede ? "Abierta como archivo: para pedir, entra al portal." : !o.cantidad_hoy ? "Con esta opción no hace falta pedir hoy." : "";
+}
+$("cu-rep").addEventListener("change", e => { S.cuRep = e.target.value; S.cuProv = ""; S.cuOp = null;
+  history.replaceState(null, "", "#cuanto-y-a-quien/" + S.cuRep); pintarCuanto(); });
+$("cu-provs").addEventListener("click", e => { const b = e.target.closest("[data-prov]"); if(!b || b.dataset.prov === S.cuProv) return;
+  S.cuProv = b.dataset.prov; S.cuOp = null; pintarProvsCu(); $("cu-provs").querySelector(`[data-prov="${S.cuProv}"]`).focus(); calcularCu(); });
+$("cu-ops").addEventListener("click", e => { const b = e.target.closest("[data-op]"); if(!b || !CU.R) return;
+  S.cuOp = b.dataset.op; pintarOpsCu(); $("cu-ops").querySelector(`[data-op="${S.cuOp}"]`).focus(); });
+let tCu = null;
+[["cu-tc","cuTc"],["cu-ven","cuVen"],["cu-atr","cuAtr"]].forEach(([id, k]) => $(id).addEventListener("input", e => {
+  S[k] = +e.target.value; S.cuOp = null; controlesCu(); clearTimeout(tCu); tCu = setTimeout(calcularCu, 120); }));
+$("v-cuanto").addEventListener("click", e => { if(e.target.id === "cu-ir-mc") S.mnTec = "mc"; });
+let PEDIR_CU = null;
+$("b-cu-pedir").addEventListener("click", () => { if(!CU.R) return;
+  const k = S.cuOp, o = CU.R[k], prov = CU.lista.find(x => x.proveedor_id === S.cuProv);
+  PEDIR_CU = {repuesto_id: S.cuRep, cantidad: o.cantidad_hoy, proveedor_id: S.cuProv};
+  $("cu-ped-cuerpo").innerHTML = `<dl><dt>Repuesto</dt><dd>${esc(nombreRep(S.cuRep))}</dd><dt>Opción</dt><dd>${OPCIONES[k]}</dd>
+    <dt>Cantidad hoy</dt><dd>${unid(o.cantidad_hoy)}${o.cantidad_30_dias ? ` (y ${unid(o.cantidad_30_dias)} en 30 días, en otro pedido)` : ""}</dd>
+    <dt>Proveedor</dt><dd>${esc(nombreProv(prov))}</dd><dt>Llega en</dt><dd>unos ${nf(prov.plazo_normal_dias)} ${pal(prov.plazo_normal_dias, "día", "días")}</dd></dl>`;
+  $("cu-ped-msg").textContent = ""; abrirDesde($("cu-ped-dlg"), $("b-cu-pedir"));
+});
+$("cu-ped-ok").addEventListener("click", async () => { if(!PEDIR_CU) return;
+  const b = $("cu-ped-ok"); b.disabled = true; $("cu-ped-msg").className = "msg"; $("cu-ped-msg").textContent = "Guardando…";
+  try {
+    const r = await api("/api/pedidos", {method:"POST", body:PEDIR_CU});
+    cerrarDlg($("cu-ped-dlg")); PEDIR_CU = null; await recargarAlmacen();
+    $("cu-msg").className = "msg ok"; $("cu-msg").textContent = `Pedido ${r.numero} hecho: ${unid(r.cantidad)} de ${nombreRep(r.repuesto_id)}, llega cerca del ${fecha(r.fecha_llegada_estimada)}.`;
+  } catch(err){ $("cu-ped-msg").className = "msg mal"; $("cu-ped-msg").textContent = err.message; }
+  finally { b.disabled = false; } });
 
 /* ==================== DASHBOARD (SCRUM-79) ==================== */
 if(S.dbRep === undefined) S.dbRep = false;
@@ -2701,7 +2873,7 @@ async function cargarServidor(){
 /* ---- D7: datos en vivo (decisión de Sam del 24-11-2026). Lo guardado en el servidor se vuelve a pedir con el botón
    «Actualizar», al volver a la pestaña y al entrar a una vista que lo muestra. La vista actual se vuelve a pintar con
    los mismos filtros y en la misma posición de la página. ---- */
-const VIVAS = ["dashboard", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "proveedores", "cargar", "miprov"];
+const VIVAS = ["dashboard", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
 const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, timer: null};
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir
@@ -2987,7 +3159,7 @@ function pintarMineria(){
   (tab.prest || []).filter(puede).forEach(v => {
     const s = $("v-" + v); if(!PREST[v]){ PREST[v] = document.createComment("lugar de v-" + v); s.before(PREST[v]); }
     const w = document.createElement("div"); w.className = "mn-prest";
-    w.innerHTML = `<p class="de">Pantalla del portal: <a href="${rutaDe(v)}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>, también en «${esc(preg(PREG_DE[v]).t)}».</p>`;
+    w.innerHTML = `<p class="de">Pantalla del portal: <a href="${rutaDe(v)}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>${ALIAS[v] ? `; su versión simple es «${esc(preg(PREG_DE[ALIAS[v]]).t)}»` : `, también en «${esc(preg(PREG_DE[v]).t)}»`}.</p>`;
     w.appendChild(s); $("mn-prestadas").appendChild(w); s.hidden = false;
     seguro(MN_PINTAR[v]); pintado[v] = true;
   });

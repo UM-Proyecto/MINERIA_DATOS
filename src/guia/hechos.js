@@ -91,6 +91,22 @@ pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[
 pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
 pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
 pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
+// «¿Cuánto pido y a quién?» (Piezta 6): REP-0022 con el proveedor más conveniente y los supuestos de base.
+{
+  const CU_ID = "REP-0022", L = M.compararProveedores(d, CU_ID, tc), P0 = L[0];
+  const sup0 = {tc_base: tc, tc_90: tc, venta_pct: 0, atraso_dias: 0, precio_sigue_dolar: true};
+  const o0 = {n: d.parametros.simulaciones, semilla: d.parametros.semilla, horizonte_dias: 90};
+  const R0 = M.simular(d, CU_ID, P0.proveedor_id, sup0, o0), Q0 = M.quiebreDolar(d, CU_ID, P0.proveedor_id, sup0, o0), T0 = M.sensibilidad(d, CU_ID, P0.proveedor_id, sup0, o0);
+  const NOM = {A: "Lo justo", B: "Para 1 mes más", C: "Para 2 meses más", D: "En dos partes"}, SUP = {dolar: "el precio del dólar", venta: "cuánto vendas", atraso: "el atraso del proveedor"};
+  const u = n => `${nf(n)} ${n === 1 ? "unidad" : "unidades"}`;
+  pon("cu_id", CU_ID); pon("cu_nombre", nombre(CU_ID)); pon("cu_n_prov", L.length);
+  pon("cu_prov", P0.nombre.replace(" (ficticio)", "")); pon("cu_prov_bs", bs(P0.total_bs)); pon("cu_prov_plazo", P0.plazo_normal_dias);
+  pon("cu_prov_cumple", Math.round(P0.pct_entregas_a_tiempo / 10));
+  pon("cu_rec", NOM[R0.mejor]); pon("cu_rec_q", u(R0[R0.mejor].cantidad)); pon("cu_rec_gana", R0[R0.mejor].puntaje);
+  pon("cu_rec_sin", Math.round(R0[R0.mejor].riesgo_quiebre / 10)); pon("cu_rec_gan", bs(R0[R0.mejor].ganancia_media_bs));
+  pon("cu_quiebre", Q0 ? `si el dólar pasa de ${nf(Q0.valor, 2)} Bs, pide ${u(R0[Q0.despues].cantidad)} («${NOM[Q0.despues]}»)` : "aunque el dólar suba o baje, la recomendada no cambia");
+  pon("cu_sens", SUP[T0[0].supuesto]);
+}
 // «¿Cómo vamos?» (Motor.comoVamos, Piezta 5), con la misma fecha de corte, en los dos períodos.
 const CV = M.comoVamos(d, tc, d.corte, "12m", d.tc.oficial.fecha), CVT = M.comoVamos(d, tc, d.corte, "todo", d.tc.oficial.fecha);
 pon("cv_frase", CV.frase); pon("cv_frase_todo", CVT.frase); pon("cv_piezas", nf(CV.piezas.valor)); pon("cv_piezas_txt", CV.piezas.texto.toLowerCase());

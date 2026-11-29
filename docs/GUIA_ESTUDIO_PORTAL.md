@@ -45,7 +45,7 @@ de otra, con su título. Arriba va la pregunta y, debajo, una frase con la respu
 | ¿Cómo vamos? | `#como-vamos` | Tablero de ventas (4.3) | SCRUM-79 |
 | ¿Qué tengo que comprar? | `#comprar` | Alertas de reposición (4.5); Plan de compra con presupuesto (4.8) | SCRUM-66 (HU-09), SCRUM-67 a 70 |
 | ¿Qué tengo en el almacén? | `#almacen` | ¿Qué tengo en el almacén? (4.18) | Piezta 3B |
-| ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Comparar proveedores (4.7); Simulador de compra (4.6) | SCRUM-67 a 70, SCRUM-53 a 64 |
+| ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Una sola pantalla que junta Comparar proveedores y el Simulador de compra (4.19) | Piezta 6 (SCRUM-67 a 70, SCRUM-53 a 64) |
 | ¿Qué se vende más? | `#que-se-vende` | Importancia y rotación (4.9); Temporadas de venta (4.10); Predicción de ventas (4.4) | SCRUM-81, SCRUM-75, SCRUM-80 |
 | ¿Quién me compra? | `#quien-me-compra` | Clientes que más compran (4.11) | SCRUM-76 |
 | Cotizar y vender | `#cotizar` | Cotizar por cantidad (4.13); Catálogo (4.12); Cotizaciones guardadas (4.14); Registrar repuestos y clientes (4.15) | SCRUM-72, 74, 73 y 77 |
@@ -282,6 +282,9 @@ Es la primera pantalla del área de la empresa (`#como-vamos`). Desde la fase 5 
 
 ### 4.6 Simulador de compra — SCRUM-53 a SCRUM-64
 
+Desde la fase 6 esta pantalla técnica se ve en «Cómo funciona por dentro» (técnica de Monte Carlo); en el menú la
+reemplaza «¿Cuánto pido y a quién?» (4.19), que usa las mismas funciones del motor.
+
 - **Qué muestra:** para un repuesto y un proveedor, cuatro alternativas de compra evaluadas en 1.500
   escenarios de 90 días.
   - A: reponer lo justo.
@@ -312,6 +315,8 @@ Es la primera pantalla del área de la empresa (`#como-vamos`). Desde la fase 5 
   de proveedores con su costo puesto.
 
 ### 4.7 Comparar proveedores — SCRUM-67 a 70
+
+Desde la fase 6 es el paso 1 de «¿Cuánto pido y a quién?» (4.19): ya no es una pantalla aparte.
 
 - **Qué muestra:** para un repuesto, el costo puesto en Santa Cruz con cada uno de los 10 proveedores, su plazo, su
   variación y su puntualidad.
@@ -428,6 +433,32 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
   `Motor.avisoVenta`. Abierta como archivo, la pantalla muestra todo pero los botones que guardan se desactivan.
 
 ---
+
+### 4.19 ¿Cuánto pido y a quién? — Piezta 6
+
+Junta «Comparar proveedores» (4.7) y el «Simulador de compra» (4.6) en una pantalla (`#cuanto-y-a-quien`). El motor
+no cambió: usa `Motor.compararProveedores`, `simular`, `quiebreDolar` y `sensibilidad` tal como están. Las direcciones
+`#simulador` y `#proveedores` llevan aquí, y `#cuanto-y-a-quien/REP-0022` abre ese repuesto (así llegan las filas de
+«¿Qué tengo que comprar?»).
+
+- **Ejemplo:** REP-0022 (Bujía de encendido de iridio), con los supuestos de base y los datos al 27-nov-2026.
+- **Arriba:** el selector de repuesto y la frase «Te conviene pedir 1 unidad a Proveedor Brasil Gama.» y, después, qué hacer
+  si cambia el dólar: si el dólar pasa de 12,05 Bs, pide 2 unidades («Para 1 mes más») (de `quiebreDolar`).
+- **Paso 1, «¿A quién?»:** los 10 proveedores con el costo final de una unidad en Santa Cruz (con flete y
+  aduana), en barras, del más barato al más caro. El más conveniente es el de menor costo: Proveedor Brasil Gama, Bs 209,
+  llega en 35 días y cumple a tiempo 9 de cada 10 veces. Elegir otro recalcula todo.
+- **Paso 2, «¿Cuánto?»:** las cuatro opciones de `simular` con nombres simples: «Lo justo» (A), «Para 1 mes más» (B),
+  «Para 2 meses más» (C) y «En dos partes» (D). Cada una con cantidad, costo final, «X de cada 10 veces te quedarías
+  sin stock» y ganancia esperada. La recomendada es «Lo justo»: gana en 53 de cada 100 futuros, te
+  quedarías sin stock 4 de cada 10 veces y deja Bs 525 en promedio.
+- **«¿Y si cambia algo?»:** el dólar en 90 días, las ventas (−30 % a +30 %) y el atraso del proveedor (0 a 30 días)
+  recalculan al instante. Debajo: «Lo que más cambia tu ganancia es el precio del dólar» (de `sensibilidad`).
+- **«Pedir esta opción»** crea el pedido con `/api/pedidos`: la cantidad de hoy (en «En dos partes», la primera mitad)
+  con el proveedor elegido.
+- **«Cómo lo calculamos»**, plegado: «probamos 1.500 futuros posibles con las ventas reales, el plazo del
+  proveedor y el dólar», con enlace a «Cómo funciona por dentro», en la técnica de Monte Carlo.
+- **Lo único que hace la página:** acomoda lo que devuelve el motor y pasa el «de cada 100» del motor a «de cada 10»,
+  redondeando a la decena.
 
 ## 5. Los cálculos, uno por uno, con un ejemplo
 

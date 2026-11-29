@@ -57,7 +57,7 @@ with sync_playwright() as p:
         n = pg.locator("#cv-tip li").count()
         ver(n == 8 and pg.get_attribute("#b-cv-tip", "aria-expanded") == "true", f"{w}: «Ver los 8 tipos» muestra {n}")
         # Tamaños: botones, enlace y resumen de 44 px o más; sin desborde.
-        chicos = pg.evaluate("""() => [...document.querySelectorAll('#cv-per button, #b-cv-tip, #cv-tarjetas a, .cv-detalle > summary')]
+        chicos = pg.evaluate("""() => [...document.querySelectorAll('#cv-per button, #b-cv-tip, #cv-tarjetas a, #v-dashboard .cv-detalle > summary')]
           .filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent.trim())""")
         ver(not chicos, f"{w}: botones de 44 px o más {chicos}")
         ver(pg.evaluate("document.documentElement.scrollWidth") <= w, f"{w}: sin desborde horizontal")

@@ -36,8 +36,8 @@ PREGUNTAS = ["¿Cómo vamos?", "¿Qué tengo que comprar?", "¿Qué tengo en el 
 CLAVES = ["como-vamos", "comprar", "almacen", "cuanto-y-a-quien", "que-se-vende", "quien-me-compra", "cotizar"]
 # Dirección vieja -> (pregunta, ruta nueva). Las de una pregunta con varias secciones llevan la sección.
 VIEJAS = {"dashboard": ("como-vamos", "#como-vamos"), "predicciones": ("que-se-vende", "#que-se-vende/predicciones"),
-          "alertas": ("comprar", "#comprar/alertas"), "simulador": ("cuanto-y-a-quien", "#cuanto-y-a-quien/simulador"),
-          "proveedores": ("cuanto-y-a-quien", "#cuanto-y-a-quien/proveedores"), "plan": ("comprar", "#comprar/plan"),
+          "alertas": ("comprar", "#comprar/alertas"), "simulador": ("cuanto-y-a-quien", "#cuanto-y-a-quien"),
+          "proveedores": ("cuanto-y-a-quien", "#cuanto-y-a-quien"), "plan": ("comprar", "#comprar/plan"),
           "rotacion": ("que-se-vende", "#que-se-vende/rotacion"), "temporadas": ("que-se-vende", "#que-se-vende/temporadas"),
           "clientes": ("quien-me-compra", "#quien-me-compra"), "catalogo": ("cotizar", "#cotizar/catalogo"),
           "cotizar": ("cotizar", "#cotizar/cotizar"), "cotizaciones": ("cotizar", "#cotizar/cotizaciones"),
@@ -98,7 +98,7 @@ for (const [portal, rolSes] of [[true, "importador"], [true, "proveedor"], [true
   const ctx = {window: {PORTAL: portal}, S: {vista: null}, esc: s => String(s), repo: () => { throw new Error("sin datos"); },
     $: id => ({set innerHTML(v){ html[id] = v; }}), document: {querySelectorAll: () => [], body: {classList: {toggle(){}}}}};
   const f = new Function(...Object.keys(ctx), codigo + `; SES.rol = ${JSON.stringify(rolSes)}; pintarMenu();
-    const viejas = {}; VISTAS.forEach(([v]) => { viejas[v] = {ruta: ruta(v), nueva: rutaDe(v)}; });
+    const viejas = {}; VISTAS.map(([v]) => v).concat(Object.keys(ALIAS)).forEach(v => { viejas[v] = {ruta: ruta(v), nueva: rutaDe(v)}; });
     const alcanzables = new Set(); PREGUNTAS.forEach(q => vistasDe(q.k).forEach(v => alcanzables.add(v)));
     Object.keys(SUELTAS).forEach(k => vistasDe(k).forEach(v => alcanzables.add(v)));
     return {viejas, puede: VISTAS.map(([v]) => v).filter(puede), alcanzables: [...alcanzables],
@@ -140,7 +140,7 @@ class Rutas(unittest.TestCase):
         v = self.r["portal-importador"]["viejas"]
         for vieja, (pregunta, nueva) in VIEJAS.items():
             self.assertEqual(v[vieja]["ruta"]["p"], pregunta, vieja)
-            self.assertEqual(v[vieja]["ruta"]["sec"], vieja if vieja not in ("almacen", "cotizar") else None, vieja)
+            self.assertEqual(v[vieja]["ruta"]["sec"], None if vieja in ("almacen", "cotizar", "simulador", "proveedores") else vieja, vieja)
             if vieja != "cotizar":
                 self.assertEqual(v[vieja]["nueva"], nueva, vieja)
         self.assertIsNone(self.r["portal-importador"]["basura"])
@@ -151,8 +151,14 @@ class Rutas(unittest.TestCase):
                 self.assertEqual(r["sec"], vista)
 
     def test_ninguna_pantalla_inaccesible(self):
+        # Una pantalla fuera de las preguntas cuenta si «Cómo funciona por dentro» la muestra (fase 6: el simulador).
+        html = PLANTILLA.read_text(encoding="utf-8")
+        prestadas = {v for g in re.findall(r"prest:\[([^\]]*)\]", html) for v in re.findall(r'"(\w+)"', g)}
         for clave, r in self.r.items():
-            self.assertEqual(sorted(r["puede"]), sorted(r["alcanzables"]), clave)
+            llega = set(r["alcanzables"]) | (prestadas if "mineria" in r["alcanzables"] else set())
+            self.assertEqual(sorted(r["puede"]), sorted(set(r["puede"]) & llega), clave)
+            self.assertEqual(sorted(set(r["puede"]) - set(r["alcanzables"])), sorted(set(r["puede"]) & prestadas - set(r["alcanzables"])), clave)
+        self.assertIn("simulador", prestadas)
         self.assertEqual(len(self.r["portal-importador"]["puede"]), 15)
 
 
@@ -183,7 +189,7 @@ class Plantilla(unittest.TestCase):
     def test_enlaces_internos_con_ruta_nueva(self):
         viejos = re.findall(r'href="#(dashboard|predicciones|alertas|simulador|proveedores|plan|rotacion|temporadas|clientes|catalogo|cotizar|cotizaciones|cargar|mineria)"', self.html)
         self.assertEqual(viejos, [])
-        self.assertEqual(re.findall(r'location\.hash = "#(?!entrar|miprov|como-vamos)', self.html), [])
+        self.assertEqual(re.findall(r'location\.hash = "#(?!entrar|miprov|como-vamos|cuanto-y-a-quien/)', self.html), [])
 
 
 if __name__ == "__main__":
