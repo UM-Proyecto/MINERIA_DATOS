@@ -91,6 +91,13 @@ pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[
 pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
 pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
 pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
+// «¿Qué se vende más?» (Motor.queSeVende, Piezta 7), con la misma fecha de corte.
+{
+  const QV = M.queSeVende(d, tc, d.corte, d.tc.oficial.fecha), P = QV.prediccion, p0 = P.lista[0];
+  pon("qv_frase", QV.frase); pon("qv_barra", QV.barra_aria); pon("qv_acu", QV.acumulan.texto);
+  pon("qv_mes_frase", QV.temporada.frase); pon("qv_altas", QV.temporada.meses.filter(m => m.alta).map(m => m.nombre).join(", "));
+  pon("qv_resumen", P.resumen); pon("qv_p0", `${p0.nombre}: «${p0.chip}» (${p0.de_cada_100} de cada 100), «${p0.accion}»`);
+}
 // «¿Cuánto pido y a quién?» (Piezta 6): REP-0022 con el proveedor más conveniente y los supuestos de base.
 {
   const CU_ID = "REP-0022", L = M.compararProveedores(d, CU_ID, tc), P0 = L[0];

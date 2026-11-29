@@ -35,10 +35,10 @@ PREGUNTAS = ["¿Cómo vamos?", "¿Qué tengo que comprar?", "¿Qué tengo en el 
              "¿Qué se vende más?", "¿Quién me compra?", "Cotizar y vender"]
 CLAVES = ["como-vamos", "comprar", "almacen", "cuanto-y-a-quien", "que-se-vende", "quien-me-compra", "cotizar"]
 # Dirección vieja -> (pregunta, ruta nueva). Las de una pregunta con varias secciones llevan la sección.
-VIEJAS = {"dashboard": ("como-vamos", "#como-vamos"), "predicciones": ("que-se-vende", "#que-se-vende/predicciones"),
+VIEJAS = {"dashboard": ("como-vamos", "#como-vamos"), "predicciones": ("que-se-vende", "#que-se-vende"),
           "alertas": ("comprar", "#comprar/alertas"), "simulador": ("cuanto-y-a-quien", "#cuanto-y-a-quien"),
           "proveedores": ("cuanto-y-a-quien", "#cuanto-y-a-quien"), "plan": ("comprar", "#comprar/plan"),
-          "rotacion": ("que-se-vende", "#que-se-vende/rotacion"), "temporadas": ("que-se-vende", "#que-se-vende/temporadas"),
+          "rotacion": ("que-se-vende", "#que-se-vende"), "temporadas": ("que-se-vende", "#que-se-vende"),
           "clientes": ("quien-me-compra", "#quien-me-compra"), "catalogo": ("cotizar", "#cotizar/catalogo"),
           "cotizar": ("cotizar", "#cotizar/cotizar"), "cotizaciones": ("cotizar", "#cotizar/cotizaciones"),
           "cargar": ("cotizar", "#cotizar/cargar"), "mineria": ("como-funciona", "#como-funciona"),
@@ -140,7 +140,7 @@ class Rutas(unittest.TestCase):
         v = self.r["portal-importador"]["viejas"]
         for vieja, (pregunta, nueva) in VIEJAS.items():
             self.assertEqual(v[vieja]["ruta"]["p"], pregunta, vieja)
-            self.assertEqual(v[vieja]["ruta"]["sec"], None if vieja in ("almacen", "cotizar", "simulador", "proveedores") else vieja, vieja)
+            self.assertEqual(v[vieja]["ruta"]["sec"], None if vieja in ("almacen", "cotizar", "simulador", "proveedores", "rotacion", "temporadas", "predicciones") else vieja, vieja)
             if vieja != "cotizar":
                 self.assertEqual(v[vieja]["nueva"], nueva, vieja)
         self.assertIsNone(self.r["portal-importador"]["basura"])
@@ -159,7 +159,7 @@ class Rutas(unittest.TestCase):
             self.assertEqual(sorted(r["puede"]), sorted(set(r["puede"]) & llega), clave)
             self.assertEqual(sorted(set(r["puede"]) - set(r["alcanzables"])), sorted(set(r["puede"]) & prestadas - set(r["alcanzables"])), clave)
         self.assertIn("simulador", prestadas)
-        self.assertEqual(len(self.r["portal-importador"]["puede"]), 15)
+        self.assertEqual(len(self.r["portal-importador"]["puede"]), 16)   # fase 7: suma la vista «vende»
 
 
 class Plantilla(unittest.TestCase):

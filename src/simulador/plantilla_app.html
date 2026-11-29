@@ -643,6 +643,32 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 19. ¿QUÉ SE VENDE MÁS? (Piezta fase 7) */
+.vd-dos{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:16px;align-items:start}
+.vd-dos>.cv-card{margin-top:0}
+.vd-acu{display:flex;flex-direction:column;gap:2px}
+.vd-acu a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--pz-ambar-t)}
+.vd-barra{width:100%;display:block;border-radius:14px;overflow:hidden}
+.vd-clases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:14px;align-items:start}
+.vd-clase{border:1px solid var(--pz-sep);border-radius:14px;background:#fff}
+.vd-clase>summary{display:flex;gap:10px;align-items:center;min-height:44px;padding:10px 12px;cursor:pointer;list-style:none}
+.vd-clase>summary::-webkit-details-marker{display:none}
+.vd-clase>summary i{flex:none;width:12px;height:12px;border-radius:6px}
+.vd-clase>summary span{display:flex;flex-direction:column}.vd-clase small{font-size:.8125rem;color:var(--pz-texto-2)}
+.vd-clase ul{margin:0;padding:0 12px 12px 34px;font-size:.875rem;display:flex;flex-direction:column;gap:4px}
+.vd-ley{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.8125rem;color:var(--pz-texto-2)}
+.vd-ley span{display:inline-flex;align-items:center;gap:6px}
+.vd-ley i.alto{width:12px;height:12px;border-radius:4px;background:var(--pz-g1)}
+.vd-ley i.linea{width:18px;border-top:2px dashed #9AA3C2}
+.vd-nota{margin-top:6px;font-size:.75rem;color:var(--pz-texto-2)}
+.vd-pred{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.vd-pred li{padding:12px 0;border-bottom:1px solid var(--pz-sep)}.vd-pred li:last-child{border-bottom:0}
+.vd-pr-n{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vd-pred p{margin-top:4px;font-size:.875rem;color:var(--pz-texto-2)}
+.vd-chip{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px}
+.vd-chip.muy{background:var(--pz-azul);color:#fff}.vd-chip.pos{background:var(--pz-tinte);color:var(--pz-azul-hover)}.vd-chip.poco{background:#EEF0F6;color:var(--pz-texto-2)}
+@media (max-width:760px){ .vd-dos{grid-template-columns:1fr} }
+
 /* 18. ¿CUÁNTO PIDO Y A QUIÉN? (Piezta fase 6) */
 .cu-cab{padding:28px 0 20px}
 .cu-rep{display:block;font-size:.875rem;font-weight:600;color:var(--pz-texto-2);margin-bottom:6px}
@@ -991,6 +1017,39 @@ __ESTILO__
   </section>
 
   <!-- ============ TEMPORADAS (SCRUM-75) ============ -->
+  <section class="vista vd" id="v-vende" hidden aria-labelledby="h1-vd">
+    <!-- Piezta fase 7: junta Importancia y ritmo de venta, Temporadas y la Predicción de ventas. Todas las cifras y
+         frases salen de Motor.queSeVende (y las tablas, de Motor.rotacion); la página solo las acomoda. -->
+    <header class="cv-cab"><div class="cv-cab-t"><p class="cv-preg">¿Qué se vende más?</p><h1 id="h1-vd" aria-live="polite"></h1></div></header>
+    <div class="vd-dos">
+      <section class="cv-card vd-abc" aria-labelledby="vd-abc-tit">
+        <h2 id="vd-abc-tit">Imprescindibles, importantes y ocasionales</h2>
+        <p class="cv-sub">Tus repuestos según cuánto dejan de tus ventas. Toca un grupo para ver cuáles son.</p>
+        <div id="vd-barra"></div>
+        <div class="vd-clases" id="vd-clases"></div>
+      </section>
+      <aside class="cv-t ambar vd-acu" id="vd-acu" aria-label="Repuestos que se acumulan"></aside>
+    </div>
+    <section class="cv-card" aria-labelledby="vd-mes-tit">
+      <h2 id="vd-mes-tit">¿En qué meses se vende más?</h2><p class="cv-sub" id="vd-mes-frase"></p>
+      <div id="vd-meses"></div>
+      <p class="vd-ley"><span><i class="alto"></i>Temporada alta</span><span><i class="linea"></i>Un mes normal</span></p>
+      <p class="vd-nota" id="vd-mes-nota"></p>
+    </section>
+    <section class="cv-card" aria-labelledby="vd-pr-tit">
+      <h2 id="vd-pr-tit">¿Qué se venderá el próximo mes?</h2><p class="cv-sub" id="vd-pr-sub"></p>
+      <ul class="vd-pred" id="vd-pred"></ul>
+      <button type="button" class="cv-ver" id="b-vd-pr" aria-expanded="false" aria-controls="vd-pred" hidden></button>
+    </section>
+    <details class="cv-card cv-detalle" id="vd-detalle">
+      <summary>Ver detalle en tablas</summary>
+      <section class="card"><div class="card-h"><div><h2>Tus repuestos por grupo</h2></div></div><div class="scroll"><table id="t-vd-rep" class="cli-t"></table></div></section>
+      <section class="card"><div class="card-h"><div><h2>Cada mes, comparado con un mes normal</h2></div></div><div class="scroll"><table id="t-vd-mes" class="cli-t"></table></div></section>
+      <section class="card"><div class="card-h"><div><h2>El próximo mes, repuesto por repuesto</h2></div></div><div class="scroll"><table id="t-vd-pr" class="cli-t"></table></div></section>
+    </details>
+    <p class="cv-pie" id="vd-pie"></p>
+  </section>
+
   <section class="vista" id="v-temporadas" hidden aria-labelledby="h1-tm">
     <div class="hero"><div><div class="eyebrow">Minería de datos: cuándo se vende más</div><h1 id="h1-tm">¿En qué meses se vende más?</h1>
       <p>La venta promedio de cada mes del año, calculada con las ventas reales. Sirve para pedir con anticipación a los meses de mayor venta.</p></div></div>
@@ -1465,7 +1524,7 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<
    cliente cotiza en la tienda pública (/). Piezta fase 4: el proveedor ve solo «Mis repuestos»; para cotizar usa la tienda. */
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
-const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
+const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", vende:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
   catalogo:"imp", cotizar:"imp", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
@@ -1473,7 +1532,7 @@ function puede(v){ const q = QUIEN[v], r = rol();
   if(q === "imp-portal") return PORTAL && r === "importador";
   if(q === "prov") return PORTAL && r === "proveedor";
   return r === "importador"; }
-const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],
+const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],["vende","¿Qué se vende más?","rt","nuevo"],
   ["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["cuanto","¿Cuánto pido y a quién?","sim","nuevo"],
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
   ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
@@ -1486,7 +1545,7 @@ const PREGUNTAS = [
   {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},
   {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]},
   {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["cuanto"], propia:true},
-  {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["rotacion","temporadas","predicciones"]},
+  {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["vende"], propia:true},
   {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["clientes"]},
   // «Cotizar» va primero para que #cotizar, que antes era esa pantalla, siga abriendo lo mismo arriba de todo.
   {k:"cotizar", t:"Cotizar y vender", ic:"cot", vistas:["cotizar","catalogo","cotizaciones","cargar"]},
@@ -1498,7 +1557,7 @@ const preg = k => PREGUNTAS.find(q => q.k === k);
 // Las preguntas son del importador; el proveedor y quien no entró ven solo su pantalla suelta.
 const vistasDe = k => preg(k) ? (rol() === "importador" ? preg(k).vistas.filter(puede) : []) : (SUELTAS[k] && puede(k) ? [k] : []);
 // Pantallas de antes que se juntaron en una nueva (fase 6): su dirección lleva a la nueva.
-const ALIAS = {simulador:"cuanto", proveedores:"cuanto"};
+const ALIAS = {simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende"};
 function ruta(h){
   const [a, b] = String(h || "").split("/");
   if(preg(a) && /^REP-\d+$/.test(b || "")) return {p:a, sec:null, rep:b};   // #cuanto-y-a-quien/REP-0022
@@ -1573,7 +1632,7 @@ function ir(h){
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
-const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
+const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
 window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
@@ -2300,6 +2359,56 @@ const nomCli = n => String(n).replace(" (ficticio)", "");
 const mesL = m => MES[+m.slice(5,7) - 1] + "-" + m.slice(0,4);
 const pct = (x, d = 0) => x === null || x === undefined ? "—" : nf(x, d) + " %";
 
+/* ==================== ¿QUÉ SE VENDE MÁS? (Piezta fase 7) ==================== */
+// Junta Importancia y ritmo de venta, Temporadas y la Predicción de ventas. Todas las cifras y frases salen de
+// Motor.queSeVende; las tablas del detalle, de Motor.rotacion. La página solo las acomoda.
+if(S.vdTodos === undefined) S.vdTodos = false;
+const CHIP_CL = {alta:"muy", media:"pos", baja:"poco"};
+const datosVende = () => Object.assign({}, DM(), {ventas_registradas: VENTAS_REG});
+function vdColumnas(T){
+  const m = T.meses, W = Math.max(300, Math.round($("vd-meses").clientWidth || 900)), H = 200, pb = 26, alto = H - pb - 8, paso = W / m.length;
+  const ancho = paso * .62, r = Math.min(8, ancho / 2), y = pct => 8 + alto * (1 - pct / 100), yN = y(T.normal_pct).toFixed(1);
+  return `<svg class="cv-col" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T.aria)}">` +
+    m.map((x, i) => { const h = Math.max(1, alto * x.alto_pct / 100);
+      return `<rect x="${(i * paso + (paso - ancho) / 2).toFixed(1)}" y="${(8 + alto - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" class="${x.alta ? "alto" : ""}"><title>${esc(x.nombre)}: ${esc(x.vs_normal)}</title></rect>` +
+        `<text x="${(i * paso + paso / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="${x.pico ? "alto" : ""}">${esc(x.mes)}</text>`; }).join("") +
+    `<line x1="0" x2="${W}" y1="${yN}" y2="${yN}" class="prom"/></svg>`;
+}
+function pintarVende(){
+  const V = seguro(() => Motor.queSeVende(datosVende(), tcHoy(), hoyBolivia(), OF.fecha), $("vd-clases")); if(!V) return;
+  $("h1-vd").textContent = V.frase; $("vd-pie").textContent = V.pie;
+  // Barra apilada 100 % y una tarjeta por grupo, con sus repuestos al tocar.
+  let x0 = 0;
+  $("vd-barra").innerHTML = `<svg class="vd-barra" height="28" role="img" aria-label="${esc(V.barra_aria)}">` + V.clases.map(c => {
+    const s = `<rect x="${x0}%" width="${c.pct}%" height="28" fill="${c.color}"><title>${esc(c.nombre)}: ${esc(c.texto)}</title></rect>`; x0 += c.pct; return s; }).join("") + "</svg>";
+  $("vd-abc-tit").innerHTML = "Imprescindibles, importantes y ocasionales" + info("Imprescindibles, importantes y ocasionales", "Los repuestos que juntos dejan casi todas tus ventas del último año son imprescindibles; les siguen los importantes y, al final, los ocasionales.");
+  $("vd-clases").innerHTML = V.clases.map(c => `<details class="vd-clase"><summary><i style="background:${c.color}"></i><span><b>${esc(c.nombre)}</b><small>${esc(c.texto)}</small></span></summary>
+      <ul>${c.repuestos.map(r => `<li>${esc(r.nombre)} <span class="ayuda">${esc(r.id)}</span></li>`).join("")}</ul></details>`).join("");
+  const A = V.acumulan;
+  $("vd-acu").innerHTML = `<p class="cv-t-r">Se están acumulando${info("Se están acumulando", "Repuestos que tienen mucho más de lo que se vende o pasan su nivel máximo, y lo que costaron.")}</p>
+    <p class="cv-t-v">${esc(A.valor_txt)}</p><p class="cv-t-d">${esc(A.texto)}</p><a href="#almacen">Ver en el almacén →</a>`;
+  const T = V.temporada;
+  $("vd-mes-tit").innerHTML = "¿En qué meses se vende más?" + info("¿En qué meses se vende más?", "Cada columna es lo que se vende en ese mes en un año normal, comparado con un mes normal; en azul fuerte, la temporada alta.");
+  $("vd-mes-frase").textContent = T.frase; $("vd-meses").innerHTML = vdColumnas(T); $("vd-mes-nota").textContent = T.nota;
+  const P = V.prediccion, ver = S.vdTodos ? P.lista : P.lista.slice(0, P.primeros);
+  $("vd-pr-tit").innerHTML = "¿Qué se venderá el próximo mes?" + info("¿Qué se venderá el próximo mes?", "Según las ventas de los últimos meses de cada repuesto; toca la «i» de cada uno para ver cuántas veces de cada 100 se vendió uno así.");
+  $("vd-pr-sub").textContent = P.resumen;
+  $("vd-pred").innerHTML = ver.map(x => `<li><div class="vd-pr-n"><b>${esc(x.nombre)}</b><span class="vd-chip ${CHIP_CL[x.nivel] || ""}">${esc(x.chip)}</span>${info(x.chip, x.info)}</div><p>${esc(x.accion)}</p></li>`).join("");
+  $("b-vd-pr").hidden = !P.ver_todos;
+  $("b-vd-pr").textContent = S.vdTodos ? `Ver solo los ${P.primeros} primeros` : (P.ver_todos || "") + " →";
+  $("b-vd-pr").setAttribute("aria-expanded", String(S.vdTodos));
+  // Detalle en tablas.
+  const RT = seguro(() => Motor.rotacion(datosVende(), tcHoy()));
+  const grupo = {}; V.clases.forEach(c => c.repuestos.forEach(r => { grupo[r.id] = c.nombre; }));
+  if(RT) $("t-vd-rep").innerHTML = "<thead><tr><th>Repuesto</th><th>Grupo</th><th>Parte de tus ventas</th><th>Vendió en el año</th><th>En el almacén</th></tr></thead><tbody>" +
+    RT.repuestos.map(r => `<tr><td><b>${esc(nombreRep(r.id))}</b><span class="ayuda">${esc(r.id)}</span></td><td>${esc(grupo[r.id] || "—")}</td><td>${r.sin_datos ? "—" : nf(r.pct_valor, 1) + " %"}</td><td>${r.u12 === null ? "—" : nf(r.u12)}</td><td>${r.stock === null ? "—" : nf(r.stock)}</td></tr>`).join("") + "</tbody>";
+  $("t-vd-mes").innerHTML = "<thead><tr><th>Mes</th><th>Comparado con un mes normal</th><th>Temporada alta</th></tr></thead><tbody>" +
+    T.meses.map(m => `<tr><td>${esc(m.nombre)}</td><td>${esc(m.vs_normal)}</td><td>${m.alta ? "Sí" : "—"}</td></tr>`).join("") + "</tbody>";
+  $("t-vd-pr").innerHTML = "<thead><tr><th>Repuesto</th><th>El próximo mes</th><th>De cada 100 casos así</th><th>Qué hacer</th></tr></thead><tbody>" +
+    P.lista.map(x => `<tr><td><b>${esc(x.nombre)}</b><span class="ayuda">${esc(x.id)}</span></td><td>${esc(x.chip)}</td><td>${nf(x.de_cada_100)}</td><td>${esc(x.accion)}</td></tr>`).join("") + "</tbody>";
+}
+$("b-vd-pr").addEventListener("click", () => { S.vdTodos = !S.vdTodos; pintarVende(); });
+
 /* ==================== ¿CUÁNTO PIDO Y A QUIÉN? (Piezta fase 6) ==================== */
 // Junta «Comparar proveedores» y el «Simulador de compra». Todas las cifras salen de Motor.compararProveedores,
 // simular, quiebreDolar y sensibilidad (el motor no cambia); la página solo las acomoda. «X de cada 10» redondea a la
@@ -2873,7 +2982,7 @@ async function cargarServidor(){
 /* ---- D7: datos en vivo (decisión de Sam del 24-11-2026). Lo guardado en el servidor se vuelve a pedir con el botón
    «Actualizar», al volver a la pestaña y al entrar a una vista que lo muestra. La vista actual se vuelve a pintar con
    los mismos filtros y en la misma posición de la página. ---- */
-const VIVAS = ["dashboard", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
+const VIVAS = ["dashboard", "vende", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
 const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, timer: null};
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir
@@ -3380,7 +3489,7 @@ async function pintarMiProv(){
 let tRz = null;
 window.addEventListener("resize", () => { clearTimeout(tRz); tRz = setTimeout(() => { if(enPantalla("simulador")) pintarVentas(pronostico(S.rep));
   if(enPantalla("temporadas")) pintarTemporadas();
-  if(enPantalla("dashboard")) pintarDashboard(); if(enPantalla("predicciones")) pintarPredicciones();
+  if(enPantalla("dashboard")) pintarDashboard(); if(enPantalla("vende")) pintarVende(); if(enPantalla("predicciones")) pintarPredicciones();
   if(enPantalla("mineria")) mnRedibujar(); }, 150); });
 
 /* ---- Arranque ---- */

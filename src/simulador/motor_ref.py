@@ -1288,14 +1288,19 @@ def plural_nombre(s):
     return {"texto": cab + resto, "articulo": "las" if cab.split(" ")[0].endswith("as") else "los"}
 
 
+def pie_texto(ultimo_mes, tc, fecha_dolar):
+    """Pie de las pantallas de negocio (ver motor.js: pieTexto)."""
+    return ((f"Ventas hasta {_mes_largo(ultimo_mes)}; clientes, precios y stock de demostración." if ultimo_mes
+             else "Sin ventas registradas.") +
+            (f" Dólar oficial del {_fecha_corta(fecha_dolar)}: Bs {_dos_decimales(tc)}." if fecha_dolar else ""))
+
+
 def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
     """Pantalla «¿Cómo vamos?» (ver motor.js: comoVamos)."""
     tc = num(tc)
     periodo = "todo" if periodo == "todo" else "12m"
     T = dashboard(datos, tc)
-    pie = ((f"Ventas hasta {_mes_largo(T['ultimo_mes'])}; clientes, precios y stock de demostración." if T["ultimo_mes"]
-            else "Sin ventas registradas.") +
-           (f" Dólar oficial del {_fecha_corta(fecha_dolar)}: Bs {_dos_decimales(tc)}." if fecha_dolar else ""))
+    pie = pie_texto(T["ultimo_mes"], tc, fecha_dolar)
     if not T["meses"]:
         return {"vacio": True, "periodo": periodo, "frase": "Todavía no hay ventas registradas.", "pie": pie, "periodos": []}
     ult = T["ultimo_mes"]
@@ -1423,4 +1428,102 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
                   "ver_todos": f"Ver los {len(tipos)} tipos" if len(tipos) > BARRAS_TIPO else None,
                   "aria": ", ".join(x["tipo"] + " Bs " + x["monto_txt"] for x in tipos)},
         "pie": pie,
+    }
+
+
+# ---------------------------------------------------------------- ¿Qué se vende más? (Piezta, fase 7)
+CLASES_SIMPLES = {"A": "Imprescindibles", "B": "Importantes", "C": "Ocasionales"}
+COLORES_ABC = {"A": "#3451C7", "B": "#7B93F0", "C": "#B7C5FA"}
+CHIPS = {"alta": "Muy probable", "media": "Posible", "baja": "Poco probable"}
+PRIMEROS_PRED = 10
+
+
+def accion_venta(nivel, a, hoy):
+    """Acción sugerida según el nivel de la predicción y el estado de reposicion (ver motor.js: accionVenta)."""
+    if not a or a["estado"] == "sin_datos":
+        return "Falta el stock o el plazo para decidir."
+    if a["estado"] == "sin_ventas":
+        return "No lo pidas: no se vendió en todo el año."
+    if a["estado"] == "pedir_ya":
+        if nivel == "baja":
+            return "Pide lo justo: te queda poco, aunque es poco probable que se venda."
+        return "Pídelo ya: te queda poco" + (" y es muy probable que se venda." if nivel == "alta" else ".")
+    if a["estado"] == "pronto":
+        return "Pídelo antes del " + _fecha_txt(a["fecha_limite"], hoy) + (": es muy probable que se venda." if nivel == "alta" else ".")
+    return "Tienes para venderlo: no hace falta pedir." if nivel == "alta" else "No hace falta pedir."
+
+
+def que_se_vende(datos, tc, hoy, fecha_dolar=None):
+    """Pantalla «¿Qué se vende más?» (ver motor.js: queSeVende)."""
+    tc = num(tc)
+    nom = {c["repuesto_id"]: c["nombre"] for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+
+    def nombre(i):
+        return nom.get(i) or i
+    RT = rotacion(datos, tc)
+    filas = [r for r in RT["repuestos"] if not r["sin_datos"] and r.get("clase_abc")]
+    clases = []
+    for k in ("A", "B", "C"):
+        de = [r for r in filas if r["clase_abc"] == k]
+        pct = 0
+        for r in de:
+            pct += r["pct_valor"]
+        clases.append({"k": k, "nombre": CLASES_SIMPLES[k], "n": len(de), "pct": redondear(pct, 1), "pct_txt": miles_txt(pct) + " %",
+                       "color": COLORES_ABC[k], "texto": f"{len(de)} " + _plural(len(de), "repuesto", "repuestos") + f" · {miles_txt(pct)} % de tus ventas",
+                       "repuestos": [{"id": r["id"], "nombre": nombre(r["id"])} for r in de]})
+    A = clases[0]
+    frase = (f"{A['n']} " + _plural(A["n"], "repuesto no puede faltar: deja", "repuestos no pueden faltar: dejan") + f" el {A['pct_txt']} de tus ventas."
+             if A["n"] else "Todavía no hay ventas para ordenar tus repuestos.")
+    ind = temporadas(datos)["total"]["indice"]
+    mx, pico = 0, -1
+    for i, x in enumerate(ind):
+        if x is not None and x > mx:
+            mx, pico = x, i
+
+    def vs_normal(x):
+        v = redondear((x - 1) * 100, 0)
+        return "igual" if v == 0 else ("+" if v > 0 else "−") + miles_txt(abs(v)) + " %"
+
+    def cambio(x):
+        v = redondear((x - 1) * 100, 0)
+        return "como un mes normal" if v == 0 else f"{miles_txt(abs(v))} % " + ("más" if v > 0 else "menos")
+    meses = [{"mes": MESES_CORTOS[i], "nombre": MESES_TXT[i], "indice": None if x is None else redondear(x, 3),
+              "alto_pct": 0 if x is None or not mx else redondear(x / mx * 100, 1),
+              "alta": x is not None and x >= TEMPORADA_ALTA, "pico": i == pico, "vs_normal": "—" if x is None else vs_normal(x)} for i, x in enumerate(ind)]
+    partes = []
+    for i, x in enumerate(ind):
+        if x is None:
+            continue
+        partes.append(MESES_TXT[i] + " " + vs_normal(x))
+    temporada = {"frase": "Todavía no hay meses para comparar." if pico < 0 else _mayuscula(MESES_TXT[pico]) + " se vende " + cambio(ind[pico]) + " que un mes normal.",
+                 "normal_pct": redondear(100 / mx, 1) if mx else 0, "meses": meses, "nota": "El calendario de ventas viene de la base pública carparts.",
+                 "aria": "Cuánto se vende cada mes comparado con un mes normal: " + ", ".join(partes) + "."}
+    P = datos.get("prediccion") or {"predicciones": []}
+    R = {a["id"]: a for a in reposicion(datos, tc, hoy)}
+    lista = []
+    for p in sorted(P.get("predicciones") or [], key=lambda x: (-x["probabilidad"], x["repuesto_id"])):
+        a = R.get(p["repuesto_id"])
+        cien = int(redondear(p["probabilidad"] * 100, 0))
+        lista.append({"id": p["repuesto_id"], "nombre": nombre(p["repuesto_id"]), "nivel": p["nivel"], "chip": CHIPS.get(p["nivel"], p["nivel"]),
+                      "de_cada_100": cien, "info": f"En {cien} de cada 100 casos como este, el repuesto se vendió el mes siguiente.",
+                      "estado": a["estado"] if a else None, "accion": accion_venta(p["nivel"], a, hoy)})
+
+    def cuenta(n):
+        return sum(1 for x in lista if x["nivel"] == n)
+    if lista:
+        resumen = (f"Para {_mes_largo(P['mes_predicho'])}: {cuenta('alta')} muy " + _plural(cuenta("alta"), "probable", "probables") + ", " +
+                   f"{cuenta('media')} " + _plural(cuenta("media"), "posible", "posibles") + f" y {cuenta('baja')} poco " +
+                   _plural(cuenta("baja"), "probable", "probables") + ".")
+    else:
+        resumen = "Todavía no hay predicción."
+    acu = RT["acumulacion"]
+    return {
+        "frase": frase, "clases": clases, "barra_aria": "; ".join(c["nombre"] + ": " + c["texto"] for c in clases) + ".",
+        "acumulan": {"n": acu, "valor_bs": redondear(RT["valor_acumulado_bs"], 2), "valor_txt": "Bs " + miles_txt(RT["valor_acumulado_bs"]),
+                     "texto": (f"{acu} " + _plural(acu, "repuesto se está acumulando", "repuestos se están acumulando") +
+                               f": hay Bs {miles_txt(RT['valor_acumulado_bs'])} parados en ellos.") if acu else "Ningún repuesto se está acumulando."},
+        "temporada": temporada,
+        "prediccion": {"mes": _mes_largo(P["mes_predicho"]) if P.get("mes_predicho") else "", "lista": lista, "primeros": PRIMEROS_PRED,
+                       "ver_todos": f"Ver los {len(lista)}" if len(lista) > PRIMEROS_PRED else None, "resumen": resumen},
+        "pie": pie_texto(dashboard(datos, tc)["ultimo_mes"], tc, fecha_dolar),
     }

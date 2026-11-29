@@ -46,7 +46,7 @@ de otra, con su título. Arriba va la pregunta y, debajo, una frase con la respu
 | ¿Qué tengo que comprar? | `#comprar` | Alertas de reposición (4.5); Plan de compra con presupuesto (4.8) | SCRUM-66 (HU-09), SCRUM-67 a 70 |
 | ¿Qué tengo en el almacén? | `#almacen` | ¿Qué tengo en el almacén? (4.18) | Piezta 3B |
 | ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Una sola pantalla que junta Comparar proveedores y el Simulador de compra (4.19) | Piezta 6 (SCRUM-67 a 70, SCRUM-53 a 64) |
-| ¿Qué se vende más? | `#que-se-vende` | Importancia y rotación (4.9); Temporadas de venta (4.10); Predicción de ventas (4.4) | SCRUM-81, SCRUM-75, SCRUM-80 |
+| ¿Qué se vende más? | `#que-se-vende` | Una sola pantalla que junta Importancia y rotación, Temporadas de venta y Predicción de ventas (4.20) | Piezta 7 (SCRUM-81, SCRUM-75, SCRUM-80) |
 | ¿Quién me compra? | `#quien-me-compra` | Clientes que más compran (4.11) | SCRUM-76 |
 | Cotizar y vender | `#cotizar` | Cotizar por cantidad (4.13); Catálogo (4.12); Cotizaciones guardadas (4.14); Registrar repuestos y clientes (4.15) | SCRUM-72, 74, 73 y 77 |
 | Cómo funciona por dentro (al pie) | `#como-funciona` | Minería de datos | Proyecto integrador |
@@ -251,6 +251,9 @@ Es la primera pantalla del área de la empresa (`#como-vamos`). Desde la fase 5 
 
 ### 4.4 Predicción de ventas — SCRUM-80
 
+Desde la fase 7 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Qué se vende
+más?» (4.20), que muestra lo mismo con nombres simples.
+
 - **Qué muestra:** para cada repuesto, la probabilidad de vender al menos una unidad en {{pr_mes}}.
   - {{pr_alta}} repuestos son «probables» (50 % o más), {{pr_media}} «posibles» (entre {{pr_youden}} y 50 %) y
     {{pr_baja}} «poco probables».
@@ -333,6 +336,9 @@ Desde la fase 6 es el paso 1 de «¿Cuánto pido y a quién?» (4.19): ya no es 
 
 ### 4.9 Importancia y rotación (ABC) — SCRUM-81
 
+Desde la fase 7 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Qué se vende
+más?» (4.20), que muestra lo mismo con nombres simples.
+
 - **Qué muestra:** cada repuesto según su peso en las ventas de los últimos 12 meses (clase ABC por dinero) y la
   rapidez con que se vende su stock.
   - Clase A: {{rt_A}} repuestos concentran el {{rt_A_pct}} de {{rt_total12}}.
@@ -343,6 +349,9 @@ Desde la fase 6 es el paso 1 de «¿Cuánto pido y a quién?» (4.19): ya no es 
 - **Función:** `Motor.rotacion`.
 
 ### 4.10 Temporadas de venta — SCRUM-75
+
+Desde la fase 7 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Qué se vende
+más?» (4.20), que muestra lo mismo con nombres simples.
 
 - **Qué muestra:** la venta promedio de cada mes del año.
   - El mes de mayor venta es {{tm_pico}}, que vende {{tm_pico_i}} veces el promedio; el de menor venta es
@@ -459,6 +468,28 @@ no cambió: usa `Motor.compararProveedores`, `simular`, `quiebreDolar` y `sensib
   proveedor y el dólar», con enlace a «Cómo funciona por dentro», en la técnica de Monte Carlo.
 - **Lo único que hace la página:** acomoda lo que devuelve el motor y pasa el «de cada 100» del motor a «de cada 10»,
   redondeando a la decena.
+
+### 4.20 ¿Qué se vende más? — Piezta 7
+
+Junta Importancia y rotación (4.9), Temporadas de venta (4.10) y la Predicción de ventas (4.4) en una pantalla
+(`#que-se-vende`). Todas sus cifras y frases las arma `Motor.queSeVende` (copia `que_se_vende` en `motor_ref.py`),
+que usa `rotacion`, `temporadas`, `reposicion` y la predicción de `src/scrum-80/prediccion.json`. Las direcciones
+`#rotacion`, `#temporadas` y `#predicciones` llevan aquí.
+
+- **Arriba (datos al {{rp_hoy}}):** «{{qv_frase}}» Son los imprescindibles: la clase A de 5.1.
+- **«Imprescindibles, importantes y ocasionales»:** la clase ABC con nombres simples (A, B y C). Una barra apilada al
+  100 % y una tarjeta por grupo que, al tocarla, muestra sus repuestos: {{qv_barra}} Al lado: «{{qv_acu}}», con
+  enlace a «¿Qué tengo en el almacén?».
+- **«¿En qué meses se vende más?»:** las 12 columnas de un año normal comparadas con un mes normal (el índice
+  estacional de 5.11), con la temporada alta en azul fuerte ({{qv_altas}}). La frase: «{{qv_mes_frase}}» Una nota
+  aclara que el calendario viene de la base carparts.
+- **«¿Qué se venderá el próximo mes?»:** «{{qv_resumen}}» Cada repuesto lleva un chip según el nivel del modelo de
+  4.4: «Muy probable» (alta), «Posible» (media) o «Poco probable» (baja). El porcentaje va en el ícono «i», como «X
+  de cada 100 casos». La acción combina el nivel con el estado de «pide antes del…» (5.13). Por ejemplo: {{qv_p0}}.
+  Se ven los 10 primeros; «Ver los 30» muestra todos.
+- **«Ver detalle en tablas»:** los repuestos por grupo, los 12 meses comparados con un mes normal y el próximo mes
+  repuesto por repuesto.
+- **Al pie:** la fecha de los datos y la del dólar (la misma función que en «¿Cómo vamos?», `pieTexto`).
 
 ## 5. Los cálculos, uno por uno, con un ejemplo
 
