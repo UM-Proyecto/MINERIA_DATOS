@@ -1119,6 +1119,50 @@ var Motor = (function () {
     return { hoy: hoy, filas: filas, resumen: resumen, proximos: proximos, duracion: duracion, sin_ventas: sinVentas, temporada: temporada };
   }
 
+  // ---------------------------------------------------------------- menú de preguntas (Piezta, fase 4)
+
+  // La frase-respuesta que va debajo de cada pregunta del menú, armada con los mismos cálculos de cada pantalla.
+  function sinFicticio(s) { return String(s).replace(" (ficticio)", ""); }
+  function dosDecimales(x) { return redondear(num(x), 2).toFixed(2).replace(".", ","); }
+  function respuestasMenu(datos, tc, hoy) {
+    tc = num(tc);
+    var nom = {};
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
+    var nombre = function (id) { return nom[id] || id; };
+    var T = dashboard(datos, tc), A = almacen(datos, tc, hoy), R = A.filas, umbral = parametroRepo(datos.parametros, "umbral_pronto_dias");
+    var comoVamos;
+    if (!T.meses.length) comoVamos = "Todavía no hay ventas registradas.";
+    else if (T.prev12_bs > 0) {
+      var v = (T.ult12_bs - T.prev12_bs) / T.prev12_bs * 100;
+      comoVamos = "En los últimos 12 meses vendiste Bs " + milesTxt(T.ult12_bs) + ": " + milesTxt(Math.abs(v)) + " % " + (v >= 0 ? "más" : "menos") + " que los 12 anteriores.";
+    } else comoVamos = "En los últimos 12 meses vendiste Bs " + milesTxt(T.ult12_bs) + ".";
+    var k = A.resumen.pedir_ya, p = A.resumen.pronto;
+    var comprar = k ? "Hay que pedir ya " + k + " " + plural(k, "repuesto", "repuestos") + (p ? " y pronto " + p + " más." : ".") :
+      p ? "Nada que pedir hoy; " + p + " " + plural(p, "repuesto hay que pedirlo", "repuestos hay que pedirlos") + " en los próximos " + umbral + " días." :
+      "Nada que pedir en los próximos " + umbral + " días.";
+    // ¿Cuánto pido y a quién?: el repuesto más urgente, con el proveedor más barato y el más rápido para él.
+    var urg = R.filter(function (f) { return f.fecha_limite !== null; })[0], cuanto = "Compara proveedores y prueba cuánto pedir antes de comprar.";
+    if (urg) {
+      var lista = compararProveedores(datos, urg.id, tc), barato = lista[0], rapido = lista.slice().sort(function (a, b) {
+        return a.plazo_normal_dias - b.plazo_normal_dias || a.total_bs - b.total_bs || porClave(a.proveedor_id, b.proveedor_id); })[0];
+      cuanto = "Para " + nombre(urg.id) + ", el más barato es " + sinFicticio(barato.nombre) + " (Bs " + milesTxt(barato.total_bs) + " por unidad)" +
+        (rapido.proveedor_id === barato.proveedor_id ? " y también el más rápido (" + rapido.plazo_normal_dias + " días)." :
+          " y el más rápido, " + sinFicticio(rapido.nombre) + " (" + rapido.plazo_normal_dias + " días).");
+    }
+    // ¿Qué se vende más?: el repuesto con más unidades en los últimos 12 meses (empate: el código menor).
+    var top = R.filter(function (f) { return f.unidades_12m > 0; }).sort(function (a, b) { return b.unidades_12m - a.unidades_12m || porClave(a.id, b.id); })[0];
+    var queSeVende = top ? "Lo que más se vendió en los últimos 12 meses: " + nombre(top.id) + ", " + milesTxt(top.unidades_12m) + " " + plural(top.unidades_12m, "unidad", "unidades") + "."
+      : "En los últimos 12 meses no hubo ventas.";
+    var cli = T.clientes[0];
+    var quien = cli ? "Tu mejor cliente es " + sinFicticio(cli.nombre) + ": " + milesTxt(cli.pct_total) + " % de todo lo vendido." : "Todavía no hay compras de clientes.";
+    return {
+      "como-vamos": comoVamos, comprar: comprar, almacen: A.resumen.frase + " " + A.resumen.frase_valor, "cuanto-y-a-quien": cuanto,
+      "que-se-vende": queSeVende, "quien-me-compra": quien,
+      cotizar: "Cotiza con el dólar oficial de hoy, Bs " + dosDecimales(tc) + ", y registra cada venta.",
+      "como-funciona": "Las técnicas de minería de datos que hay detrás de cada respuesta, con sus cuentas."
+    };
+  }
+
   // Aviso al vender (fase 3B): «Vendiste 2 unidades de … Ahora hay que pedirlo antes del 4 de diciembre.»
   function avisoVenta(cantidad, nombre, fila, hoy) {
     var q = num(cantidad);
@@ -1536,7 +1580,7 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

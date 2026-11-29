@@ -643,6 +643,34 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 16. MENÚ DE PREGUNTAS (Piezta fase 4) */
+.preg-cab{padding:22px 0 4px}
+.preg-cab h1{font-size:2.125rem;font-weight:700;letter-spacing:-.025em;line-height:1.12}
+.preg-frase{font-size:1.125rem;color:var(--ink-2);margin-top:6px;max-width:70ch}
+/* Dentro de una pregunta, el título de cada sección es el de su pantalla, más chico; si la pregunta tiene una sola
+   sección, su título repetiría la pregunta y no se muestra. */
+.preg-cab:not([hidden]) ~ .vista > .hero h1{font-size:1.375rem}
+.preg-cab:not([hidden]) ~ .vista > .hero{padding-top:28px}
+body.una-seccion .preg-cab:not([hidden]) ~ .vista > .hero h1,body.una-seccion .preg-cab:not([hidden]) ~ .vista > .hero .eyebrow{display:none}
+.side nav#menu a{white-space:normal}
+.menu-pie{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.menu-pie a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:.8125rem;color:var(--ink-3);text-decoration:none;border-radius:10px}
+.menu-pie a:hover{background:rgba(52,81,199,.08);color:var(--brand)}
+.menu-pie a[aria-current=page]{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.menu-tog{display:none}
+@media (max-width:760px){
+  .side{flex-wrap:wrap}
+  .menu-tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line-2);border-radius:12px;background:#fff;font-weight:600}
+  .menu-tog::after{content:"▾";font-size:.75rem}
+  .side.abierto .menu-tog::after{content:"▴"}
+  .side nav#menu,.side .menu-pie{display:none;flex-basis:100%}
+  .side.abierto nav#menu{display:flex;flex-direction:column;gap:2px}
+  .side.abierto .menu-pie{display:block;margin-top:6px}
+  .side nav#menu a{padding:10px 12px;font-size:.9375rem;min-height:44px;justify-content:flex-start;text-align:left}
+  .side nav#menu a span{display:inline}
+  .side nav#menu a .pz-num{position:static;margin:0 0 0 auto;min-width:1.25rem;height:1.25rem;font-size:.6875rem}
+  .preg-cab h1{font-size:1.75rem}
+}
 </style>
 <style>
 /* =====================================================================================================================
@@ -840,8 +868,9 @@ svg.chart rect{rx:4px}
 <aside class="side" aria-label="Navegación">
   <span class="pz-logo logo" role="img" aria-label="Piezta"><svg class="pz-logo-ico" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#3451C7"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="16" cy="16" r="2.4" fill="#FFB547"/></svg><span aria-hidden="true">Piezta</span></span>
   <div class="sub">Inteligencia de compras</div>
-  <div class="navt">Funciones del portal</div>
-  <nav id="menu"></nav>
+  <button class="menu-tog" id="menu-tog" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+  <nav id="menu" aria-label="Preguntas"></nav>
+  <nav id="menu-pie" class="menu-pie" aria-label="Cómo funciona"></nav>
   <div class="foot"><strong>Jefatura de compras</strong>Santa Cruz de la Sierra<br>Proyecto académico · Univalle</div>
   <div class="side-nota nota-datos-txt">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></div>
 </aside>
@@ -851,6 +880,7 @@ svg.chart rect{rx:4px}
 </div>
 <div class="main"><div class="inner">
   <div class="topbar"><span id="miga">Funciones &nbsp;/&nbsp; Alertas de reposición</span><span class="sesion" id="sesion" hidden></span></div>
+  <header class="preg-cab" id="preg-cab" hidden><h1 id="preg-tit"></h1><p class="preg-frase" id="preg-frase" aria-live="polite"></p></header>
 
   <!-- ============ ALERTAS ============ -->
   <section class="vista" id="v-alertas" hidden aria-labelledby="h1-alertas">
@@ -922,7 +952,7 @@ svg.chart rect{rx:4px}
          El resto de la pantalla queda igual. Las cifras llegan a medida que el motor termina cada cálculo. -->
     <section class="card guia" aria-labelledby="h-guia" id="guia">
       <h2 id="h-guia">Cómo leer esta pantalla</h2>
-      <p class="guia-q">Responde a una pregunta: si hace hoy un pedido de este repuesto, ¿cuánto le conviene pedir? Si hay que pedir o no lo dice <a href="#alertas">Alertas de reposición</a>.</p>
+      <p class="guia-q">Responde a una pregunta: si hace hoy un pedido de este repuesto, ¿cuánto le conviene pedir? Si hay que pedir o no lo dice <a href="#comprar/alertas">¿Qué tengo que comprar?</a>.</p>
       <ol id="guia-pasos" aria-live="polite"><li id="guia-1"></li><li id="guia-2"></li><li id="guia-3"></li></ol>
     </section>
 
@@ -2083,6 +2113,50 @@ var Motor = (function () {
     return { hoy: hoy, filas: filas, resumen: resumen, proximos: proximos, duracion: duracion, sin_ventas: sinVentas, temporada: temporada };
   }
 
+  // ---------------------------------------------------------------- menú de preguntas (Piezta, fase 4)
+
+  // La frase-respuesta que va debajo de cada pregunta del menú, armada con los mismos cálculos de cada pantalla.
+  function sinFicticio(s) { return String(s).replace(" (ficticio)", ""); }
+  function dosDecimales(x) { return redondear(num(x), 2).toFixed(2).replace(".", ","); }
+  function respuestasMenu(datos, tc, hoy) {
+    tc = num(tc);
+    var nom = {};
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
+    var nombre = function (id) { return nom[id] || id; };
+    var T = dashboard(datos, tc), A = almacen(datos, tc, hoy), R = A.filas, umbral = parametroRepo(datos.parametros, "umbral_pronto_dias");
+    var comoVamos;
+    if (!T.meses.length) comoVamos = "Todavía no hay ventas registradas.";
+    else if (T.prev12_bs > 0) {
+      var v = (T.ult12_bs - T.prev12_bs) / T.prev12_bs * 100;
+      comoVamos = "En los últimos 12 meses vendiste Bs " + milesTxt(T.ult12_bs) + ": " + milesTxt(Math.abs(v)) + " % " + (v >= 0 ? "más" : "menos") + " que los 12 anteriores.";
+    } else comoVamos = "En los últimos 12 meses vendiste Bs " + milesTxt(T.ult12_bs) + ".";
+    var k = A.resumen.pedir_ya, p = A.resumen.pronto;
+    var comprar = k ? "Hay que pedir ya " + k + " " + plural(k, "repuesto", "repuestos") + (p ? " y pronto " + p + " más." : ".") :
+      p ? "Nada que pedir hoy; " + p + " " + plural(p, "repuesto hay que pedirlo", "repuestos hay que pedirlos") + " en los próximos " + umbral + " días." :
+      "Nada que pedir en los próximos " + umbral + " días.";
+    // ¿Cuánto pido y a quién?: el repuesto más urgente, con el proveedor más barato y el más rápido para él.
+    var urg = R.filter(function (f) { return f.fecha_limite !== null; })[0], cuanto = "Compara proveedores y prueba cuánto pedir antes de comprar.";
+    if (urg) {
+      var lista = compararProveedores(datos, urg.id, tc), barato = lista[0], rapido = lista.slice().sort(function (a, b) {
+        return a.plazo_normal_dias - b.plazo_normal_dias || a.total_bs - b.total_bs || porClave(a.proveedor_id, b.proveedor_id); })[0];
+      cuanto = "Para " + nombre(urg.id) + ", el más barato es " + sinFicticio(barato.nombre) + " (Bs " + milesTxt(barato.total_bs) + " por unidad)" +
+        (rapido.proveedor_id === barato.proveedor_id ? " y también el más rápido (" + rapido.plazo_normal_dias + " días)." :
+          " y el más rápido, " + sinFicticio(rapido.nombre) + " (" + rapido.plazo_normal_dias + " días).");
+    }
+    // ¿Qué se vende más?: el repuesto con más unidades en los últimos 12 meses (empate: el código menor).
+    var top = R.filter(function (f) { return f.unidades_12m > 0; }).sort(function (a, b) { return b.unidades_12m - a.unidades_12m || porClave(a.id, b.id); })[0];
+    var queSeVende = top ? "Lo que más se vendió en los últimos 12 meses: " + nombre(top.id) + ", " + milesTxt(top.unidades_12m) + " " + plural(top.unidades_12m, "unidad", "unidades") + "."
+      : "En los últimos 12 meses no hubo ventas.";
+    var cli = T.clientes[0];
+    var quien = cli ? "Tu mejor cliente es " + sinFicticio(cli.nombre) + ": " + milesTxt(cli.pct_total) + " % de todo lo vendido." : "Todavía no hay compras de clientes.";
+    return {
+      "como-vamos": comoVamos, comprar: comprar, almacen: A.resumen.frase + " " + A.resumen.frase_valor, "cuanto-y-a-quien": cuanto,
+      "que-se-vende": queSeVende, "quien-me-compra": quien,
+      cotizar: "Cotiza con el dólar oficial de hoy, Bs " + dosDecimales(tc) + ", y registra cada venta.",
+      "como-funciona": "Las técnicas de minería de datos que hay detrás de cada respuesta, con sus cuentas."
+    };
+  }
+
   // Aviso al vender (fase 3B): «Vendiste 2 unidades de … Ahora hay que pedirlo antes del 4 de diciembre.»
   function avisoVenta(cantidad, nombre, fila, hoy) {
     var q = num(cantidad);
@@ -2500,7 +2574,7 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,
@@ -2798,14 +2872,13 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<
   mn:'<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 10h13M5.5 2.5V10M10.5 2.5V10M8 10v3.5"/>'};   /* lienzo de 9 bloques */
 /* Roles (SCRUM-78). Fuera del portal (archivo abierto con doble clic) se ven las vistas del importador, menos las
    que necesitan el servidor. En el portal (/empresa) cada rol ve lo suyo y sin sesión solo se ve «Entrar»: el
-   cliente cotiza en la tienda pública (/). */
+   cliente cotiza en la tienda pública (/). Piezta fase 4: el proveedor ve solo «Mis repuestos»; para cotizar usa la tienda. */
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
 const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", alertas:"imp", almacen:"imp", simulador:"imp", proveedores:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
-  catalogo:"todos", cotizar:"todos", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
+  catalogo:"imp", cotizar:"imp", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
-  if(q === "todos") return !PORTAL || !!SES.rol;
   if(q === "anon") return PORTAL && !SES.rol;
   if(q === "imp-portal") return PORTAL && r === "importador";
   if(q === "prov") return PORTAL && r === "proveedor";
@@ -2815,46 +2888,98 @@ const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
   ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
   ["cotizaciones","Cotizaciones guardadas","cz","nuevo"],["cargar","Registrar repuestos y clientes","cg","nuevo"],["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
-const GRUPOS = [["Resumen",["dashboard","predicciones"]],["Decidir",["alertas","almacen","simulador","proveedores","plan"]],["Entender la demanda",["rotacion","temporadas","clientes"]],
-  ["Gestionar",["cotizaciones","cargar","catalogo","cotizar"]],["",["mineria"]],["Proveedor",["miprov"]],["",["entrar"]]];
-// «Minería de datos» (proyecto integrador) va en ámbar, separado del verde: así lo pidió Sam en su boceto del 20-11.
+// Piezta fase 4: el menú son preguntas. Cada una junta pantallas de antes, una debajo de otra (se rediseñan en la fase
+// 5). Los enlaces viejos (#alertas, #plan, …) siguen funcionando: llevan a su pregunta y a su sección. La ruta nueva de
+// una sección es #pregunta/vista (por ejemplo #comprar/plan); una pregunta sola es #pregunta.
+const PREGUNTAS = [
+  {k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"]},
+  {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},
+  {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]},
+  {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["proveedores","simulador"]},
+  {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["rotacion","temporadas","predicciones"]},
+  {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["clientes"]},
+  // «Cotizar» va primero para que #cotizar, que antes era esa pantalla, siga abriendo lo mismo arriba de todo.
+  {k:"cotizar", t:"Cotizar y vender", ic:"cot", vistas:["cotizar","catalogo","cotizaciones","cargar"]},
+  {k:"como-funciona", t:"Cómo funciona por dentro", ic:"mn", vistas:["mineria"], pie:true}];
+// Pantallas sueltas, fuera de las preguntas: la del proveedor (no cambia) y la de entrada.
+const SUELTAS = {miprov:["Mis repuestos","prov"], entrar:["Entrar","ent"]};
+const PREG_DE = {}; PREGUNTAS.forEach(q => q.vistas.forEach(v => { PREG_DE[v] = q.k; }));
+const preg = k => PREGUNTAS.find(q => q.k === k);
+// Las preguntas son del importador; el proveedor y quien no entró ven solo su pantalla suelta.
+const vistasDe = k => preg(k) ? (rol() === "importador" ? preg(k).vistas.filter(puede) : []) : (SUELTAS[k] && puede(k) ? [k] : []);
+function ruta(h){
+  const [a, b] = String(h || "").split("/");
+  if(preg(a)) return {p:a, sec: b && PREG_DE[b] === a ? b : null};
+  if(PREG_DE[a]) return {p:PREG_DE[a], sec:a};        // enlace viejo: su pregunta y su sección
+  if(SUELTAS[a]) return {p:a, sec:null};
+  return null;
+}
+// La ruta nueva de una vista: #pregunta si es la única, #pregunta/vista si la pregunta junta varias.
+const rutaDe = v => !PREG_DE[v] ? "#" + v : preg(PREG_DE[v]).vistas.length === 1 ? "#" + PREG_DE[v] : "#" + PREG_DE[v] + "/" + v;
+function irA(v){ const h = rutaDe(v); if(location.hash === h) ir(h.slice(1)); else location.hash = h; }
+const enPantalla = v => (S.secs || []).includes(v);
 // Piezta: insignia roja con cuántos repuestos hay que pedir ya (estado pedir_ya de Motor.reposicion). Antes de que existan las
 // alertas (primer pintado del menú) vale 0 y no se muestra; el menú se vuelve a pintar después de definirlas.
 function pedirYa(){ try { return repo().filter(a => a.estado === "pedir_ya").length; } catch(e){ return 0; } }
-const enlaceMenu = ([k,t,i,h]) => { const n = k === "alertas" ? pedirYa() : 0, et = n ? `${t}: ${n} ${n === 1 ? "repuesto" : "repuestos"} para pedir ya` : t;
-  return `<a href="#${k}" data-v="${k}"${k === "mineria" ? ' class="mn"' : ""} aria-label="${et}" title="${et}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${IC[i]}</svg><span>${t}</span>${n ? `<b class="pz-num" aria-hidden="true">${n}</b>` : ""}</a>`; };
+const enlacePreg = ([k, tt, ic]) => { const n = k === "comprar" ? pedirYa() : 0, et = n ? `${tt}: ${n} ${n === 1 ? "repuesto" : "repuestos"} para pedir ya` : tt;
+  return `<a href="#${k}" data-p="${k}" aria-label="${et}" title="${et}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${IC[ic]}</svg><span>${tt}</span>${n ? `<b class="pz-num" aria-hidden="true">${n}</b>` : ""}</a>`; };
 function pintarMenu(){
-  $("menu").innerHTML = GRUPOS.map(([g, vs]) => { const items = VISTAS.filter(x => vs.includes(x[0]) && puede(x[0]));
-    return items.length ? (g ? `<div class="navg">${g}</div>` : "") + items.map(enlaceMenu).join("") : ""; }).join("");
+  const lista = PREGUNTAS.filter(q => !q.pie && vistasDe(q.k).length).map(q => [q.k, q.t, q.ic])
+    .concat(Object.keys(SUELTAS).filter(k => vistasDe(k).length).map(k => [k, SUELTAS[k][0], SUELTAS[k][1]]));
+  $("menu").innerHTML = lista.map(enlacePreg).join("");
+  $("menu-pie").innerHTML = PREGUNTAS.filter(q => q.pie && vistasDe(q.k).length).map(q => `<a href="#${q.k}" data-p="${q.k}">${esc(q.t)}</a>`).join("");
+  document.querySelectorAll("#menu a, #menu-pie a").forEach(a => { if(a.dataset.p === S.vista) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   document.body.classList.toggle("entrada", PORTAL && !SES.rol);
 }
+// En el celular el menú se apila arriba y se contrae: el botón «Menú» lo abre y elegir una pregunta lo cierra.
+function menuMovil(abierto){ $("menu-tog").setAttribute("aria-expanded", String(abierto)); document.querySelector(".side").classList.toggle("abierto", abierto); }
+$("menu-tog").addEventListener("click", () => menuMovil($("menu-tog").getAttribute("aria-expanded") !== "true"));
 pintarMenu();
 
 const pintado = {};
-function ir(v){
-  if(v !== "mineria") devolverPrestadas();   // las pantallas mostradas en «Minería de datos» vuelven a su lugar
-  const inicio = () => puede("dashboard") ? "dashboard" : SES.rol === "proveedor" ? "miprov" : PORTAL && !SES.rol ? "entrar" : "catalogo";
-  if(!VISTAS.some(x => x[0] === v)){ v = inicio(); if(location.hash && location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v); }
-  if(!puede(v)){ // la dirección escrita no corresponde a este rol: no se muestra
-    const pedida = v; v = inicio();
-    if(v === "entrar" && pedida !== "entrar"){ $("ent-aviso").hidden = false; $("ent-aviso").textContent = `La pantalla «${(VISTAS.find(x => x[0] === pedida) || [0,pedida])[1]}» es para usuarios con cuenta. Entre con su usuario.`; }
-    if(location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+// Las secciones quedan en el orden de las preguntas (una sola vez, al cargar): así cada pregunta las muestra seguidas.
+(function(){ const orden = PREGUNTAS.flatMap(q => q.vistas), padre = $("v-" + orden[0]).parentNode; orden.forEach(v => padre.appendChild($("v-" + v))); })();
+let RESP = null, RESP_DE = null;
+function respuestas(){ const r = repo(); if(RESP_DE !== r){ RESP = Motor.respuestasMenu(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia()); RESP_DE = r; } return RESP; }
+function pintarPregunta(){
+  const q = preg(S.vista); $("preg-cab").hidden = !q;
+  if(!q) return;
+  $("preg-tit").textContent = q.t;
+  const r = seguro(respuestas); $("preg-frase").textContent = r ? r[q.k] : "";
+}
+function ir(h){
+  let r = ruta(h);
+  const inicio = () => vistasDe("como-vamos").length ? "como-vamos" : SES.rol === "proveedor" ? "miprov" : PORTAL && !SES.rol ? "entrar" : "cotizar";
+  if(!r){ r = {p: inicio(), sec: null}; if(location.hash && location.hash.slice(1) !== r.p) history.replaceState(null, "", "#" + r.p); }
+  let vs = vistasDe(r.p);
+  if(!vs.length){ // la dirección escrita no corresponde a este rol: no se muestra
+    const pedida = r.p; r = {p: inicio(), sec: null}; vs = vistasDe(r.p);
+    if(r.p === "entrar" && pedida !== "entrar"){ $("ent-aviso").hidden = false; $("ent-aviso").textContent = `La pantalla «${preg(pedida) ? preg(pedida).t : (SUELTAS[pedida] || [pedida])[0]}» es para usuarios con cuenta. Entre con su usuario.`; }
+    if(location.hash.slice(1) !== r.p) history.replaceState(null, "", "#" + r.p);
   }
-  S.vista = v;
-  document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
-  document.querySelectorAll("#menu a").forEach(a => { if(a.dataset.v === v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
-  $("miga").innerHTML = "Funciones &nbsp;/&nbsp; " + VISTAS.find(x => x[0] === v)[1];
-  PINTAR[v]();
-  pintado[v] = true;
+  // Un enlace viejo (#alertas) queda escrito con su ruta nueva (#comprar/alertas), sin sumar un paso al «Atrás».
+  const nueva = r.sec ? rutaDe(r.sec) : "#" + r.p;
+  if(location.hash && location.hash !== nueva) history.replaceState(null, "", nueva);
+  if(r.p !== "como-funciona") devolverPrestadas();   // las pantallas mostradas en «Cómo funciona por dentro» vuelven a su lugar
+  S.vista = r.p; S.secs = vs;
+  document.querySelectorAll(".vista").forEach(s => s.hidden = !vs.includes(s.id.slice(2)));
+  document.querySelectorAll("#menu a, #menu-pie a").forEach(a => { if(a.dataset.p === r.p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.body.classList.toggle("una-seccion", vs.length === 1 && !!preg(r.p));
+  $("miga").textContent = preg(r.p) ? preg(r.p).t : (SUELTAS[r.p] || [r.p])[0];
+  pintarPregunta();
+  vs.forEach(v => { try { PINTAR[v](); } catch(e){ console.warn("Vista " + v + ":", e); } pintado[v] = true; });
+  menuMovil(false);
+  if(r.sec && vs.includes(r.sec) && vs[0] !== r.sec) requestAnimationFrame(() => $("v-" + r.sec).scrollIntoView({block: "start"}));
+  else window.scrollTo(0, 0);
   // D7: al entrar a una vista con datos guardados se consulta la versión (una lectura liviana) y, si cambió, se
   // vuelve a pedir todo. Sin versión conocida, se recarga si lo cargado tiene más de unos segundos.
-  if(PORTAL && SES.rol && VIVAS.includes(v)){
+  if(PORTAL && SES.rol && vs.some(v => VIVAS.includes(v))){
     if(VIVO.version !== null){ if(Date.now() - VIVO.revisado > 5000) revisarVersion(); }
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
 const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, proveedores:pintarProveedoresVista, plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
-window.addEventListener("hashchange", () => { ir(location.hash.slice(1)); window.scrollTo(0,0); });
+window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
 // abre al pasar. Se cierra con Escape, tocando fuera, al cambiar de vista o al desplazar la página.
@@ -2941,7 +3066,7 @@ function pintarAlertas(){
     al.map(a => `<tr><td style="text-align:left">${a.id}</td><td style="text-align:left">${CL[a.id] ? esc(CL[a.id].etiqueta) : "—"}</td><td style="text-align:left">${esc(a.etiqueta)}</td></tr>`).join("") + "</tbody></table></div>", "Detalle técnico: regla nueva y regla clásica");
 /* técnico: fin */
 }
-function abrirEnSimulador(id){ if(!(D.ventas[id] || []).length) return; S.rep = id; S.cat = ""; S.prov = REP[id].proveedor_id; S.elegida = null; location.hash = "#simulador"; }
+function abrirEnSimulador(id){ if(!(D.ventas[id] || []).length) return; S.rep = id; S.cat = ""; S.prov = REP[id].proveedor_id; S.elegida = null; irA("simulador"); }
 $("t-alertas").addEventListener("click", e => { const tr = e.target.closest("tr[data-rep]"); if(tr) abrirEnSimulador(tr.dataset.rep); });
 $("t-alertas").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-rep]"); if(tr && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); abrirEnSimulador(tr.dataset.rep); } });
 $("b-mas").addEventListener("click", () => { S.verTodas = !S.verTodas; pintarAlertas(); });
@@ -2998,7 +3123,7 @@ document.querySelectorAll(".alm-dlg, .alm-panel").forEach(d => {
   d.addEventListener("click", e => { if(e.target.closest("[data-cerrar]") || e.target === d) cerrarDlg(d); });
   d.addEventListener("cancel", e => { e.preventDefault(); cerrarDlg(d); });
 });
-async function recargarAlmacen(){ await cargarServidor(); pintarMenu(); if(S.vista === "almacen") pintarAlmacen(); }
+async function recargarAlmacen(){ await cargarServidor(); pintarMenu(); if(enPantalla("almacen")) pintarAlmacen(); pintarPregunta(); }
 
 /* ---- Pedir ahora: confirmación con cantidad, proveedor y costo, y POST /api/pedidos ---- */
 let PEDIR = null;
@@ -3767,7 +3892,7 @@ function pintarRotacion(){
   const A = con.filter(f => f.clase_abc === "A"), pA = A.reduce((s,f) => s + f.valor12_bs, 0) / (R.valor12_total_bs || 1) * 100;
   $("rt-kpis").innerHTML = `
     <div class="kpi"><div class="t">Los más importantes${info("Los más importantes", "Repuestos que, ordenados de mayor a menor dinero vendido en los últimos 12 meses, suman el primer 80 % del total.")}</div><div class="v">${A.length}<small>${pal(A.length, "repuesto", "repuestos")}</small></div><div class="d">hacen el ${nf(pA)} % de lo vendido</div><span class="ayuda">De los últimos 12 meses: ${bs(R.valor12_total_bs)} en total.</span></div>
-    <div class="kpi"><div class="t">Por agotarse${info("Por agotarse", "Repuestos que ya llegaron al mínimo para pedir: si no se piden ahora, pueden faltar. Son los «Pedir ya» de Alertas de reposición.")}</div><div class="v c-bad">${pedir}<small>${pal(pedir, "repuesto", "repuestos")}</small></div><div class="d"><a href="#alertas">«Pedir ya» en Alertas de reposición</a></div></div>
+    <div class="kpi"><div class="t">Por agotarse${info("Por agotarse", "Repuestos que ya llegaron al mínimo para pedir: si no se piden ahora, pueden faltar. Son los «Pedir ya» de «¿Qué tengo que comprar?».")}</div><div class="v c-bad">${pedir}<small>${pal(pedir, "repuesto", "repuestos")}</small></div><div class="d"><a href="#comprar/alertas">«Pedir ya» en ¿Qué tengo que comprar?</a></div></div>
     <div class="kpi"><div class="t">Sobra stock${info("Sobra stock", "Repuestos con más stock del necesario: superan la cantidad máxima de reposición, tienen stock para más de 24 meses o no se vendieron en 12 meses. No conviene comprarlos.")}</div><div class="v c-bad">${R.acumulacion}<small>${pal(R.acumulacion, "repuesto", "repuestos")}</small></div><div class="d">${bs(R.valor_acumulado_bs)} parados en stock</div></div>
     <div class="kpi"><div class="t">Se venden lento${info("Se venden lento", "Repuestos cuyo stock tarda más de un año en venderse al ritmo de venta de los últimos 12 meses.")}</div><div class="v c-warn">${R.baja_rotacion}<small>${pal(R.baja_rotacion, "repuesto", "repuestos")}</small></div><div class="d">su stock tarda más de un año en venderse</div><span class="ayuda">Más de ${R.umbrales.rot_media_meses} meses de stock al ritmo actual.</span></div>`;
   $("rt-kpi-lec").innerHTML = `<strong>${A.length} repuestos hacen el ${nf(pA)} % de lo vendido;</strong> ${R.acumulacion} tienen stock de más (${bs(R.valor_acumulado_bs)} parados).`;
@@ -3783,7 +3908,7 @@ function pintarRotacion(){
   $("rt-nota").hidden = !aBaja.length;
   $("t-rt").innerHTML = `<thead><tr><th>Repuesto</th><th style="text-align:left">Importancia${info("Importancia", "Según el dinero vendido en los últimos 12 meses: los más importantes suman el primer 80 %, los de importancia media hasta el 95 % y los menos importantes el resto.")}</th><th>Vendido en 12 meses${info("Vendido en 12 meses", "Ventas en bolivianos de los últimos 12 meses.")}</th><th>Unidades vendidas<span class="ayuda">últimos 12 meses</span></th><th>Stock<span class="ayuda">+ en camino</span></th><th>Le alcanza para${info("Le alcanza para", "Meses que dura el stock actual al ritmo de venta de los últimos 12 meses.")}<span class="ayuda">meses</span></th><th>Qué tan rápido sale${info("Qué tan rápido sale", "Cuántas veces al año se vende una cantidad igual al stock actual. Menos de 1 vez al año es venta lenta.")}<span class="ayuda">veces al año</span></th><th>Meses sin venta${info("Meses sin venta", "Meses seguidos, hasta el último mes con datos, en que el repuesto no se vendió.")}</th><th style="text-align:left">Alertas</th></tr></thead><tbody>` +
     R.repuestos.map(f => { if(f.sin_datos) return `<tr><td><b>${esc(nombreRep(f.id))}</b><span class="ayuda">${f.id}</span></td><td colspan="8" style="text-align:left"><span class="insignia na">Sin datos</span> ${esc(f.motivo)}</td></tr>`;
-      const e = est[f.id], chips = (e && e.est === 0 ? '<span class="al-chip pedir"><a href="#alertas">Pedir ya</a></span>' : "") +
+      const e = est[f.id], chips = (e && e.est === 0 ? '<span class="al-chip pedir"><a href="#comprar/alertas">Pedir ya</a></span>' : "") +
         (f.acumulacion ? `<span class="al-chip sobra" title="${esc(f.motivos_acumulacion.join("; "))}">Sobra stock</span>` : "") + (f.baja_rotacion ? '<span class="al-chip baja">Se vende lento</span>' : "");
       return `<tr><td><b>${esc(nombreRep(f.id))}</b><span class="ayuda">${f.id}</span></td><td style="text-align:left">${capital(importa(f.clase_abc))}</td><td>${bs(f.valor12_bs)}</td><td>${nf(f.u12)}</td><td>${nf(f.stock)}${f.transito ? ` <span class="ayuda" style="display:inline">+${nf(f.transito)}</span>` : ""}</td><td>${f.cobertura_meses === null ? "—" : nf(f.cobertura_meses,1)}</td><td>${f.rotacion_anual === null ? "—" : nf(f.rotacion_anual,1)}</td><td>${f.meses_sin_venta}</td><td style="text-align:left">${chips ? `<span class="chips">${chips}</span>` : "—"}</td></tr>`; }).join("") + "</tbody>";
   const lento = con.filter(f => f.cobertura_meses !== null && isFinite(f.cobertura_meses)).sort((a,b) => b.cobertura_meses - a.cobertura_meses)[0];
@@ -3849,7 +3974,7 @@ $("catv-mo").addEventListener("change", e => { S.catMo = e.target.value; S.catAn
 $("catv-an").addEventListener("change", e => { S.catAn = e.target.value; filtrarCatalogo(); });
 $("v-catalogo").addEventListener("click", e => { if(!e.target.closest("#catv-limpiar, [data-limpiar]")) return;
   S.catQ = S.catC = S.catMa = S.catMo = S.catAn = ""; $("catv-q").value = ""; pintarCatalogo(); $("catv-ma").focus(); });
-$("catv-grid").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(b){ S.cotRep = b.dataset.cot; location.hash = "#cotizar"; }
+$("catv-grid").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(b){ S.cotRep = b.dataset.cot; irA("cotizar"); }
   const ed = e.target.closest("button[data-ed]"); if(ed) abrirEdicion(ed.dataset.ed); });
 
 /* ---- D8: editar un repuesto (del dataset o cargado). Se mandan solo los campos que cambiaron. ---- */
@@ -4027,8 +4152,9 @@ const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, ti
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir
 async function repintar(){
-  if(!VIVAS.includes(S.vista) || $("ed-dlg").open) return;   // con el editor abierto no se cambia nada debajo
-  const y = scrollY; await PINTAR[S.vista](); scrollTo(0, y);
+  const vs = (S.secs || []).filter(v => VIVAS.includes(v));
+  if(!vs.length || $("ed-dlg").open) return;   // con el editor abierto no se cambia nada debajo
+  const y = scrollY; for(const v of vs) await PINTAR[v](); pintarPregunta(); pintarMenu(); scrollTo(0, y);
 }
 function refrescar(){
   if(!PORTAL || !SES.rol) return Promise.resolve();
@@ -4080,7 +4206,7 @@ $("f-entrar").addEventListener("submit", async e => {
     SES.token = r.token; SES.rol = r.rol; SES.nombre = r.nombre; SES.prov = r.proveedor_id; guardado.set(r.token);
     $("ent-c").value = ""; $("ent-aviso").hidden = true;
     await cargarServidor(); pintarSesion(); pintarMenu();
-    location.hash = SES.rol === "proveedor" ? "#miprov" : "#dashboard";
+    location.hash = SES.rol === "proveedor" ? "#miprov" : "#como-vamos";
   } catch(err){ $("ent-msg").className = "msg mal"; $("ent-msg").textContent = err.message; }
   finally { $("ent-b").disabled = false; }
 });
@@ -4307,7 +4433,7 @@ function pintarMineria(){
   (tab.prest || []).filter(puede).forEach(v => {
     const s = $("v-" + v); if(!PREST[v]){ PREST[v] = document.createComment("lugar de v-" + v); s.before(PREST[v]); }
     const w = document.createElement("div"); w.className = "mn-prest";
-    w.innerHTML = `<p class="de">Pantalla del portal: <a href="#${v}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>, también en el menú.</p>`;
+    w.innerHTML = `<p class="de">Pantalla del portal: <a href="${rutaDe(v)}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>, también en «${esc(preg(PREG_DE[v]).t)}».</p>`;
     w.appendChild(s); $("mn-prestadas").appendChild(w); s.hidden = false;
     seguro(MN_PINTAR[v]); pintado[v] = true;
   });
@@ -4526,14 +4652,14 @@ async function pintarMiProv(){
 }
 
 let tRz = null;
-window.addEventListener("resize", () => { clearTimeout(tRz); tRz = setTimeout(() => { if(S.vista === "simulador") pintarVentas(pronostico(S.rep));
-  if(S.vista === "temporadas") pintarTemporadas();
-  if(S.vista === "dashboard") pintarDashboard(); if(S.vista === "predicciones") pintarPredicciones();
-  if(S.vista === "mineria") mnRedibujar(); }, 150); });
+window.addEventListener("resize", () => { clearTimeout(tRz); tRz = setTimeout(() => { if(enPantalla("simulador")) pintarVentas(pronostico(S.rep));
+  if(enPantalla("temporadas")) pintarTemporadas();
+  if(enPantalla("dashboard")) pintarDashboard(); if(enPantalla("predicciones")) pintarPredicciones();
+  if(enPantalla("mineria")) mnRedibujar(); }, 150); });
 
 /* ---- Arranque ---- */
-if(PORTAL){ pintarSesion(); iniciarPortal().finally(() => ir(location.hash.slice(1) || (puede("dashboard") ? "dashboard" : SES.rol === "proveedor" ? "miprov" : "entrar"))); }
-else ir(location.hash.slice(1) || "dashboard");
+if(PORTAL){ pintarSesion(); iniciarPortal().finally(() => ir(location.hash.slice(1))); }
+else ir(location.hash.slice(1));
 })();
 </script>
 </body>

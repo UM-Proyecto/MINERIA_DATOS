@@ -170,7 +170,7 @@ class SistemaVisual(unittest.TestCase):
     def test_insignia_roja_en_el_menu(self):
         h = APP.read_text(encoding="utf-8")
         self.assertIn('<b class="pz-num" aria-hidden="true">${n}</b>', h)
-        self.assertIn('k === "alertas" ? pedirYa() : 0', h)
+        self.assertIn('k === "comprar" ? pedirYa() : 0', h)   # fase 4: la insignia va en «¿Qué tengo que comprar?»
         self.assertIn("background:var(--pz-rojo)", self.css[self.css.index(".pz-num{"):])
 
 

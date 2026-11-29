@@ -6,7 +6,7 @@ Historias de Jira: SCRUM-64 (datos y plantilla), SCRUM-66 a SCRUM-70 (vistas) y 
 
 ## Qué tiene
 
-Las funciones del importador van en el menú de la izquierda, agrupadas en Resumen, Decidir, Entender la demanda y Gestionar; la app abre en el Tablero de ventas. Cada pantalla dice arriba, en una línea, qué técnica usa y para qué decisión de compra sirve. Se pasa de una a otra sin recargar la página, y el botón «atrás» del navegador vuelve a la anterior.
+El menú de la izquierda son siete preguntas del importador, sin grupos: «¿Cómo vamos?», «¿Qué tengo que comprar?», «¿Qué tengo en el almacén?», «¿Cuánto pido y a quién?», «¿Qué se vende más?», «¿Quién me compra?» y «Cotizar y vender»; al pie, en chico, «Cómo funciona por dentro» (la minería de datos). Cada pregunta junta las pantallas de antes, una debajo de otra; arriba va la pregunta y, debajo, una frase con la respuesta que calcula `Motor.respuestasMenu`. Las direcciones viejas (`#alertas`, `#plan`, `#dashboard`, …) siguen andando: llevan a su pregunta, bajan hasta su sección y quedan escritas con la ruta nueva (`#comprar/alertas`). En el celular el menú va arriba, contraído, y se abre con el botón «Menú». La app abre en «¿Cómo vamos?». El proveedor ve solo «Mis repuestos». Cada pantalla dice arriba, en una línea, qué técnica usa y para qué decisión de compra sirve. Se pasa de una a otra sin recargar la página, y el botón «atrás» del navegador vuelve a la anterior.
 
 | Función | Para qué sirve |
 |---|---|

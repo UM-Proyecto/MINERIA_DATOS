@@ -40,7 +40,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | HU-03 | SCRUM-16, SCRUM-51 | `src/hu-03`, `reports/hu-03`, `docs/hu-03` | — (panel aparte: `reports/hu-03`) |
 | HU-06 | — | `src/hu-06`, `docs/hu-06` | — |
 | HU-07 | SCRUM-20 | `src/hu-07`, `reports/hu-07` | — |
-| HU-09 | SCRUM-66 | `src/hu-09`, `docs/hu-09`; en el portal, `src/simulador` (`Motor.alertas`) | Empresa › Alertas de reposición |
+| HU-09 | SCRUM-66 | `src/hu-09`, `docs/hu-09`; en el portal, `src/simulador` (`Motor.alertas`) | Empresa › ¿Qué tengo que comprar? |
 | HU-12 | — | `src/hu-12`, `reports/hu-12`, `docs/hu-12` | — (antecesora del Simulador de compra) |
 | HU-17 | SCRUM-9 | `src/hu-17` | — |
 | HU-18 | SCRUM-10 | `src/hu-18` | — |
@@ -54,27 +54,28 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 
 | Historia | Dónde está | Pantalla |
 |---|---|---|
-| SCRUM-54 y SCRUM-71 | `src/scrum-54` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › Simulador, sección 1; el dólar de todas las pantallas |
+| SCRUM-54 y SCRUM-71 | `src/scrum-54` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › ¿Cuánto pido y a quién? (simulador, sección 1); el dólar de todas las pantallas |
 | SCRUM-55 | `src/scrum-55` (ventas de carparts adaptadas, proveedores y stock), `docs/scrum-55` | Los datos de todas las pantallas |
-| SCRUM-53, SCRUM-56 a SCRUM-63 | `src/simulador/motor.js` (sin carpeta propia), `docs/simulador/MOTOR.md` | Empresa › Simulador de compra |
+| SCRUM-53, SCRUM-56 a SCRUM-63 | `src/simulador/motor.js` (sin carpeta propia), `docs/simulador/MOTOR.md` | Empresa › ¿Cuánto pido y a quién? (simulador) |
 | SCRUM-64 | `src/simulador` (`preparar_datos.py`, `generar_app.py`, `plantilla_app.html`), `docs/simulador/LEEME.md` | Toda el área de la empresa |
 | SCRUM-65 | `docs/scrum-65/GUIA_simulador.md` | — (guía) |
-| SCRUM-66 | `src/simulador/motor.js` (`alertas`), sin carpeta propia | Empresa › Alertas de reposición |
-| SCRUM-67 a SCRUM-70 | `src/simulador/plantilla_app.html` (vistas `proveedores` y `plan`), sin carpeta propia | Empresa › Comparar proveedores; Plan de compra con presupuesto |
-| SCRUM-72 | `src/simulador/motor.js` (`cotizar`), sin carpeta propia | Tienda › Cotizar; Empresa › Cotizar por cantidad |
-| SCRUM-73, SCRUM-77, SCRUM-78 | `src/portal` (`worker_api.js`, `armar_portal.py`), `docs/portal/LEEME.md` | Empresa › Cotizaciones guardadas; Registrar repuestos y clientes; vista del proveedor |
-| SCRUM-74 | `src/scrum-74` (catálogo), fotos en `data/raw/scrum-74` | Tienda › Catálogo; Empresa › Catálogo |
-| SCRUM-75 | `src/simulador/motor.js` (`temporadas`), sin carpeta propia | Empresa › Temporadas de venta |
-| SCRUM-76 | `src/scrum-76` (clientes), cálculo en `src/simulador/motor.js` | Empresa › Clientes que más compran |
+| SCRUM-66 | `src/simulador/motor.js` (`alertas`), sin carpeta propia | Empresa › ¿Qué tengo que comprar? |
+| SCRUM-67 a SCRUM-70 | `src/simulador/plantilla_app.html` (vistas `proveedores` y `plan`), sin carpeta propia | Empresa › ¿Cuánto pido y a quién? (comparar proveedores); ¿Qué tengo que comprar? (plan con presupuesto) |
+| SCRUM-72 | `src/simulador/motor.js` (`cotizar`), sin carpeta propia | Tienda › Cotizar; Empresa › Cotizar y vender |
+| SCRUM-73, SCRUM-77, SCRUM-78 | `src/portal` (`worker_api.js`, `armar_portal.py`), `docs/portal/LEEME.md` | Empresa › Cotizar y vender (cotizaciones guardadas; registrar repuestos y clientes); Mis repuestos (proveedor) |
+| SCRUM-74 | `src/scrum-74` (catálogo), fotos en `data/raw/scrum-74` | Tienda › Catálogo; Empresa › Cotizar y vender (catálogo) |
+| SCRUM-75 | `src/simulador/motor.js` (`temporadas`), sin carpeta propia | Empresa › ¿Qué se vende más? (temporadas) |
+| SCRUM-76 | `src/scrum-76` (clientes), cálculo en `src/simulador/motor.js` | Empresa › ¿Quién me compra? |
 | SCRUM-78 (mejora v2) | `src/tienda` (`plantilla_tienda.html`, `generar_tienda.py`) | Tienda (la raíz del sitio) |
-| SCRUM-79 | `src/simulador/motor.js` (`dashboard`) y la vista `dashboard` de `plantilla_app.html`, sin carpeta propia | Empresa › Tablero de ventas |
-| SCRUM-80 | `src/scrum-80/predecir_venta.py` (modelo), vista `predicciones` de `plantilla_app.html` | Empresa › Predicción de ventas |
-| SCRUM-81 | `src/simulador/motor.js` (`rotacion`) y la vista `rotacion`, sin carpeta propia | Empresa › Importancia y rotación (ABC) |
+| SCRUM-79 | `src/simulador/motor.js` (`dashboard`) y la vista `dashboard` de `plantilla_app.html`, sin carpeta propia | Empresa › ¿Cómo vamos? |
+| SCRUM-80 | `src/scrum-80/predecir_venta.py` (modelo), vista `predicciones` de `plantilla_app.html` | Empresa › ¿Qué se vende más? (predicción) |
+| SCRUM-81 | `src/simulador/motor.js` (`rotacion`) y la vista `rotacion`, sin carpeta propia | Empresa › ¿Qué se vende más? (importancia y ritmo de venta) |
 | SCRUM-82 | `src/simulador/plantilla_app.html` y `src/tienda/plantilla_tienda.html` (textos e íconos «i»), sin carpeta propia | Todas las pantallas |
-| Piezta 3A (regla «pide antes del…» y pedidos) | `src/simulador/motor.js` (`reposicion`, `planPresupuesto`), `src/portal/worker_api.js` (`/api/pedidos`), sin carpeta propia; `docs/simulador/MOTOR.md` | Empresa › Alertas de reposición; Plan de compra; vista del proveedor |
+| Piezta 3A (regla «pide antes del…» y pedidos) | `src/simulador/motor.js` (`reposicion`, `planPresupuesto`), `src/portal/worker_api.js` (`/api/pedidos`), sin carpeta propia; `docs/simulador/MOTOR.md` | Empresa › ¿Qué tengo que comprar? (alertas y plan); Mis repuestos (proveedor) |
 | Piezta 3B (almacén, recibir, conteo y avisos) | `src/simulador/motor.js` (`almacen`, `avisoVenta`), vista `almacen` de `plantilla_app.html`, `src/portal/worker_api.js` (`/api/conteo`, `/api/historial`), sin carpeta propia; pruebas `tests/test_almacen.py` y `tests/e2e/almacen.py` | Empresa › ¿Qué tengo en el almacén?; aviso al marcar una venta |
-| SCRUM-83 | `src/portal/cotizacion_doc.js` (cotización imprimible y correo de demostración), `src/portal/worker_api.js` (columna `correo`), `tests/e2e` | Tienda › Cotizar; Empresa › Cotizaciones guardadas («Ver PDF») |
-| Minería de datos (proyecto integrador) | `src/simulador/plantilla_app.html` (vista `mineria`: `MN_TABS`, `pintarMineria`, `pintarVal`, `pintarCap`, `pintarTc2`, `pintarIng`), sin carpeta propia | Empresa › Minería de datos (botón ámbar del menú): un submenú por técnica con las funciones y gráficas que la usan, más cuatro funciones nuevas (pronóstico contra lo vendido, capital según escenarios, los dos dólares y el costo, ingresos y gastos del servicio con supuestos) |
+| Piezta 4 (menú de preguntas) | `src/simulador/plantilla_app.html` (`PREGUNTAS`, `ruta`, `rutaDe`, `ir`), `src/simulador/motor.js` (`respuestasMenu`, la frase bajo cada pregunta), sin carpeta propia; pruebas `tests/test_menu_preguntas.py` y `tests/e2e/menu_preguntas.py` | El menú de la empresa: siete preguntas y, al pie, «Cómo funciona por dentro»; las direcciones viejas (`#alertas`, `#plan`, …) llevan a su pregunta |
+| SCRUM-83 | `src/portal/cotizacion_doc.js` (cotización imprimible y correo de demostración), `src/portal/worker_api.js` (columna `correo`), `tests/e2e` | Tienda › Cotizar; Empresa › Cotizar y vender (cotizaciones guardadas, «Ver PDF») |
+| Minería de datos (proyecto integrador) | `src/simulador/plantilla_app.html` (vista `mineria`: `MN_TABS`, `pintarMineria`, `pintarVal`, `pintarCap`, `pintarTc2`, `pintarIng`), sin carpeta propia | Empresa › Cómo funciona por dentro (al pie del menú): un submenú por técnica con las funciones y gráficas que la usan, más cuatro funciones nuevas (pronóstico contra lo vendido, capital según escenarios, los dos dólares y el costo, ingresos y gastos del servicio con supuestos) |
 
 Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`).
 
@@ -234,7 +235,7 @@ python -m unittest discover -s tests -p "test_comparar_escenarios.py" -v
 
 Las alertas tienen una sola lógica, la del motor del simulador, con los criterios de faltante y de calidad de datos de
 la HU-09 de Sabrina: un dato que falta no se vuelve cero, la igualdad no es alerta y no se redondea antes de comparar.
-La app las muestra en «Alertas de reposición» y `python src/hu-09/generar_alertas.py` las exporta a
+La app las muestra en «¿Qué tengo que comprar?» y `python src/hu-09/generar_alertas.py` las exporta a
 [`data/processed/hu-09/alertas_faltantes.csv`](data/processed/hu-09/alertas_faltantes.csv), a un
 [informe](reports/hu-09/REPORTE_HU09.md) y a un gráfico de prioridades. Con el dólar oficial al 12-11-2026 salen
 3 «Pedir ya», 4 «Vigilar» y 23 «Cubierto».
