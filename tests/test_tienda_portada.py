@@ -105,10 +105,10 @@ class Portada(unittest.TestCase):
         self.assertIn("FV.marcas(APL).map(m => opt(m, m))", self.h)   # marcas de la tabla de aplicaciones
 
     def test_mi_auto_en_el_navegador(self):
-        self.assertIn('const CLAVE_AUTO = "piezta-mi-auto";', self.h)
+        self.assertIn('const CLAVE_AUTO = "piezta-mi-auto"', self.h)
         self.assertIn("function guardarAuto(a){ try { localStorage.setItem(CLAVE_AUTO, JSON.stringify(a)); } catch(e){} }", self.h)
         self.assertIn('try { const x = JSON.parse(localStorage.getItem(CLAVE_AUTO) || "null");', self.h)
-        self.assertIn("MI = leerAuto(); if(MI.marca){ V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; }", self.h)
+        self.assertIn("MI = leerAuto(); AUTO = leerAuto(); if(MI.marca){ V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; }", self.h)
 
     def test_animaciones(self):
         self.assertIn('const reducir = () => matchMedia("(prefers-reduced-motion: reduce)").matches;', self.h)

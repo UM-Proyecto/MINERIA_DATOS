@@ -74,6 +74,11 @@ const ESQUEMA = [
      fecha_llegada_estimada TEXT NOT NULL, estado TEXT NOT NULL CHECK (estado IN ('en_camino', 'recibido', 'cancelado')),
      fecha_recibido TEXT, cantidad_recibida INTEGER, fecha_cancelado TEXT, usuario TEXT NOT NULL, creado TEXT)`,
   `CREATE INDEX IF NOT EXISTS pedidos_por_estado ON pedidos (estado, repuesto_id)`,
+  // Piezta tienda: «Pídenos el repuesto». Lo que un cliente busca y no encontró: el auto, el repuesto y su correo. Es
+  // un registro de demanda (ver el prompt 16); por ahora solo se guarda y el importador lo puede listar.
+  `CREATE TABLE IF NOT EXISTS solicitudes (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, auto TEXT NOT NULL, repuesto TEXT NOT NULL, correo TEXT NOT NULL,
+     origen TEXT NOT NULL DEFAULT 'tienda', estado TEXT NOT NULL DEFAULT 'nueva')`,
 ];
 
 // Piezta 3A: migración de movimientos_stock. La tabla publicada no admite el motivo «entrada» ni tiene la columna
@@ -250,15 +255,15 @@ async function leerEstado(db) {
     db.prepare("SELECT * FROM repuestos ORDER BY repuesto_id"),
     db.prepare("SELECT repuesto_id, SUM(cantidad) AS s FROM movimientos_stock GROUP BY repuesto_id"),
     db.prepare("SELECT * FROM ajustes_repuestos"),
-    db.prepare("SELECT repuesto_id, SUM(cantidad) AS s FROM pedidos WHERE estado = 'en_camino' GROUP BY repuesto_id"),
+    db.prepare("SELECT repuesto_id, SUM(cantidad) AS s, MIN(fecha_llegada_estimada) AS llega FROM pedidos WHERE estado = 'en_camino' GROUP BY repuesto_id"),
     db.prepare(`SELECT substr(fecha, 1, 7) AS mes, repuesto_id, -SUM(cantidad) AS u FROM movimientos_stock WHERE motivo = 'venta'
         GROUP BY mes, repuesto_id ORDER BY mes, repuesto_id`),
   ]);
-  const mov = {}, ajustes = {}, camino = {};
+  const mov = {}, ajustes = {}, camino = {}, llega = {};
   m.results.forEach(x => { mov[x.repuesto_id] = Number(x.s) || 0; });
   a.results.forEach(x => { ajustes[x.repuesto_id] = x; });
-  p.results.forEach(x => { camino[x.repuesto_id] = Number(x.s) || 0; });
-  return { cargados: c.results, mov: mov, ajustes: ajustes, camino: camino,
+  p.results.forEach(x => { camino[x.repuesto_id] = Number(x.s) || 0; llega[x.repuesto_id] = x.llega || null; });
+  return { cargados: c.results, mov: mov, ajustes: ajustes, camino: camino, llega: llega,
     ventasReg: v.results.map(x => [x.mes, x.repuesto_id, Number(x.u) || 0]) };
 }
 
@@ -599,7 +604,9 @@ async function api(req, env, url) {
   if (ruta === "/api/stock" && m === "GET") {
     const est = await leerEstado(await base(env));
     const ids = DATOS.repuestos.map(r => r.repuesto_id).concat(est.cargados.map(r => r.repuesto_id));
-    return json({ base: "2026-11-10", repuestos: ids.map(id => ({ repuesto_id: id, stock: stockVigente(est, id), en_camino: enCaminoVigente(est, id) })) });
+    // Piezta tienda: «llega» es la fecha estimada del pedido en camino más cercano (null si no hay pedidos en camino).
+    return json({ base: "2026-11-10", repuestos: ids.map(id => ({ repuesto_id: id, stock: stockVigente(est, id), en_camino: enCaminoVigente(est, id),
+      llega: (est.llega && est.llega[id]) || null })) });
   }
   // Historial de movimientos de stock (ventas y ajustes), del más nuevo al más viejo.
   if (ruta === "/api/movimientos" && m === "GET") {
@@ -607,6 +614,22 @@ async function api(req, env, url) {
     const db = await base(env), rep = url.searchParams.get("repuesto");
     const q = "SELECT * FROM movimientos_stock" + (rep ? " WHERE repuesto_id = ?" : "") + " ORDER BY id DESC LIMIT 1000";
     return json((await (rep ? db.prepare(q).bind(rep) : db.prepare(q)).all()).results);
+  }
+
+  // Piezta tienda: «Pídenos el repuesto». Público, sin cuenta: el auto, el repuesto que busca y un correo válido.
+  if (ruta === "/api/solicitudes" && m === "POST") {
+    const b = await leerJson(req);
+    const auto = texto(b.auto, "el auto", 80, true);
+    const repuesto = texto(b.repuesto, "el repuesto que buscas", 120, true);
+    const correo = texto(b.correo, "el correo", 120, true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return error(400, "El correo no tiene una forma válida, por ejemplo nombre@empresa.com.");
+    const r = await (await base(env)).prepare("INSERT INTO solicitudes (fecha, auto, repuesto, correo) VALUES (?, ?, ?, ?) RETURNING id, fecha")
+      .bind(ahora(), auto, repuesto, correo).first();
+    return json({ id: r.id, fecha: r.fecha, auto: auto, repuesto: repuesto, correo: correo }, 201);
+  }
+  if (ruta === "/api/solicitudes" && m === "GET") {
+    await exigir(env, req, "importador");
+    return json((await (await base(env)).prepare("SELECT * FROM solicitudes ORDER BY id DESC LIMIT 1000").all()).results);
   }
 
   // SCRUM-73: cada cotización se guarda sola al emitirse. El cliente no necesita cuenta.

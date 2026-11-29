@@ -53,9 +53,11 @@ class Tienda(unittest.TestCase):
     def test_sin_contenido_del_sitio_anterior(self):
         # Ni el JSON del sitio anterior, ni sus rubros, sucursales, WhatsApp, redes, distribuidores o catálogos PDF.
         self.assertEqual(set(self.t), {"imagenes", "catalogo", "repuestos", "proveedores", "tc", "aplicaciones"})
-        for t in ("contenido_sitio", "Grigotá", "Paraguá", "Casa Matriz", "wa.me", "facebook.com", "instagram.com",
+        for t in ("contenido_sitio", "Grigotá", "Paraguá", "Casa Matriz", "facebook.com", "instagram.com",
                   "catalogos/", "Bilstein", "Exedy", "Retenes, rodamientos", "07:45", "S.R.L."):
             self.assertNotIn(t, self.html, t)
+        # Piezta tienda: WhatsApp con el mensaje ya escrito, pero sin un número real (Piezta es ficticia).
+        self.assertNotRegex(self.html, r"wa\.me/\d")
         for i in ("sucs", "dist", "pdfs", "mision", "vision", "wa-fab", "wa-hero", "redes"):
             self.assertNotIn(f'id="{i}"', self.html, i)
 

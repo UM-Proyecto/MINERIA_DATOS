@@ -1917,12 +1917,114 @@ def resumen_cotizaciones(filas, filtro=None):
         else "Todavía no hay cotizaciones.",
     }
 
+# ---------------------------------------------------------------- Tienda: buscador, stock en palabras y WhatsApp (ver motor.js)
+
+def normal_txt(s):
+    import unicodedata
+    t = unicodedata.normalize("NFD", "" if s is None else str(s).lower())
+    t = "".join(c for c in t if not ("̀" <= c <= "ͯ"))
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def distancia(a, b):
+    prev = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i]
+        for j in range(1, len(b) + 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (0 if a[i - 1] == b[j - 1] else 1)))
+        prev = cur
+    return prev[len(b)]
+
+
+PALABRAS_VACIAS = ["de", "del", "la", "el", "los", "las", "y", "para", "con", "en", "a", "un", "una", "por", "mi"]
+
+
+def _parecido(t, d):
+    if t == d:
+        return 0
+    if len(t) >= 3 and d.startswith(t):
+        return 0
+    if len(d) >= 4 and t.startswith(d):
+        return 0
+    tol = 0 if re.search(r"\d", t) or len(t) < 4 else 1 if len(t) < 7 else 2
+    if not tol:
+        return None
+    x = min(distancia(t, d), distancia(t, d[:len(t)]) + 1 if len(t) < len(d) else float("inf"))
+    return x if x <= tol else None
+
+
+def buscar_repuestos(items, texto):
+    """Buscador de la tienda (ver motor.js: buscarRepuestos)."""
+    q = normal_txt(texto)
+    todas = q.split(" ") if q else []
+    toks = [t for t in todas if t not in PALABRAS_VACIAS] or todas
+    if not toks:
+        return [x["id"] for x in items]
+    cod = q.replace(" ", "")
+    if re.fullmatch(r"(rep)?\d+", cod):
+        n = int(cod.replace("rep", ""))
+        out = []
+        for x in items:
+            m = re.search(r"(\d+)$", normal_txt(x["id"]).replace(" ", ""))
+            if m and int(m.group(1)) == n:
+                out.append(x["id"])
+        return out
+    res = []
+    for i, x in enumerate(items):
+        idn = normal_txt(x["id"]).replace(" ", "")
+        pal = normal_txt(f"{x['nombre']} {x['categoria']} {x['id']}").split(" ") + [idn]
+        suma, ok = 0, True
+        for t in toks:
+            vs = [v for v in (_parecido(t, d) for d in pal) if v is not None]
+            if not vs:
+                ok = False
+                break
+            suma += min(vs)
+        if ok:
+            res.append((suma, i, x["id"]))
+    res.sort(key=lambda r: (r[0], r[1]))
+    return [r[2] for r in res]
+
+
+STOCK_POCO = 3
+
+
+def stock_tienda(stock, en_camino, llega, plazo, hoy):
+    """El stock de la tienda en palabras y su color (ver motor.js: stockTienda)."""
+    stock, en_camino, plazo = dato_valido(stock), dato_valido(en_camino) or 0, dato_valido(plazo)
+
+    def f(iso):
+        return _fecha_txt(str(iso)[:10], hoy)
+
+    def viene(pre):
+        if llega:
+            return pre + ("llega 1" if en_camino == 1 else "llegan " + miles_txt(en_camino)) + " hacia el " + f(llega)
+        return pre + ("viene 1" if en_camino == 1 else "vienen " + miles_txt(en_camino)) + " en camino"
+    if stock is None:
+        return {"txt": "Stock por confirmar", "tono": "poco"}
+    if stock > STOCK_POCO:
+        return {"txt": f"Hay {miles_txt(stock)} en almacén", "tono": "si"}
+    if stock > 0:
+        q = "Queda 1" if stock == 1 else "Quedan " + miles_txt(stock)
+        return {"txt": viene(q + " · ") if en_camino > 0 else q + " en almacén", "tono": "poco"}
+    if en_camino > 0:
+        return {"txt": ("Agotado · llega el " + f(llega)) if llega else viene("Agotado · "), "tono": "no"}
+    return {"txt": ("Agotado · si lo pides hoy, llega hacia el " + f(fecha_mas(hoy, int(plazo)))) if plazo else "Agotado", "tono": "no"}
+
+
+def enlace_whatsapp(numero, repuesto, auto):
+    """Enlace de WhatsApp con el mensaje ya escrito (ver motor.js: enlaceWhatsapp)."""
+    from urllib.parse import quote
+    n = re.sub(r"\D+", "", str(numero or ""))
+    m = f"Hola Piezta, busco {repuesto or 'un repuesto'} para mi {auto or 'auto'}. ¿Lo tienen?"
+    return {"mensaje": m, "demo": not n, "url": f"https://wa.me/{n}?text=" + quote(m, safe="-_.!~*'()")}
+
 # ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 ABC_PARETO = [80, 95]
 CF_EJEMPLO = "REP-0022"
 CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"]
 CLASICA_EQUIV = {"pedir_ya": "Pedir ya", "pronto": "Vigilar", "bien": "Cubierto"}
-FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "almacen",
+FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "almacen",
                    "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado",
                    "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion"]
 
