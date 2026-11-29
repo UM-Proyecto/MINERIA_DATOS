@@ -643,6 +643,40 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 21. CÓMO FUNCIONA POR DENTRO (Piezta fase 9) */
+.cf-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.cf-grid>*,.cf-sec,.cf-4>*,.cf-dos>*{min-width:0}
+.cf-indice{position:sticky;top:16px;background:var(--pz-translucido);-webkit-backdrop-filter:var(--pz-desenfoque);backdrop-filter:var(--pz-desenfoque);border-radius:18px;padding:10px;box-shadow:var(--pz-sombra)}
+.cf-indice ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cf-indice button{width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;font-size:.875rem;color:var(--pz-texto);cursor:pointer}
+.cf-indice button:hover{background:rgba(52,81,199,.08)}
+.cf-indice button[aria-current=true]{background:var(--pz-tinte);color:var(--pz-azul-hover);font-weight:600}
+.cf-sec{scroll-margin-top:16px}.cf-sec:first-child{margin-top:0}
+.cf-sec h3{margin-top:20px;font-size:1.0625rem}
+.cf-4{display:grid;grid-template-columns:minmax(140px,180px) minmax(0,1fr);gap:10px 18px;margin:14px 0 0}
+.cf-4 dt{font-size:.8125rem;font-weight:700;color:var(--pz-texto-2);padding-top:2px}
+.cf-4 dd{margin:0;line-height:1.55}
+.cf-formula{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,Georgia,serif;font-size:1.0625rem;background:var(--pz-suave);border:1px solid var(--pz-sep);border-radius:12px;padding:10px 14px;overflow-x:auto}
+.cf-formula sub,.cf-formula sup{font-size:.7em}
+.cf-real,.cf-demo{font-size:.75rem;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.cf-real{background:var(--pz-verde-f);color:var(--pz-verde-t)}.cf-demo{background:var(--pz-ambar-f);color:var(--pz-ambar-t)}
+.cf-sec table caption{text-align:left;font-weight:600;padding:12px 0 6px}
+.cf-sec .cf-mejor td{background:var(--pz-tinte);font-weight:600}
+.cf-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}
+.cf-mat{border-collapse:collapse;margin-top:10px;font-size:.875rem}
+.cf-mat th,.cf-mat td{border:1px solid var(--pz-sep);padding:6px 10px;text-align:center}.cf-mat tfoot td{text-align:left;color:var(--pz-texto-2);border:0;padding-left:0}
+.cf-cal{width:100%;max-width:360px;height:auto;display:block}
+.cf-cal .diag{stroke:#9AA3C2;stroke-dasharray:5 4}.cf-cal .eje{stroke:var(--pz-borde)}
+.cf-cal circle{fill:var(--pz-g1);fill-opacity:.75}.cf-cal text{font-size:11px;fill:var(--pz-texto-2)}
+.cf-mas{margin-top:18px;border-top:1px solid var(--pz-sep);padding-top:6px}
+.cf-mas>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--pz-azul)}
+.cf-sec code{font-size:.8125rem;background:var(--pz-suave);padding:1px 5px;border-radius:5px}
+@media (max-width:760px){
+  .cf-grid{grid-template-columns:1fr}
+  .cf-indice{position:static;overflow-x:auto}.cf-indice ol{flex-direction:row;width:max-content}.cf-indice button{white-space:nowrap}
+  .cf-4{grid-template-columns:1fr;gap:4px}.cf-4 dd{margin-bottom:10px}
+}
+
 /* 20. ¿QUIÉN ME COMPRA? (Piezta fase 8) */
 .qm-sub{margin-top:8px;font-size:1.0625rem;color:var(--pz-texto-2)}
 .qm-nota{margin:0 0 16px}
@@ -1413,12 +1447,18 @@ __ESTILO__
   </section>
 
   <!-- ============ MINERÍA DE DATOS (proyecto integrador) ============ -->
-  <section class="vista" id="v-mineria" hidden aria-labelledby="h1-mn">
-    <div class="hero"><div><div class="eyebrow">Proyecto integrador · Minería de datos</div><h1 id="h1-mn">Las técnicas de minería de datos y lo que permiten decidir</h1>
-      <p>Elija una técnica. Debajo aparecen las funciones y gráficas del portal que la usan, con los datos del portal. Algunas también están en el menú: aquí se muestran juntas, ordenadas por técnica.</p></div></div>
-    <nav class="mn-sub" id="mn-sub" aria-label="Técnicas de minería de datos"></nav>
-    <div class="mn-intro" id="mn-intro" aria-live="polite"></div>
-
+  <section class="vista cf" id="v-mineria" hidden aria-labelledby="h1-mn">
+    <!-- /* técnico: inicio */ Piezta fase 9: la única pantalla con términos técnicos (para el docente y la defensa).
+         Todas las cifras salen de Motor.comoFunciona y de los JSON generados (datos_app.json y el conteo de pruebas). -->
+    <header class="cv-cab"><div class="cv-cab-t"><p class="cv-preg">Cómo funciona por dentro</p>
+      <h1 id="h1-mn">Las técnicas de minería de datos detrás de cada respuesta</h1>
+      <p class="qm-sub">Para el docente y la defensa del proyecto: qué pregunta responde cada técnica, su fórmula, un ejemplo con un repuesto real calculado por el motor y dónde se usa en Piezta.</p></div></header>
+    <div class="cf-grid">
+      <nav class="cf-indice" aria-label="Secciones de Cómo funciona por dentro"><ol id="cf-indice"></ol></nav>
+      <div class="cf-cuerpo" id="cf-cuerpo"></div>
+    </div>
+    <p class="cv-pie" id="cf-pie"></p>
+    <div id="mn-guardadas" hidden>
     <!-- Función nueva: pronóstico contra lo vendido (técnica: pronóstico SBA) -->
     <section class="card mn-fn" id="mn-f-val" hidden>
       <div class="card-h"><div><h2 id="val-tit">¿Cuánto se equivoca el pronóstico?<span class="nueva">NUEVA</span></h2><p class="lectura" id="val-lec"></p>
@@ -1478,7 +1518,8 @@ __ESTILO__
       <p class="nota-sit" id="ing-nota"></p>
     </section>
 
-    <div id="mn-prestadas"></div>
+    </div>
+    <!-- /* técnico: fin */ -->
   </section>
   <p class="nota-datos">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></p>
 </div></div>
@@ -1589,7 +1630,7 @@ const PREGUNTAS = [
   {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["compra"], propia:true},
   // «Cotizar» va primero para que #cotizar, que antes era esa pantalla, siga abriendo lo mismo arriba de todo.
   {k:"cotizar", t:"Cotizar y vender", ic:"cot", vistas:["cotizar","catalogo","cotizaciones","cargar"]},
-  {k:"como-funciona", t:"Cómo funciona por dentro", ic:"mn", vistas:["mineria"], pie:true}];
+  {k:"como-funciona", t:"Cómo funciona por dentro", ic:"mn", vistas:["mineria"], pie:true, propia:true}];
 // Pantallas sueltas, fuera de las preguntas: la del proveedor (no cambia) y la de entrada.
 const SUELTAS = {miprov:["Mis repuestos","prov"], entrar:["Entrar","ent"]};
 const PREG_DE = {}; PREGUNTAS.forEach(q => q.vistas.forEach(v => { PREG_DE[v] = q.k; }));
@@ -3291,71 +3332,174 @@ $("csv-aplicar").addEventListener("click", async () => {
    Las técnicas son solo las que calcula el portal (motor.js y el modelo de src/scrum-80). */
 /* Índice académico de «Minería de datos» (veredicto #34: se queda): nombra las técnicas por su nombre. */
 /* técnico: inicio */
-const MN_TABS = [
-  {k:"desc", p:"¿Qué se vende y a quién?", tec:"Técnica: estadística descriptiva y principio de Pareto", t:"Estadística descriptiva y Pareto", prest:["dashboard","clientes"],
-   que:"Resume las ventas con totales, promedios y listas ordenadas: cuánto se vendió, qué repuestos y a qué clientes. El principio de Pareto mide qué parte de las ventas viene de pocos clientes.",
-   neg:"Reúne en un solo lugar las ventas por repuesto y por cliente, y muestra de qué clientes dependen las ventas."},
-  {k:"sba", p:"¿Cuánto se venderá cada mes?", tec:"Técnica: pronóstico SBA (método de Croston corregido)", t:"Pronóstico de venta (SBA)", nuevas:["val"],
-   que:"Estima cuánto se venderá de cada repuesto por mes. Para los que se venden de vez en cuando usa el método SBA, que mira por separado cuánto se vende cuando hay venta y cada cuánto hay venta; para los que se venden casi todos los meses, el promedio de los últimos 12 meses.",
-   neg:"Anticipa qué repuestos se venderán y permite contrastar el pronóstico con lo que de verdad se vendió."},
-  {k:"logit", p:"¿Qué se venderá el mes que viene?", tec:"Técnica: regresión logística", t:"Regresión logística", prest:["predicciones"],
-   que:"Es una técnica de clasificación: aprende del historial de ventas y da, para cada repuesto, la probabilidad de venderse el mes que viene. Se comprobó con 12 meses que el modelo no usó para aprender.",
-   neg:"Anticipa qué repuestos tienen más probabilidad de venderse, para asegurar su stock."},
-  {k:"estac", p:"¿En qué meses se vende más?", tec:"Técnica: índice estacional", t:"Índice estacional", prest:["temporadas"],
-   que:"Compara la venta de cada mes con el promedio del año: 1,0 es un mes normal y 2,0, un mes que vende el doble.",
-   neg:"Muestra en qué época del año se vende más cada repuesto, para pedir con anticipación."},
-  {k:"abc", p:"¿Qué repuestos cuidar y cuáles frenar?", tec:"Técnica: clasificación ABC y rotación del stock", t:"ABC y rotación", prest:["rotacion","plan"],
-   que:"Ordena los repuestos por lo que venden en dinero (A: los que suman el primer 80 %, B: hasta el 95 %, C: el resto) y mide en cuántos meses se vende el stock.",
-   neg:"Ayuda a priorizar compras y a reducir el inventario que se vende lento."},
-  {k:"ss", p:"¿Cuándo y cuánto reponer?", tec:"Técnica: punto de pedido (s, S)", t:"Punto de pedido (s, S)", prest:["alertas"],
-   que:"Cuando el stock baja del nivel s, se pide hasta llegar al nivel S. Los dos niveles salen del pronóstico, del plazo del proveedor y de un stock de seguridad según la clase ABC.",
-   neg:"Dice qué pedir esta semana y cuánto, para no quedarse sin stock."},
-  {k:"mc", p:"¿Cuánto conviene pedir si el dólar cambia?", tec:"Técnica: simulación de Monte Carlo", t:"Simulación de Monte Carlo", nuevas:["cap"], prest:["simulador"],
-   que:"Repite el cálculo en 1.500 futuros posibles, en los que la venta, el dólar y el plazo del proveedor cambian al azar, para ver el costo y el riesgo de cada forma de comprar.",
-   neg:"Compara escenarios de venta, costo de reposición y dinero parado en stock antes de comprar."},
-  {k:"tc", p:"¿Cuánto cuesta cada repuesto con cada dólar?", tec:"Cálculo de costos con el tipo de cambio (no es una técnica de minería de datos)", t:"Tipo de cambio y costos", nuevas:["tc"], neg2:true,
-   que:"No es una técnica de minería de datos: es el cálculo del costo final en Santa Cruz con los dos dólares, que se actualizan cada día.",
-   neg:"Reúne el tipo de cambio y los costos logísticos que entran en cada decisión de compra."},
-  {k:"ing", p:"¿Con cuántas empresas se cubren los gastos?", tec:"Cálculo de ingresos y gastos del servicio (no es una técnica de minería de datos)", t:"Ingresos y gastos del servicio", nuevas:["ing"], neg2:true,
-   que:"No es una técnica de minería de datos: es una simulación simple de la suscripción mensual frente a los gastos del servicio, con supuestos que usted puede cambiar.",
-   neg:"Corresponde a las fuentes de ingreso y a la estructura de gastos del modelo de negocio."}];
+// Piezta fase 9: una sección por técnica. Cada una dice qué pregunta responde, su fórmula, un ejemplo con un repuesto
+// real (cifras de Motor.comoFunciona) y dónde se usa. Las pantallas técnicas de antes se abren dentro de cada sección,
+// plegadas («Ver la pantalla técnica completa»): «prest» son las pantallas que se mueven aquí y «nuevas», las funciones.
+const CF_SECCIONES = [
+  {k:"datos", t:"Datos", n:"1", prest:["dashboard","clientes"], nuevas:["tc"]},
+  {k:"clasif", t:"Clasificación de la demanda", n:"2", prest:["rotacion"]},
+  {k:"pron", t:"Pronóstico", n:"3", nuevas:["val"], prest:["temporadas"]},
+  {k:"repo", t:"Regla de reposición", n:"4", prest:["alertas","plan"]},
+  {k:"mc", t:"Simulación de Monte Carlo", n:"5", nuevas:["cap"], prest:["simulador"]},
+  {k:"logit", t:"Regresión logística", n:"6", prest:["predicciones"]},
+  {k:"calidad", t:"Calidad", n:"7"},
+  {k:"ing", t:"Anexo: ingresos y gastos del servicio", n:"+", nuevas:["ing"]}];
 /* técnico: fin */
 const MN_PINTAR = {dashboard:() => pintarDashboard(), clientes:() => pintarClientes(), predicciones:() => pintarPredicciones(), temporadas:() => pintarTemporadas(),
   rotacion:() => pintarRotacion(), plan:() => pintarPlan(), alertas:() => pintarAlertas(), simulador:() => pintarSimulador()};
 const MN_NUEVAS = {val:() => pintarVal(), cap:() => pintarCap(), tc:() => pintarTc2(), ing:() => pintarIng()};
-// Al cambiar el ancho, solo se redibujan las gráficas (no se vuelve a correr el simulador).
-function mnRedibujar(){ const t = mnTab(); (t.nuevas || []).forEach(k => seguro(MN_NUEVAS[k]));
-  (t.prest || []).forEach(v => { if(["dashboard","predicciones","temporadas"].includes(v)) seguro(MN_PINTAR[v]); if(v === "simulador" && S.rep) pintarVentas(pronostico(S.rep)); }); }
+/* técnico: inicio */
+// Al cambiar el ancho, solo se redibujan las gráficas de las secciones abiertas (no se vuelve a correr el simulador).
+function mnRedibujar(){
+  document.querySelectorAll("#cf-cuerpo details.cf-mas[open]").forEach(d => { const s = CF_SECCIONES.find(x => x.k === d.dataset.k); if(!s) return;
+    (s.nuevas || []).forEach(k => seguro(MN_NUEVAS[k]));
+    (s.prest || []).forEach(v => { if(["dashboard","predicciones","temporadas"].includes(v)) seguro(MN_PINTAR[v]); if(v === "simulador" && S.rep) pintarVentas(pronostico(S.rep)); }); });
+}
 const PREST = {};   // vista prestada -> marcador de su lugar original
 function devolverPrestadas(){
-  // Al volver a su lugar, la pantalla se oculta: si no, queda visible encima de «Minería de datos» (error E1 de la
-  // auditoría del 24-11-2026). ir() vuelve a mostrar la que corresponda.
+  // Al volver a su lugar, la pantalla se oculta: si no, queda visible encima de «Cómo funciona por dentro» (error E1 de
+  // la auditoría del 24-11-2026). ir() vuelve a mostrar la que corresponda.
   Object.entries(PREST).forEach(([v, ph]) => { const s = $("v-" + v); if(!s) return; if(ph.nextSibling !== s) ph.after(s); s.hidden = true; });
-  const c = $("mn-prestadas"); if(c) c.innerHTML = "";
+  Object.keys(MN_NUEVAS).forEach(k => { const f = $("mn-f-" + k); if(f && f.parentNode !== $("mn-guardadas")){ f.hidden = true; $("mn-guardadas").appendChild(f); } });
+  document.querySelectorAll("#cf-cuerpo .cf-prest").forEach(c => { c.innerHTML = ""; });
+  document.querySelectorAll("#cf-cuerpo details.cf-mas[open]").forEach(d => { d.open = false; });
 }
-function mnTab(){ return MN_TABS.find(t => t.k === S.mnTec) || MN_TABS[0]; }
-function pintarMineria(){
-  devolverPrestadas();
-  const tab = mnTab(); S.mnTec = tab.k;
-  // El botón y el título llevan la pregunta de negocio; el nombre de la técnica va en chico debajo del título
-  // (decisión de Sam del 24-11-2026: el equipo tiene que poder nombrarla en la defensa).
-  const boton = t => `<button type="button" data-k="${t.k}" aria-pressed="${t.k === tab.k}">${esc(t.p)}</button>`;
-  $("mn-sub").innerHTML = `<span class="g">Técnicas de minería de datos</span><div class="fila">${MN_TABS.filter(t => !t.neg2).map(boton).join("")}</div>` +
-    `<span class="g">Funciones del modelo de negocio</span><div class="fila">${MN_TABS.filter(t => t.neg2).map(boton).join("")}</div>`;
-  $("mn-intro").innerHTML = `<h2>${esc(tab.p)}</h2><p class="mn-tec">${esc(tab.tec)}</p><p>${esc(tab.que)}</p><p class="neg"><b>En el modelo de negocio:</b> ${esc(tab.neg)}</p>`;
-  Object.keys(MN_NUEVAS).forEach(k => $("mn-f-" + k).hidden = !(tab.nuevas || []).includes(k));
-  (tab.nuevas || []).forEach(k => seguro(MN_NUEVAS[k], $("mn-f-" + k)));
-  (tab.prest || []).filter(puede).forEach(v => {
-    const s = $("v-" + v); if(!PREST[v]){ PREST[v] = document.createComment("lugar de v-" + v); s.before(PREST[v]); }
+// Abre dentro de una sección sus funciones y las pantallas técnicas de antes.
+function abrirMas(k){
+  const s = CF_SECCIONES.find(x => x.k === k), c = document.querySelector(`#cf-${k} .cf-prest`); if(!s || !c || c.childElementCount) return;
+  (s.nuevas || []).forEach(n => { const f = $("mn-f-" + n); c.appendChild(f); f.hidden = false; seguro(MN_NUEVAS[n], f); });
+  (s.prest || []).filter(puede).forEach(v => {
+    const sec = $("v-" + v); if(!PREST[v]){ PREST[v] = document.createComment("lugar de v-" + v); sec.before(PREST[v]); }
     const w = document.createElement("div"); w.className = "mn-prest";
     w.innerHTML = `<p class="de">Pantalla del portal: <a href="${rutaDe(v)}">${esc(VISTAS.find(x => x[0] === v)[1])}</a>${ALIAS[v] ? `; su versión simple es «${esc(preg(PREG_DE[ALIAS[v]]).t)}»` : `, también en «${esc(preg(PREG_DE[v]).t)}»`}.</p>`;
-    w.appendChild(s); $("mn-prestadas").appendChild(w); s.hidden = false;
+    w.appendChild(sec); c.appendChild(w); sec.hidden = false;
     seguro(MN_PINTAR[v]); pintado[v] = true;
   });
 }
-$("mn-sub").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if(!b) return;
-  S.mnTec = b.dataset.k; pintarMineria(); $("mn-sub").querySelector(`[data-k="${b.dataset.k}"]`).focus();
-  const top = $("v-mineria").querySelector(".mn-sub").getBoundingClientRect().top; if(top < 0) $("mn-intro").scrollIntoView({block:"start"}); });
+const cf2 = (x, d = 2) => nf(x, d), cfPct = (x, d = 1) => nf(x * 100, d) + " %";
+const cfDonde = (...ps) => ps.map(k => `<a href="#${k}">${esc(preg(k).t)}</a>`).join(", ");
+const CF_ALT = {A:"Lo justo (A)", B:"Para 1 mes más (B)", C:"Para 2 meses más (C)", D:"En dos partes (D)"};
+const CF_SUP = {dolar:"el dólar a 90 días", venta:"la venta", atraso:"el atraso del proveedor"};
+function cfSeccion(s, cuerpo){
+  const mas = (s.prest || s.nuevas) ? `<details class="cf-mas" data-k="${s.k}"><summary>Ver la pantalla técnica completa</summary><div class="cf-prest"></div></details>` : "";
+  return `<section class="cv-card cf-sec" id="cf-${s.k}" aria-labelledby="cf-${s.k}-t"><p class="cu-n">${s.n === "+" ? "Anexo" : "Técnica " + s.n}</p><h2 id="cf-${s.k}-t">${esc(s.t)}</h2>${cuerpo}${mas}</section>`;
+}
+const cfBloque = (q, formula, ejemplo, donde) => `<dl class="cf-4"><dt>Qué pregunta responde</dt><dd>${q}</dd>
+  <dt>Fórmula</dt><dd class="cf-formula">${formula}</dd><dt>Ejemplo con un repuesto real</dt><dd>${ejemplo}</dd><dt>Dónde se usa en Piezta</dt><dd>${donde}</dd></dl>`;
+function cfCalibracion(L){
+  const W = 320, H = 260, pad = 36, X = v => pad + v * (W - pad - 10), Y = v => H - pad - v * (H - pad - 10);
+  const aria = "Calibración en los meses de prueba: " + L.calibracion.map(b => `de ${cfPct(b.desde, 0)} a ${cfPct(b.hasta, 0)}, el modelo dijo ${cfPct(b.prob_media)} y se vendió ${cfPct(b.vendidos)} (${nf(b.n)} casos)`).join("; ") + ".";
+  return `<svg class="cf-cal" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" class="diag"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(0)}" class="eje"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(1)}" class="eje"/>
+    ${L.calibracion.map(b => `<circle cx="${X(b.prob_media).toFixed(1)}" cy="${Y(b.vendidos).toFixed(1)}" r="${(4 + Math.sqrt(b.n) / 2).toFixed(1)}"><title>${cfPct(b.prob_media)} → ${cfPct(b.vendidos)} (${nf(b.n)} casos)</title></circle>`).join("")}
+    <text x="${X(.5)}" y="${H - 6}" text-anchor="middle">probabilidad que dio el modelo</text><text transform="translate(12 ${Y(.5)}) rotate(-90)" text-anchor="middle">parte que se vendió</text>
+    <text x="${X(0)}" y="${Y(0) + 14}" text-anchor="middle">0</text><text x="${X(1)}" y="${Y(0) + 14}" text-anchor="middle">1</text><text x="${X(0) - 8}" y="${Y(1) + 4}" text-anchor="end">1</text></svg>`;
+}
+const cfMatriz = (m, titulo) => `<table class="cf-mat"><caption>${esc(titulo)}</caption><thead><tr><th></th><th>Se vendió</th><th>No se vendió</th></tr></thead>
+  <tbody><tr><th>Dijo «se vende»</th><td>${nf(m.vp)}</td><td>${nf(m.fp)}</td></tr><tr><th>Dijo «no se vende»</th><td>${nf(m.fn)}</td><td>${nf(m.vn)}</td></tr></tbody>
+  <tfoot><tr><td colspan="3">Exactitud ${cfPct(m.exactitud)} · sensibilidad ${cfPct(m.sensibilidad)} · especificidad ${cfPct(m.especificidad)}</td></tr></tfoot></table>`;
+function cfMontecarlo(M){
+  return `<div id="cf-mc-ej">${M.alternativas ? cfMcTabla(M) : '<p class="s">Probando los futuros posibles…</p>'}</div>`;
+}
+function cfMcTabla(M){
+  const q = M.quiebre;
+  return `<div class="scroll"><table class="cli-t"><thead><tr><th>Alternativa</th><th>Cantidad</th><th>Puntaje (de 100)</th><th>Riesgo de quiebre (de 100)</th><th>Ganancia media</th><th>Ganancia del 10 % peor</th></tr></thead><tbody>` +
+    M.alternativas.map(a => `<tr${a.k === M.mejor ? ' class="cf-mejor"' : ""}><td>${esc(CF_ALT[a.k])}</td><td>${nf(a.cantidad)}</td><td>${nf(a.puntaje)}</td><td>${nf(a.riesgo)}</td><td>${bs(a.ganancia)}</td><td>${bs(a.ganancia_p10)}</td></tr>`).join("") +
+    `</tbody></table></div><p>Gana ${esc(CF_ALT[M.mejor])}. ${q ? `<b>Dólar de quiebre:</b> con un dólar a 90 días de ${cf2(q.valor)} Bs o más gana ${esc(CF_ALT[q.despues])} en lugar de ${esc(CF_ALT[q.antes])}.` : "<b>Dólar de quiebre:</b> en todo el rango probado gana la misma alternativa."}</p>
+    <p><b>Sensibilidad</b> (cuánto cambia la ganancia media al llevar cada supuesto de un extremo al otro): ${M.sensibilidad.map(x => `${esc(CF_SUP[x.supuesto] || x.supuesto)}, ${bs(x.rango_bs)}`).join("; ")}.</p>`;
+}
+function cfCuerpo(C, Q){
+  const E = C.ejemplo, Dd = C.datos, Cl = C.clasificacion, Pr = C.pronostico, Re = C.reposicion, L = C.logistica, Ca = C.calidad;
+  const cuerpos = {
+    datos: `<p>Qué es real y qué es de demostración, con sus fechas. Lo de demostración se avisa en la nota fija de todas las pantallas.</p>
+      <div class="scroll"><table class="cli-t"><thead><tr><th>Dato</th><th>Origen</th><th>Detalle</th></tr></thead><tbody>
+      <tr><td>Ventas mensuales</td><td><span class="cf-real">Real</span></td><td>${nf(Dd.ventas.repuestos)} repuestos de la base ${esc(Dd.ventas.fuente)}: ${nf(Dd.ventas.meses)} ${pal(Dd.ventas.meses, "mes", "meses")}, de ${mesL(Dd.ventas.desde)} a ${mesL(Dd.ventas.hasta)}, con las fechas adaptadas.</td></tr>
+      <tr><td>Dólar oficial</td><td><span class="cf-real">Real</span></td><td>${esc(Dd.dolar.fuente)}: ${nf(Dd.dolar.dias)} ${pal(Dd.dolar.dias, "día", "días")}, del ${fecha(Dd.dolar.desde)} al ${fecha(Dd.dolar.hasta)}. Hoy, Bs ${cf2(Dd.dolar.valor)}.</td></tr>
+      ${Dd.flete.map(f => `<tr><td>Flete desde ${esc(f.origen)}</td><td><span class="${f.real ? "cf-real" : "cf-demo"}">${f.real ? "Real (INE)" : "Supuesto"}</span></td><td>${cf2(f.pct, 1)} % del valor FOB${f.real ? `, de ${mesL(f.desde)} a ${mesL(f.hasta)}` : ""} · ${nf(f.proveedores)} proveedores</td></tr>`).join("")}
+      <tr><td>Gastos de importación</td><td><span class="cf-demo">Demostración</span></td><td>${Dd.gastos_pct.map(g => cf2(g, 3)).join(", ")} % sobre el valor CIF (seguro, agente de aduana y gestión).</td></tr>
+      <tr><td>Clientes y sus compras</td><td><span class="cf-demo">Demostración</span></td><td>${nf(Dd.demo.clientes)} clientes, repartidos sobre las ventas reales.</td></tr>
+      <tr><td>Proveedores, precios y stock</td><td><span class="cf-demo">Demostración</span></td><td>${nf(Dd.demo.proveedores)} proveedores; stock al ${fecha(Dd.demo.stock_fecha)}.</td></tr>
+      <tr><td>Corte de los datos</td><td>—</td><td>${fecha(Dd.demo.corte)} (archivo armado el ${fecha(Dd.demo.generado)}).</td></tr></tbody></table></div>` +
+      cfBloque("¿Con qué datos trabaja Piezta y cuáles son reales?", "costo en Bs = costo en USD × dólar oficial del día",
+        `${esc(E.nombre)} (${esc(E.id)}) usa las ventas reales de carparts y el dólar del BCB del ${fecha(Dd.dolar.fecha)} (Bs ${cf2(Dd.dolar.valor)}).`, "Todas las pantallas: la nota fija al pie dice qué es de demostración."),
+    clasif: cfBloque("¿Qué repuestos importan más y cómo se venden?",
+        `% acumulado<sub>i</sub> = Σ<sub>j ≤ i</sub> valor<sub>j</sub> ÷ Σ valor × 100 → A hasta ${nf(Cl.abc.cortes[0])} %, B hasta ${nf(Cl.abc.cortes[1])} %, C el resto<br>
+         ADI = meses con dato ÷ meses con venta · CV² = (σ ÷ μ)² de las ventas no nulas<br>
+         Syntetos y Boylan: ADI ≤ ${cf2(Cl.demanda.adi_corte)} y CV² ≤ ${cf2(Cl.demanda.cv2_corte)} suave; ADI ≤ ${cf2(Cl.demanda.adi_corte)} y CV² > ${cf2(Cl.demanda.cv2_corte)} errática; ADI > ${cf2(Cl.demanda.adi_corte)} y CV² ≤ ${cf2(Cl.demanda.cv2_corte)} intermitente; si no, irregular`,
+        `Pareto con el dinero de 12 meses (total ${bs(Cl.abc.total12_bs)}): el primero es ${esc(Cl.abc.primeros[0].nombre)}, ${bs(Cl.abc.primeros[0].valor_bs)} = ${cf2(Cl.abc.primeros[0].acumulado)} %; con ${esc(Cl.abc.primeros[1].nombre)} el acumulado llega a ${cf2(Cl.abc.primeros[1].acumulado)} %. ${nf(Cl.abc.a)} repuestos llegan al ${cf2(Cl.abc.a_pct)} %: clase A; ${nf(Cl.abc.b)} B y ${nf(Cl.abc.c)} C.
+         <br>Tipo de demanda de ${esc(E.id)}: ADI = ${nf(Cl.demanda.ejemplo.meses_con_dato)} ÷ ${nf(Cl.demanda.ejemplo.meses_con_venta)} = ${cf2(Cl.demanda.ejemplo.adi)}; CV² = ${cf2(Cl.demanda.ejemplo.cv2)} → <b>${esc(Cl.demanda.ejemplo.tipo)}</b>. En los ${nf(Object.values(Cl.demanda.tipos).reduce((s, x) => s + x, 0))} repuestos: ${Object.entries(Cl.demanda.tipos).map(([k, n]) => `${nf(n)} ${esc(k)}`).join(", ")}.
+         <br>La clase por unidades (la del simulador y la regla clásica) da A ${nf(Cl.abc55.A)}, B ${nf(Cl.abc55.B)}, C ${nf(Cl.abc55.C)}.`,
+        cfDonde("que-se-vende") + " (imprescindibles, importantes y ocasionales) y la reserva del simulador, según la clase."),
+    pron: cfBloque("¿Cuánto se venderá por mes?",
+        `z<sub>t</sub> = z<sub>t−1</sub> + α (x<sub>t</sub> − z<sub>t−1</sub>) · p<sub>t</sub> = p<sub>t−1</sub> + α (q<sub>t</sub> − p<sub>t−1</sub>) (solo en los meses con venta)<br>
+         SBA: ŷ = (1 − α/2) · z ÷ p, con α = ${cf2(Pr.sba.alfa, 1)}<br>regla nueva: venta diaria = unidades de 12 meses ÷ 365 × índice estacional del plazo`,
+        `${esc(E.nombre)}, ${nf(Pr.meses)} ${pal(Pr.meses, "mes", "meses")}. Al final, z = ${cf2(Pr.sba.z)} y p = ${cf2(Pr.sba.p)}: ŷ = ${cf2(Pr.sba.factor)} × ${cf2(Pr.sba.z)} ÷ ${cf2(Pr.sba.p)} = <b>${cf2(Pr.sba.mensual)} por mes</b>.
+         Pero en los últimos 12 meses (${Pr.ultimos12.map(x => nf(x)).join(", ")}) vendió ${nf(Pr.u12)}: ${cf2(Pr.promedio12)} por mes (el promedio de todo el histórico es ${cf2(Pr.promedio_todo)}).
+         <br><b>Por qué la regla nueva usa la venta reciente:</b> con α = ${cf2(Pr.sba.alfa, 1)} el SBA reacciona lento cuando la venta sube. La regla nueva toma ${nf(Pr.nueva.unidades_12m)} ÷ 365 × índice ${cf2(Pr.nueva.indice)} = ${nf(Pr.nueva.venta_diaria, 3)} por día (${cf2(Pr.nueva.venta_mes)} por mes).`,
+        cfDonde("comprar", "almacen") + " usan la regla nueva; " + cfDonde("cuanto-y-a-quien") + " usa el SBA en sus " + nf(C.montecarlo.n) + " futuros posibles."),
+    repo: cfBloque("¿Cuándo y cuánto pedir?",
+        `clásica (s, S): s = d̄ · (L + 30) ÷ 30 + z · σ; S = s + 1, 2 o 3 meses (A, B, C); pedir si stock + en camino ≤ s<br>
+         «pide antes del…»: días que alcanza = posición ÷ venta diaria; días para pedir = días que alcanza − (L + ${nf(Re.nueva.reserva)} de reserva); pedir ya si ≤ 0, pronto si ≤ ${nf(Re.nueva.umbral)}`,
+        `Clásica, ${esc(E.id)}: s = ${nf(Re.clasica.s)}, S = ${nf(Re.clasica.S)}; posición ${nf(Re.clasica.stock)} + ${nf(Re.clasica.en_camino)} = ${nf(Re.clasica.posicion)} → «${esc(Re.clasica.etiqueta)}» (con un pronóstico de ${cf2(Re.clasica.venta_mes)} por mes).
+         <br>Nueva: ${nf(Re.nueva.posicion)} ÷ venta diaria = ${cf2(Re.nueva.dias_que_alcanza, 1)} días; ${cf2(Re.nueva.dias_que_alcanza, 1)} − (${nf(Re.nueva.plazo)} + ${nf(Re.nueva.reserva)}) = <b>${cf2(Re.nueva.dias_para_pedir, 1)} días</b> → «${esc(Re.nueva.etiqueta)}». Sin temporada serían ${cf2(Re.nueva.sin_temporada, 1)} días.`,
+        cfDonde("comprar", "almacen") + " y la insignia roja del menú.") +
+      `<div class="scroll"><table class="cli-t"><caption>Dónde difieren las dos reglas</caption><thead><tr><th>Repuesto</th><th>Vendió en 12 meses</th><th>Pronóstico SBA por mes</th><th>Clásica</th><th>Nueva</th><th>Días para pedir</th></tr></thead><tbody>` +
+      Re.tabla.map(x => `<tr><td><b>${esc(x.nombre)}</b><span class="ayuda">${esc(x.id)}</span></td><td>${nf(x.u12)}</td><td>${cf2(x.venta_mes_sba)}</td><td>${esc(x.clasica)}</td><td>${esc(x.nueva)}</td><td>${x.dias === null ? "—" : cf2(x.dias, 1)}</td></tr>`).join("") +
+      `</tbody></table></div><p>En total, ${nf(Re.cambian)} de los ${nf(Re.total)} repuestos cambian de estado de una regla a la otra.</p>`,
+    mc: cfBloque("¿Cuánto conviene pedir si la venta, el plazo y el dólar son inciertos?",
+        `ganancia = ventas atendidas × precio − pedido − costo por pedido × n.º de pedidos − costo del capital + valor de lo que sobra<br>
+         puntaje<sub>k</sub> = futuros en que k deja más ganancia ÷ ${nf(C.montecarlo.n)} × 100 · riesgo de quiebre = futuros con alguna venta perdida ÷ ${nf(C.montecarlo.n)} × 100`,
+        `${esc(E.nombre)} con su proveedor asignado, ${nf(C.montecarlo.n)} futuros de ${nf(C.montecarlo.horizonte)} ${pal(C.montecarlo.horizonte, "día", "días")} con la semilla ${nf(C.montecarlo.semilla, 0).replace(/\./g, "")}: en cada uno se sortea la venta de cada mes, el plazo del proveedor y el dólar a 90 días.` + cfMontecarlo(C.montecarlo),
+        cfDonde("cuanto-y-a-quien") + ": las cuatro opciones, la frase del dólar y «Lo que más cambia tu ganancia»."),
+    logit: cfBloque("¿Se venderá al menos una unidad el mes que viene?",
+        `z = β<sub>0</sub> + Σ β<sub>i</sub> · (x<sub>i</sub> − x̄<sub>i</sub>) ÷ σ<sub>i</sub> · p = 1 ÷ (1 + e<sup>−z</sup>) · penalización L2 con λ = ${cf2(L.lambda, 0)}`,
+        `${esc(E.nombre)}, para ${mesL(L.mes_predicho)}:` +
+        `<div class="scroll"><table class="cli-t"><thead><tr><th>Variable</th><th>x</th><th>Media</th><th>Desvío</th><th>Estandarizada</th><th>Peso β</th><th>Aporte β · s</th></tr></thead><tbody>` +
+        L.terminos.map(x => `<tr><td>${esc(x.nombre)}</td><td>${cf2(x.x)}</td><td>${cf2(x.media)}</td><td>${cf2(x.desvio)}</td><td>${cf2(x.s)}</td><td>${nf(x.b, 3)}</td><td>${nf(x.aporte, 3)}</td></tr>`).join("") +
+        `</tbody></table></div>z = ${nf(L.constante, 3)} + suma de aportes = ${nf(L.z, 3)}; p = 1 ÷ (1 + e<sup>−${nf(L.z, 3)}</sup>) = <b>${cfPct(L.p)}</b> (el portal muestra ${cfPct(L.p_portal)}). La variable que más pesa: ${esc(L.fuerte)}.`,
+        cfDonde("que-se-vende") + ": los chips «Muy probable», «Posible» y «Poco probable».") +
+      `<h3>Validación temporal</h3><p>Aprende con ${nf(L.entreno.casos)} casos (repuesto y mes) de ${mesL(L.entreno.desde)} a ${mesL(L.entreno.hasta)} y se prueba con ${nf(L.prueba.casos)} que no vio, de ${mesL(L.prueba.desde)} a ${mesL(L.prueba.hasta)} (${nf(L.prueba.positivos)} con venta).</p>
+      <div class="cf-dos"><div><p><b>AUC:</b> modelo ${cf2(L.modelo.auc)}, regla «vendió el mes anterior» ${cf2(L.regla.auc)} (0,5 es azar).<br><b>Brier:</b> modelo ${nf(L.modelo.brier, 3)}, decir siempre ${cfPct(L.tasa_base)} da ${nf(L.brier_base, 3)}, la regla ${nf(L.regla.brier, 3)} (más bajo es mejor).<br>
+        <b>Corte de Youden</b> (sensibilidad + especificidad − 1, elegido con los datos de aprendizaje): ${cfPct(L.corte_youden, 0)}.</p>
+        ${cfMatriz(L.modelo, `Matriz de confusión con corte ${cfPct(L.corte, 0)}`)}${cfMatriz(L.youden, `Matriz de confusión con el corte de Youden (${cfPct(L.corte_youden, 0)})`)}</div>
+        <div><p><b>Calibración:</b> cada punto es un grupo de casos; si cae sobre la diagonal, la probabilidad que dio el modelo coincide con lo que se vendió.</p>${cfCalibracion(L)}</div></div>`,
+    calidad: cfBloque("¿Cómo sabemos que las cuentas están bien?", "para cada función y cada caso de prueba: resultado en JavaScript − resultado en Python = 0, campo por campo",
+        `${nf(Q.pruebas)} pruebas automáticas en ${nf(Q.archivos)} archivos; ${nf(Q.equivalencia)} de ellos comparan el motor en JavaScript con su copia en Python. Las ${nf(Ca.n_funciones)} funciones del motor tienen copia: ${Ca.funciones.map(f => `<code>${esc(f)}</code>`).join(", ")}.
+         <br>${nf(Q.e2e)} pruebas en el navegador recorren las pantallas a 1440 y 390 px: ${Q.e2e_nombres.map(n => `<code>${esc(n)}</code>`).join(", ")}.
+         <br>El dólar del BCB se actualiza solo cada día: hay ${nf(Ca.dolar_dias)} ${pal(Ca.dolar_dias, "día", "días")}, del ${fecha(Ca.dolar_desde)} al ${fecha(Ca.dolar_hasta)}. Este archivo se armó el ${fecha(Ca.generado)}.`,
+        "En todo el portal: cada cifra de las pantallas sale del motor o de los datos generados."),
+    ing: "<p>No es una técnica de minería de datos: es una simulación simple de la suscripción mensual frente a los gastos del servicio, con supuestos que se pueden cambiar. Ábrala abajo.</p>"
+  };
+  return CF_SECCIONES.map(s => cfSeccion(s, cuerpos[s.k])).join("");
+}
+const cfDatos = () => Object.assign({}, DM(), {ventas_registradas: VENTAS_REG});
+let cfGen = 0;
+function pintarMineria(){
+  devolverPrestadas();
+  const C = seguro(() => Motor.comoFunciona(cfDatos(), tcHoy(), hoyBolivia(), OF.fecha, false), $("cf-cuerpo")); if(!C) return;
+  const Q = D.calidad || {pruebas:0, archivos:0, e2e:0, e2e_nombres:[], equivalencia:0};
+  $("cf-indice").innerHTML = CF_SECCIONES.map(s => `<li><button type="button" data-cf="${s.k}">${s.n === "+" ? "" : s.n + ". "}${esc(s.t)}</button></li>`).join("");
+  $("cf-cuerpo").innerHTML = cfCuerpo(C, Q);
+  $("cf-pie").textContent = C.pie;
+  // Lo más pesado (los futuros posibles, el dólar de quiebre y la sensibilidad) va después, para no trabar la página.
+  const g = ++cfGen;
+  setTimeout(() => { if(g !== cfGen || !enPantalla("mineria")) return;
+    const C2 = seguro(() => Motor.comoFunciona(cfDatos(), tcHoy(), hoyBolivia(), OF.fecha, true)); if(!C2) return;
+    const e = $("cf-mc-ej"); if(e) e.outerHTML = cfMontecarlo(C2.montecarlo); }, 30);
+  if(S.mnTec){ const k = S.mnTec; S.mnTec = null; setTimeout(() => { const s = $("cf-" + k); if(s) s.scrollIntoView({block:"start"}); }, 0); }
+}
+$("cf-indice").addEventListener("click", e => { const b = e.target.closest("[data-cf]"); if(!b) return;
+  const s = $("cf-" + b.dataset.cf); s.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  s.querySelector("h2").setAttribute("tabindex", "-1"); s.querySelector("h2").focus({preventScroll:true}); });
+$("cf-cuerpo").addEventListener("toggle", e => { const d = e.target; if(d.matches && d.matches("details.cf-mas") && d.open) abrirMas(d.dataset.k); }, true);
+// La sección a la vista se marca en el índice.
+if("IntersectionObserver" in window){
+  const obs = new IntersectionObserver(es => es.forEach(x => { if(!x.isIntersecting) return;
+    document.querySelectorAll("#cf-indice button").forEach(b => { if(b.dataset.cf === x.target.id.slice(3)) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); }); }),
+    {rootMargin: "-20% 0px -70% 0px"});
+  new MutationObserver(() => document.querySelectorAll("#cf-cuerpo .cf-sec").forEach(s => obs.observe(s))).observe($("cf-cuerpo"), {childList: true});
+}
+/* técnico: fin */
 
 /* Ejes y cuadrícula comunes a las gráficas nuevas: un solo eje vertical y la misma letra que el resto del portal. */
 function marco(W, H, pl, pr, pb, mx, fmtY, ytit, xtit){

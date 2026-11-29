@@ -62,7 +62,8 @@ with sync_playwright() as p:
             pg.evaluate(f"location.hash='#{v}'"); pg.wait_for_timeout(1800 if v == "cuanto" else 800)
             revisar(pg, v, w, errs, f"document.getElementById('v-{v}')")
             pg.screenshot(path=f"{out}/{v}_{w}.png", full_page=True)
-        nota_e = pg.evaluate(f"(() => {{ const e = [...document.querySelectorAll('.side .nota-datos-txt, .inner .nota-datos')].filter(x => x.getClientRects().length && x.innerText.includes({NOTA!r})); if(e[0] && e[0].closest('.inner')) e[0].scrollIntoView(); return e.map(x => {{ const r = x.getBoundingClientRect(); return [x.className, Math.round(r.top), Math.round(r.bottom), innerHeight, r.top >= 0 && r.bottom <= innerHeight]; }}); }})()")
+        # Margen de 1 px: tras scrollIntoView la nota puede quedar a una fracción de píxel del borde (Piezta 9).
+        nota_e = pg.evaluate(f"(() => {{ const e = [...document.querySelectorAll('.side .nota-datos-txt, .inner .nota-datos')].filter(x => x.getClientRects().length && x.innerText.includes({NOTA!r})); if(e[0] && e[0].closest('.inner')) e[0].scrollIntoView(); return e.map(x => {{ const r = x.getBoundingClientRect(); return [x.className, Math.round(r.top), Math.round(r.bottom), innerHeight, r.top >= -1 && r.bottom <= innerHeight + 1]; }}); }})()")
         print(w, "empresa: nota visible en:", nota_e)
         if not nota_e or not all(x[4] for x in nota_e): falla.append((w, "empresa", "nota fuera de la pantalla"))
         pg.screenshot(path=f"{out}/nota_empresa_{w}.png")

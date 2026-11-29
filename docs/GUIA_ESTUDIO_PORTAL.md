@@ -49,7 +49,7 @@ de otra, con su título. Arriba va la pregunta y, debajo, una frase con la respu
 | ¿Qué se vende más? | `#que-se-vende` | Una sola pantalla que junta Importancia y rotación, Temporadas de venta y Predicción de ventas (4.20) | Piezta 7 (SCRUM-81, SCRUM-75, SCRUM-80) |
 | ¿Quién me compra? | `#quien-me-compra` | Una sola pantalla con los clientes en nombres simples (4.21) | Piezta 8 (SCRUM-76, SCRUM-79) |
 | Cotizar y vender | `#cotizar` | Cotizar por cantidad (4.13); Catálogo (4.12); Cotizaciones guardadas (4.14); Registrar repuestos y clientes (4.15) | SCRUM-72, 74, 73 y 77 |
-| Cómo funciona por dentro (al pie) | `#como-funciona` | Minería de datos | Proyecto integrador |
+| Cómo funciona por dentro (al pie) | `#como-funciona` | Una página por técnica, con las pantallas técnicas de antes plegadas (4.22) | Proyecto integrador, Piezta 9 |
 
 Cada sección tiene su propia dirección, `#pregunta/sección` (por ejemplo `#comprar/plan`), que abre la pregunta y baja
 hasta ella. Las direcciones de antes (`#dashboard`, `#alertas`, `#plan`, `#simulador`, `#mineria`, …) siguen
@@ -511,6 +511,35 @@ las arma `Motor.quienMeCompra` (copia `quien_me_compra` en `motor_ref.py`). La d
 - **Al tocar un cliente:** un panel lateral con sus compras de cada uno de los 18 trimestres y sus 3
   repuestos más comprados. Para el primero: Pastillas de freno delanteras, semimetálicas (18 unidades), Correa de distribución para motor 1.6 (13 unidades), Correa de distribución para motor diésel 2.5 (9 unidades).
 - **Al pie:** la fecha de los datos y la del dólar.
+
+### 4.22 Cómo funciona por dentro — Piezta 9
+
+Es la única pantalla donde sí van los términos técnicos: es para el docente y la defensa. Una sola página con un índice
+fijo a la izquierda (en el celular, arriba) y una sección por técnica. Cada una dice qué pregunta responde, su fórmula,
+un ejemplo con REP-0022 calculado por el motor y dónde se usa en Piezta. Las cifras salen de `Motor.comoFunciona`
+(copia `como_funciona` en `motor_ref.py`) y del conteo de pruebas que hace `generar_app.py` al armar la página.
+
+1. **Datos:** qué es real (ventas de carparts, dólar del BCB, flete del INE desde China) y qué es de
+   demostración (clientes, proveedores, precios, stock, gastos de importación y el flete desde Brasil y EE. UU.), con
+   sus fechas.
+2. **Clasificación de la demanda:** Pareto por dinero de 12 meses (13 repuestos de clase A suman el 81,5 %),
+   la clase por unidades y el tipo de demanda con ADI y CV² (5.1 y 5.2).
+3. **Pronóstico:** el SBA paso a paso (0,45 por mes para REP-0022) frente al promedio de 12 meses
+   (2,25), y por qué la regla nueva usa la venta reciente con temporada (2,62 por mes) (5.4 y 5.13).
+4. **Regla de reposición:** la clásica (s, S) y «pide antes del…», con la tabla de REP-0022, REP-0023, REP-0029 y
+   REP-0030; 9 de los 30 repuestos cambian de estado (5.6 y 5.13).
+5. **Simulación de Monte Carlo:** las cuatro alternativas con puntaje, riesgo y ganancia, el dólar de quiebre y la
+   sensibilidad (5.7). Se calcula después de mostrar la página, para no trabarla.
+6. **Regresión logística:** los términos de REP-0022 (p = 58,3 %; el portal muestra 58,2 %), la
+   validación temporal, AUC, Brier, las dos matrices de confusión (corte 50 % y de Youden) y el gráfico de calibración
+   (5.9).
+7. **Calidad:** cuántas pruebas automáticas hay y cuáles comparan JavaScript con Python (las 22 funciones
+   del motor tienen copia), las pruebas en el navegador y la serie del dólar que se actualiza cada día.
+
+- **Anexo:** ingresos y gastos del servicio (no es una técnica de minería de datos).
+- **Pantallas técnicas de antes:** cada sección tiene «Ver la pantalla técnica completa». Ahí se abren el simulador,
+  la predicción, las temporadas, la rotación, las alertas, el plan, el tablero, los clientes y las funciones nuevas
+  (pronóstico contra lo vendido, capital según escenarios, los dos dólares). Al salir vuelven a su lugar.
 
 ## 5. Los cálculos, uno por uno, con un ejemplo
 

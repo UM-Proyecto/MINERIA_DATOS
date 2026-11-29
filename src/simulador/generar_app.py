@@ -44,6 +44,19 @@ def seguro_en_script(texto):
     return re.sub(r"</(script)", r"<\\/\1", texto, flags=re.IGNORECASE)
 
 
+PRUEBAS = BASE / "tests"
+
+
+def contar_pruebas():
+    """Las pruebas del repositorio, contadas al armar la página: «Cómo funciona por dentro» (Piezta 9) las muestra sin
+    escribir ninguna cifra a mano."""
+    archivos = sorted(PRUEBAS.glob("test_*.py"))
+    e2e = sorted(x for x in (PRUEBAS / "e2e").glob("*.py") if not x.name.startswith("_"))
+    pruebas = sum(len(re.findall(r"^\s*def test_", f.read_text(encoding="utf-8"), flags=re.M)) for f in archivos)
+    equivalencia = sum(1 for f in archivos if "dan_lo_mismo" in f.read_text(encoding="utf-8") or "diferencias(" in f.read_text(encoding="utf-8"))
+    return {"archivos": len(archivos), "pruebas": pruebas, "e2e": len(e2e), "e2e_nombres": [x.stem for x in e2e], "equivalencia": equivalencia}
+
+
 def generar(motor, salida):
     if not motor.is_file():
         raise SystemExit(f"No existe el motor de cálculo: {motor}\n"
@@ -68,6 +81,7 @@ def generar(motor, salida):
         if not ruta.is_file():
             raise SystemExit(f"Falta la foto del catálogo {ruta.relative_to(BASE)}")
         datos["imagenes"][nombre] = "data:image/jpeg;base64," + base64.b64encode(ruta.read_bytes()).decode()
+    datos["calidad"] = contar_pruebas()
     texto = seguro_en_script(json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
     # Estilo y logotipo primero; el motor va al final: si se reemplazara antes, un '__DATA__' dentro de su código se tocaría.
     html = plantilla.replace("__ESTILO__", ESTILO.read_text(encoding="utf-8")).replace(MARCA_LOGO, LOGO.read_text(encoding="utf-8").strip())

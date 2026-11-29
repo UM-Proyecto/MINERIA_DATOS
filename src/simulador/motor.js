@@ -137,7 +137,7 @@ var Motor = (function () {
     if (tipo === undefined || tipo === null) {
       var conVenta = 0;
       for (var i = 0; i < v.length; i++) if (v[i] > 0) conVenta++;
-      tipo = conVenta > 0 && v.length / conVenta <= 1.32 ? "suave" : "intermitente";
+      tipo = conVenta > 0 && v.length / conVenta <= ADI_CORTE ? "suave" : "intermitente";
     }
     if (tipo === "intermitente" || tipo === "irregular") {
       var z = null, p = null, q = 0;
@@ -946,6 +946,119 @@ var Motor = (function () {
     };
   }
 
+  // ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
+
+  // Las cifras de cada técnica para la pantalla «Cómo funciona por dentro» (la única con términos técnicos: es para el
+  // docente y la defensa). Todo sale de las funciones del motor y de datos_app.json; el ejemplo es un repuesto real.
+  var ADI_CORTE = 1.32, CV2_CORTE = 0.49, ABC_PARETO = [80, 95], CF_EJEMPLO = "REP-0022", CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"];
+  var CLASICA_EQUIV = { pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" };
+  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "almacen",
+    "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado", "temporadas", "cotizar",
+    "tableroClientes", "dashboard", "rotacion"];
+  function unicos(xs) { var o = []; xs.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
+  function comoFunciona(datos, tc, hoy, fechaDolar, conSimulacion) {
+    tc = num(tc);
+    var nom = {}, id = CF_EJEMPLO;
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
+    var rep = datos.repuestos.filter(function (r) { return r.repuesto_id === id; })[0];
+    if (!rep) throw new Error("Falta el repuesto de ejemplo " + id);
+    var ej = { id: id, nombre: nom[id] || id };
+    // 1. Datos: qué es real y qué es de demostración, con fechas.
+    var mesesV = datos.ventas[id].map(function (x) { return Array.isArray(x) ? x[0] : null; }).filter(function (x) { return x; });
+    var serieTc = (datos.tc && datos.tc.serie) || [], stockClave = Object.keys(rep).filter(function (k) { return /^stock_al_\d{4}_\d{2}_\d{2}$/.test(k); })[0];
+    var secDatos = {
+      ventas: { repuestos: Object.keys(datos.ventas).length, desde: mesesV[0], hasta: mesesV[mesesV.length - 1], meses: mesesV.length,
+        fuente: "carparts (Hyndman, Koehler, Ord y Snyder, 2008)" },
+      dolar: { valor: num(datos.tc.oficial.valor), fecha: datos.tc.oficial.fecha, fuente: datos.tc.oficial.fuente, dias: serieTc.length,
+        desde: serieTc.length ? serieTc[0][0] : null, hasta: serieTc.length ? serieTc[serieTc.length - 1][0] : null, fecha_dolar: fechaDolar || null },
+      // Flete por origen: real (INE) o supuesto del equipo, con el período de la fuente real; gastos de importación de demostración.
+      flete: unicos(datos.proveedores.map(function (p) { return p.origen; })).map(function (o) {
+        var ps = datos.proveedores.filter(function (p) { return p.origen === o; }), f = String(ps[0].flete_fuente || ""), per = f.match(/(\d{4}-\d{2}) a (\d{4}-\d{2})/);
+        return { origen: o, real: /^REAL/.test(f), pct: num(ps[0].flete_pct_fob_origen), desde: per ? per[1] : null, hasta: per ? per[2] : null, proveedores: ps.length };
+      }),
+      gastos_pct: unicos(datos.proveedores.map(function (p) { return String(p.gastos_pct_cif); })).map(num),
+      demo: { clientes: datos.clientes.lista.length, proveedores: datos.proveedores.length,
+        stock_fecha: stockClave ? stockClave.slice(9).replace(/_/g, "-") : null, corte: datos.corte, generado: datos.generado }
+    };
+    // 2. Clasificación: ABC por dinero de 12 meses (rotacion), ABC de SCRUM-55 por unidades y tipo de demanda.
+    var RT = rotacion(datos, tc), filas = RT.repuestos.filter(function (r) { return !r.sin_datos && r.clase_abc; })
+      .sort(function (a, b) { return a.pct_acumulado - b.pct_acumulado; });
+    var cuentaClase = function (k) { return filas.filter(function (r) { return r.clase_abc === k; }); };
+    var claseA = cuentaClase("A");
+    var cuenta55 = { A: 0, B: 0, C: 0 }, tipos = {};
+    datos.repuestos.forEach(function (r) { if (r.clase_abc in cuenta55) cuenta55[r.clase_abc]++; tipos[r.tipo_demanda] = (tipos[r.tipo_demanda] || 0) + 1; });
+    var primeros = filas.slice(0, 2).map(function (r) { return { id: r.id, nombre: nom[r.id] || r.id, valor_bs: redondear(r.valor12_bs, 2), pct: redondear(r.pct_valor, 2), acumulado: redondear(r.pct_acumulado, 2) }; });
+    var secClas = {
+      abc: { cortes: ABC_PARETO, primeros: primeros, a: claseA.length, b: cuentaClase("B").length, c: cuentaClase("C").length,
+        a_pct: redondear(claseA.reduce(function (s, r) { return s + r.pct_valor; }, 0), 2), total12_bs: redondear(RT.valor12_total_bs, 2) },
+      abc55: cuenta55,
+      demanda: { adi_corte: ADI_CORTE, cv2_corte: CV2_CORTE, tipos: tipos,
+        ejemplo: { id: id, adi: redondear(num(rep.adi), 4), cv2: redondear(num(rep.cv2), 4), meses_con_venta: num(rep.meses_con_venta), meses_con_dato: num(rep.meses_con_dato), tipo: rep.tipo_demanda } }
+    };
+    // 3. Pronóstico: SBA paso a paso, frente al promedio de 12 meses y a la venta reciente con temporada.
+    var serie = datos.ventas[id].map(function (x) { return num(Array.isArray(x) ? x[1] : x); });
+    var z = null, p = null, q = 0;
+    serie.forEach(function (v) { q++; if (v > 0) { if (z === null) { z = v; p = q; } else { z += ALFA_SBA * (v - z); p += ALFA_SBA * (q - p); } q = 0; } });
+    var pr = pronostico(datos.ventas[id], rep.tipo_demanda), ult12 = serie.slice(-12), u12 = ult12.reduce(function (s, x) { return s + x; }, 0);
+    var RP = reposicion(datos, tc, hoy), R = {};
+    RP.forEach(function (a) { R[a.id] = a; });
+    var r22 = R[id];
+    var secPron = {
+      sba: { alfa: ALFA_SBA, factor: redondear(1 - ALFA_SBA / 2, 4), z: redondear(z, 4), p: redondear(p, 4), mensual: redondear(pr.unidades_mes, 4), metodo: pr.metodo },
+      ultimos12: ult12, u12: u12, promedio12: redondear(u12 / 12, 4), promedio_todo: redondear(serie.reduce(function (s, x) { return s + x; }, 0) / serie.length, 4),
+      meses: serie.length,
+      nueva: { venta_diaria: redondear(r22.venta_diaria, 6), indice: redondear(r22.indice_temporada, 4), venta_mes: redondear(r22.venta_diaria * 30, 4), unidades_12m: r22.unidades_12m }
+    };
+    // 4. Regla de reposición: la clásica (s, S) y «pide antes del…».
+    var AL = alertas(datos, tc), A = {};
+    AL.forEach(function (a) { A[a.id] = a; });
+    var P = datos.parametros;
+    var secRepo = {
+      clasica: { s: num(rep.punto_pedido_s), S: num(rep.nivel_maximo_S), stock: A[id].stock, en_camino: A[id].en_camino, posicion: A[id].stock + A[id].en_camino,
+        etiqueta: A[id].etiqueta, venta_mes: redondear(A[id].venta_mes, 4) },
+      nueva: { reserva: num(P.reserva_dias), cobertura: num(P.cobertura_dias), umbral: num(P.umbral_pronto_dias), plazo: r22.plazo, posicion: r22.posicion,
+        dias_que_alcanza: redondear(r22.dias_que_alcanza, 2), dias_para_pedir: redondear(r22.dias_para_pedir, 2), fecha_limite: r22.fecha_limite, etiqueta: r22.etiqueta,
+        sin_temporada: redondear(r22.posicion / (r22.unidades_12m / 365) - (r22.plazo + num(P.reserva_dias)), 2) },
+      tabla: CF_COMPARA.map(function (k) {
+        var x = R[k], c = A[k];
+        return { id: k, nombre: nom[k] || k, u12: x.unidades_12m, clasica: c.etiqueta, nueva: x.etiqueta,
+          dias: x.dias_para_pedir === null ? null : redondear(x.dias_para_pedir, 1), venta_mes_sba: redondear(c.venta_mes, 2) };
+      }),
+      cambian: RP.filter(function (x) { return CLASICA_EQUIV[x.estado] !== A[x.id].etiqueta; }).length, total: RP.length
+    };
+    // 5. Monte Carlo con el proveedor asignado y los supuestos de base (lo más pesado: se puede pedir aparte).
+    var secMC = { n: num(P.simulaciones), semilla: num(P.semilla), horizonte: 90 };
+    if (conSimulacion !== false) {
+      var sup = { tc_base: tc, tc_90: tc, venta_pct: 0, atraso_dias: 0, precio_sigue_dolar: true }, o = { n: num(P.simulaciones), semilla: num(P.semilla), horizonte_dias: 90 };
+      var S = simular(datos, id, rep.proveedor_id, sup, o), Q = quiebreDolar(datos, id, rep.proveedor_id, sup, o), SE = sensibilidad(datos, id, rep.proveedor_id, sup, o);
+      secMC.proveedor = rep.proveedor_id;
+      secMC.alternativas = ["A", "B", "C", "D"].map(function (k) {
+        var x = S[k]; return { k: k, cantidad: x.cantidad, puntaje: x.puntaje, riesgo: x.riesgo_quiebre, ganancia: redondear(x.ganancia_media_bs, 2), ganancia_p10: redondear(x.ganancia_p10_bs, 2) }; });
+      secMC.mejor = S.mejor;
+      secMC.quiebre = Q ? { valor: Q.valor, antes: Q.antes, despues: Q.despues } : null;
+      secMC.sensibilidad = SE.map(function (x) { return { supuesto: x.supuesto, rango_bs: redondear(x.rango_bs, 2) }; });
+    }
+    // 6. Regresión logística: el cálculo de la probabilidad del ejemplo, término por término, y la validación.
+    var PR = datos.prediccion, co = PR.coeficientes, pe = PR.predicciones.filter(function (x) { return x.repuesto_id === id; })[0], zz = co.constante;
+    var terminos = PR.variables.map(function (v, i) {
+      var x = num(pe.variables[v.clave]), s = (x - co.medias[i]) / co.desvios[i], b = co.estandarizados.filter(function (e) { return e.clave === v.clave; })[0].coef;
+      zz += b * s;
+      return { clave: v.clave, nombre: v.nombre, x: x, media: co.medias[i], desvio: co.desvios[i], s: redondear(s, 4), b: b, aporte: redondear(b * s, 4) };
+    });
+    var V = PR.validacion;
+    var secLog = {
+      terminos: terminos, constante: co.constante, z: redondear(zz, 4), p: redondear(1 / (1 + Math.exp(-zz)), 4), p_portal: pe.probabilidad, lambda: PR.lambda_l2,
+      corte: PR.corte, corte_youden: PR.corte_youden, mes_predicho: PR.mes_predicho, entreno: V.entreno, prueba: V.prueba, modelo: V.modelo, youden: V.modelo_corte_youden,
+      regla: V.regla_mes_anterior, brier_base: V.brier_tasa_base, tasa_base: V.tasa_base_entreno, calibracion: V.calibracion,
+      fuerte: terminos.slice().sort(function (a, b) { return Math.abs(b.b) - Math.abs(a.b); })[0].nombre
+    };
+    // 7. Calidad: qué funciones tienen su copia en Python y la serie del dólar que se actualiza cada día.
+    var secCal = { funciones: FUNCIONES_MOTOR.slice(), n_funciones: FUNCIONES_MOTOR.length, dolar_dias: serieTc.length,
+      dolar_desde: secDatos.dolar.desde, dolar_hasta: secDatos.dolar.hasta, generado: datos.generado };
+    return { ejemplo: ej, datos: secDatos, clasificacion: secClas, pronostico: secPron, reposicion: secRepo, montecarlo: secMC, logistica: secLog, calidad: secCal,
+      pie: pieTexto(dashboard(datos, tc).ultimo_mes, tc, fechaDolar) };
+  }
+
   // Aviso al vender (fase 3B): «Vendiste 2 unidades de … Ahora hay que pedirlo antes del 4 de diciembre.»
   function avisoVenta(cantidad, nombre, fila, hoy) {
     var q = num(cantidad);
@@ -1368,7 +1481,7 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

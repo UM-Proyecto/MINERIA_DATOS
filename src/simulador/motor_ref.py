@@ -15,6 +15,8 @@ import re
 
 Z_CLASE = {"A": 1.65, "B": 1.28, "C": 0.84}
 ALFA_SBA = 0.1
+ADI_CORTE = 1.32
+CV2_CORTE = 0.49
 ALTERNATIVAS = ["A", "B", "C", "D"]
 ORDEN_CLASE = {"A": 0, "B": 1, "C": 2}
 ETIQUETAS = ["Pedir ya", "Vigilar", "Cubierto", "Sin datos"]
@@ -149,7 +151,7 @@ def pronostico(ventas, tipo=None):
     v = valores(ventas)
     if tipo is None:
         con_venta = sum(1 for x in v if x > 0)
-        tipo = "suave" if con_venta > 0 and len(v) / con_venta <= 1.32 else "intermitente"
+        tipo = "suave" if con_venta > 0 and len(v) / con_venta <= ADI_CORTE else "intermitente"
     if tipo in ("intermitente", "irregular"):
         z = p = None
         q = 0
@@ -1601,3 +1603,159 @@ def quien_me_compra(datos, tc, fecha_dolar=None):
         if bajan else "Ningún cliente bajó sus compras",
         "fichas": fichas, "nota": nota, "pie": pie,
     }
+
+
+# ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
+ABC_PARETO = [80, 95]
+CF_EJEMPLO = "REP-0022"
+CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"]
+CLASICA_EQUIV = {"pedir_ya": "Pedir ya", "pronto": "Vigilar", "bien": "Cubierto"}
+FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "almacen",
+                   "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado",
+                   "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion"]
+
+
+def _unicos(xs):
+    o = []
+    for x in xs:
+        if x and x not in o:
+            o.append(x)
+    return o
+
+
+def como_funciona(datos, tc, hoy, fecha_dolar=None, con_simulacion=True):
+    """Cifras de «Cómo funciona por dentro» (ver motor.js: comoFunciona)."""
+    import math
+    import re
+    tc = num(tc)
+    nom = {c["repuesto_id"]: c["nombre"] for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+    rid = CF_EJEMPLO
+    rep = next((r for r in datos["repuestos"] if r["repuesto_id"] == rid), None)
+    if rep is None:
+        raise ValueError("Falta el repuesto de ejemplo " + rid)
+    ej = {"id": rid, "nombre": nom.get(rid) or rid}
+    meses_v = [x[0] for x in datos["ventas"][rid] if isinstance(x, list)]
+    serie_tc = (datos.get("tc") or {}).get("serie") or []
+    stock_clave = next((k for k in rep if re.fullmatch(r"stock_al_\d{4}_\d{2}_\d{2}", k)), None)
+    flete = []
+    for o in _unicos([p["origen"] for p in datos["proveedores"]]):
+        ps = [p for p in datos["proveedores"] if p["origen"] == o]
+        f = str(ps[0].get("flete_fuente") or "")
+        per = re.search(r"(\d{4}-\d{2}) a (\d{4}-\d{2})", f)
+        flete.append({"origen": o, "real": f.startswith("REAL"), "pct": num(ps[0]["flete_pct_fob_origen"]),
+                      "desde": per.group(1) if per else None, "hasta": per.group(2) if per else None, "proveedores": len(ps)})
+    sec_datos = {
+        "ventas": {"repuestos": len(datos["ventas"]), "desde": meses_v[0], "hasta": meses_v[-1], "meses": len(meses_v),
+                   "fuente": "carparts (Hyndman, Koehler, Ord y Snyder, 2008)"},
+        "dolar": {"valor": num(datos["tc"]["oficial"]["valor"]), "fecha": datos["tc"]["oficial"]["fecha"], "fuente": datos["tc"]["oficial"]["fuente"],
+                  "dias": len(serie_tc), "desde": serie_tc[0][0] if serie_tc else None, "hasta": serie_tc[-1][0] if serie_tc else None,
+                  "fecha_dolar": fecha_dolar or None},
+        "flete": flete,
+        "gastos_pct": [num(x) for x in _unicos([str(p["gastos_pct_cif"]) for p in datos["proveedores"]])],
+        "demo": {"clientes": len(datos["clientes"]["lista"]), "proveedores": len(datos["proveedores"]),
+                 "stock_fecha": stock_clave[9:].replace("_", "-") if stock_clave else None, "corte": datos["corte"], "generado": datos["generado"]},
+    }
+    RT = rotacion(datos, tc)
+    filas = sorted((r for r in RT["repuestos"] if not r["sin_datos"] and r.get("clase_abc")), key=lambda r: r["pct_acumulado"])
+
+    def de_clase(k):
+        return [r for r in filas if r["clase_abc"] == k]
+    clase_a = de_clase("A")
+    cuenta55 = {"A": 0, "B": 0, "C": 0}
+    tipos = {}
+    for r in datos["repuestos"]:
+        if r["clase_abc"] in cuenta55:
+            cuenta55[r["clase_abc"]] += 1
+        tipos[r["tipo_demanda"]] = tipos.get(r["tipo_demanda"], 0) + 1
+    a_pct = 0
+    for r in clase_a:
+        a_pct += r["pct_valor"]
+    sec_clas = {
+        "abc": {"cortes": ABC_PARETO, "primeros": [{"id": r["id"], "nombre": nom.get(r["id"]) or r["id"], "valor_bs": redondear(r["valor12_bs"], 2),
+                                                     "pct": redondear(r["pct_valor"], 2), "acumulado": redondear(r["pct_acumulado"], 2)} for r in filas[:2]],
+                "a": len(clase_a), "b": len(de_clase("B")), "c": len(de_clase("C")), "a_pct": redondear(a_pct, 2), "total12_bs": redondear(RT["valor12_total_bs"], 2)},
+        "abc55": cuenta55,
+        "demanda": {"adi_corte": ADI_CORTE, "cv2_corte": CV2_CORTE, "tipos": tipos,
+                    "ejemplo": {"id": rid, "adi": redondear(num(rep["adi"]), 4), "cv2": redondear(num(rep["cv2"]), 4), "meses_con_venta": num(rep["meses_con_venta"]),
+                                "meses_con_dato": num(rep["meses_con_dato"]), "tipo": rep["tipo_demanda"]}},
+    }
+    serie = [num(x[1] if isinstance(x, list) else x) for x in datos["ventas"][rid]]
+    z = p = None
+    q = 0
+    for v in serie:
+        q += 1
+        if v > 0:
+            if z is None:
+                z, p = v, q
+            else:
+                z += ALFA_SBA * (v - z)
+                p += ALFA_SBA * (q - p)
+            q = 0
+    pr = pronostico(datos["ventas"][rid], rep["tipo_demanda"])
+    ult12 = serie[-12:]
+    u12 = 0
+    for x in ult12:
+        u12 += x
+    tot = 0
+    for x in serie:
+        tot += x
+    RP = reposicion(datos, tc, hoy)
+    R = {a["id"]: a for a in RP}
+    r22 = R[rid]
+    sec_pron = {
+        "sba": {"alfa": ALFA_SBA, "factor": redondear(1 - ALFA_SBA / 2, 4), "z": redondear(z, 4), "p": redondear(p, 4), "mensual": redondear(pr["unidades_mes"], 4),
+                "metodo": pr["metodo"]},
+        "ultimos12": ult12, "u12": u12, "promedio12": redondear(u12 / 12, 4), "promedio_todo": redondear(tot / len(serie), 4), "meses": len(serie),
+        "nueva": {"venta_diaria": redondear(r22["venta_diaria"], 6), "indice": redondear(r22["indice_temporada"], 4),
+                  "venta_mes": redondear(r22["venta_diaria"] * 30, 4), "unidades_12m": r22["unidades_12m"]},
+    }
+    A = {a["id"]: a for a in alertas(datos, tc)}
+    P = datos["parametros"]
+    sec_repo = {
+        "clasica": {"s": num(rep["punto_pedido_s"]), "S": num(rep["nivel_maximo_S"]), "stock": A[rid]["stock"], "en_camino": A[rid]["en_camino"],
+                    "posicion": A[rid]["stock"] + A[rid]["en_camino"], "etiqueta": A[rid]["etiqueta"], "venta_mes": redondear(A[rid]["venta_mes"], 4)},
+        "nueva": {"reserva": num(P["reserva_dias"]), "cobertura": num(P["cobertura_dias"]), "umbral": num(P["umbral_pronto_dias"]), "plazo": r22["plazo"],
+                  "posicion": r22["posicion"], "dias_que_alcanza": redondear(r22["dias_que_alcanza"], 2), "dias_para_pedir": redondear(r22["dias_para_pedir"], 2),
+                  "fecha_limite": r22["fecha_limite"], "etiqueta": r22["etiqueta"],
+                  "sin_temporada": redondear(r22["posicion"] / (r22["unidades_12m"] / 365) - (r22["plazo"] + num(P["reserva_dias"])), 2)},
+        "tabla": [{"id": k, "nombre": nom.get(k) or k, "u12": R[k]["unidades_12m"], "clasica": A[k]["etiqueta"], "nueva": R[k]["etiqueta"],
+                   "dias": None if R[k]["dias_para_pedir"] is None else redondear(R[k]["dias_para_pedir"], 1), "venta_mes_sba": redondear(A[k]["venta_mes"], 2)}
+                  for k in CF_COMPARA],
+        "cambian": sum(1 for x in RP if CLASICA_EQUIV.get(x["estado"]) != A[x["id"]]["etiqueta"]), "total": len(RP),
+    }
+    sec_mc = {"n": num(P["simulaciones"]), "semilla": num(P["semilla"]), "horizonte": 90}
+    if con_simulacion is not False:
+        sup = {"tc_base": tc, "tc_90": tc, "venta_pct": 0, "atraso_dias": 0, "precio_sigue_dolar": True}
+        o = {"n": num(P["simulaciones"]), "semilla": num(P["semilla"]), "horizonte_dias": 90}
+        S = simular(datos, rid, rep["proveedor_id"], sup, o)
+        Q = quiebre_dolar(datos, rid, rep["proveedor_id"], sup, o)
+        SE = sensibilidad(datos, rid, rep["proveedor_id"], sup, o)
+        sec_mc["proveedor"] = rep["proveedor_id"]
+        sec_mc["alternativas"] = [{"k": k, "cantidad": S[k]["cantidad"], "puntaje": S[k]["puntaje"], "riesgo": S[k]["riesgo_quiebre"],
+                                   "ganancia": redondear(S[k]["ganancia_media_bs"], 2), "ganancia_p10": redondear(S[k]["ganancia_p10_bs"], 2)} for k in "ABCD"]
+        sec_mc["mejor"] = S["mejor"]
+        sec_mc["quiebre"] = {"valor": Q["valor"], "antes": Q["antes"], "despues": Q["despues"]} if Q else None
+        sec_mc["sensibilidad"] = [{"supuesto": x["supuesto"], "rango_bs": redondear(x["rango_bs"], 2)} for x in SE]
+    PR = datos["prediccion"]
+    co = PR["coeficientes"]
+    pe = next(x for x in PR["predicciones"] if x["repuesto_id"] == rid)
+    zz = co["constante"]
+    terminos = []
+    for i, v in enumerate(PR["variables"]):
+        x = num(pe["variables"][v["clave"]])
+        s = (x - co["medias"][i]) / co["desvios"][i]
+        b = next(e for e in co["estandarizados"] if e["clave"] == v["clave"])["coef"]
+        zz += b * s
+        terminos.append({"clave": v["clave"], "nombre": v["nombre"], "x": x, "media": co["medias"][i], "desvio": co["desvios"][i], "s": redondear(s, 4), "b": b, "aporte": redondear(b * s, 4)})
+    V = PR["validacion"]
+    sec_log = {
+        "terminos": terminos, "constante": co["constante"], "z": redondear(zz, 4), "p": redondear(1 / (1 + math.exp(-zz)), 4), "p_portal": pe["probabilidad"],
+        "lambda": PR["lambda_l2"], "corte": PR["corte"], "corte_youden": PR["corte_youden"], "mes_predicho": PR["mes_predicho"], "entreno": V["entreno"],
+        "prueba": V["prueba"], "modelo": V["modelo"], "youden": V["modelo_corte_youden"], "regla": V["regla_mes_anterior"], "brier_base": V["brier_tasa_base"],
+        "tasa_base": V["tasa_base_entreno"], "calibracion": V["calibracion"],
+        "fuerte": sorted(terminos, key=lambda t: -abs(t["b"]))[0]["nombre"],
+    }
+    sec_cal = {"funciones": list(FUNCIONES_MOTOR), "n_funciones": len(FUNCIONES_MOTOR), "dolar_dias": len(serie_tc),
+               "dolar_desde": sec_datos["dolar"]["desde"], "dolar_hasta": sec_datos["dolar"]["hasta"], "generado": datos["generado"]}
+    return {"ejemplo": ej, "datos": sec_datos, "clasificacion": sec_clas, "pronostico": sec_pron, "reposicion": sec_repo, "montecarlo": sec_mc,
+            "logistica": sec_log, "calidad": sec_cal, "pie": pie_texto(dashboard(datos, tc)["ultimo_mes"], tc, fecha_dolar)}

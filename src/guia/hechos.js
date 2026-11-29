@@ -91,6 +91,15 @@ pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[
 pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
 pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
 pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
+// «Cómo funciona por dentro» (Motor.comoFunciona, Piezta 9), sin la simulación (esa ya está en 5.7).
+{
+  const CF = M.comoFunciona(d, tc, d.corte, d.tc.oficial.fecha, false), F = CF.reposicion, L = CF.logistica;
+  pon("cf_n_fun", CF.calidad.n_funciones); pon("cf_a", CF.clasificacion.abc.a); pon("cf_a_pct", nf(CF.clasificacion.abc.a_pct, 1) + " %");
+  pon("cf_sba", nf(CF.pronostico.sba.mensual, 2)); pon("cf_prom12", nf(CF.pronostico.promedio12, 2)); pon("cf_nueva_mes", nf(CF.pronostico.nueva.venta_mes, 2));
+  pon("cf_cambian", F.cambian); pon("cf_p", nf(L.p * 100, 1) + " %"); pon("cf_p_portal", nf(L.p_portal * 100, 1) + " %");
+  pon("cf_flete_real", CF.datos.flete.filter(f => f.real).map(f => f.origen).join(", "));
+  pon("cf_flete_sup", CF.datos.flete.filter(f => !f.real).map(f => f.origen).join(" y "));
+}
 // «¿Quién me compra?» (Motor.quienMeCompra, Piezta 8).
 {
   const Q = M.quienMeCompra(d, tc, d.tc.oficial.fecha), m0 = Q.mejores[0], b0 = Q.bajan[0], F = Q.fichas[m0.id];
