@@ -18,16 +18,16 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.goto(B + "/", wait_until="networkidle"); pg.wait_for_timeout(700)
-        # la cotización rápida lleva al formulario y al correo
-        pg.select_option("#qr-rep", "REP-0019"); pg.fill("#qr-q", "12"); pg.wait_for_timeout(200)
-        pg.click("#qr-emitir"); pg.wait_for_timeout(900)
-        chk(pg.evaluate("document.activeElement.id") == "co-correo", f"{w}: «Continuar» lleva al campo de correo")
+        # Piezta tienda: «Cotizar» en la ficha del catálogo deja el repuesto en el cotizador y lleva a la cantidad
+        pg.locator('#fichas button[data-cot="REP-0019"]').scroll_into_view_if_needed(); pg.click('#fichas button[data-cot="REP-0019"]'); pg.wait_for_timeout(1300)
+        chk(pg.evaluate("document.activeElement.id") == "co-q" and pg.input_value("#co-rep") == "REP-0019", f"{w}: «Cotizar» lleva al cotizador con el repuesto")
+        pg.fill("#co-q", "12"); pg.wait_for_timeout(200)
         chk(pg.input_value("#co-q") == "12" and pg.input_value("#co-rep") == "REP-0019", f"{w}: conserva repuesto y cantidad")
         # sin correo y con correo mal escrito: no envía y lo dice
         pg.click("#co-emitir"); pg.wait_for_timeout(300)
-        chk("Escriba el correo" in pg.inner_text("#co-correo-err") and pg.is_hidden("#co-enviado"), f"{w}: sin correo no envía")
+        chk("Escribe el correo" in pg.inner_text("#co-correo-err") and pg.is_hidden("#co-enviado"), f"{w}: sin correo no envía")
         pg.fill("#co-correo", "compras@taller"); pg.click("#co-emitir"); pg.wait_for_timeout(300)
-        chk("Revise el correo" in pg.inner_text("#co-correo-err") and pg.is_hidden("#co-enviado"), f"{w}: correo inválido no envía")
+        chk("Revisa el correo" in pg.inner_text("#co-correo-err") and pg.is_hidden("#co-enviado"), f"{w}: correo inválido no envía")
         pg.screenshot(path=f"{out}/tienda_correo_invalido_{w}.png")
         # correo válido: envía, confirma y muestra el correo
         pg.fill("#co-nom", "Taller El Cruce"); pg.fill("#co-correo", "compras@tallerelcruce.com")

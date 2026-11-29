@@ -182,9 +182,20 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
 
 ### 4.1 Tienda (`/`) — SCRUM-72, 74 y 78
 
-- **Qué muestra:** categorías con fotos de licencia libre; catálogo con foto, precio en bolivianos y stock; cotizador
-  con descuento por cantidad; quiénes somos y contacto, con marcadores entre corchetes (por ejemplo
-  `[Dirección de la tienda]`), porque Piezta no existe; y el acceso al área de la empresa.
+- **Qué muestra:**
+  - **Encabezado fijo y translúcido:** las secciones, un buscador, el chip «mi auto», «Mi cotización» con el número de
+    productos y un enlace discreto a «Acceso empresa».
+  - **Portada:** el dólar oficial de hoy, «El repuesto de tu auto, con su precio al instante.», cuatro etiquetas de
+    colores (la del descuento sale de los tramos del motor) y «¿Qué auto tienes?»: marca, modelo y año de la tabla de
+    aplicaciones. «Mi auto» filtra el catálogo y se guarda en el navegador (`localStorage`), así que sigue al volver.
+  - **¿Qué estás buscando?:** el dibujo del auto aprobado por el equipo, con un punto de color por categoría que filtra
+    el catálogo, y debajo las 8 categorías con su color, su ícono y cuántas opciones tienen. Cada categoría tiene su
+    color en `src/estilo/piezta.css` (REGLAS.md).
+  - **Catálogo y cotizador:** el catálogo con foto, precio en bolivianos y stock; «Cotizar» suma el repuesto a «Mi
+    cotización» (una miniatura vuela hasta el botón) y lo deja en el cotizador con descuento por cantidad.
+  - **El resto:** «¿No encuentras tu auto o el repuesto?», quiénes somos y contacto, con marcadores entre corchetes
+    (por ejemplo `[Dirección de la tienda]`), porque Piezta no existe; y el acceso al área de la empresa, en azul
+    profundo como el pie. El negro va solo en texto.
 - **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de demanda,
   aunque el cliente no compre.
 - **Datos:** catálogo (`data/processed/scrum-74/catalogo.csv`), precio de lista por el dólar del día y stock.

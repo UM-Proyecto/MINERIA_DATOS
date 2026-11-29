@@ -120,7 +120,7 @@ class SistemaVisual(unittest.TestCase):
 
     def test_paleta_de_la_regla(self):
         esperado = {"pz-azul": "#3451C7", "pz-azul-hover": "#24399A", "pz-tinte": "#E6EBFF", "pz-info": "#EEF1FF",
-                    "pz-ambar": "#FFB547", "pz-fondo": "#F3F4F9", "pz-tarjeta": "#FFFFFF", "pz-texto": "#1D1D1F",
+                    "pz-ambar": "#FFB547", "pz-fondo": "#F6F7FC", "pz-tarjeta": "#FFFFFF", "pz-texto": "#1D1D1F",
                     "pz-texto-2": "#5E6272", "pz-sep": "#ECEDF3", "pz-g1": "#3451C7", "pz-g2": "#7B93F0", "pz-g3": "#B7C5FA",
                     "pz-g4": "#DFE4F2", "pz-rojo": "#D92D20", "pz-rojo-f": "#FFF1F0", "pz-rojo-t": "#8A1C12",
                     "pz-ambar-e": "#F5A524", "pz-ambar-f": "#FFF4E0", "pz-ambar-t": "#7A4A00", "pz-verde": "#2E9E4F",

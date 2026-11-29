@@ -37,9 +37,10 @@ Todas las fases del cambio a Piezta leen este documento antes de empezar. Lo dec
 | Tinte de selección | `#E6EBFF` |
 | Fondo informativo | `#EEF1FF` |
 | Acento de marca (solo logo y detalles) | ámbar `#FFB547` |
-| Fondo de página | `#F3F4F9` |
+| Fondo de página | `#F6F7FC` |
 | Tarjetas | `#FFFFFF` |
-| Texto | `#1D1D1F` |
+| Texto (el negro va **solo** en texto: ningún fondo, botón ni pie negro) | `#1D1D1F` |
+| Fondos oscuros (pie de página, bloque de acceso, globos de ayuda), con texto claro | azul profundo `#1E2A6E` |
 | Texto secundario | `#5E6272` |
 | Separadores | `#ECEDF3` |
 | Gráficos, de oscuro a claro | `#3451C7`, `#7B93F0`, `#B7C5FA`, `#DFE4F2` |
@@ -51,6 +52,22 @@ Semáforo, **solo para estados** (qué pedir, alertas, vendida o no):
 | Rojo | `#D92D20` | `#FFF1F0` | `#8A1C12` |
 | Ámbar | `#F5A524` | `#FFF4E0` | `#7A4A00` |
 | Verde | `#2E9E4F` | `#ECF8EF` | `#1B5E2E` |
+
+Un color por categoría de repuesto (tienda): fondo suave para la tarjeta, color fuerte para íconos y detalles, y
+un tono oscuro del mismo color para el texto sobre el fondo suave (el nombre va en `#1D1D1F`).
+
+| Categoría | Fondo suave | Color fuerte | Texto |
+|---|---|---|---|
+| Pastillas de freno (coral) | `#FFEDE7` | `#FF7A59` | `#A33A1C` |
+| Discos de freno (azul) | `#E6EBFF` | `#3451C7` | `#24399A` |
+| Bujías (ámbar) | `#FFF4E0` | `#F5A524` | `#7A4A00` |
+| Filtros de aceite (turquesa) | `#E0F7F4` | `#14B8A6` | `#0F6158` |
+| Correas (violeta) | `#F1EAFE` | `#8B5CF6` | `#5B2FB3` |
+| Kits de embrague (rosa) | `#FDE7F3` | `#EC4899` | `#9D174D` |
+| Amortiguadores (celeste) | `#E0F2FE` | `#0EA5E9` | `#075985` |
+| Cubos y rodamientos (verde) | `#ECF8EF` | `#2E9E4F` | `#1B5E2E` |
+
+Los tokens están en `src/estilo/piezta.css` (`--pz-cat-…`, `--pz-azul-profundo`).
 
 Todo texto tiene un contraste mínimo de 4,5:1 contra su fondo. La prueba `tests/test_piezta.py` lo comprueba para
 los pares de la paleta.

@@ -12,7 +12,7 @@
   --pz-azul:#3451C7; --pz-azul-hover:#24399A; --pz-tinte:#E6EBFF; --pz-info:#EEF1FF; --pz-info-borde:#DCE2FB;
   --pz-info-texto:#1E2A66;
   --pz-ambar:#FFB547;
-  --pz-fondo:#F3F4F9; --pz-tarjeta:#FFFFFF; --pz-texto:#1D1D1F; --pz-texto-2:#5E6272; --pz-sep:#ECEDF3;
+  --pz-fondo:#F6F7FC; --pz-tarjeta:#FFFFFF; --pz-texto:#1D1D1F; --pz-texto-2:#5E6272; --pz-sep:#ECEDF3;
   --pz-borde:#D9DBE5; --pz-seg:#E4E6EE; --pz-suave:#F7F8FB;
   /* Gráficos, de oscuro a claro */
   --pz-g1:#3451C7; --pz-g2:#7B93F0; --pz-g3:#B7C5FA; --pz-g4:#DFE4F2;
@@ -20,6 +20,17 @@
   --pz-rojo:#D92D20; --pz-rojo-f:#FFF1F0; --pz-rojo-t:#8A1C12;
   --pz-ambar-e:#F5A524; --pz-ambar-f:#FFF4E0; --pz-ambar-t:#7A4A00; --pz-ambar-borde:#F7D9A0;
   --pz-verde:#2E9E4F; --pz-verde-f:#ECF8EF; --pz-verde-t:#1B5E2E;
+  /* Azul profundo: los fondos oscuros (pie, bloque de acceso, globos). El negro #1D1D1F es solo para texto. */
+  --pz-azul-profundo:#1E2A6E;
+  /* Un color por categoría de repuesto: fondo suave, color fuerte (íconos y detalles) y texto oscuro (4,5:1 o más). */
+  --pz-cat-pastillas-f:#FFEDE7; --pz-cat-pastillas:#FF7A59; --pz-cat-pastillas-t:#A33A1C;
+  --pz-cat-discos-f:#E6EBFF; --pz-cat-discos:#3451C7; --pz-cat-discos-t:#24399A;
+  --pz-cat-bujias-f:#FFF4E0; --pz-cat-bujias:#F5A524; --pz-cat-bujias-t:#7A4A00;
+  --pz-cat-filtros-f:#E0F7F4; --pz-cat-filtros:#14B8A6; --pz-cat-filtros-t:#0F6158;
+  --pz-cat-correas-f:#F1EAFE; --pz-cat-correas:#8B5CF6; --pz-cat-correas-t:#5B2FB3;
+  --pz-cat-embrague-f:#FDE7F3; --pz-cat-embrague:#EC4899; --pz-cat-embrague-t:#9D174D;
+  --pz-cat-amortiguadores-f:#E0F2FE; --pz-cat-amortiguadores:#0EA5E9; --pz-cat-amortiguadores-t:#075985;
+  --pz-cat-cubos-f:#ECF8EF; --pz-cat-cubos:#2E9E4F; --pz-cat-cubos-t:#1B5E2E;
   --pz-fuente:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
   --pz-radio:22px; --pz-radio-chico:12px;
   --pz-sombra:0 1px 2px rgba(16,24,64,.06),0 8px 24px rgba(16,24,64,.05);
@@ -90,6 +101,7 @@ button:active:not(:disabled),.pz-btn:active,.btn1:active,.btn2:active,.b1:active
 dialog[open]{animation:pz-entra var(--pz-dur) var(--pz-curva);transform-origin:var(--pz-origen,50% 50%)}
 dialog.pz-sale{animation:pz-sale 200ms ease-in forwards}
 dialog::backdrop{background:rgba(16,24,64,.28);animation:pz-fundido var(--pz-dur) ease-out}
+#info-pop{background:var(--pz-azul-profundo) !important}   /* sin fondos negros: el negro es solo para texto */
 #info-pop:not([hidden]){animation:pz-entra 220ms var(--pz-curva);transform-origin:var(--pz-origen,50% 0)}
 #info-pop.pz-sale{animation:pz-sale 160ms ease-in forwards}
 details[open]>:not(summary){animation:pz-baja var(--pz-dur) var(--pz-curva);transform-origin:top left}

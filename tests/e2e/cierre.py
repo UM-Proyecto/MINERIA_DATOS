@@ -35,6 +35,10 @@ REVISAR = r"""(dicc) => {
     .filter(e => vis(e) && !fuera(e) && !e.classList.contains('info') && e.getBoundingClientRect().height < 43.5)
     .map(e => (e.id || e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px «' + (e.innerText || e.value || '').trim().slice(0, 20) + '»');
   const svg = [...document.querySelectorAll('svg')].filter(s => vis(s) && !fuera(s) && !s.closest('[aria-hidden=true]') && s.getAttribute('aria-hidden') !== 'true' && s.getBoundingClientRect().width > 40)
+    // Un dibujo con botones adentro (el auto de la tienda) no puede ser role="img": sería un solo objeto para el lector
+    // de pantalla. Va como role="group" con nombre y botones con el suyo.
+    .filter(s => !(s.getAttribute('role') === 'group' && (s.getAttribute('aria-label') || (document.getElementById(s.getAttribute('aria-labelledby') || '') || {}).textContent || '').trim()
+      && s.querySelector('[role=button][aria-label]')))
     .filter(s => s.getAttribute('role') !== 'img' || !/\d/.test(s.getAttribute('aria-label') || '')).map(s => (s.getAttribute('class') || s.parentElement.id) + ' sin aria-label con valores');
   const rgb = c => { const x = String(c).match(/rgba?\(([^)]+)\)/); if(!x) return null; const q = x[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [q[0], q[1], q[2], q.length > 3 ? q[3] : 1]; };
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
