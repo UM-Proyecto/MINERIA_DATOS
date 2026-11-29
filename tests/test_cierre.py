@@ -151,6 +151,10 @@ class Accesibilidad(unittest.TestCase):
     def test_tarjetas_de_acceso_de_la_tienda(self):
         t = (RAIZ / "src/tienda/plantilla_tienda.html").read_text(encoding="utf-8")
         self.assertIn(".empb .ec{padding:24px;background:rgba(255,255,255,.06)", t)   # no la pisa la tarjeta blanca común
+        # En la entrada de la empresa, el texto de las tarjetas de acceso iba en blanco al 88 %: 4,28:1 (medido en el
+        # sitio publicado después del cierre). En blanco pleno pasa el 4,5:1.
+        app = (RAIZ / "src/simulador/plantilla_app.html").read_text(encoding="utf-8")
+        self.assertIn(".acc-rol span{font-size:13px;color:#fff}", app)
 
 
 if __name__ == "__main__":
