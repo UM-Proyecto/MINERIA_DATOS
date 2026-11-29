@@ -20,6 +20,7 @@ node src/portal/servir_local.mjs --puerto 8790      # portal local con una base 
 | `menu_desplazable.py` | El menú lateral se desplaza con la rueda o con el dedo (en el celular, abierto con «Menú»), y el último ítem queda a la vista, sin que lo tape la nota, y se puede abrir. Prueba seis tamaños, desde 1920×1080 hasta el celular. | SCRUM-83 |
 | `cotizacion_por_correo.py` | En la tienda, un correo vacío o mal escrito no se envía; uno válido muestra la confirmación y la vista del correo, y el adjunto abre la cotización imprimible. En la empresa, la cotización figura con su correo y «Ver PDF» la abre. | SCRUM-83 |
 | `almacen.py` | «¿Qué tengo en el almacén?» a 1440 y 390 px (frases del motor, sin desborde, botones de 44 px o más), «Pedir ahora», «Recibir mercadería» con «Llegó menos», el conteo con motivo obligatorio, el historial del repuesto y el aviso al vender, que aparece solo si cambia el estado y se va a los 8 s. Con una base vacía. | Piezta 3B |
+| `como_vamos.py` | «¿Cómo vamos?» a 1440 y 390 px: la frase de arriba; «Desde 2022» cambia la frase, las piezas, las columnas, la dona y las barras; tres tarjetas y «Ver cuáles» a `#comprar/alertas`; 12 columnas con una sola destacada; aviso de temporada; «Ver los 8 tipos»; «Ver detalle en tablas»; pie con la fecha de los datos y del dólar; 3 gráficos con `role="img"` y `aria-label` con valores; botones de 44 px o más; sin desborde ni errores. | Piezta 5 |
 | `menu_preguntas.py` | El menú del importador tiene exactamente las 7 preguntas y, al pie, «Cómo funciona por dentro»; cada dirección vieja (`#alertas`, `#plan`, …) abre su pregunta con su sección a la vista y queda escrita con la ruta nueva; la pregunta activa lleva `aria-current` y el tinte #E6EBFF; título y frase del motor arriba. El proveedor ve solo «Mis repuestos» y `#alertas` no le muestra nada de la empresa. En el celular el menú empieza contraído, «Menú» lo abre (ítems de 44 px o más) y elegir una pregunta lo cierra. | Piezta 4 |
 
 ```
@@ -28,6 +29,7 @@ python tests/e2e/menu_desplazable.py http://localhost:8790 /tmp/capturas
 python tests/e2e/cotizacion_por_correo.py http://localhost:8790 /tmp/capturas
 python tests/e2e/almacen.py http://localhost:8790 /tmp/capturas
 python tests/e2e/menu_preguntas.py http://localhost:8790 /tmp/capturas
+python tests/e2e/como_vamos.py http://localhost:8790 /tmp/capturas
 ```
 
 Cada una termina con `FALLAS: ninguna` o con la lista de lo que falló, y deja capturas en la carpeta indicada. Con la

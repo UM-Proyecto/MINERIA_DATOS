@@ -212,26 +212,42 @@ sirve. Los íconos «i» explican cada indicador, gráfico y columna.
 Pantalla de usuario y clave. Los usuarios son de demostración y están escritos en el servidor; la sesión dura unas
 horas y va firmada con una clave secreta guardada en Cloudflare.
 
-### 4.3 Tablero de ventas — SCRUM-79
+### 4.3 Tablero de ventas: «¿Cómo vamos?» — SCRUM-79 y Piezta 5
 
-- **Qué muestra:**
-  - ventas totales: {{db_total}}, {{db_unidades}} unidades de {{mes_ini}} a {{mes_fin}};
-  - ventas de los últimos 12 meses: {{db_ult12}}, contra {{db_prev12}} de los 12 anteriores ({{db_var12}});
-  - repuesto más vendido: {{db_top_rep}}, con {{db_top_rep_u}} unidades;
-  - cliente que más compra: {{db_top_cli}} ({{db_top_cli_pct}}); los 5 primeros suman el {{db_top5}};
-  - gráfico de unidades por mes con su promedio móvil de 12 meses, ventas por año y evolución de cada cliente por
-    trimestre.
-- **Técnica:** estadística descriptiva (totales, ordenamientos, serie mensual, promedio móvil) y concentración
-  (Pareto).
+Es la primera pantalla del área de la empresa (`#como-vamos`). Desde la fase 5 sigue el boceto «¿Cómo vamos?
+(inicio)» del canvas de Piezta. Todas sus cifras y frases las arma `Motor.comoVamos` (copia en `motor_ref.py`).
+
+- **Qué muestra (datos al {{rp_hoy}}):**
+  - arriba, la frase: «{{cv_frase}}» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras; con
+    «Desde 2022» la frase es «{{cv_frase_todo}}»;
+  - tres tarjetas: piezas vendidas, {{cv_piezas}} ({{cv_piezas_txt}}); «Para comprar hoy», {{cv_comprar}}
+    ({{cv_comprar_bs}}, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», {{cv_parado}}
+    {{cv_parado_txt}}. Estas dos últimas son de hoy y no cambian con el período;
+  - ventas de cada mes: columnas en bolivianos, el mes más alto en azul fuerte y una línea punteada con el promedio.
+    El título es la conclusión: «{{cv_mes_tit}}». Debajo: «{{cv_mes_sub}}»;
+  - aviso de temporada: «{{cv_temporada}}»;
+  - «Quién te compra», dona por tipo de cliente (5 porciones como máximo; si hay más tipos, el resto va en «Otros»):
+    «{{cv_cli_tit}}» ({{cv_cli}});
+  - «¿Qué vendes más?», barras por tipo de repuesto, los 5 primeros y «Ver los {{cv_tipos_n}} tipos»: «{{cv_tip_tit}}».
+    Desde 2022 cambia: «{{cv_tip_todo_tit}}»;
+  - «Ver detalle en tablas», plegado: ventas de cada mes, por año y por repuesto (las tablas del tablero de antes);
+  - al pie: «{{cv_pie}}»
+- **Técnica:** estadística descriptiva (totales, promedios, comparación con el año anterior) y concentración por
+  tipo de cliente y de repuesto. La temporada es el índice estacional de 5.11.
 - **Datos y cálculo:**
-  - unidades: `ventas_mensuales.csv`;
-  - bolivianos: unidades × precio de lista de hoy (carparts no trae precios de 1998), con el dólar del día;
-  - función `Motor.dashboard`.
-- **Lectura del gráfico:** el mes con más ventas fue {{db_pico_mes}} ({{db_pico_u}} unidades); se venden en promedio
-  {{db_prom_mes}} unidades por mes.
-  - El promedio móvil del último año es {{db_pm_ult}} por mes, contra {{db_pm_prev}} del año anterior: en unidades
-    la demanda {{db_dir_u}}.
-  - En bolivianos {{db_dir_bs}} ({{db_var12}}){{db_mezcla}}.
+  - unidades: las compras por cliente de `data/processed/scrum-76/ventas_por_cliente.csv`, que reparten las ventas
+    de `ventas_mensuales.csv`; el tipo de cliente sale de `clientes.csv` y el tipo de repuesto del catálogo;
+  - bolivianos: unidades × precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para
+    poder compararlos);
+  - «Este año» son los 12 meses que terminan en el último mes con datos ({{db_ult_mes}}), contra los 12 anteriores;
+  - «Para comprar hoy» suma los «pedir ya» de la regla 5.13 y su costo; «Dinero parado» es lo que costaron los
+    repuestos que no se vendieron en 12 meses (4.18);
+  - los títulos se arman con el plural del tipo («Taller mecánico» → «los talleres mecánicos»);
+  - funciones `Motor.comoVamos` y `Motor.dashboard`.
+- **Las mismas cifras de antes:** ventas totales {{db_total}} ({{db_unidades}} unidades de {{mes_ini}} a
+  {{mes_fin}}); últimos 12 meses {{db_ult12}} contra {{db_prev12}} ({{db_var12}}); repuesto más vendido
+  {{db_top_rep}} ({{db_top_rep_u}} unidades); cliente que más compra {{db_top_cli}} ({{db_top_cli_pct}}); los 5
+  primeros suman el {{db_top5}}.
 
 ### 4.4 Predicción de ventas — SCRUM-80
 

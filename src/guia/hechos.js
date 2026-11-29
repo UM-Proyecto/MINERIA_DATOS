@@ -91,6 +91,13 @@ pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[
 pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
 pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
 pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
+// «¿Cómo vamos?» (Motor.comoVamos, Piezta 5), con la misma fecha de corte, en los dos períodos.
+const CV = M.comoVamos(d, tc, d.corte, "12m", d.tc.oficial.fecha), CVT = M.comoVamos(d, tc, d.corte, "todo", d.tc.oficial.fecha);
+pon("cv_frase", CV.frase); pon("cv_frase_todo", CVT.frase); pon("cv_piezas", nf(CV.piezas.valor)); pon("cv_piezas_txt", CV.piezas.texto.toLowerCase());
+pon("cv_comprar", CV.comprar.valor_txt); pon("cv_comprar_bs", CV.comprar.texto); pon("cv_parado", CV.parado.valor_txt); pon("cv_parado_txt", CV.parado.texto);
+pon("cv_mes_tit", CV.meses.titulo); pon("cv_mes_sub", CV.meses.sub); pon("cv_temporada", CV.temporada || "no hay mes de temporada alta");
+pon("cv_cli_tit", CV.clientes.titulo); pon("cv_cli", CV.clientes.aria); pon("cv_tip_tit", CV.tipos.titulo); pon("cv_tip_todo_tit", CVT.tipos.titulo);
+pon("cv_tipos_n", CV.tipos.lista.length); pon("cv_pie", CV.pie);
 // Frase bajo cada pregunta del menú (Motor.respuestasMenu, Piezta 4), con la misma fecha de corte.
 const RM = M.respuestasMenu(d, tc, d.corte);
 Object.entries(RM).forEach(([k, v]) => pon("rm_" + k.replace(/-/g, "_"), v));

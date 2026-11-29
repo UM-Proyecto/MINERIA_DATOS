@@ -150,12 +150,36 @@ Repite noviembre de 2025 a octubre de 2026 con las ventas reales y el dólar ofi
 
 El primer día de cada mes se revisa cada repuesto con el pronóstico hecho solo con los meses anteriores. Si la cantidad A es mayor que cero, se pide según la política; si no, no se pide. El pedido llega exactamente en el plazo normal del proveedor (sin azar). Se paga con el dólar del día de la orden: 6,96 Bs antes del 27-06-2026 y el TCO diario del BCB desde esa fecha. Devuelve las ventas perdidas, las ventas atendidas, el capital promedio, el número de pedidos, la ganancia y la lista de órdenes, sumando los 30 repuestos.
 
+### `comoVamos(datos, dolar, hoy, periodo, fechaDolar)` — la pantalla «¿Cómo vamos?» (Piezta 5)
+
+Devuelve todo lo que muestra la pantalla, ya armado; la página no suma ni calcula porcentajes. `periodo` es `"12m"`
+(los 12 meses que terminan en el último mes con datos, contra los 12 anteriores) o `"todo"` (desde el primer mes):
+
+- `frase`: «Este año vendiste Bs X, un Y % más/menos que el año pasado.» (con `"todo"`: «Desde agosto de 2022
+  vendiste Bs X en N meses.»). Si la diferencia redondeada es 0 %, dice «lo mismo que el año pasado».
+- `piezas`: unidades del período y su variación contra el año anterior (solo con `"12m"`).
+- `comprar`: cuántos repuestos están en «pedir ya» (`reposicion`) y la suma de su `costo_bs`.
+- `parado`: el dinero parado de `almacen` (`sin_ventas`). `comprar` y `parado` son de hoy: no cambian con el período.
+- `meses`: una barra por mes con su alto en % del mes más alto (empate: el más reciente), el promedio, el título
+  («Diciembre fue tu mejor mes») y el texto para lectores de pantalla.
+- `temporada`: el mes con el índice de `temporadas` más alto, si pasa de 1,1, y el plazo más largo de los
+  proveedores.
+- `clientes`: dona por tipo de cliente, 5 porciones como máximo (de la quinta en adelante se juntan en «Otros»).
+- `tipos`: ventas por tipo de repuesto (categoría del catálogo), con el ancho de cada barra en % de la primera.
+- `pie`: hasta qué mes hay ventas y la fecha y el valor del dólar.
+
+Los títulos usan `pluralNombre`: el plural de las palabras antes de « de » («Taller mecánico» → «los talleres
+mecánicos», «Kit de embrague» → «los kits de embrague»). `filasVenta` es la lista de compras por cliente valoradas
+que comparten `dashboard` y `comoVamos`. La frase de «¿Cómo vamos?» en `respuestasMenu` es la misma `frase`.
+`como_vamos` de `motor_ref.py` es la copia en Python; `tests/test_como_vamos.py` compara las dos en 6 casos (los dos
+períodos, otro dólar y otra fecha, más de 5 tipos de cliente, sin ventas y un año igual al anterior).
+
 ### `respuestasMenu(datos, dolar, hoy)` — la frase bajo cada pregunta del menú (Piezta 4)
 
 Devuelve un objeto con una frase por pregunta del menú (`como-vamos`, `comprar`, `almacen`, `cuanto-y-a-quien`,
 `que-se-vende`, `quien-me-compra`, `cotizar`, `como-funciona`). La página la muestra debajo del título y no calcula nada:
 
-- **¿Cómo vamos?** Bs vendidos en los últimos 12 meses y la diferencia en % con los 12 anteriores (de `dashboard`).
+- **¿Cómo vamos?** La `frase` de `comoVamos` con los últimos 12 meses (desde la fase 5).
 - **¿Qué tengo que comprar?** Cuántos repuestos están en «pedir ya» y en «pronto» (de `almacen`, que usa `reposicion`).
 - **¿Qué tengo en el almacén?** Las dos frases del resumen de `almacen` (piezas guardadas, en camino y su valor).
 - **¿Cuánto pido y a quién?** Para el repuesto más urgente (el primero con fecha límite), el proveedor más barato
