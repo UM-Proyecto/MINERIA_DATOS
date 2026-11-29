@@ -204,8 +204,16 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
   - **WhatsApp** (`Motor.enlaceWhatsapp`): «Hola Piezta, busco … para mi …. ¿Lo tienen?» en un enlace `wa.me`. El
     número es un parámetro de `generar_tienda.py`; mientras no haya uno real, el botón muestra el mensaje y avisa que es
     de demostración.
-  - **Cotizador:** «Agregar» suma el repuesto a «Mi cotización» (una miniatura vuela hasta el botón); desde ahí, «Cotizar
-    este» lo lleva al cotizador con descuento por cantidad.
+  - **«Mi cotización» como carrito** (`Motor.cotizarCarrito`): «Agregar» suma el repuesto (una miniatura vuela hasta el
+    botón). En el panel, cada repuesto tiene − y +, su subtotal y el aviso «Agrega 7 unidades más y obtienes 5 % de
+    descuento»; el total se actualiza al instante. Se pide solo el correo (el nombre es opcional) y al enviar llega la
+    confirmación con el número y el PDF de todos los repuestos juntos. Lo que se va armando queda en el navegador
+    (`localStorage`). En el celular, una barra fija abajo dice «Mi cotización · N · Bs total». El servidor guarda la
+    cotización con sus líneas (`cotizacion_lineas`) y «Marcar como venta» descuenta el stock de cada una.
+  - **Demanda no atendida, sin datos personales:** la tienda registra en D1 las búsquedas sin resultado, los autos sin
+    repuestos, «mi auto no está» (con el auto escrito), las consultas de repuestos agotados y los pedidos de «Pídenos el
+    repuesto» (su correo va aparte, solo para responder). Un correo o teléfono escrito en el texto se tacha. La tienda lo
+    avisa en la ayuda y en el pie.
   - **¿No encuentras tu auto o el repuesto?:** «Mi auto no está en la lista», al final de marcas y modelos, muestra todo
     el catálogo con un aviso; un auto sin repuestos registrados lo dice («Todavía no tenemos repuestos registrados para
     tu …»), nunca una página vacía. Tres salidas: «Pídenos el repuesto» (formulario corto que valida en línea y se guarda
@@ -266,6 +274,9 @@ Con los datos al {{rp_hoy}}, los {{n_repuestos}} repuestos quedan en {{rp_pedir}
   con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: {{qc_desc}}.
 - **Cada tarjeta** tiene «Ver en detalle cuánto y a quién →», que abre «¿Cuánto pido y a quién?» con ese repuesto.
 - **Ver detalle de los repuestos:** los {{n_repuestos}} con su estado y qué hacer, por ejemplo «{{rp22_texto}}».
+- **Lo que te piden y no tienes** (`Motor.resumenDemanda`): frases del mes armadas con la demanda no atendida de la
+  tienda («3 clientes buscaron repuestos para MAZDA BT-50 este mes», ««Filtro de aire»: 2 búsquedas sin resultado») y la
+  lista de pedidos de clientes con su estado (nueva o respondida) y «Marcar respondida». Solo en el portal.
 - **Las pantallas de antes** («Alertas de reposición» y «Plan de compra con presupuesto», `Motor.planPresupuesto`)
   quedan en «Cómo funciona por dentro». La regla clásica (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) daría
   {{al_pedir}} «Pedir ya», {{al_vigilar}} en vigilancia y {{al_cubierto}} cubiertos. Por qué se cambió: 7.2.
@@ -334,6 +345,8 @@ Todas sus cifras y frases las arma `Motor.quienMeCompra`.
   {{qm_b0}}.
 - **Al tocar un cliente:** panel con sus compras de los {{qm_f_n}} trimestres y sus 3 repuestos más comprados. Para el
   primero: {{qm_f_top}}.
+- **Cotizaciones que no se cerraron** (`Motor.resumenDemanda`): cuántas cotizaciones de este mes no se marcaron como
+  venta y su monto, con un enlace a la lista. Solo en el portal.
 
 ### 4.9 Cotizar y vender — SCRUM-72, 73, 74, 77 y 83
 
@@ -382,6 +395,9 @@ y dónde se usa:
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
    (5.9).
 7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las {{cf_n_fun}} funciones del motor.
+8. **Demanda no atendida:** cómo se registra lo que piden y no hay (sin nombre ni correo) y por qué es un dato propio
+   para minería de datos: las ventas muestran lo que se vendió; este registro, lo que se pidió y no se pudo vender
+   (demanda censurada).
 
 Un anexo trae los ingresos y gastos del servicio. Cada sección tiene «Ver la pantalla técnica completa», donde se
 abren las pantallas de antes:

@@ -1,6 +1,6 @@
 """«Cómo funciona por dentro» (Piezta fase 9) a 1440 y 390 px.
 
-- #mineria lleva a la pantalla; siete secciones y un anexo, cada técnica con «Qué pregunta responde», «Fórmula»,
+- #mineria lleva a la pantalla; ocho secciones y un anexo, cada técnica con «Qué pregunta responde», «Fórmula»,
   «Ejemplo con un repuesto real» y «Dónde se usa en Piezta».
 - El índice fijo salta a cada sección y la marca como actual; en el escritorio sigue a la vista al bajar.
 - La tabla de Monte Carlo se completa sola (puntaje, dólar de quiebre y sensibilidad).
@@ -34,9 +34,9 @@ with sync_playwright() as p:
         pg.goto(B + "/empresa#mineria"); pg.wait_for_timeout(1200)
         ver(pg.evaluate("location.hash") == "#como-funciona" and pg.is_visible("#v-mineria"), f"{w}: #mineria lleva a la pantalla")
         secs = pg.eval_on_selector_all(".cf-sec", "ss => ss.map(s => s.id)")
-        ver(secs == ["cf-datos", "cf-clasif", "cf-pron", "cf-repo", "cf-mc", "cf-logit", "cf-calidad", "cf-ing"], f"{w}: siete secciones y el anexo")
+        ver(secs == ["cf-datos", "cf-clasif", "cf-pron", "cf-repo", "cf-mc", "cf-logit", "cf-calidad", "cf-demanda", "cf-ing"], f"{w}: ocho secciones y el anexo")
         cuatro = pg.eval_on_selector_all(".cf-sec .cf-4", "ds => ds.map(d => [...d.querySelectorAll('dt')].map(x => x.textContent).join('|'))")
-        ver(len(cuatro) == 7 and all(c == "Qué pregunta responde|Fórmula|Ejemplo con un repuesto real|Dónde se usa en Piezta" for c in cuatro), f"{w}: cada técnica con sus cuatro partes")
+        ver(len(cuatro) == 8 and all(c == "Qué pregunta responde|Fórmula|Ejemplo con un repuesto real|Dónde se usa en Piezta" for c in cuatro), f"{w}: cada técnica con sus cuatro partes")
         pg.wait_for_function("document.querySelector('#cf-mc-ej table') !== null", timeout=20000)
         mc = pg.eval_on_selector_all("#cf-mc-ej tbody tr", "rs => rs.length")
         ver(mc == 4 and "Dólar de quiebre" in pg.text_content("#cf-mc-ej") and "Sensibilidad" in pg.text_content("#cf-mc-ej"), f"{w}: Monte Carlo con puntaje, quiebre y sensibilidad")

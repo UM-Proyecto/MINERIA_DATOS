@@ -707,6 +707,17 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
   .vv-cz-acc{justify-content:flex-start;margin-top:6px}
 }
 
+/* 24. DEMANDA NO ATENDIDA (Piezta tienda) */
+.qc-dem-f{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qc-dem-f li{padding:12px 14px;border-radius:14px;background:var(--pz-info);color:var(--pz-info-texto);font-size:.9375rem}
+.qc-dem-f li.vacio{background:var(--pz-fondo);color:var(--pz-texto-2)}
+.qc-dem-h{margin:20px 0 6px;font-size:1rem}
+#t-qc-sol button{min-height:44px;white-space:nowrap}
+#t-qc-sol th{position:relative}
+#t-qc-sol th,#t-qc-sol td{text-align:left}
+.qm-nc .cv-t-v{margin-top:8px}.qm-nc-a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--pz-azul);text-decoration:none}
+.cz-lin{display:block;font-size:.8125rem;color:var(--pz-texto-2)}
+
 /* 22. ¿QUÉ TENGO QUE COMPRAR? (Piezta) */
 .qc-sub{margin-top:10px;font-size:1rem;color:var(--pz-texto-2)}
 .qc-acc .btn1{min-height:44px}
@@ -992,6 +1003,14 @@ __ESTILO__
       <aside class="cv-t verde" id="qc-bien" aria-labelledby="qc-bien-tit"></aside>
       <aside class="cv-card qc-como" id="qc-como" aria-labelledby="qc-como-tit"></aside>
     </div>
+    <!-- Piezta tienda: lo que piden en la tienda y no hay (registro de demanda, sin datos personales). -->
+    <section class="cv-card qc-sec" id="qc-dem" aria-labelledby="qc-dem-tit" hidden>
+      <h2 id="qc-dem-tit" data-i="Lo que te piden y no tienes|Lo que los clientes buscan en la tienda y no encuentran: búsquedas sin resultado, autos sin repuestos, repuestos agotados y pedidos. Se guarda sin nombre ni correo.">Lo que te piden y no tienes</h2>
+      <ul class="qc-dem-f" id="qc-dem-f"></ul>
+      <h3 class="qc-dem-h">Pedidos de clientes</h3>
+      <div class="scroll"><table id="t-qc-sol" class="cli-t"></table></div>
+      <p class="msg" id="qc-dem-msg" aria-live="polite"></p>
+    </section>
     <details class="cv-card cv-detalle" id="qc-detalle">
       <summary>Ver detalle de los repuestos</summary>
       <section class="card"><div class="scroll"><table id="t-qc" class="cli-t"></table></div></section>
@@ -1293,6 +1312,11 @@ __ESTILO__
     <section class="cv-card" aria-labelledby="qm-baja-tit">
       <h2 id="qm-baja-tit">Clientes que compran menos</h2><p class="cv-sub" id="qm-baja-sub"></p>
       <ul class="qm-baja" id="qm-baja"></ul>
+    </section>
+    <section class="cv-card qm-nc" id="qm-nc" aria-labelledby="qm-nc-tit" hidden>
+      <h2 id="qm-nc-tit" data-i="Cotizaciones que no se cerraron|Cotizaciones de este mes que todavía no se marcaron como venta: clientes que preguntaron el precio y no compraron.">Cotizaciones que no se cerraron</h2>
+      <p class="cv-t-v" id="qm-nc-v"></p><p class="cv-sub" id="qm-nc-f"></p>
+      <a class="qm-nc-a" href="#cotizar/vender">Ver las cotizaciones →</a>
     </section>
     <p class="cv-pie" id="qm-pie"></p>
     <dialog id="qm-panel" class="alm-panel" aria-labelledby="qm-panel-tit">
@@ -2002,10 +2026,32 @@ function pintarComprar(){
     : `<li class="qc-vacio">${esc(Q.proximos.vacio)}</li>`;
   $("qc-bien").innerHTML = `<h2 id="qc-bien-tit"><i class="punto verde" aria-hidden="true"></i>${esc(Q.bien.titulo)}</h2><p>${esc(Q.bien.texto)}</p><a href="#almacen">Ver el almacén →</a>`;
   $("qc-como").innerHTML = `<h2 id="qc-como-tit">${esc(Q.como.titulo)}</h2><p>${esc(Q.como.texto)}</p><a class="qc-ver" href="#como-funciona">Ver cómo funciona por dentro →</a>`;
+  pintarDemanda();
   const R = seguro(repo);
   if(R) $("t-qc").innerHTML = `<thead><tr><th>Repuesto</th><th>Estado</th><th>Qué hacer</th><th>Alcanza para</th><th>Pedir antes del</th><th>Pedir</th><th>Costo final</th></tr></thead><tbody>` +
     R.map(a => `<tr><td><b>${esc(nombreRep(a.id))}</b><span class="ayuda">${a.id}</span></td><td>${insigniaRepo(a)}</td><td>${esc(a.texto)}</td><td>${semanasTxt(a)}</td><td>${fechaRepo(a)}</td><td>${a.cantidad_sugerida ? nf(a.cantidad_sugerida) : "—"}</td><td>${a.cantidad_sugerida ? bs(a.costo_bs) : "—"}</td></tr>`).join("") + "</tbody>";
 }
+/* ---- Piezta tienda: «Lo que te piden y no tienes» (Motor.resumenDemanda sobre GET /api/demanda, solo en el portal) ---- */
+let DEM = null, DEM_T = 0;
+async function leerDemanda(fresco){ if(!conServidor()) return null;
+  if(!fresco && DEM && Date.now() - DEM_T < 15000) return DEM;
+  DEM = await api("/api/demanda"); DEM_T = Date.now(); return DEM; }
+const resumenDem = d => Motor.resumenDemanda(d.eventos, d.solicitudes, d.cotizaciones, hoyBolivia(), Object.fromEntries(todos().map(r => [r.repuesto_id, nombreRep(r.repuesto_id)])));
+async function pintarDemanda(fresco){
+  $("qc-dem").hidden = !conServidor(); if(!conServidor()) return;
+  try { const R = resumenDem(await leerDemanda(fresco));
+    $("qc-dem-f").innerHTML = R.frases.length ? R.frases.map(f => `<li>${esc(f)}</li>`).join("") : `<li class="vacio">${esc(R.vacio)}</li>`;
+    $("t-qc-sol").innerHTML = R.solicitudes.length ? `<thead><tr><th>Fecha</th><th>Auto</th><th>Repuesto</th><th>Correo</th><th>Estado</th><th><span class="sr">Acción</span></th></tr></thead><tbody>` +
+      R.solicitudes.map(s => `<tr><td>${esc(s.fecha_txt)}</td><td>${esc(s.auto)}</td><td>${esc(s.repuesto)}</td><td>${esc(s.correo)}</td>
+        <td><span class="insignia ${s.estado === "nueva" ? "vig" : "si"}">${esc(s.etiqueta)}</span></td>
+        <td>${s.estado === "nueva" ? `<button class="btn2" type="button" data-resp="${s.id}">Marcar respondida</button>` : ""}</td></tr>`).join("") + "</tbody>"
+      : '<tbody><tr><td>Todavía no hay pedidos de clientes.</td></tr></tbody>';
+  } catch(err){ $("qc-dem-msg").className = "msg mal"; $("qc-dem-msg").textContent = err.message; }
+}
+$("t-qc-sol").addEventListener("click", async e => { const b = e.target.closest("[data-resp]"); if(!b) return; b.disabled = true;
+  try { await api(`/api/solicitudes/${b.dataset.resp}/respondida`, {method:"POST", body:{}}); await pintarDemanda(true);
+    $("qc-dem-msg").className = "msg ok"; $("qc-dem-msg").textContent = "Pedido marcado como respondido."; }
+  catch(err){ b.disabled = false; $("qc-dem-msg").className = "msg mal"; $("qc-dem-msg").textContent = err.message; } });
 let tQc = null;
 $("qc-monto").addEventListener("input", e => { clearTimeout(tQc); tQc = setTimeout(() => { S.qcMonto = e.target.value; S.qcSel = {}; if(QC) pintarComprar(); }, 150); });
 $("v-comprar").addEventListener("change", e => { const c = e.target.closest("[data-sel]"); if(c) S.qcSel[c.dataset.sel] = c.checked; });
@@ -2715,8 +2761,15 @@ function pintarCompra(){
       <small>${esc(x.ultima)}</small></li>`).join("");
   $("qm-baja-tit").innerHTML = "Clientes que compran menos" + info("Clientes que compran menos", "Los que ahora compran mucho menos que antes: vale la pena llamarlos.");
   $("qm-baja-sub").textContent = V.bajan_titulo + ".";
+  pintarNoCerradas();
   $("qm-baja").innerHTML = V.bajan.map(x => `<li><button type="button" class="qm-cli" data-cli="${x.id}">${esc(x.nombre)}</button><span class="ayuda">${esc(x.tipo)}</span>
       <p>${esc(x.sugerencia)}</p><small>${esc(x.ultima)}</small></li>`).join("");
+}
+// Piezta tienda: «Cotizaciones que no se cerraron» del mes (Motor.resumenDemanda), solo en el portal.
+async function pintarNoCerradas(){
+  $("qm-nc").hidden = !conServidor(); if(!conServidor()) return;
+  try { const N = resumenDem(await leerDemanda()).no_cerradas;
+    $("qm-nc-v").textContent = N.n ? N.monto_txt : "—"; $("qm-nc-f").textContent = N.frase; } catch(e){ $("qm-nc-f").textContent = e.message; }
 }
 // Panel lateral de un cliente: sus compras por trimestre y sus 3 repuestos más comprados.
 function abrirCliente(id, desde){
@@ -3509,7 +3562,7 @@ function pintarListaCz(){
   const filas = R.numeros.map(n => CZ_FILAS[n]);
   $("t-cz").innerHTML = `<thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Repuesto</th><th>Cantidad</th><th>Total</th><th>Enviada a${info("Enviada a", "Correo al que se envió la cotización y la hora del envío. En este prototipo el envío es de demostración: se registra, pero no sale ningún correo.")}</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>` +
     (filas.length ? filas.map(f => `<tr><td data-l="N°">${f.numero}</td><td data-l="Fecha">${fechaLocal(f.fecha)}</td><td data-l="Cliente">${esc(cli0(f.cliente_id) || f.cliente_nombre || "—")}</td>
-      <td data-l="Repuesto">${esc(nombreRep(f.repuesto_id))}</td><td data-l="Cantidad">${nf(f.cantidad)}</td><td data-l="Total"><b>${bs2(f.total_bs)}</b></td>
+      <td data-l="Repuesto">${lineasCz(f).length > 1 ? `${nf(lineasCz(f).length)} repuestos<span class="cz-lin">${esc(lineasCz(f).map(l => nombreRep(l.repuesto_id)).join(", "))}</span>` : esc(nombreRep(f.repuesto_id))}</td><td data-l="Cantidad">${nf(f.cantidad)}</td><td data-l="Total"><b>${bs2(f.total_bs)}</b></td>
       <td data-l="Enviada a">${f.correo ? esc(f.correo) + (f.correo_enviado ? `<span class="ayuda">${fechaLocal(f.correo_enviado)}</span>` : "") : "—"}</td>
       <td class="vv-cz-acc"><button class="btn2" type="button" data-pdf="${f.numero}" aria-label="Ver la cotización ${f.numero} para imprimir o guardar en PDF">Ver PDF</button>${f.convertida ? '<span class="insignia si">Vendida</span>' : `<button class="btn1" type="button" data-venta="${f.numero}">Marcar como venta</button>`}</td></tr>`).join("")
       : `<tr><td colspan="8">${esc(R.vacio)}</td></tr>`) + "</tbody>";
@@ -3517,7 +3570,10 @@ function pintarListaCz(){
 $("vv-fil").addEventListener("click", e => { const b = e.target.closest("[data-fil]"); if(!b) return; S.czFil = b.dataset.fil; pintarListaCz(); $("vv-fil").querySelector(`[data-fil="${S.czFil}"]`).focus(); });
 // SCRUM-83: la cotización imprimible es la misma que va «adjunta» en el correo de la tienda.
 let CZ_FILAS = {};
-const docDe = f => CotizacionDoc.documento(Object.assign({}, f, {repuesto_nombre: nombreRep(f.repuesto_id), cliente_nombre: (f.cliente_id && cli0(f.cliente_id)) || f.cliente_nombre}), OP_DOC());
+// Piezta tienda: las líneas de la cotización (una sola en las de antes) y el PDF con todas.
+const lineasCz = f => f.lineas && f.lineas.length ? f.lineas : [{repuesto_id: f.repuesto_id, cantidad: f.cantidad}];
+const docDe = f => CotizacionDoc.documento(Object.assign({}, f, {repuesto_nombre: nombreRep(f.repuesto_id), cliente_nombre: (f.cliente_id && cli0(f.cliente_id)) || f.cliente_nombre,
+  lineas: (f.lineas || []).map(l => Object.assign({}, l, {repuesto_nombre: nombreRep(l.repuesto_id)}))}), OP_DOC());
 const cli0 = id => { const c = D.clientes.lista.find(x => x.cliente_id === id); return c ? c.nombre.replace(" (ficticio)", "") : ""; };
 $("t-cz").addEventListener("click", e => { const b = e.target.closest("button[data-pdf]"); if(b && CZ_FILAS[b.dataset.pdf]) CotizacionDoc.abrir(docDe(CZ_FILAS[b.dataset.pdf])); });
 // D6: marcar la venta descuenta la cantidad del stock. Si no alcanza, el servidor responde 409 y se pregunta si las
@@ -3528,11 +3584,14 @@ async function marcarVenta(n, forzar){ return api(`/api/cotizaciones/${n}/venta`
 let VT = null;
 $("t-cz").addEventListener("click", e => { const b = e.target.closest("button[data-venta]"); if(!b) return;
   const f = CZ_FILAS[b.dataset.venta]; if(!f) return;
-  const antes = f.repuesto_id in STOCK_REAL ? STOCK_REAL[f.repuesto_id] : (REP[f.repuesto_id] ? REP[f.repuesto_id].stock_al_2026_11_10 : null);
-  const despues = antes === null ? null : antes - f.cantidad, falta = despues !== null && despues < 0;
+  // Piezta tienda: cada línea descuenta su stock; se muestra cómo queda cada repuesto.
+  const stockDe = id => id in STOCK_REAL ? STOCK_REAL[id] : (REP[id] ? REP[id].stock_al_2026_11_10 : null);
+  const L = lineasCz(f).map(l => { const a = stockDe(l.repuesto_id); return {id: l.repuesto_id, q: l.cantidad, antes: a, despues: a === null ? null : a - l.cantidad}; });
+  const antes = L[0].antes, despues = L[0].despues, falta = L.some(l => l.despues !== null && l.despues < 0);
   VT = {n: f.numero, boton: b, forzar: falta};
-  $("vt-cuerpo").innerHTML = `<p>Cotización N° ${f.numero}: <b>${nf(f.cantidad)} ${(f.cantidad === 1 ? "unidad" : "unidades")}</b> de <b>${esc(nombreRep(f.repuesto_id))}</b> (${f.repuesto_id}).</p>
-    <p>Stock en el almacén: <b>${antes === null ? "sin dato" : nf(antes)}</b> → <b class="${falta ? "c-bad" : ""}">${despues === null ? "sin dato" : nf(despues)}</b> después de la venta.</p>` +
+  $("vt-cuerpo").innerHTML = (L.length === 1 ? `<p>Cotización N° ${f.numero}: <b>${nf(f.cantidad)} ${(f.cantidad === 1 ? "unidad" : "unidades")}</b> de <b>${esc(nombreRep(f.repuesto_id))}</b> (${f.repuesto_id}).</p>
+    <p>Stock en el almacén: <b>${antes === null ? "sin dato" : nf(antes)}</b> → <b class="${falta ? "c-bad" : ""}">${despues === null ? "sin dato" : nf(despues)}</b> después de la venta.</p>`
+    : `<p>Cotización N° ${f.numero}, ${nf(L.length)} repuestos. Stock en el almacén antes y después de la venta:</p><ul>${L.map(l => `<li><b>${nf(l.q)} ${l.q === 1 ? "unidad" : "unidades"}</b> de ${esc(nombreRep(l.id))}: ${l.antes === null ? "sin dato" : nf(l.antes)} → <b class="${l.despues !== null && l.despues < 0 ? "c-bad" : ""}">${l.despues === null ? "sin dato" : nf(l.despues)}</b></li>`).join("")}</ul>`) +
     (falta ? `<p class="nota-sit"><strong>No alcanza el stock.</strong> Confirme solo si las unidades salieron igual del almacén; el stock quedará en negativo hasta que se registre un ingreso.</p>` : "");
   $("vt-ok").textContent = falta ? "Confirmar aunque falte stock" : "Confirmar venta";
   $("vt-msg").textContent = ""; $("vt-msg").className = "msg";
@@ -3546,7 +3605,9 @@ $("vt-ok").addEventListener("click", async () => { if(!VT) return;
     cerrarDlg($("vt-dlg")); VT = null;
     await cargarServidor(); await pintarVender();
     $("cz-msg").className = "msg ok";
-    $("cz-msg").textContent = `Venta registrada: la cotización N° ${r.numero} descontó ${nf(r.cantidad)} ${(r.cantidad === 1 ? "unidad" : "unidades")} de ${nombreRep(r.repuesto_id)}. Stock: ${nf(r.stock_antes)} → ${nf(r.stock_despues)}.`;
+    $("cz-msg").textContent = r.lineas && r.lineas.length > 1
+      ? `Venta registrada: la cotización N° ${r.numero} descontó el stock de ${nf(r.lineas.length)} repuestos: ${r.lineas.map(l => `${nombreRep(l.repuesto_id)} ${nf(l.stock_antes)} → ${nf(l.stock_despues)}`).join("; ")}.`
+      : `Venta registrada: la cotización N° ${r.numero} descontó ${nf(r.cantidad)} ${(r.cantidad === 1 ? "unidad" : "unidades")} de ${nombreRep(r.repuesto_id)}. Stock: ${nf(r.stock_antes)} → ${nf(r.stock_despues)}.`;
     // Piezta 3B: si la venta cambió el estado del repuesto, el aviso de abajo lo dice (texto armado por el motor).
     if(r.cambio_estado && r.cambio_estado.aviso) mostrarAviso(r.cambio_estado.aviso);
     pintarMenu();
@@ -3655,6 +3716,7 @@ const CF_SECCIONES = [
   {k:"mc", t:"Simulación de Monte Carlo", n:"5", nuevas:["cap"], prest:["simulador"]},
   {k:"logit", t:"Regresión logística", n:"6", prest:["predicciones"]},
   {k:"calidad", t:"Calidad", n:"7"},
+  {k:"demanda", t:"Demanda no atendida", n:"8"},
   {k:"ing", t:"Anexo: ingresos y gastos del servicio", n:"+", nuevas:["ing"]}];
 /* técnico: fin */
 const MN_PINTAR = {dashboard:() => pintarDashboard(), clientes:() => pintarClientes(), predicciones:() => pintarPredicciones(), temporadas:() => pintarTemporadas(),
@@ -3780,11 +3842,20 @@ function cfCuerpo(C, Q){
          <br>${nf(Q.e2e)} pruebas en el navegador recorren las pantallas a 1440 y 390 px: ${Q.e2e_nombres.map(n => `<code>${esc(n)}</code>`).join(", ")}.
          <br>El dólar del BCB se actualiza solo cada día: hay ${nf(Ca.dolar_dias)} ${pal(Ca.dolar_dias, "día", "días")}, del ${fecha(Ca.dolar_desde)} al ${fecha(Ca.dolar_hasta)}. Este archivo se armó el ${fecha(Ca.generado)}.`,
         "En todo el portal: cada cifra de las pantallas sale del motor o de los datos generados."),
+    demanda: cfBloque("¿Qué buscan los clientes que Piezta no tiene?",
+        `evento = (fecha, tipo, texto buscado o auto o repuesto), sin nombre ni correo; tipo ∈ {búsqueda sin resultado, auto sin repuestos, «mi auto no está», consulta de un agotado, «Pídenos el repuesto»}<br>
+         frase del mes = eventos del mes agrupados por auto, texto o repuesto, de más a menos (Motor.resumenDemanda)`,
+        `La tienda manda un evento cuando una búsqueda no encuentra nada, cuando el auto elegido no tiene repuestos, cuando alguien dice que su auto no está en la lista, cuando consulta un repuesto agotado y cuando pide un repuesto con el formulario. Si en el texto aparece un correo o un teléfono, el servidor lo tacha antes de guardar; el correo del formulario va aparte, solo para responder. Las cotizaciones que no se vendieron ya están guardadas en la tabla de cotizaciones.
+         <br><b>Por qué es un dato propio para minería de datos:</b> las ventas de carparts muestran lo que se vendió; este registro muestra lo que se pidió y no se pudo vender (demanda censurada). Es de Piezta, con fecha, y sirve para decidir qué repuestos sumar al catálogo y para no subestimar la venta de un repuesto que estuvo agotado.<span id="cf-dem-vivo"></span>`,
+        cfDonde("comprar", "quien-me-compra") + ": «Lo que te piden y no tienes» y «Cotizaciones que no se cerraron»."),
     ing: "<p>No es una técnica de minería de datos: es una simulación simple de la suscripción mensual frente a los gastos del servicio, con supuestos que se pueden cambiar. Ábrala abajo.</p>"
   };
   return CF_SECCIONES.map(s => cfSeccion(s, cuerpos[s.k])).join("");
 }
 const cfDatos = () => Object.assign({}, DM(), {ventas_registradas: VENTAS_REG});
+// En el portal, cuántos eventos hay registrados (Motor.resumenDemanda).
+async function cfDemandaVivo(){ const el = $("cf-dem-vivo"); if(!el || !conServidor()) return;
+  try { const R = resumenDem(await leerDemanda()); el.textContent = ` Hoy hay ${nf(R.n_total)} ${pal(R.n_total, "evento registrado", "eventos registrados")}, ${nf(R.n_mes)} de este mes.`; } catch(e){} }
 let cfGen = 0;
 function pintarMineria(){
   devolverPrestadas();
@@ -3793,6 +3864,7 @@ function pintarMineria(){
   $("cf-indice").innerHTML = CF_SECCIONES.map(s => `<li><button type="button" data-cf="${s.k}">${s.n === "+" ? "" : s.n + ". "}${esc(s.t)}</button></li>`).join("");
   $("cf-cuerpo").innerHTML = cfCuerpo(C, Q);
   $("cf-pie").textContent = C.pie;
+  cfDemandaVivo();
   // Lo más pesado (los futuros posibles, el dólar de quiebre y la sensibilidad) va después, para no trabar la página.
   const g = ++cfGen;
   setTimeout(() => { if(g !== cfGen || !enPantalla("mineria")) return;

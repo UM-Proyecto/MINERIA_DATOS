@@ -261,6 +261,23 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 .sol-dlg form label{margin-top:12px}.sol-ok{margin-top:16px}
 .wa-msg{margin:12px 0 16px;padding:12px 16px;border-radius:14px;background:#E7F6EC;color:var(--pz-texto)}
 .wa-ir{display:flex;align-items:center;justify-content:center;min-height:44px}
+/* Piezta tienda: «Mi cotización» como carrito. */
+.micot-l li{grid-template-columns:56px 1fr}
+.car-q{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px}
+.car-q button{min-width:44px;min-height:44px;padding:0;font-size:1.25rem;margin:0;width:auto;display:inline-flex;align-items:center;justify-content:center}
+.car-n{min-width:2.5rem;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.car-st{margin-left:auto;font-size:1rem}
+.car-av{grid-column:1/-1;margin:4px 0 0;font-size:.8125rem;font-weight:600;color:var(--pz-cat-pastillas-t)}
+.car-av.on{color:var(--pz-verde-t)}
+.micot-l .car-quitar{grid-column:1/-1;justify-self:start;width:auto;margin:4px 0 0;padding:0 14px}
+.car-tot{margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:var(--pz-tinte);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.car-tot b{font-size:1.5rem;color:var(--pz-azul-hover);letter-spacing:-.02em}.car-tot small{display:block;font-size:.8125rem;color:var(--pz-texto-2)}
+.car-ok .ok-h{display:flex;gap:12px;align-items:flex-start;padding:16px;background:var(--pz-verde-f);color:var(--pz-verde-t);border-radius:16px}
+.car-ok .ok-h svg{flex:none;width:26px;height:26px}.car-ok h3{margin:0;font-size:1.0625rem}.car-ok p{margin:2px 0 0;font-size:.875rem;color:var(--pz-texto)}
+.car-ok .adj{margin:10px 0 0}
+.micot-barra{display:none}
+.ne-auto{margin:10px 0 0}.ne-auto div{display:flex;gap:8px;flex-wrap:wrap}.ne-auto input{flex:1;min-width:180px}.ne-auto button{min-height:44px}
+.privacidad{margin-top:8px}
 .vuela{position:fixed;z-index:80;border-radius:12px;object-fit:cover;pointer-events:none;box-shadow:var(--pz-sombra-alta)}
 @media (max-width:1180px){.cab-q{max-width:200px}.miauto{max-width:180px}}
 @media (max-width:1080px){.menu a{padding:8px 9px;font-size:.875rem}.fichas,.rus{grid-template-columns:repeat(3,1fr)}.por{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:repeat(2,1fr)}
@@ -282,6 +299,8 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
   .filv{grid-template-columns:1fr 1fr;gap:10px 12px}.filv label{margin-top:4px}
   .fichas{grid-template-columns:1fr 1fr;gap:10px}.fb{padding:12px}.fi h3{font-size:.8125rem}.fi .d{display:none}.pr{font-size:1.0625rem}
   .fi-n{font-size:.875rem}.fi .d1{display:none}.fi-foto{padding:8px 8px 0}.fi-cat{top:14px;left:14px;font-size:.6875rem}
+  .micot-barra:not([hidden]){display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;min-height:52px;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:var(--pz-azul);color:#fff;font-weight:700;font-size:1rem;box-shadow:var(--pz-sombra-alta)}
+  body.con-barra{padding-bottom:84px}
   .fi-acc{flex-direction:column-reverse}.ca-vista{display:flex}.ca-vista button{flex:1;padding:0 8px;font-size:.8125rem}
   .cot{padding:18px}
 }
@@ -372,6 +391,7 @@ __ESTILO__
 <section id="no-encuentras"><div class="w"><div class="ne qc"><h2>¿No encuentras tu auto o el repuesto?</h2>
   <p>Cuéntanos qué auto tienes y qué repuesto buscas: te decimos si podemos traerlo.</p>
   <div class="ayuda-b" id="ne-b"></div>
+  <p class="nota2 privacidad">Para mejorar el catálogo guardamos, sin tu nombre ni tu correo, lo que buscas y no encuentras. El correo de «Pídenos el repuesto» se usa solo para responderte.</p>
   <p class="nota2" id="wa-nota">WhatsApp de Piezta: <span class="marcador">[Número de WhatsApp]</span>. Es de demostración: Piezta es una marca ficticia.</p></div></div></section>
 
 <section class="blanco" id="nosotros"><div class="w"><div class="ti"><h2>Quiénes somos</h2></div>
@@ -389,7 +409,7 @@ __ESTILO__
 </main>
 
 <footer><div class="w"><div class="fg"><span class="pz-logo" role="img" aria-label="Piezta">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></span><span>Santa Cruz de la Sierra · marca ficticia</span></div>
-  <div class="leg">Prototipo del proyecto de Minería de Datos (Univalle). Piezta es una marca ficticia. Fotos del catálogo con licencia libre. Dólar: oficial del Banco Central de Bolivia.<span class="nota-datos">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></span></div></div></footer>
+  <div class="leg">Prototipo del proyecto de Minería de Datos (Univalle). Piezta es una marca ficticia. Fotos del catálogo con licencia libre. Dólar: oficial del Banco Central de Bolivia. Privacidad: lo que buscas y no encuentras se guarda sin tu nombre ni tu correo, para mejorar el catálogo.<span class="nota-datos">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></span></div></div></footer>
 
 <!-- Ficha del repuesto: sale de la tarjeta tocada. -->
 <dialog class="micot-dlg ficha-dlg" id="ficha-dlg" aria-labelledby="ficha-t">
@@ -419,7 +439,16 @@ __ESTILO__
   <div class="micot-cab"><h2 id="micot-t">Mi cotización</h2><button class="b2" type="button" data-cerrar>Cerrar</button></div>
   <p class="micot-s" id="micot-s"></p>
   <ul class="micot-l" id="micot-l"></ul>
+  <div class="car-tot" id="car-tot" aria-live="polite"></div>
+  <form id="f-car" novalidate>
+    <label for="car-nom">Tu nombre o empresa (opcional)</label><input id="car-nom" type="text" maxlength="80" autocomplete="organization">
+    <label for="car-correo">Tu correo</label><input id="car-correo" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="nombre@empresa.com" required aria-describedby="car-correo-err"><div class="err-in" id="car-correo-err" aria-live="polite"></div>
+    <button class="bt" type="submit" id="car-enviar">Enviar cotización por correo</button><p class="msg" id="car-msg" aria-live="polite"></p>
+  </form>
+  <div class="enviado car-ok" id="car-ok" hidden tabindex="-1"></div>
 </dialog>
+<!-- En el celular, «Mi cotización» también va en una barra fija abajo. -->
+<button class="micot-barra" id="micot-barra" type="button" aria-controls="micot-dlg" aria-haspopup="dialog" hidden></button>
 
 <script type="application/json" id="datos">__TIENDA__</script>
 <script>
@@ -544,6 +573,7 @@ $("ma-ma").addEventListener("change", e => { if(e.target.value === NO_ESTA) retu
 $("ma-mo").addEventListener("change", e => { if(e.target.value === NO_ESTA) return sinMiAuto(); MI.modelo = e.target.value; MI.anio = ""; pintarMiAutoForm(); });
 // «Mi auto no está en la lista» (al final de marcas y modelos): todo el catálogo, sin filtro por auto, con un aviso amable.
 function sinMiAuto(){
+  const marca = MI.marca || V.marca; if(marca) registrarDemanda({tipo: "auto_no_esta", marca: marca});
   MI = {marca: "", modelo: "", anio: ""}; guardarAuto(MI); AUTO = leerAuto(); pintarMiAutoForm(); pintarChip();
   V.marca = V.modelo = V.anio = ""; AVISO = "no-esta"; pintarVehiculo(); pintarCatalogo();
   $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); }
@@ -586,11 +616,16 @@ function pintarCatalogo(){
   $("ca-tit").textContent = veh ? `Para tu ${veh}` : "Catálogo con precios";
   $("ca-vista").querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vista === VISTA)));
   $("ca-aviso").hidden = AVISO !== "no-esta";
-  $("ca-aviso").innerHTML = AVISO === "no-esta" ? `<p>No pasa nada: te mostramos todos los repuestos. Si no ves el que buscas, pídenoslo y te avisamos.</p>${AYUDA()}` : "";
+  $("ca-aviso").innerHTML = AVISO === "no-esta" ? `<p>No pasa nada: te mostramos todos los repuestos. Si no ves el que buscas, pídenoslo y te avisamos.</p>
+    <form class="ne-auto" id="ne-auto" novalidate><label for="ne-auto-t">¿Qué auto tienes? Lo anotamos para traer sus repuestos.</label><div><input id="ne-auto-t" type="text" maxlength="80" autocomplete="off" placeholder="Marca, modelo y año"><button class="bo" type="submit">Avisar a Piezta</button></div><p class="msg" id="ne-auto-msg" aria-live="polite"></p></form>${AYUDA()}` : "";
   $("ca-n").textContent = lista.length === T.catalogo.length ? `Los ${lista.length} productos.` : lista.length ? `${lista.length} de ${T.catalogo.length} productos${veh ? " para " + veh : ""}.` : "";
   if(!lista.length){
     // Nunca una página vacía: qué pasó y tres salidas (pedirlo, WhatsApp o ver todo).
     const t = qraw ? `No encontramos ‘${esc(qraw)}’` : veh ? `Todavía no tenemos repuestos registrados para tu ${esc(veh)}` : "Ningún repuesto coincide con los filtros elegidos";
+    // Demanda no atendida: la búsqueda (cuando se deja de escribir) o el auto sin repuestos.
+    clearTimeout(tDem);
+    if(qraw.length >= 3) tDem = setTimeout(() => { if($("ca-q").value.trim() === qraw) registrarDemanda({tipo: "busqueda", texto: qraw}); }, 1500);
+    else if(!qraw && V.marca) registrarDemanda({tipo: "auto_sin_repuestos", marca: V.marca, modelo: V.modelo || null, anio: V.anio || null, texto: filtroRubro || null});
     $("fichas").innerHTML = `<div class="vacio"><p class="vacio-t"><b>${t}</b></p><p>Prueba con otra palabra, o pídenos el repuesto y te avisamos.</p>${AYUDA()}</div>`; return; }
   $("fichas").innerHTML = lista.map(c => { const id = c.repuesto_id, k = claveCat(rubroDe(c)), s = stockDe(id), se = selloDe(id), w = wa(id);
     return `<article class="fi c-${k}" data-ficha="${id}"><div class="fi-foto">${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="" loading="lazy" width="480" height="360">` : '<div class="sinfoto">Sin foto todavía</div>'}<span class="fi-cat k">${esc(rubroDe(c))}</span></div>
@@ -615,6 +650,7 @@ const SENALES = {
   otra: ["Consúltanos: te decimos cuándo conviene cambiarlo."]};
 function abrirFicha(id, desde){
   const c = CAT[id]; if(!c) return;
+  if(agotado(id)) registrarDemanda({tipo: "agotado", repuesto_id: id});
   const k = claveCat(rubroDe(c)), s = stockDe(id), se = selloDe(id), ap = APL_DE[id], w = wa(id);
   let tr = []; try { tr = Motor.panelCotizar(D, id, 1, TC.valor).tramos.map(x => x.txt); } catch(e){}
   $("ficha-t").textContent = c.nombre;
@@ -634,8 +670,21 @@ $("fichas").addEventListener("click", e => {
 $("ficha-dlg").addEventListener("click", e => { const b = e.target.closest("[data-agregar]"); if(!b) return;
   const id = b.dataset.agregar; agregarCot(id, $("ficha-dlg").querySelector(".fx-foto img")); S.rep = id; pintarCot(); });
 
+/* ---- Demanda no atendida: lo que se busca y no se encuentra se manda al servidor SIN datos personales (ni nombre ni
+   correo), una sola vez por página. Solo en el portal. ---- */
+const DEM_ENVIADA = new Set();
+function registrarDemanda(d){ if(!PORTAL) return; const k = JSON.stringify(d); if(DEM_ENVIADA.has(k)) return; DEM_ENVIADA.add(k);
+  fetch("/api/demanda", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(d), keepalive: true}).catch(() => {}); }
+const agotado = id => { const r = REP[id]; return !!r && r.stock_al_2026_11_10 !== null && r.stock_al_2026_11_10 !== undefined && Number(r.stock_al_2026_11_10) <= 0; };
+let tDem = null;
+document.addEventListener("submit", e => { if(e.target.id !== "ne-auto") return; e.preventDefault();
+  const v = $("ne-auto-t").value.trim(), m = $("ne-auto-msg");
+  if(!v){ m.className = "msg mal"; m.textContent = "Escribe la marca, el modelo y el año de tu auto."; $("ne-auto-t").focus(); return; }
+  registrarDemanda({tipo: "auto_no_esta", auto: v}); m.className = "msg ok"; m.textContent = "Gracias: lo anotamos, sin tus datos. Si quieres que te avisemos, pídenos el repuesto."; });
+
 /* ---- WhatsApp: con número real abre el chat; mientras Piezta no tenga número, muestra el mensaje y lo avisa ---- */
 document.addEventListener("click", e => { const a = e.target.closest("[data-wa]"); if(!a) return;
+  if(a.dataset.wa && agotado(a.dataset.wa)) registrarDemanda({tipo: "agotado", repuesto_id: a.dataset.wa});
   const w = wa(a.dataset.wa || null); if(!w.demo) return;
   e.preventDefault(); $("wa-msg").textContent = w.mensaje; $("wa-ir").href = w.url; abrirDesde($("wa-dlg"), a); });
 
@@ -679,19 +728,26 @@ $("fichas").addEventListener("click", e => { const b = e.target.closest("button[
   const id = b.dataset.cot; agregarCot(id, b.closest(".fi").querySelector("img"));
   S.rep = id; pintarCot(); });
 
-/* ---- «Mi cotización»: la lista de repuestos que el cliente fue sumando, en el navegador. Cada uno se cotiza y se envía
-   por separado con el cotizador de siempre (la cotización del servidor no cambia). ---- */
+/* ---- «Mi cotización» como carrito: varios repuestos en una cotización, cada uno con su cantidad. Las cuentas salen de
+   Motor.cotizarCarrito (descuento por tramos, nunca bajo el costo). Lo que se va armando se guarda en el navegador
+   (localStorage, con try/catch) y sigue ahí si el cliente vuelve. ---- */
 const CLAVE_COT = "piezta-mi-cotizacion";
-let MIS = (() => { try { const x = JSON.parse(localStorage.getItem(CLAVE_COT) || "[]"); return Array.isArray(x) ? x.filter(i => typeof i === "string") : []; } catch(e){ return []; } })();
+// [{id, q}]. Las listas de antes (solo códigos) pasan a una unidad cada uno.
+let MIS = (() => { try { const x = JSON.parse(localStorage.getItem(CLAVE_COT) || "[]"); if(!Array.isArray(x)) return [];
+    return x.map(i => typeof i === "string" ? {id: i, q: 1} : i).filter(i => i && typeof i.id === "string" && Number.isInteger(i.q) && i.q >= 1); } catch(e){ return []; } })();
 function guardarMis(){ try { localStorage.setItem(CLAVE_COT, JSON.stringify(MIS)); } catch(e){} }
+const carrito = () => Motor.cotizarCarrito(D, MIS.filter(x => CAT[x.id]).map(x => ({repuesto_id: x.id, cantidad: x.q})), TC.valor);
 function pintarMicot(salto){
-  const n = MIS.filter(id => CAT[id]).length;
+  const n = MIS.filter(x => CAT[x.id]).length, C = carrito();
   $("micot-n").textContent = n; $("micot").setAttribute("aria-label", `Mi cotización: ${n} ${n === 1 ? "producto" : "productos"}`);
+  $("micot-barra").hidden = !n; document.body.classList.toggle("con-barra", !!n);
+  $("micot-barra").textContent = `Mi cotización · ${n} · ${C.total_txt}`;
   if(salto){ const el = $("micot-n");
     el.animate(reducir() ? [{opacity: .2}, {opacity: 1}] : [{transform: "scale(1)"}, {transform: "scale(1.35)"}, {transform: "scale(1)"}], {duration: reducir() ? 200 : 320, easing: "cubic-bezier(.22,1,.36,1)"}); }
 }
 function agregarCot(id, img){
-  const nuevo = !MIS.includes(id); if(nuevo){ MIS.push(id); guardarMis(); }
+  const x = MIS.find(i => i.id === id); if(x) x.q += 1; else MIS.push({id, q: 1}); guardarMis();
+  if(agotado(id)) registrarDemanda({tipo: "agotado", repuesto_id: id});
   const fin = () => pintarMicot(true);
   if(!img || reducir()){ fin(); return; }
   const a = img.getBoundingClientRect(), b = $("micot").getBoundingClientRect(), v = img.cloneNode();
@@ -703,21 +759,64 @@ function agregarCot(id, img){
     {duration: 520, easing: "cubic-bezier(.22,1,.36,1)"}).finished.then(() => { v.remove(); fin(); }, () => { v.remove(); fin(); });
 }
 function pintarListaCot(){
-  const ids = MIS.filter(id => CAT[id]), n = ids.length;
-  $("micot-s").textContent = n ? `${n} ${n === 1 ? "producto" : "productos"}. Cada uno se cotiza con su cantidad y te llega por correo con su número.` : "Todavía no sumaste repuestos. Toca «Cotizar» en el catálogo.";
-  $("micot-l").innerHTML = ids.map(id => { const c = CAT[id];
-    return `<li>${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="">` : "<span></span>"}<b>${esc(c.nombre)}</b><small>${bs(precioLista(id))} por unidad</small>
-      <div class="micot-acc"><button class="b1" type="button" data-cotizar="${id}">Cotizar este</button><button class="b2" type="button" data-quitar="${id}" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></div></li>`; }).join("");
+  const C = carrito(), n = C.n;
+  $("micot-s").textContent = n ? "Todos juntos en una sola cotización, con su número y en PDF. El descuento por cantidad va por repuesto." : "Todavía no sumaste repuestos. Toca «Agregar» en el catálogo.";
+  $("micot-l").innerHTML = C.lineas.map(l => { const c = CAT[l.id] || {nombre: l.id};
+    return `<li data-linea="${l.id}">${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="">` : "<span></span>"}<b>${esc(c.nombre)}</b>
+      <small>${l.error ? esc(l.error) : `${bs(l.precio_unitario_bs)} por unidad${l.pct_aplicado ? ` · ${nf(l.pct_aplicado, Number.isInteger(l.pct_aplicado) ? 0 : 2)} % menos` : ""}`}</small>
+      <div class="car-q"><button class="b2" type="button" data-menos="${l.id}" aria-label="Una unidad menos de ${esc(c.nombre)}"${l.cantidad <= 1 ? " disabled" : ""}>−</button><span class="car-n" aria-label="${nf(l.cantidad, 0)} unidades">${nf(l.cantidad, 0)}</span>
+        <button class="b2" type="button" data-mas="${l.id}" aria-label="Una unidad más de ${esc(c.nombre)}">+</button><b class="car-st">${l.error ? "—" : bs(l.total_bs)}</b></div>
+      ${l.pct_aplicado ? `<p class="car-av on">Ya tienes ${nf(l.pct_aplicado, Number.isInteger(l.pct_aplicado) ? 0 : 2)} % de descuento por cantidad.</p>` : ""}${l.aviso_txt ? `<p class="car-av">${esc(l.aviso_txt)}</p>` : ""}
+      <button class="b2 car-quitar" type="button" data-quitar="${l.id}" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></li>`; }).join("");
+  $("car-tot").hidden = !n; $("f-car").hidden = !n;
+  $("car-tot").innerHTML = n ? `<span>Total<small>${nf(C.unidades, 0)} ${C.unidades === 1 ? "unidad" : "unidades"}${C.descuento_bs ? ` · ahorras ${bs(C.descuento_bs)}` : ""}</small></span><b>${esc(C.total_txt)}</b>` : "";
 }
+function validarCorreoCar(){ const v = $("car-correo").value.trim(), ok = CotizacionDoc.correoValido(v);
+  $("car-correo").setAttribute("aria-invalid", String(!ok));
+  $("car-correo-err").textContent = ok ? "" : v ? "Revisa el correo: debe tener la forma nombre@empresa.com." : "Escribe el correo al que quieres recibir la cotización.";
+  return ok ? v : null; }
+$("car-correo").addEventListener("blur", () => { if($("car-correo").value) validarCorreoCar(); });
+$("car-correo").addEventListener("input", () => { if($("car-correo").getAttribute("aria-invalid") === "true") validarCorreoCar(); });
+let ultimaCar = null;
+$("f-car").addEventListener("submit", async e => { e.preventDefault();
+  const m = $("car-msg"), C = carrito(); m.className = "msg"; m.textContent = "";
+  if(!C.n || C.errores){ m.className = "msg mal"; m.textContent = "Revisa los repuestos de tu cotización."; return; }
+  const correo = validarCorreoCar(); if(!correo){ $("car-correo").focus(); return; }
+  if(!PORTAL){ m.className = "msg mal"; m.textContent = "Abierta como archivo, la cotización no se envía. En el portal publicado sí."; return; }
+  $("car-enviar").disabled = true; m.textContent = "Enviando…";
+  try {
+    const r = await fetch("/api/cotizaciones", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({lineas: C.lineas.map(l => ({repuesto_id: l.id, cantidad: l.cantidad})), cliente_nombre: $("car-nom").value || null, correo})});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || "El servidor respondió " + r.status);
+    const lin = (d.lineas || []).map(l => Object.assign({}, l, {repuesto_nombre: nombre(l.repuesto_id)}));
+    ultimaCar = Object.assign({}, d, {repuesto_id: lin[0].repuesto_id, repuesto_nombre: lin[0].repuesto_nombre, lineas: lin});
+    const mail = CotizacionDoc.correo(ultimaCar, OP_DOC());
+    m.textContent = ""; $("f-car").hidden = true; $("micot-l").innerHTML = ""; $("car-tot").hidden = true;
+    MIS = []; guardarMis(); pintarMicot(false); $("micot-s").textContent = "";
+    $("car-ok").innerHTML = `<div class="ok-h">${ICO_OK}<div><h3 id="car-ok-h">Cotización N° ${String(d.numero).padStart(6, "0")} enviada a ${esc(d.correo)}</h3>
+        <p>Total ${bs(d.total_bs)}. Presenta ese número en la tienda. En este prototipo el correo no sale de verdad: abajo puedes ver cómo llegaría y abrir la cotización en PDF.</p></div></div>
+      <div class="mail"><span class="sim">Envío de demostración en este prototipo: así se vería el correo</span>
+        <dl><dt>Para</dt><dd>${esc(mail.para)}</dd><dt>Asunto</dt><dd>${esc(mail.asunto)}</dd></dl><pre>${esc(mail.cuerpo)}</pre>
+        <button type="button" class="adj" id="car-pdf">${ICO_PDF}<span>${esc(mail.adjunto)}</span></button></div>`;
+    $("car-ok").hidden = false; $("car-ok").focus();
+  } catch(err){ m.className = "msg mal"; m.textContent = "No se pudo enviar: " + err.message; }
+  finally { $("car-enviar").disabled = false; } });
 // Paneles: se abren desde el botón que los llamó y se cierran por el mismo camino, sin bloquear la página.
 function abrirDesde(dlg, el){ const r = el.getBoundingClientRect(); dlg.classList.remove("pz-sale"); dlg.showModal();
   const d = dlg.getBoundingClientRect(); dlg.style.setProperty("--pz-origen", `${Math.round(r.left + r.width / 2 - d.left)}px ${Math.round(r.top + r.height / 2 - d.top)}px`); }
 function cerrarDlg(dlg){ if(!dlg.open) return; dlg.classList.add("pz-sale"); setTimeout(() => { dlg.close(); dlg.classList.remove("pz-sale"); }, reducir() ? 0 : 180); }
-$("micot").addEventListener("click", e => { pintarListaCot(); abrirDesde($("micot-dlg"), e.currentTarget); });
+// Si hay una cotización en armado, el panel la muestra; si no, sigue a la vista la confirmación de la última enviada.
+function abrirMicot(desde){ if(MIS.length) $("car-ok").hidden = true; pintarListaCot(); abrirDesde($("micot-dlg"), desde); }
+$("micot").addEventListener("click", e => abrirMicot(e.currentTarget));
+$("micot-barra").addEventListener("click", e => abrirMicot(e.currentTarget));
 $("micot-dlg").addEventListener("click", e => { const d = $("micot-dlg"), r = d.getBoundingClientRect();
   if(e.target.closest("[data-cerrar]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))){ cerrarDlg(d); return; }
-  const q = e.target.closest("[data-quitar]"); if(q){ MIS = MIS.filter(x => x !== q.dataset.quitar); guardarMis(); pintarListaCot(); pintarMicot(false); return; }
-  const c = e.target.closest("[data-cotizar]"); if(c){ S.rep = c.dataset.cotizar; pintarCot(); cerrarDlg(d); $("cotizar").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); setTimeout(() => $("co-q").focus({preventScroll: true}), 300); } });
+  if(e.target.closest("#car-pdf") && ultimaCar){ CotizacionDoc.abrir(CotizacionDoc.documento(ultimaCar, OP_DOC())); return; }
+  const q = e.target.closest("[data-quitar]"); if(q){ MIS = MIS.filter(x => x.id !== q.dataset.quitar); guardarMis(); pintarListaCot(); pintarMicot(false); return; }
+  const b = e.target.closest("[data-mas], [data-menos]"); if(b){ const id = b.dataset.mas || b.dataset.menos, x = MIS.find(i => i.id === id); if(!x) return;
+    x.q = Math.max(1, x.q + (b.dataset.mas ? 1 : -1)); guardarMis(); pintarListaCot(); pintarMicot(false);
+    const otro = $("micot-l").querySelector(`[data-${b.dataset.mas ? "mas" : "menos"}="${id}"]`); if(otro && !otro.disabled) otro.focus(); } });
 $("micot-dlg").addEventListener("cancel", e => { e.preventDefault(); cerrarDlg($("micot-dlg")); });
 ["ficha-dlg", "sol-dlg", "wa-dlg"].forEach(id => { const d = $(id);
   d.addEventListener("click", e => { const r = d.getBoundingClientRect();

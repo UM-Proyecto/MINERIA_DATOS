@@ -2019,12 +2019,95 @@ def enlace_whatsapp(numero, repuesto, auto):
     m = f"Hola Piezta, busco {repuesto or 'un repuesto'} para mi {auto or 'auto'}. ¿Lo tienen?"
     return {"mensaje": m, "demo": not n, "url": f"https://wa.me/{n}?text=" + quote(m, safe="-_.!~*'()")}
 
+# ---------------------------------------------------------------- Tienda: «Mi cotización» y demanda no atendida (ver motor.js)
+
+def cotizar_carrito(datos, lineas, tc, tramos=None):
+    """«Mi cotización» como carrito (ver motor.js: cotizarCarrito)."""
+    out, total, sub, uds, errores = [], 0, 0, 0, 0
+    for l in lineas or []:
+        if not any(r["repuesto_id"] == l.get("repuesto_id") for r in datos["repuestos"]):
+            out.append({"id": l.get("repuesto_id"), "cantidad": l.get("cantidad"), "error": "Ese repuesto ya no está en el catálogo."})
+            errores += 1
+            continue
+        try:
+            c = cotizar(datos, l["repuesto_id"], l.get("cantidad"), tc, tramos)
+        except (ValueError, TypeError):
+            out.append({"id": l["repuesto_id"], "cantidad": l.get("cantidad"), "error": "Escribe una cantidad entera de 1 o más."})
+            errores += 1
+            continue
+        s = c["siguiente_tramo"]
+        c["aviso_txt"] = (f"Agrega {miles_txt(s['faltan'])} " + _plural(s["faltan"], "unidad", "unidades") + f" más y obtienes {_pct_txt(s['pct'])} de descuento") if s else None
+        c["error"] = None
+        out.append(c)
+        total = redondear(total + c["total_bs"], 2)
+        sub = redondear(sub + c["subtotal_bs"], 2)
+        uds += c["cantidad"]
+    n = len(out)
+    return {"lineas": out, "n": n, "unidades": uds, "subtotal_bs": sub, "descuento_bs": redondear(sub - total, 2), "total_bs": total,
+            "total_txt": _bs_dos(total), "errores": errores,
+            "resumen_txt": (f"{miles_txt(n)} " + _plural(n, "repuesto", "repuestos") + f" · {_bs_dos(total)}") if n else "Todavía no agregaste repuestos."}
+
+
+DEMANDA_TOP = 3
+
+
+def _contar(xs, clave, rotulo):
+    o, orden = {}, []
+    for x in xs:
+        k = clave(x)
+        if not k:
+            continue
+        if k not in o:
+            o[k] = {"rotulo": rotulo(x), "n": 0}
+            orden.append(k)
+        o[k]["n"] += 1
+    return sorted(({"clave": k, "rotulo": o[k]["rotulo"], "n": o[k]["n"]} for k in orden), key=lambda a: (-a["n"], a["clave"]))
+
+
+def resumen_demanda(eventos, solicitudes, cotizaciones, hoy, nombres=None):
+    """«Lo que te piden y no tienes» y «Cotizaciones que no se cerraron» (ver motor.js: resumenDemanda)."""
+    hoy, nombres = str(hoy), nombres or {}
+    mes = hoy[:7]
+    del_mes = sorted((e for e in eventos or [] if str(e.get("fecha"))[:7] == mes), key=lambda e: (str(e.get("fecha")), num(e.get("id") or 0)))
+
+    def auto_de(e):
+        return " ".join(x for x in (e.get("marca"), e.get("modelo")) if x) if e.get("marca") else (e.get("auto") or "")
+    autos = _contar([e for e in del_mes if e.get("tipo") in ("auto_sin_repuestos", "auto_no_esta", "solicitud")],
+                    lambda e: " ".join(re.sub(r"\b(19|20)\d\d\b", " ", normal_txt(auto_de(e))).split()), auto_de)
+    busq = _contar([e for e in del_mes if e.get("tipo") == "busqueda"], lambda e: normal_txt(e.get("texto")), lambda e: str(e.get("texto")))
+    agot = _contar([e for e in del_mes if e.get("tipo") == "agotado"], lambda e: e.get("repuesto_id"), lambda e: nombres.get(e.get("repuesto_id")) or e.get("repuesto_id"))
+    sols = [{"id": s["id"], "fecha": s["fecha"], "fecha_txt": _fecha_txt(str(s["fecha"])[:10], hoy), "auto": s.get("auto"), "repuesto": s.get("repuesto"),
+             "correo": s.get("correo"), "estado": "respondida" if s.get("estado") == "respondida" else "nueva",
+             "etiqueta": "Respondida" if s.get("estado") == "respondida" else "Nueva"}
+            for s in sorted(solicitudes or [], key=lambda s: -s["id"])]
+    nuevas = sum(1 for s in sols if s["estado"] == "nueva")
+    frases = []
+    for a in autos[:DEMANDA_TOP]:
+        frases.append(f"{miles_txt(a['n'])} " + _plural(a["n"], "cliente buscó", "clientes buscaron") + f" repuestos para {a['rotulo']} este mes.")
+    for b in busq[:DEMANDA_TOP]:
+        frases.append(f"«{b['rotulo']}»: {miles_txt(b['n'])} " + _plural(b["n"], "búsqueda", "búsquedas") + " sin resultado este mes.")
+    for a in agot[:DEMANDA_TOP]:
+        frases.append(f"{miles_txt(a['n'])} " + _plural(a["n"], "consulta", "consultas") + f" por {a['rotulo']} mientras estaba agotado.")
+    if nuevas:
+        frases.append(f"{miles_txt(nuevas)} " + _plural(nuevas, "pedido de repuesto espera", "pedidos de repuestos esperan") + " respuesta.")
+    cot_mes = [c for c in cotizaciones or [] if str(c.get("fecha"))[:7] == mes]
+    abiertas = [c for c in cot_mes if num(c.get("convertida")) != 1]
+    monto = redondear(sum(num(c["total_bs"]) for c in abiertas), 2)
+    na = len(abiertas)
+    if na:
+        frase = f"Este mes, {miles_txt(na)} " + _plural(na, "cotización no se cerró", "cotizaciones no se cerraron") + f": {_bs_dos(monto)}."
+    else:
+        frase = "Este mes se cerraron todas las cotizaciones." if cot_mes else "Todavía no hay cotizaciones este mes."
+    return {"mes": mes, "n_total": len(eventos or []), "n_mes": len(del_mes), "frases": frases, "vacio": None if frases else "Este mes nadie buscó algo que no tengas.",
+            "autos": autos, "busquedas": busq, "agotados": agot, "solicitudes": sols, "nuevas": nuevas,
+            "no_cerradas": {"n": na, "monto_bs": monto, "monto_txt": _bs_dos(monto), "del_mes": len(cot_mes), "frase": frase}}
+
 # ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 ABC_PARETO = [80, 95]
 CF_EJEMPLO = "REP-0022"
 CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"]
 CLASICA_EQUIV = {"pedir_ya": "Pedir ya", "pronto": "Vigilar", "bien": "Cubierto"}
-FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "almacen",
+FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "cotizarCarrito", "resumenDemanda", "almacen",
                    "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado",
                    "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion"]
 

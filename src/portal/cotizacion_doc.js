@@ -12,6 +12,8 @@
  *
  * q: numero, fecha (ISO), cantidad, precio_lista_bs, pct_aplicado, total_bs, tc, tc_fecha, repuesto_id, y si las hay,
  *    correo, cliente_nombre, repuesto_nombre, precio_unitario_bs, subtotal_bs y descuento_bs (si faltan, se derivan).
+ *    Piezta tienda: si q.lineas tiene más de una línea ([{repuesto_id, repuesto_nombre, cantidad, precio_lista_bs,
+ *    pct_aplicado, total_bs}]), la cotización lleva una fila por repuesto y el total es q.total_bs.
  * op: tramos (los de Motor.TRAMOS_EJEMPLO) y validez_dias (7). El logotipo de Piezta va aquí mismo (LOGO), igual a
  *     src/estilo/logo.svg (lo comprueba tests/test_piezta.py).
  *
@@ -45,6 +47,10 @@ var CotizacionDoc = (function () {
     return x;
   }
 
+  // Las líneas de una cotización de varios repuestos (null si es de uno solo, que se presenta como siempre).
+  function variasLineas(q) { return q.lineas && q.lineas.length > 1 ? q.lineas.map(function (l) { return completar(l); }) : null; }
+  function suma(ls, k) { return Math.round(ls.reduce(function (s, l) { return s + Number(l[k]); }, 0) * 100) / 100; }
+
   function tramosTxt(tramos, pct) {
     var t = (tramos || []).slice().sort(function (a, b) { return a.desde - b.desde; }), f = [{desde: 1, hasta: t.length ? t[0].desde - 1 : null, pct: 0}];
     t.forEach(function (x, i) { f.push({desde: x.desde, hasta: i + 1 < t.length ? t[i + 1].desde - 1 : null, pct: x.pct}); });
@@ -55,17 +61,23 @@ var CotizacionDoc = (function () {
   }
 
   function correo(q, op) {
-    q = completar(q); op = op || {};
+    var ls = variasLineas(q);
+    q = ls ? q : completar(q); op = op || {};
     var vence = fecha(sumarDias(q.fecha, op.validez_dias || 7)), nom = q.repuesto_nombre || q.repuesto_id;
-    return {
-      para: q.correo || "",
-      asunto: "Cotización N° " + numeroTxt(q.numero) + " de " + MARCA + ": " + nom,
-      cuerpo: "Estimado cliente:\n\n" +
-        "Le enviamos la cotización N° " + numeroTxt(q.numero) + ", emitida el " + fecha(q.fecha) + ":\n\n" +
-        "  " + nom + " (" + q.repuesto_id + ")\n" +
+    var detalle = ls
+      ? ls.map(function (l) { return "  " + (l.repuesto_nombre || l.repuesto_id) + " (" + l.repuesto_id + "): " + nf(l.cantidad, 0) + " × " + bs(l.precio_unitario_bs) +
+          (l.pct_aplicado ? " (" + nf(l.pct_aplicado, Number.isInteger(l.pct_aplicado) ? 0 : 2) + " % menos)" : "") + " = " + bs(l.total_bs) + "\n"; }).join("") +
+        "  Total: " + bs(q.total_bs) + "\n\n"
+      : "  " + nom + " (" + q.repuesto_id + ")\n" +
         "  Cantidad: " + nf(q.cantidad, 0) + " unidades\n" +
         "  Precio por unidad: " + bs(q.precio_unitario_bs) + (q.pct_aplicado ? " (incluye " + nf(q.pct_aplicado, Number.isInteger(q.pct_aplicado) ? 0 : 2) + " % de descuento por cantidad)" : "") + "\n" +
-        "  Total: " + bs(q.total_bs) + "\n\n" +
+        "  Total: " + bs(q.total_bs) + "\n\n";
+    return {
+      para: q.correo || "",
+      asunto: "Cotización N° " + numeroTxt(q.numero) + " de " + MARCA + ": " + (ls ? ls.length + " repuestos" : nom),
+      cuerpo: "Estimado cliente:\n\n" +
+        "Le enviamos la cotización N° " + numeroTxt(q.numero) + ", emitida el " + fecha(q.fecha) + ":\n\n" +
+        detalle +
         "Los precios están en bolivianos con el dólar oficial del Banco Central de Bolivia de " + nf(q.tc, 2) + " Bs (" + fecha(q.tc_fecha) + "). " +
         "La cotización es válida hasta el " + vence + ". Para hacer el pedido, presente este número en la tienda.\n\n" +
         "Adjuntamos la cotización en PDF.\n\nAtentamente,\n" + MARCA + " · Santa Cruz de la Sierra\n(" + MARCA + " es una marca ficticia de un prototipo académico.)",
@@ -74,7 +86,8 @@ var CotizacionDoc = (function () {
   }
 
   function documento(q, op) {
-    q = completar(q); op = op || {};
+    var ls = variasLineas(q);
+    q = ls ? Object.assign({}, q, {subtotal_bs: suma(ls, "subtotal_bs"), descuento_bs: suma(ls, "descuento_bs"), pct_aplicado: null}) : completar(q); op = op || {};
     var vence = fecha(sumarDias(q.fecha, op.validez_dias || 7)), nom = q.repuesto_nombre || q.repuesto_id;
     var pctTxt = q.pct_aplicado ? nf(q.pct_aplicado, Number.isInteger(q.pct_aplicado) ? 0 : 2) + " %" : "—";
     return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
@@ -108,8 +121,10 @@ var CotizacionDoc = (function () {
       (q.correo ? "<p>" + esc(q.correo) + "</p>" : "") + "</div>" +
       "<div><h2>Emitida por</h2><p>" + MARCA + " · Santa Cruz de la Sierra</p><p>Tienda en línea</p></div></div>" +
       '<div style="overflow-x:auto"><table class="items"><thead><tr><th>Repuesto</th><th class="n">Cantidad</th><th class="n">Precio de lista</th><th class="n">Descuento</th><th class="n">Precio por unidad</th><th class="n">Importe</th></tr></thead><tbody>' +
-      "<tr><td><b>" + esc(nom) + "</b><small>Código " + esc(q.repuesto_id) + "</small></td><td class=\"n\">" + nf(q.cantidad, 0) + '</td><td class="n">' + bs(q.precio_lista_bs) +
-      '</td><td class="n">' + pctTxt + '</td><td class="n">' + bs(q.precio_unitario_bs) + '</td><td class="n">' + bs(q.total_bs) + "</td></tr></tbody></table></div>" +
+      (ls || [q]).map(function (l) {
+        var pt = l.pct_aplicado ? nf(l.pct_aplicado, Number.isInteger(l.pct_aplicado) ? 0 : 2) + " %" : "—";
+        return "<tr><td><b>" + esc(l.repuesto_nombre || l.repuesto_id) + "</b><small>Código " + esc(l.repuesto_id) + "</small></td><td class=\"n\">" + nf(l.cantidad, 0) + '</td><td class="n">' + bs(l.precio_lista_bs) +
+          '</td><td class="n">' + (ls ? pt : pctTxt) + '</td><td class="n">' + bs(l.precio_unitario_bs) + '</td><td class="n">' + bs(l.total_bs) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
       '<table class="tot"><tr><td>Subtotal a precio de lista</td><td class="n">' + bs(q.subtotal_bs) + "</td></tr>" +
       '<tr><td>Descuento por cantidad</td><td class="n">' + (q.descuento_bs ? "− " + bs(q.descuento_bs) : bs(0)) + "</td></tr>" +
       '<tr class="t"><td>Total</td><td class="n">' + bs(q.total_bs) + "</td></tr></table>" +
