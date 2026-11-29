@@ -716,14 +716,7 @@ def respuestas_menu(datos, tc, hoy):
     a = almacen(datos, tc, hoy)
     r = a["filas"]
     umbral = _parametro_repo(datos.get("parametros"), "umbral_pronto_dias")
-    if not t["meses"]:
-        como_vamos = "Todavía no hay ventas registradas."
-    elif t["prev12_bs"] > 0:
-        v = (t["ult12_bs"] - t["prev12_bs"]) / t["prev12_bs"] * 100
-        como_vamos = (f"En los últimos 12 meses vendiste Bs {miles_txt(t['ult12_bs'])}: {miles_txt(abs(v))} % "
-                      f"{'más' if v >= 0 else 'menos'} que los 12 anteriores.")
-    else:
-        como_vamos = f"En los últimos 12 meses vendiste Bs {miles_txt(t['ult12_bs'])}."
+    frase_cv = como_vamos(datos, tc, hoy, "12m")["frase"]   # la misma frase de arriba de la pantalla (fase 5)
     k, p = a["resumen"]["pedir_ya"], a["resumen"]["pronto"]
     if k:
         comprar = f"Hay que pedir ya {k} " + _plural(k, "repuesto", "repuestos") + (f" y pronto {p} más." if p else ".")
@@ -751,7 +744,7 @@ def respuestas_menu(datos, tc, hoy):
     cli = t["clientes"][0] if t["clientes"] else None
     quien = (f"Tu mejor cliente es {_sin_ficticio(cli['nombre'])}: {miles_txt(cli['pct_total'])} % de todo lo vendido." if cli
              else "Todavía no hay compras de clientes.")
-    return {"como-vamos": como_vamos, "comprar": comprar, "almacen": a["resumen"]["frase"] + " " + a["resumen"]["frase_valor"],
+    return {"como-vamos": frase_cv, "comprar": comprar, "almacen": a["resumen"]["frase"] + " " + a["resumen"]["frase_valor"],
             "cuanto-y-a-quien": cuanto, "que-se-vende": que, "quien-me-compra": quien,
             "cotizar": f"Cotiza con el dólar oficial de hoy, Bs {_dos_decimales(tc)}, y registra cada venta.",
             "como-funciona": "Las técnicas de minería de datos que hay detrás de cada respuesta, con sus cuentas."}
@@ -1080,18 +1073,25 @@ def trimestre(mes):
     return f"{str(mes)[:4]}-T{(int(str(mes)[5:7]) - 1) // 3 + 1}"
 
 
-def dashboard(datos, tc):
-    """Dashboard de ventas (ver motor.js: dashboard). Todo sale de las compras por cliente."""
+def filas_venta(datos, tc):
+    """Compras por cliente válidas, a precio de lista con el dólar de hoy (ver motor.js: filasVenta)."""
     import re
-    tc = num(tc)
     precio = {r["repuesto_id"]: redondear(num(r["precio_venta_usd"]) * tc, 2) for r in datos["repuestos"]}
-    nombre = {c["cliente_id"]: c["nombre"] for c in datos["clientes"]["lista"]}
+    cli = {c["cliente_id"] for c in datos["clientes"]["lista"]}
     filas = []
     for v in datos["clientes"]["ventas"]:
         u, mes = dato_valido(v[3]), str(v[0])
-        if u is None or v[1] not in precio or v[2] not in nombre or not re.fullmatch(r"\d{4}-\d{2}", mes):
+        if u is None or v[1] not in precio or v[2] not in cli or not re.fullmatch(r"\d{4}-\d{2}", mes):
             continue
         filas.append({"mes": mes, "rep": v[1], "cli": v[2], "u": u, "bs": u * precio[v[1]]})
+    return filas
+
+
+def dashboard(datos, tc):
+    """Dashboard de ventas (ver motor.js: dashboard). Todo sale de las compras por cliente."""
+    tc = num(tc)
+    nombre = {c["cliente_id"]: c["nombre"] for c in datos["clientes"]["lista"]}
+    filas = filas_venta(datos, tc)
     total = {"unidades": 0, "monto_bs": 0}
     if not filas:
         return {"meses": [], "demanda_mes": [], "por_anio": [], "total": total, "repuestos": [], "clientes": [],
@@ -1242,3 +1242,185 @@ def rotacion(datos, tc):
             "valor_acumulado_bs": sum(f["valor_stock_bs"] for f in con if f["acumulacion"]),
             "umbrales": {"rot_alta_meses": ROT_ALTA_MESES, "rot_media_meses": ROT_MEDIA_MESES,
                          "acum_meses": ACUM_MESES, "abc": ABC_CORTES}}
+
+
+# ---------------------------------------------------------------- ¿Cómo vamos? (Piezta, fase 5)
+COLORES_DONA = ["#3451C7", "#7B93F0", "#B7C5FA", "#DFE4F2", "#5E6272"]
+PORCIONES_DONA = 5
+BARRAS_TIPO = 5
+
+
+def _pct_txt(x):
+    r = redondear(num(x), 1)
+    return (str(int(r)) if r % 1 == 0 else f"{r:.1f}".replace(".", ",")) + " %"
+
+
+def _mayuscula(s):
+    s = str(s)
+    return s[:1].upper() + s[1:]
+
+
+def _mes_largo(m):
+    return MESES_TXT[int(m[5:7]) - 1] + " de " + m[:4]
+
+
+def _fecha_corta(iso):
+    a, m, d = str(iso).split("-")
+    return f"{d}-{m}-{a}"
+
+
+def plural_nombre(s):
+    """«Taller mecánico» → «talleres mecánicos» (ver motor.js: pluralNombre)."""
+    import re
+    t = str(s).lower()
+    i = t.find(" de ")
+    cab, resto = (t, "") if i < 0 else (t[:i], t[i:])
+
+    def pl(w):
+        if w == "y" or w.endswith("s"):
+            return w
+        if w.endswith("ón"):
+            return w[:-2] + "ones"
+        if w.endswith("z"):
+            return w[:-1] + "ces"
+        return w + "es" if re.search(r"[lrndj]$", w) else w + "s"
+    cab = " ".join(pl(w) for w in cab.split(" "))
+    return {"texto": cab + resto, "articulo": "las" if cab.split(" ")[0].endswith("as") else "los"}
+
+
+def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
+    """Pantalla «¿Cómo vamos?» (ver motor.js: comoVamos)."""
+    tc = num(tc)
+    periodo = "todo" if periodo == "todo" else "12m"
+    T = dashboard(datos, tc)
+    pie = ((f"Ventas hasta {_mes_largo(T['ultimo_mes'])}; clientes, precios y stock de demostración." if T["ultimo_mes"]
+            else "Sin ventas registradas.") +
+           (f" Dólar oficial del {_fecha_corta(fecha_dolar)}: Bs {_dos_decimales(tc)}." if fecha_dolar else ""))
+    if not T["meses"]:
+        return {"vacio": True, "periodo": periodo, "frase": "Todavía no hay ventas registradas.", "pie": pie, "periodos": []}
+    ult = T["ultimo_mes"]
+    d12, d24 = mes_menos(ult, 11), mes_menos(ult, 23)
+    desde = d12 if periodo == "12m" else T["meses"][0]
+    meses = [m for m in T["demanda_mes"] if m["mes"] >= desde]
+    bs = u = prev_u = 0
+    for m in meses:
+        bs += m["monto_bs"]
+        u += m["unidades"]
+    for m in T["demanda_mes"]:
+        if d24 <= m["mes"] < d12:
+            prev_u += m["unidades"]
+    cmp = (bs - T["prev12_bs"]) / T["prev12_bs"] * 100 if periodo == "12m" and T["prev12_bs"] > 0 else None
+    cmp_u = (u - prev_u) / prev_u * 100 if periodo == "12m" and prev_u > 0 else None
+
+    def mas_menos(v):
+        if redondear(abs(v), 0) == 0:
+            return "lo mismo que el año pasado"
+        return f"{miles_txt(abs(v))} % {'más' if v > 0 else 'menos'} que el año pasado"
+    if periodo == "12m":
+        frase = f"Este año vendiste Bs {miles_txt(bs)}" + (
+            "." if cmp is None else ", lo mismo que el año pasado." if redondear(abs(cmp), 0) == 0 else ", un " + mas_menos(cmp) + ".")
+    else:
+        frase = f"Desde {_mes_largo(T['meses'][0])} vendiste Bs {miles_txt(bs)} en {len(meses)} " + _plural(len(meses), "mes", "meses") + "."
+    # Las tarjetas «Para comprar hoy» y «Dinero parado» son de hoy: no cambian con el período.
+    R = reposicion(datos, tc, hoy)
+    ya = [a for a in R if a["estado"] == "pedir_ya"]
+    costo_ya = 0
+    for a in ya:
+        costo_ya += num(a.get("costo_bs") or 0)
+    costo_ya = redondear(costo_ya, 2)
+    SV = almacen(datos, tc, hoy)["sin_ventas"]
+    n_sv = len(SV["repuestos"])
+    plazo_max = 0
+    for a in R:
+        if a.get("plazo") is not None and num(a["plazo"]) > plazo_max:
+            plazo_max = num(a["plazo"])
+    pico = 0
+    for i, m in enumerate(meses):
+        if m["monto_bs"] >= meses[pico]["monto_bs"]:
+            pico = i
+    prom = bs / len(meses)
+    alto = meses[pico]["monto_bs"]
+
+    def nom_mes(m):
+        return MESES_TXT[int(m[5:7]) - 1] if periodo == "12m" else _mes_largo(m)
+    barras = [{"mes": m["mes"],
+               "etiqueta": MESES_CORTOS[int(m["mes"][5:7]) - 1] if periodo == "12m" else (m["mes"][:4] if m["mes"][5:] == "01" or i == 0 else ""),
+               "monto_bs": redondear(m["monto_bs"], 2), "alto_pct": redondear(m["monto_bs"] / alto * 100 if alto > 0 else 0, 1),
+               "mayor": i == pico} for i, m in enumerate(meses)]
+    # Temporada: el mes que más se vende en un año normal, si pasa del 10 % más.
+    ind = temporadas(datos)["total"]["indice"]
+    mt = -1
+    for i, x in enumerate(ind):
+        if x is not None and (mt < 0 or x > ind[mt]):
+            mt = i
+    temporada = None
+    if mt >= 0 and ind[mt] >= TEMPORADA_ALTA:
+        temporada = (f"En {MESES_TXT[mt]} se vende {miles_txt((ind[mt] - 1) * 100)} % más que en un mes normal." +
+                     (f" Haz tus pedidos con tiempo: los proveedores tardan hasta {miles_txt(plazo_max)} días." if plazo_max > 0 else ""))
+    tipo_cli = {c["cliente_id"]: c.get("tipo") or "Sin tipo" for c in datos["clientes"]["lista"]}
+    tipo_rep = {c["repuesto_id"]: c.get("categoria") or "Sin tipo" for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+    por_cli, por_rep = {}, {}
+    for f in filas_venta(datos, tc):
+        if f["mes"] < desde:
+            continue
+        a, b = tipo_cli[f["cli"]], tipo_rep.get(f["rep"]) or "Sin tipo"
+        por_cli[a] = por_cli.get(a, 0) + f["bs"]
+        por_rep[b] = por_rep.get(b, 0) + f["bs"]
+
+    def orden(o):
+        return sorted(({"tipo": k, "monto_bs": v} for k, v in o.items()), key=lambda x: (-x["monto_bs"], x["tipo"]))
+    cl = orden(por_cli)
+    tot_cl = 0
+    for x in cl:
+        tot_cl += x["monto_bs"]
+    if len(cl) > PORCIONES_DONA:
+        otros = 0
+        for x in cl[PORCIONES_DONA - 1:]:
+            otros += x["monto_bs"]
+        cl = cl[:PORCIONES_DONA - 1] + [{"tipo": "Otros", "monto_bs": otros}]
+    porciones = []
+    for i, x in enumerate(cl):
+        pc = x["monto_bs"] / tot_cl * 100 if tot_cl > 0 else 0
+        porciones.append({"tipo": x["tipo"], "etiqueta": _mayuscula(plural_nombre(x["tipo"])["texto"]), "monto_bs": redondear(x["monto_bs"], 2),
+                          "pct": redondear(pc, 1), "pct_txt": _pct_txt(pc), "color": COLORES_DONA[i]})
+    p0 = plural_nombre(cl[0]["tipo"]) if porciones else None
+    if not p0:
+        titulo_cli = "Todavía no hay compras de clientes"
+    elif porciones[0]["pct"] > 50:
+        titulo_cli = _mayuscula(p0["articulo"] + " " + p0["texto"]) + " son más de la mitad de tus ventas"
+    else:
+        titulo_cli = _mayuscula(p0["articulo"] + " " + p0["texto"]) + " son los que más te compran"
+    rp = orden(por_rep)
+    mx_r = rp[0]["monto_bs"] if rp else 0
+    r0 = plural_nombre(rp[0]["tipo"]) if rp else None
+    tipos = [{"tipo": x["tipo"], "monto_bs": redondear(x["monto_bs"], 2), "monto_txt": miles_txt(x["monto_bs"]),
+              "ancho_pct": redondear(x["monto_bs"] / mx_r * 100 if mx_r > 0 else 0, 1)} for x in rp]
+    return {
+        "vacio": False, "periodo": periodo,
+        "periodos": [{"k": "12m", "t": "Últimos 12 meses"}, {"k": "todo", "t": "Desde " + T["meses"][0][:4]}],
+        "frase": frase, "ventas_bs": redondear(bs, 2), "cambio_pct": None if cmp is None else redondear(cmp, 1),
+        "piezas": {"valor": u, "cambio_pct": None if cmp_u is None else redondear(cmp_u, 1),
+                   "baja": cmp_u is not None and redondear(cmp_u, 0) < 0,
+                   "texto": f"en {len(meses)} " + _plural(len(meses), "mes", "meses") if cmp_u is None else _mayuscula(mas_menos(cmp_u))},
+        "comprar": {"n": len(ya), "valor_txt": f"{len(ya)} " + _plural(len(ya), "repuesto", "repuestos"), "costo_bs": costo_ya,
+                    "texto": "Bs " + miles_txt(costo_ya) if ya else "Nada que pedir hoy"},
+        "parado": {"valor_bs": redondear(SV["valor_parado_bs"], 2), "valor_txt": "Bs " + miles_txt(SV["valor_parado_bs"]), "n": n_sv,
+                   "texto": (f"en {n_sv} " + _plural(n_sv, "repuesto que no se vendió", "repuestos que no se vendieron") + " en todo el año")
+                   if n_sv else "Ningún repuesto lleva un año sin venderse"},
+        "meses": {
+            "titulo": _mayuscula(nom_mes(meses[pico]["mes"])) + " fue tu mejor mes",
+            "sub": f"Ventas de cada mes en bolivianos. La línea es tu promedio: Bs {miles_txt(prom)} al mes.",
+            "promedio_bs": redondear(prom, 2), "promedio_pct": redondear(prom / alto * 100 if alto > 0 else 0, 1), "barras": barras,
+            "aria": (f"Ventas de cada mes de {_mes_largo(meses[0]['mes'])} a {_mes_largo(ult)}. El más alto es {_mes_largo(meses[pico]['mes'])}, "
+                     f"con Bs {miles_txt(alto)}; el promedio es Bs {miles_txt(prom)} al mes.")},
+        "temporada": temporada,
+        "clientes": {"titulo": titulo_cli, "sub": "Quién te compra, en bolivianos.", "porciones": porciones,
+                     "centro_pct": porciones[0]["pct_txt"] if porciones else "",
+                     "centro_txt": p0["texto"].split(" ")[0] if porciones else "",
+                     "aria": ", ".join(x["etiqueta"] + " " + x["pct_txt"] for x in porciones)},
+        "tipos": {"titulo": _mayuscula(r0["articulo"] + " " + r0["texto"]) + " son lo que más vendes" if r0 else "Todavía no hay ventas",
+                  "sub": "Ventas por tipo de repuesto, en bolivianos.", "lista": tipos, "primeros": BARRAS_TIPO,
+                  "ver_todos": f"Ver los {len(tipos)} tipos" if len(tipos) > BARRAS_TIPO else None,
+                  "aria": ", ".join(x["tipo"] + " Bs " + x["monto_txt"] for x in tipos)},
+        "pie": pie,
+    }

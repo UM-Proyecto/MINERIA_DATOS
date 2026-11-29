@@ -1130,12 +1130,7 @@ var Motor = (function () {
     ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
     var nombre = function (id) { return nom[id] || id; };
     var T = dashboard(datos, tc), A = almacen(datos, tc, hoy), R = A.filas, umbral = parametroRepo(datos.parametros, "umbral_pronto_dias");
-    var comoVamos;
-    if (!T.meses.length) comoVamos = "Todavía no hay ventas registradas.";
-    else if (T.prev12_bs > 0) {
-      var v = (T.ult12_bs - T.prev12_bs) / T.prev12_bs * 100;
-      comoVamos = "En los últimos 12 meses vendiste Bs " + milesTxt(T.ult12_bs) + ": " + milesTxt(Math.abs(v)) + " % " + (v >= 0 ? "más" : "menos") + " que los 12 anteriores.";
-    } else comoVamos = "En los últimos 12 meses vendiste Bs " + milesTxt(T.ult12_bs) + ".";
+    var fraseCV = comoVamos(datos, tc, hoy, "12m").frase;   // la misma frase de arriba de la pantalla (fase 5)
     var k = A.resumen.pedir_ya, p = A.resumen.pronto;
     var comprar = k ? "Hay que pedir ya " + k + " " + plural(k, "repuesto", "repuestos") + (p ? " y pronto " + p + " más." : ".") :
       p ? "Nada que pedir hoy; " + p + " " + plural(p, "repuesto hay que pedirlo", "repuestos hay que pedirlos") + " en los próximos " + umbral + " días." :
@@ -1156,10 +1151,122 @@ var Motor = (function () {
     var cli = T.clientes[0];
     var quien = cli ? "Tu mejor cliente es " + sinFicticio(cli.nombre) + ": " + milesTxt(cli.pct_total) + " % de todo lo vendido." : "Todavía no hay compras de clientes.";
     return {
-      "como-vamos": comoVamos, comprar: comprar, almacen: A.resumen.frase + " " + A.resumen.frase_valor, "cuanto-y-a-quien": cuanto,
+      "como-vamos": fraseCV, comprar: comprar, almacen: A.resumen.frase + " " + A.resumen.frase_valor, "cuanto-y-a-quien": cuanto,
       "que-se-vende": queSeVende, "quien-me-compra": quien,
       cotizar: "Cotiza con el dólar oficial de hoy, Bs " + dosDecimales(tc) + ", y registra cada venta.",
       "como-funciona": "Las técnicas de minería de datos que hay detrás de cada respuesta, con sus cuentas."
+    };
+  }
+
+  // ---------------------------------------------------------------- ¿Cómo vamos? (Piezta, fase 5)
+
+  // Todo lo que muestra la pantalla «¿Cómo vamos?»: la frase de arriba, las tres tarjetas, las ventas de cada mes, la
+  // temporada, quién compra (por tipo de cliente) y qué se vende (por tipo de repuesto). periodo: "12m" (los últimos
+  // 12 meses con datos, contra los 12 anteriores) o "todo" (desde el primer mes con ventas). Las cifras salen de
+  // dashboard (ventas por cliente a precio de lista con el dólar de hoy), reposicion, almacen y temporadas.
+  var COLORES_DONA = ["#3451C7", "#7B93F0", "#B7C5FA", "#DFE4F2", "#5E6272"], PORCIONES_DONA = 5, BARRAS_TIPO = 5;
+  function pctTxt(x) { var r = redondear(num(x), 1); return (r % 1 === 0 ? String(r) : r.toFixed(1).replace(".", ",")) + " %"; }
+  function mayuscula(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function mesLargo(m) { return MESES_TXT[num(m.slice(5, 7)) - 1] + " de " + m.slice(0, 4); }
+  function fechaCorta(iso) { var p = String(iso).split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+  // «Taller mecánico» → «talleres mecánicos», «Flota de empresa» → «flotas de empresa»: plural de las palabras antes
+  // de « de » (la «y» queda igual), y el artículo según la primera palabra.
+  function pluralNombre(s) {
+    var t = String(s).toLowerCase(), i = t.indexOf(" de "), cab = i < 0 ? t : t.slice(0, i), resto = i < 0 ? "" : t.slice(i);
+    cab = cab.split(" ").map(function (w) {
+      if (w === "y" || /s$/.test(w)) return w;
+      if (/ón$/.test(w)) return w.slice(0, -2) + "ones";
+      if (/z$/.test(w)) return w.slice(0, -1) + "ces";
+      return /[lrndj]$/.test(w) ? w + "es" : w + "s";   // «kit» → «kits», «taller» → «talleres»
+    }).join(" ");
+    return { texto: cab + resto, articulo: /as$/.test(cab.split(" ")[0]) ? "las" : "los" };
+  }
+  function comoVamos(datos, tc, hoy, periodo, fechaDolar) {
+    tc = num(tc); periodo = periodo === "todo" ? "todo" : "12m";
+    var T = dashboard(datos, tc);
+    var pie = (T.ultimo_mes ? "Ventas hasta " + mesLargo(T.ultimo_mes) + "; clientes, precios y stock de demostración." : "Sin ventas registradas.") +
+      (fechaDolar ? " Dólar oficial del " + fechaCorta(fechaDolar) + ": Bs " + dosDecimales(tc) + "." : "");
+    if (!T.meses.length) return { vacio: true, periodo: periodo, frase: "Todavía no hay ventas registradas.", pie: pie, periodos: [] };
+    var ult = T.ultimo_mes, d12 = mesMenos(ult, 11), d24 = mesMenos(ult, 23), desde = periodo === "12m" ? d12 : T.meses[0];
+    var meses = T.demanda_mes.filter(function (m) { return m.mes >= desde; });
+    var bs = 0, u = 0, prevU = 0;
+    meses.forEach(function (m) { bs += m.monto_bs; u += m.unidades; });
+    T.demanda_mes.forEach(function (m) { if (m.mes >= d24 && m.mes < d12) prevU += m.unidades; });
+    var cmp = periodo === "12m" && T.prev12_bs > 0 ? (bs - T.prev12_bs) / T.prev12_bs * 100 : null;
+    var cmpU = periodo === "12m" && prevU > 0 ? (u - prevU) / prevU * 100 : null;
+    var masMenos = function (v) { return redondear(Math.abs(v), 0) === 0 ? "lo mismo que el año pasado" : milesTxt(Math.abs(v)) + " % " + (v > 0 ? "más" : "menos") + " que el año pasado"; };
+    var frase = periodo === "12m" ? "Este año vendiste Bs " + milesTxt(bs) + (cmp === null ? "." : redondear(Math.abs(cmp), 0) === 0 ? ", lo mismo que el año pasado." : ", un " + masMenos(cmp) + ".")
+      : "Desde " + mesLargo(T.meses[0]) + " vendiste Bs " + milesTxt(bs) + " en " + meses.length + " " + plural(meses.length, "mes", "meses") + ".";
+    // Las tarjetas «Para comprar hoy» y «Dinero parado» son de hoy: no cambian con el período.
+    var R = reposicion(datos, tc, hoy), ya = R.filter(function (a) { return a.estado === "pedir_ya"; });
+    var costoYa = redondear(ya.reduce(function (s, a) { return s + num(a.costo_bs || 0); }, 0), 2);
+    var SV = almacen(datos, tc, hoy).sin_ventas, nSV = SV.repuestos.length;
+    var plazoMax = R.reduce(function (m, a) { return a.plazo !== null && a.plazo !== undefined && num(a.plazo) > m ? num(a.plazo) : m; }, 0);
+    // Ventas de cada mes: el mes más alto (empate: el más reciente) y el promedio.
+    var pico = 0; meses.forEach(function (m, i) { if (m.monto_bs >= meses[pico].monto_bs) pico = i; });
+    var prom = bs / meses.length, nomMes = function (m) { return periodo === "12m" ? MESES_TXT[num(m.slice(5, 7)) - 1] : mesLargo(m); };
+    var barras = meses.map(function (m, i) {
+      return { mes: m.mes, etiqueta: periodo === "12m" ? MESES_CORTOS[num(m.mes.slice(5, 7)) - 1] : (m.mes.slice(5) === "01" || i === 0 ? m.mes.slice(0, 4) : ""),
+        monto_bs: redondear(m.monto_bs, 2), alto_pct: redondear(meses[pico].monto_bs > 0 ? m.monto_bs / meses[pico].monto_bs * 100 : 0, 1), mayor: i === pico };
+    });
+    // Temporada: el mes que más se vende en un año normal (todas las ventas de carparts), si pasa del 10 % más.
+    var ind = temporadas(datos).total.indice, mt = -1;
+    ind.forEach(function (x, i) { if (x !== null && (mt < 0 || x > ind[mt])) mt = i; });
+    var temporada = mt >= 0 && ind[mt] >= TEMPORADA_ALTA ? "En " + MESES_TXT[mt] + " se vende " + milesTxt((ind[mt] - 1) * 100) + " % más que en un mes normal." +
+      (plazoMax > 0 ? " Haz tus pedidos con tiempo: los proveedores tardan hasta " + milesTxt(plazoMax) + " días." : "") : null;
+    // Quién te compra (tipo de cliente) y qué vendes (tipo de repuesto), en el período.
+    var tipoCli = {}, tipoRep = {};
+    datos.clientes.lista.forEach(function (c) { tipoCli[c.cliente_id] = c.tipo || "Sin tipo"; });
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { tipoRep[c.repuesto_id] = c.categoria || "Sin tipo"; });
+    var porCli = {}, porRep = {};
+    filasVenta(datos, tc).forEach(function (f) {
+      if (f.mes < desde) return;
+      var a = tipoCli[f.cli], b = tipoRep[f.rep] || "Sin tipo";
+      porCli[a] = (porCli[a] || 0) + f.bs; porRep[b] = (porRep[b] || 0) + f.bs;
+    });
+    var orden = function (o) { return Object.keys(o).map(function (k) { return { tipo: k, monto_bs: o[k] }; })
+      .sort(function (a, b) { return b.monto_bs - a.monto_bs || porClave(a.tipo, b.tipo); }); };
+    var cl = orden(porCli), totCl = cl.reduce(function (s, x) { return s + x.monto_bs; }, 0);
+    if (cl.length > PORCIONES_DONA) {
+      var otros = cl.slice(PORCIONES_DONA - 1).reduce(function (s, x) { return s + x.monto_bs; }, 0);
+      cl = cl.slice(0, PORCIONES_DONA - 1).concat([{ tipo: "Otros", monto_bs: otros }]);
+    }
+    var porciones = cl.map(function (x, i) {
+      var p = pluralNombre(x.tipo), pc = totCl > 0 ? x.monto_bs / totCl * 100 : 0;
+      return { tipo: x.tipo, etiqueta: mayuscula(p.texto), monto_bs: redondear(x.monto_bs, 2), pct: redondear(pc, 1), pct_txt: pctTxt(pc), color: COLORES_DONA[i] };
+    });
+    var p0 = porciones.length ? pluralNombre(cl[0].tipo) : null;
+    var tituloCli = !p0 ? "Todavía no hay compras de clientes" : porciones[0].pct > 50 ? mayuscula(p0.articulo + " " + p0.texto) + " son más de la mitad de tus ventas"
+      : mayuscula(p0.articulo + " " + p0.texto) + " son los que más te compran";
+    var rp = orden(porRep), mxR = rp.length ? rp[0].monto_bs : 0, r0 = rp.length ? pluralNombre(rp[0].tipo) : null;
+    var tipos = rp.map(function (x) {
+      return { tipo: x.tipo, monto_bs: redondear(x.monto_bs, 2), monto_txt: milesTxt(x.monto_bs), ancho_pct: redondear(mxR > 0 ? x.monto_bs / mxR * 100 : 0, 1) };
+    });
+    return {
+      vacio: false, periodo: periodo,
+      periodos: [{ k: "12m", t: "Últimos 12 meses" }, { k: "todo", t: "Desde " + T.meses[0].slice(0, 4) }],
+      frase: frase, ventas_bs: redondear(bs, 2), cambio_pct: cmp === null ? null : redondear(cmp, 1),
+      piezas: { valor: u, cambio_pct: cmpU === null ? null : redondear(cmpU, 1), baja: cmpU !== null && redondear(cmpU, 0) < 0,
+        texto: cmpU === null ? "en " + meses.length + " " + plural(meses.length, "mes", "meses") : mayuscula(masMenos(cmpU)) },
+      comprar: { n: ya.length, valor_txt: ya.length + " " + plural(ya.length, "repuesto", "repuestos"), costo_bs: costoYa,
+        texto: ya.length ? "Bs " + milesTxt(costoYa) : "Nada que pedir hoy" },
+      parado: { valor_bs: redondear(SV.valor_parado_bs, 2), valor_txt: "Bs " + milesTxt(SV.valor_parado_bs), n: nSV,
+        texto: nSV ? "en " + nSV + " " + plural(nSV, "repuesto que no se vendió", "repuestos que no se vendieron") + " en todo el año" : "Ningún repuesto lleva un año sin venderse" },
+      meses: {
+        titulo: mayuscula(nomMes(meses[pico].mes)) + " fue tu mejor mes",
+        sub: "Ventas de cada mes en bolivianos. La línea es tu promedio: Bs " + milesTxt(prom) + " al mes.",
+        promedio_bs: redondear(prom, 2), promedio_pct: redondear(meses[pico].monto_bs > 0 ? prom / meses[pico].monto_bs * 100 : 0, 1), barras: barras,
+        aria: "Ventas de cada mes de " + mesLargo(meses[0].mes) + " a " + mesLargo(ult) + ". El más alto es " + mesLargo(meses[pico].mes) +
+          ", con Bs " + milesTxt(meses[pico].monto_bs) + "; el promedio es Bs " + milesTxt(prom) + " al mes."
+      },
+      temporada: temporada,
+      clientes: { titulo: tituloCli, sub: "Quién te compra, en bolivianos.", porciones: porciones,
+        centro_pct: porciones.length ? porciones[0].pct_txt : "", centro_txt: porciones.length ? p0.texto.split(" ")[0] : "",
+        aria: porciones.map(function (x) { return x.etiqueta + " " + x.pct_txt; }).join(", ") },
+      tipos: { titulo: r0 ? mayuscula(r0.articulo + " " + r0.texto) + " son lo que más vendes" : "Todavía no hay ventas", sub: "Ventas por tipo de repuesto, en bolivianos.",
+        lista: tipos, primeros: BARRAS_TIPO, ver_todos: tipos.length > BARRAS_TIPO ? "Ver los " + tipos.length + " tipos" : null,
+        aria: tipos.map(function (x) { return x.tipo + " Bs " + x.monto_txt; }).join(", ") },
+      pie: pie
     };
   }
 
@@ -1457,18 +1564,23 @@ var Motor = (function () {
   // Todo sale de las compras por cliente (datos.clientes.ventas): suman lo mismo que las ventas reales por repuesto y,
   // en el portal, incluyen las cotizaciones marcadas como venta. Dinero = unidades × precio de lista con el dólar
   // oficial del día, igual que el cotizador y el tablero de clientes (carparts no trae precios históricos).
-  function dashboard(datos, tc) {
-    tc = num(tc);
-    var precio = {};
+  // Las compras por cliente válidas, valoradas a precio de lista con el dólar de hoy (las usan dashboard y comoVamos).
+  function filasVenta(datos, tc) {
+    var precio = {}, cli = {}, filas = [];
     datos.repuestos.forEach(function (r) { precio[r.repuesto_id] = redondear(num(r.precio_venta_usd) * tc, 2); });
-    var nombre = {};
-    datos.clientes.lista.forEach(function (c) { nombre[c.cliente_id] = c.nombre; });
-    var filas = [];
+    datos.clientes.lista.forEach(function (c) { cli[c.cliente_id] = true; });
     datos.clientes.ventas.forEach(function (v) {
       var u = datoValido(v[3]), mes = String(v[0]);
-      if (u === null || !(v[1] in precio) || !(v[2] in nombre) || !/^\d{4}-\d{2}$/.test(mes)) return;
+      if (u === null || !(v[1] in precio) || !(v[2] in cli) || !/^\d{4}-\d{2}$/.test(mes)) return;
       filas.push({ mes: mes, rep: v[1], cli: v[2], u: u, bs: u * precio[v[1]] });
     });
+    return filas;
+  }
+  function dashboard(datos, tc) {
+    tc = num(tc);
+    var nombre = {};
+    datos.clientes.lista.forEach(function (c) { nombre[c.cliente_id] = c.nombre; });
+    var filas = filasVenta(datos, tc);
     var total = { unidades: 0, monto_bs: 0 };
     if (!filas.length) return { meses: [], demanda_mes: [], por_anio: [], total: total, repuestos: [], clientes: [], trimestres: [],
       ultimo_mes: null, ult12_bs: 0, prev12_bs: 0, top5_pct: null };
@@ -1580,7 +1692,7 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

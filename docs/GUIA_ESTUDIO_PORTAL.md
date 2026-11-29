@@ -212,26 +212,42 @@ sirve. Los íconos «i» explican cada indicador, gráfico y columna.
 Pantalla de usuario y clave. Los usuarios son de demostración y están escritos en el servidor; la sesión dura unas
 horas y va firmada con una clave secreta guardada en Cloudflare.
 
-### 4.3 Tablero de ventas — SCRUM-79
+### 4.3 Tablero de ventas: «¿Cómo vamos?» — SCRUM-79 y Piezta 5
 
-- **Qué muestra:**
-  - ventas totales: Bs 474.272, 797 unidades de ago-2022 a oct-2026;
-  - ventas de los últimos 12 meses: Bs 109.460, contra Bs 105.598 de los 12 anteriores (+4 %);
-  - repuesto más vendido: REP-0019, con 89 unidades;
-  - cliente que más compra: Taller El Cruce (16,1 %); los 5 primeros suman el 51 %;
-  - gráfico de unidades por mes con su promedio móvil de 12 meses, ventas por año y evolución de cada cliente por
-    trimestre.
-- **Técnica:** estadística descriptiva (totales, ordenamientos, serie mensual, promedio móvil) y concentración
-  (Pareto).
+Es la primera pantalla del área de la empresa (`#como-vamos`). Desde la fase 5 sigue el boceto «¿Cómo vamos?
+(inicio)» del canvas de Piezta. Todas sus cifras y frases las arma `Motor.comoVamos` (copia en `motor_ref.py`).
+
+- **Qué muestra (datos al 27-nov-2026):**
+  - arriba, la frase: «Este año vendiste Bs 109.460, un 4 % más que el año pasado.» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras; con
+    «Desde 2022» la frase es «Desde agosto de 2022 vendiste Bs 474.272 en 51 meses.»;
+  - tres tarjetas: piezas vendidas, 159 (20 % menos que el año pasado); «Para comprar hoy», 1 repuesto
+    (Bs 835, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», Bs 7.012
+    en 4 repuestos que no se vendieron en todo el año. Estas dos últimas son de hoy y no cambian con el período;
+  - ventas de cada mes: columnas en bolivianos, el mes más alto en azul fuerte y una línea punteada con el promedio.
+    El título es la conclusión: «Diciembre fue tu mejor mes». Debajo: «Ventas de cada mes en bolivianos. La línea es tu promedio: Bs 9.122 al mes.»;
+  - aviso de temporada: «En diciembre se vende 40 % más que en un mes normal. Haz tus pedidos con tiempo: los proveedores tardan hasta 60 días.»;
+  - «Quién te compra», dona por tipo de cliente (5 porciones como máximo; si hay más tipos, el resto va en «Otros»):
+    «Los talleres mecánicos son más de la mitad de tus ventas» (Talleres mecánicos 55 %, Repuesteras 19,5 %, Flotas de empresa 19,3 %, Particulares 6,3 %);
+  - «¿Qué vendes más?», barras por tipo de repuesto, los 5 primeros y «Ver los 8 tipos»: «Los kits de embrague son lo que más vendes».
+    Desde 2022 cambia: «Las correas de distribución son lo que más vendes»;
+  - «Ver detalle en tablas», plegado: ventas de cada mes, por año y por repuesto (las tablas del tablero de antes);
+  - al pie: «Ventas hasta octubre de 2026; clientes, precios y stock de demostración. Dólar oficial del 27-11-2026: Bs 11,85.»
+- **Técnica:** estadística descriptiva (totales, promedios, comparación con el año anterior) y concentración por
+  tipo de cliente y de repuesto. La temporada es el índice estacional de 5.11.
 - **Datos y cálculo:**
-  - unidades: `ventas_mensuales.csv`;
-  - bolivianos: unidades × precio de lista de hoy (carparts no trae precios de 1998), con el dólar del día;
-  - función `Motor.dashboard`.
-- **Lectura del gráfico:** el mes con más ventas fue mar-2025 (36 unidades); se venden en promedio
-  15,6 unidades por mes.
-  - El promedio móvil del último año es 13,3 por mes, contra 16,5 del año anterior: en unidades
-    la demanda baja.
-  - En bolivianos sube (+4 %), porque se vendieron menos unidades pero más caras.
+  - unidades: las compras por cliente de `data/processed/scrum-76/ventas_por_cliente.csv`, que reparten las ventas
+    de `ventas_mensuales.csv`; el tipo de cliente sale de `clientes.csv` y el tipo de repuesto del catálogo;
+  - bolivianos: unidades × precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para
+    poder compararlos);
+  - «Este año» son los 12 meses que terminan en el último mes con datos (oct-2026), contra los 12 anteriores;
+  - «Para comprar hoy» suma los «pedir ya» de la regla 5.13 y su costo; «Dinero parado» es lo que costaron los
+    repuestos que no se vendieron en 12 meses (4.18);
+  - los títulos se arman con el plural del tipo («Taller mecánico» → «los talleres mecánicos»);
+  - funciones `Motor.comoVamos` y `Motor.dashboard`.
+- **Las mismas cifras de antes:** ventas totales Bs 474.272 (797 unidades de ago-2022 a
+  oct-2026); últimos 12 meses Bs 109.460 contra Bs 105.598 (+4 %); repuesto más vendido
+  REP-0019 (89 unidades); cliente que más compra Taller El Cruce (16,1 %); los 5
+  primeros suman el 51 %.
 
 ### 4.4 Predicción de ventas — SCRUM-80
 
@@ -627,7 +643,7 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
   proveedor es el más barato y cuál el más rápido (4.7); «¿Qué se vende más?» da el repuesto con más unidades en 12
   meses; «¿Quién me compra?», el cliente con mayor parte de lo vendido (4.11); «Cotizar y vender», el dólar del día.
 - **Con los datos al 27-nov-2026:**
-  - ¿Cómo vamos? «En los últimos 12 meses vendiste Bs 109.460: 4 % más que los 12 anteriores.»
+  - ¿Cómo vamos? «Este año vendiste Bs 109.460, un 4 % más que el año pasado.»
   - ¿Qué tengo que comprar? «Hay que pedir ya 1 repuesto y pronto 1 más.»
   - ¿Qué tengo en el almacén? «Tienes 127 piezas guardadas y 23 en camino. Valen Bs 62.168.»
   - ¿Cuánto pido y a quién? «Para Bujía de encendido de iridio, el más barato es Proveedor Brasil Gama (Bs 209 por unidad) y el más rápido, Proveedor Brasil Alfa (30 días).»

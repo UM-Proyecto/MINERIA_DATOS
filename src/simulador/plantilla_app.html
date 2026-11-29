@@ -643,6 +643,47 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 17. ¿CÓMO VAMOS? (Piezta fase 5) */
+.cv-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 0 20px}
+.cv-cab-t{max-width:40rem}
+.cv-preg{font-size:.9375rem;font-weight:600;color:var(--pz-azul)}
+.cv-cab h1{margin-top:8px;font-size:clamp(1.75rem,3.4vw,2.5rem);line-height:1.12;letter-spacing:-.025em;font-weight:700}
+.pz-seg.cv-seg button{min-height:44px;padding:0 16px;font-size:.875rem}
+.cv-tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.cv-t{background:var(--pz-tarjeta);border-radius:20px;padding:20px 22px;box-shadow:var(--pz-sombra)}
+.cv-t.rojo{background:var(--pz-rojo-f);box-shadow:none}.cv-t.rojo .cv-t-r,.cv-t.rojo .cv-t-d,.cv-t.rojo a{color:var(--pz-rojo-t)}
+.cv-t.ambar{background:var(--pz-ambar-f);box-shadow:none}.cv-t.ambar .cv-t-r,.cv-t.ambar .cv-t-d{color:var(--pz-ambar-t)}
+.cv-t-r{font-size:.875rem;color:var(--pz-texto-2);display:flex;align-items:center;gap:4px}
+.cv-t-v{margin-top:6px;font-size:1.875rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.cv-t-d{margin-top:4px;font-size:.875rem;font-weight:600;color:var(--pz-texto-2)}
+.cv-t-d.baja{color:var(--pz-rojo-t)}
+.cv-t a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.cv-card{background:var(--pz-tarjeta);border-radius:24px;padding:28px;box-shadow:var(--pz-sombra);margin-top:16px}
+.cv-card h2{font-size:1.25rem;letter-spacing:-.01em}
+.cv-card h2 .info,.cv-t-r .info{vertical-align:middle;margin-left:4px}
+.cv-sub{margin:4px 0 20px;font-size:.9375rem;color:var(--pz-texto-2)}
+.cv-col{width:100%;height:auto;display:block}
+.cv-col rect{fill:var(--pz-g3)}.cv-col rect.alto{fill:var(--pz-g1)}
+.cv-col text{font-size:12px;fill:var(--pz-texto-2)}.cv-col text.alto{fill:var(--pz-azul-hover);font-weight:700}
+.cv-col .prom{stroke:#9AA3C2;stroke-width:2;stroke-dasharray:6 5}
+.cv-aviso{margin-top:20px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--pz-info);color:var(--pz-info-texto);border-radius:14px;font-size:.9375rem;line-height:1.45}
+.cv-aviso svg{flex:none;margin-top:1px;color:var(--pz-azul)}
+.cv-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.cv-dona{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.cv-dona .d1{font-size:26px;font-weight:700;fill:var(--pz-texto)}.cv-dona .d2{font-size:12px;fill:var(--pz-texto-2)}
+.cv-ley{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:.9375rem}
+.cv-ley li{display:flex;align-items:center;gap:10px}.cv-ley li i{width:10px;height:10px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(29,29,31,.08)}
+.cv-barras{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;font-size:.875rem}
+.cv-barras li{display:grid;grid-template-columns:1fr auto;gap:6px}
+.cv-barras li>i{grid-column:1/-1;height:10px;background:#EEF0F6;border-radius:5px;display:block}
+.cv-barras li>i>i{display:block;height:10px;border-radius:5px;background:var(--pz-g2)}.cv-barras li>i>i.alto{background:var(--pz-g1)}
+.cv-ver{margin-top:12px;min-height:44px;border:0;background:none;padding:0;color:var(--pz-azul);font-weight:600;font-size:.9375rem;cursor:pointer}
+.cv-detalle{padding:6px 24px}
+.cv-detalle>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.cv-detalle .card{box-shadow:none;padding-left:0;padding-right:0}
+.cv-pie{margin-top:16px;font-size:.8125rem;color:var(--pz-texto-2)}
+@media (max-width:760px){ .cv-card{padding:20px} .cv-seg{width:100%} .cv-seg button{flex:1} }
+
 /* 16. MENÚ DE PREGUNTAS (Piezta fase 4) */
 .preg-cab{padding:22px 0 4px}
 .preg-cab h1{font-size:2.125rem;font-weight:700;letter-spacing:-.025em;line-height:1.12}
@@ -929,18 +970,31 @@ __ESTILO__
   </section>
 
   <!-- ============ DASHBOARD (SCRUM-79) ============ -->
-  <section class="vista" id="v-dashboard" hidden aria-labelledby="h1-db">
-    <div class="hero"><div><div class="eyebrow">Resumen de ventas hasta la fecha</div><h1 id="h1-db">¿Cómo van las ventas?</h1>
-      <p id="db-intro">Qué clientes compran más, qué repuestos se venden más, cómo cambia la demanda de un mes a otro y cuánto se ha vendido en bolivianos.</p></div></div>
-    <div class="grid-k" id="db-kpis" aria-live="polite"></div>
-    <section class="card" style="margin-top:18px">
-      <div class="card-h"><div><h2>Unidades vendidas por mes<button type="button" class="info" aria-label="Qué es: Unidades vendidas por mes" aria-expanded="false" data-tema="Unidades vendidas por mes" data-info="Cada barra es la cantidad de unidades vendidas en un mes, sumando los 30 repuestos. La línea oscura es el promedio de los 12 meses anteriores: si sube, la demanda está creciendo.">i</button></h2><p id="db-dem-sub"></p></div></div>
-      <div class="chartbox" id="chart-db"></div>
-      <div class="legend"><span><i class="sw" style="background:var(--brand)"></i>Unidades vendidas en el mes (los 30 repuestos)</span><span><i class="sw" style="background:var(--graphite);height:2px;vertical-align:3px"></i>Tendencia: promedio del último año</span></div>
-      <details><summary>Ver los datos del gráfico como tabla</summary><div class="scroll"><table id="t-db-mes"></table></div></details>
-      <p class="nota-sit" style="margin-top:14px" id="db-nota"></p>
+  <section class="vista cv" id="v-dashboard" hidden aria-labelledby="h1-db">
+    <!-- Piezta fase 5: «¿Cómo vamos?» según el boceto del canvas de Piezta. Todas las cifras y frases salen de
+         Motor.comoVamos; la página solo las acomoda. -->
+    <header class="cv-cab">
+      <div class="cv-cab-t"><p class="cv-preg">¿Cómo vamos?</p><h1 id="h1-db" aria-live="polite"></h1></div>
+      <div class="pz-seg cv-seg" role="group" aria-label="Período" id="cv-per"></div>
+    </header>
+    <div class="cv-tarjetas" id="cv-tarjetas"></div>
+    <section class="cv-card cv-meses" aria-labelledby="cv-mes-tit">
+      <h2 id="cv-mes-tit"></h2><p class="cv-sub" id="cv-mes-sub"></p>
+      <div id="cv-mes-graf"></div>
+      <p class="cv-aviso" id="cv-temporada" hidden></p>
     </section>
-    <div class="dos db-dos">
+    <div class="cv-dos">
+      <section class="cv-card" aria-labelledby="cv-cli-tit"><h2 id="cv-cli-tit"></h2><p class="cv-sub" id="cv-cli-sub"></p><div class="cv-dona" id="cv-cli"></div></section>
+      <section class="cv-card" aria-labelledby="cv-tip-tit"><h2 id="cv-tip-tit"></h2><p class="cv-sub" id="cv-tip-sub"></p><div id="cv-tip"></div>
+        <button type="button" class="cv-ver" id="b-cv-tip" aria-expanded="false" aria-controls="cv-tip" hidden></button></section>
+    </div>
+    <details class="cv-card cv-detalle">
+      <summary>Ver detalle en tablas</summary>
+      <section class="card">
+        <div class="card-h"><div><h2>Ventas de cada mes</h2><p id="db-dem-sub"></p></div></div>
+        <div class="scroll"><table id="t-db-mes"></table></div>
+      </section>
+      <div class="dos db-dos">
       <section class="card">
         <div class="card-h"><div><h2>¿Cuánto vendimos cada año?<button type="button" class="info" aria-label="Qué es: Ventas por año" aria-expanded="false" data-tema="Ventas por año" data-info="Suma de las ventas de cada año calendario, en bolivianos a precio de lista de hoy. El primer y el último año tienen menos de 12 meses con datos, por eso se ven más bajos.">i</button></h2><p class="lectura" id="db-anio-lec"></p><p id="db-anio-sub"></p></div></div>
         <div class="scroll"><table id="t-db-anio" class="cli-t"></table></div>
@@ -950,9 +1004,9 @@ __ESTILO__
         <div class="scroll"><table id="t-db-rep" class="cli-t"></table></div>
         <button class="btn2 mas" id="b-db-rep" type="button" aria-expanded="false">Mostrar los 30</button>
       </section>
-    </div>
-    <!-- «Evolución de las compras por cliente» se quitó del tablero (veredicto #6, decisión D2 del 24-11-2026): repetía la
-         tabla de Clientes. Su columna «Tendencia» pasó a la tabla de la pantalla Clientes. -->
+      </div>
+    </details>
+    <p class="cv-pie" id="cv-pie"></p>
   </section>
 
   <!-- ============ PREDICCIONES (SCRUM-80) ============ -->
@@ -1364,7 +1418,7 @@ const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones
 // 5). Los enlaces viejos (#alertas, #plan, …) siguen funcionando: llevan a su pregunta y a su sección. La ruta nueva de
 // una sección es #pregunta/vista (por ejemplo #comprar/plan); una pregunta sola es #pregunta.
 const PREGUNTAS = [
-  {k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"]},
+  {k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"], propia:true},
   {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},
   {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]},
   {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["proveedores","simulador"]},
@@ -1414,8 +1468,8 @@ const pintado = {};
 let RESP = null, RESP_DE = null;
 function respuestas(){ const r = repo(); if(RESP_DE !== r){ RESP = Motor.respuestasMenu(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia()); RESP_DE = r; } return RESP; }
 function pintarPregunta(){
-  const q = preg(S.vista); $("preg-cab").hidden = !q;
-  if(!q) return;
+  const q = preg(S.vista); $("preg-cab").hidden = !q || !!q.propia;
+  if(!q || q.propia) return;
   $("preg-tit").textContent = q.t;
   const r = seguro(respuestas); $("preg-frase").textContent = r ? r[q.k] : "";
 }
@@ -2196,39 +2250,67 @@ const pct = (x, d = 0) => x === null || x === undefined ? "—" : nf(x, d) + " %
 
 /* ==================== DASHBOARD (SCRUM-79) ==================== */
 if(S.dbRep === undefined) S.dbRep = false;
+if(S.cvPer === undefined) S.cvPer = "12m";
+if(S.cvTipos === undefined) S.cvTipos = false;
+// Columnas de las ventas de cada mes: la más alta en azul fuerte, el resto en azul claro, y el promedio punteado.
+function cvColumnas(M){
+  const b = M.barras, W = Math.max(300, Math.round($("cv-mes-graf").clientWidth || 900)), H = 220, pb = 26, alto = H - pb - 8;
+  const paso = W / b.length, ancho = Math.max(2, paso * (b.length > 24 ? .7 : .62)), r = Math.min(8, ancho / 2);
+  const y = pct => 8 + alto * (1 - pct / 100), yP = y(M.promedio_pct).toFixed(1);
+  return `<svg class="cv-col" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(M.aria)}">` +
+    b.map((x, i) => { const h = Math.max(1, alto * x.alto_pct / 100), cx = i * paso + (paso - ancho) / 2;
+      return `<rect x="${cx.toFixed(1)}" y="${(8 + alto - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" class="${x.mayor ? "alto" : ""}"><title>${esc(x.mes)}: Bs ${nf(x.monto_bs)}</title></rect>` +
+        (x.etiqueta ? `<text x="${(i === 0 && b.length > 24 ? 0 : i * paso + paso / 2).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 && b.length > 24 ? "start" : "middle"}" class="${x.mayor ? "alto" : ""}">${esc(x.etiqueta)}</text>` : ""); }).join("") +
+    `<line x1="0" x2="${W}" y1="${yP}" y2="${yP}" class="prom"/></svg>`;
+}
+// Dona de 5 porciones como máximo, con el porcentaje mayor al centro.
+function cvDona(C){
+  const R = 60, L = 2 * Math.PI * R; let ac = 0;
+  const arcos = C.porciones.map(x => { const largo = L * x.pct / 100, s = `<circle cx="85" cy="85" r="${R}" stroke="${x.color}" stroke-dasharray="${Math.max(0, largo - 2).toFixed(1)} ${L.toFixed(1)}" stroke-dashoffset="${(-ac).toFixed(1)}"/>`; ac += largo; return s; }).join("");
+  return `<svg width="160" height="160" viewBox="0 0 170 170" role="img" aria-label="${esc(C.aria)}"><g transform="rotate(-90 85 85)" fill="none" stroke-width="26">${arcos}</g>` +
+    `<text x="85" y="86" text-anchor="middle" class="d1">${esc(C.centro_pct)}</text><text x="85" y="106" text-anchor="middle" class="d2">${esc(C.centro_txt)}</text></svg>` +
+    `<ul class="cv-ley">${C.porciones.map(x => `<li><i style="background:${x.color}"></i>${esc(x.etiqueta)} <b>${esc(x.pct_txt)}</b></li>`).join("")}</ul>`;
+}
 function pintarDashboard(){
-  const T = seguro(() => Motor.dashboard(DM(), tcHoy()), $("chart-db")); if(!T) return;
-  if(!T.meses.length){ $("db-kpis").innerHTML = ""; $("chart-db").innerHTML = '<p class="err">No hay ventas registradas: el dashboard no tiene qué mostrar.</p>'; return; }
-  const top = T.clientes[0], rep = T.repuestos[0], empate = T.repuestos.filter(r => r.unidades === rep.unidades);
-  const var12 = T.prev12_bs > 0 ? (T.ult12_bs - T.prev12_bs) / T.prev12_bs * 100 : null;
-  $("db-kpis").innerHTML = `
-    <div class="kpi"><div class="t">Ventas totales${info("Ventas totales", `Unidades vendidas desde ${mesL(T.meses[0])} multiplicadas por el precio de lista de hoy, en bolivianos con el dólar oficial del Banco Central de Bolivia. Se usa un solo precio para poder comparar períodos.`)}</div><div class="v">${bs(T.total.monto_bs)}</div><div class="d">${nf(T.total.unidades)} ${pal(T.total.unidades, "unidad", "unidades")}, de ${mesL(T.meses[0])} a ${mesL(T.ultimo_mes)}</div></div>
-    <div class="kpi"><div class="t">Ventas de los últimos 12 meses${info("Ventas de los últimos 12 meses", `Ventas en bolivianos de los 12 meses que terminan en ${mesL(T.ultimo_mes)}, el último mes con datos, comparadas con los 12 meses anteriores. Un porcentaje positivo indica que se vendió más.`)}</div><div class="v">${bs(T.ult12_bs)}</div><div class="d">${var12 === null ? "sin año anterior para comparar" : (var12 >= 0 ? "+" : "−") + nf(Math.abs(var12)) + " % respecto de los 12 meses anteriores"}</div></div>
-    <div class="kpi"><div class="t">Repuesto más vendido${info("Repuesto más vendido", `El repuesto con más unidades vendidas desde ${mesL(T.meses[0])}. Si dos repuestos empatan en unidades, va primero el que vendió más en bolivianos.`)}</div><div class="v txt">${esc(nombreRep(rep.id))}</div><div class="d">${rep.id} · ${nf(rep.unidades)} ${pal(rep.unidades, "unidad", "unidades")} (${nf(rep.pct_unidades,1)} %)</div><span class="ayuda">${empate.length > 1 ? `Empata en unidades con ${empate.slice(1).map(r => r.id).join(", ")}; va primero por el monto vendido.` : "Unidades vendidas desde " + mesL(T.meses[0]) + "."}</span></div>
-    <div class="kpi"><div class="t">Cliente que más compra${info("Cliente que más compra", "El cliente con más compras en bolivianos desde el inicio de los datos. Debajo, su parte del total.")}</div><div class="v txt">${esc(nomCli(top.nombre))}</div><div class="d">${bs(top.monto_bs)} · ${nf(top.pct_total,1)} % del total</div><span class="ayuda">Los 5 clientes que más compran suman el ${nf(T.top5_pct)} % de las ventas.</span></div>`;
-  // Demanda por mes, con promedio móvil de 12 meses para ver la tendencia sin el ruido de cada mes.
-  const dm = T.demanda_mes, W = Math.max(320, Math.round($("chart-db").clientWidth || 900)), H = 270, pl = 48, pb = 46, pr = 12;
-  const mx = Math.max(...dm.map(x => x.unidades), 1) * 1.12, bw = (W - pl - pr) / dm.length;
-  const X = i => pl + i * bw, Y = v => 10 + (1 - v / mx) * (H - pb - 10);
-  const pm = dm.map((x,i) => i < 11 ? null : dm.slice(i - 11, i + 1).reduce((s,y) => s + y.unidades, 0) / 12);
-  const pico = dm.reduce((b,x,i) => x.unidades > dm[b].unidades ? i : b, 0);
-  const ticks = [0, Math.round(mx / 2.24), Math.round(mx / 1.12)];
-  const etiq = dm.map((x,i) => x.mes.slice(5) === "01" || (i === 0 && W >= 640) ? `<text x="${X(i) + bw/2}" y="${H-26}" text-anchor="${i === 0 ? "start" : "middle"}">${i === 0 ? mesL(x.mes) : x.mes.slice(0,4)}</text>` : "").join("");
-  $("chart-db").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Unidades vendidas por mes de ${mesL(dm[0].mes)} a ${mesL(T.ultimo_mes)}. Mes más alto: ${mesL(dm[pico].mes)} con ${nf(dm[pico].unidades)} ${pal(dm[pico].unidades, "unidad", "unidades")}">
-    ${ticks.map(t => `<line class="grid" x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${pl-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join("")}
-    ${dm.map((x,i) => `<rect class="bd" x="${(X(i) + bw*.14).toFixed(1)}" y="${Y(x.unidades).toFixed(1)}" width="${Math.max(1, bw*.72).toFixed(1)}" height="${Math.max(0, H - pb - Y(x.unidades)).toFixed(1)}" rx="${bw > 10 ? 2 : 1}"><title>${mesL(x.mes)}: ${nf(x.unidades)} ${pal(x.unidades, "unidad", "unidades")} · ${bs(x.monto_bs)}</title></rect>`).join("")}
-    <path class="pm" d="${pm.map((v,i) => v === null ? "" : `${pm[i-1] === null || i === 0 ? "M" : "L"}${(X(i) + bw/2).toFixed(1)},${Y(v).toFixed(1)}`).join("")}"/>
-    <text x="${X(pico) + bw/2}" y="${Y(dm[pico].unidades) - 6}" text-anchor="middle" style="fill:var(--brand-dark);font-weight:600">${nf(dm[pico].unidades)}</text>
-    ${etiq}
-    <text class="axt" x="${(pl + W - pr) / 2}" y="${H-4}" text-anchor="middle">Mes</text>
-    <text class="axt" transform="translate(12 ${(H - pb) / 2}) rotate(-90)" text-anchor="middle">Unidades vendidas</text></svg>`;
-  $("db-dem-sub").textContent = `Unidades vendidas de los 30 repuestos, de ${mesL(dm[0].mes)} a ${mesL(T.ultimo_mes)} (${dm.length} meses). Las cifras de cada mes están en la tabla debajo del gráfico.`;
-  $("t-db-mes").innerHTML = "<thead><tr><th>Mes</th><th>Unidades</th><th>Dinero</th><th>Promedio de los últimos 12 meses</th></tr></thead><tbody>" +
-    dm.map((x,i) => `<tr><td>${mesL(x.mes)}</td><td>${nf(x.unidades)}</td><td>${bs(x.monto_bs)}</td><td>${pm[i] === null ? "—" : nf(pm[i],1)}</td></tr>`).join("") + "</tbody>";
-  const pmUlt = pm[pm.length - 1], pmPrev = pm.length > 12 ? pm[pm.length - 13] : null;
-  $("db-nota").innerHTML = `<strong>Conclusión:</strong> el mes con más ventas fue ${mesL(dm[pico].mes)}, con ${nf(dm[pico].unidades)} ${pal(dm[pico].unidades, "unidad", "unidades")}. En promedio se venden ${nf(T.total.unidades / dm.length,1)} ${pal(T.total.unidades / dm.length, "unidad", "unidades", 1)} por mes.` +
-    (pmUlt !== null && pmPrev ? ` El promedio de los últimos 12 meses es ${nf(pmUlt,1)} por mes, ${pmUlt >= pmPrev ? "más" : "menos"} que los ${nf(pmPrev,1)} del año anterior: en unidades, la demanda ${Math.abs(pmUlt - pmPrev) / pmPrev < .05 ? "se mantiene" : pmUlt > pmPrev ? "sube" : "baja"}.` +
-      (var12 !== null && (var12 >= 0) !== (pmUlt >= pmPrev) ? ` En dinero pasa lo contrario (${var12 >= 0 ? "+" : "−"}${nf(Math.abs(var12))} %), porque cambió la mezcla: se vendieron ${var12 >= 0 ? "menos unidades pero más caras" : "más unidades pero más baratas"}.` : "") : "");
+  const V = seguro(() => Motor.comoVamos(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia(), S.cvPer, OF.fecha), $("cv-tarjetas")); if(!V) return;
+  $("h1-db").textContent = V.frase; $("cv-pie").textContent = V.pie;
+  $("cv-per").innerHTML = V.periodos.map(p => `<button type="button" data-per="${p.k}" aria-pressed="${p.k === V.periodo}">${esc(p.t)}</button>`).join("");
+  if(V.vacio){ $("cv-tarjetas").innerHTML = ""; return; }
+  const P = V.piezas, Cm = V.comprar, Pa = V.parado;
+  $("cv-tarjetas").innerHTML = `
+    <div class="cv-t"><p class="cv-t-r">Piezas vendidas${info("Piezas vendidas", "Unidades vendidas a clientes en el período elegido; en los últimos 12 meses, comparadas con los 12 anteriores.")}</p>
+      <p class="cv-t-v">${nf(P.valor)}</p><p class="cv-t-d${P.baja ? " baja" : ""}">${esc(P.texto)}</p></div>
+    <div class="cv-t rojo"><p class="cv-t-r">Para comprar hoy${info("Para comprar hoy", "Repuestos que hay que pedir hoy para no quedarte sin piezas, y lo que cuesta reponerlos.")}</p>
+      <p class="cv-t-v">${esc(Cm.valor_txt)}</p><p class="cv-t-d">${esc(Cm.texto)} · <a href="#comprar/alertas">Ver cuáles →</a></p></div>
+    <div class="cv-t ambar"><p class="cv-t-r">Dinero parado en el almacén${info("Dinero parado en el almacén", "Lo que costaron los repuestos guardados que no se vendieron en los últimos 12 meses.")}</p>
+      <p class="cv-t-v">${esc(Pa.valor_txt)}</p><p class="cv-t-d">${esc(Pa.texto)}</p></div>`;
+  const M = V.meses;
+  $("cv-mes-tit").innerHTML = esc(M.titulo) + info("Ventas de cada mes", "Cada columna es lo vendido en el mes, a precio de lista con el dólar oficial de hoy.");
+  $("cv-mes-sub").textContent = M.sub; $("cv-mes-graf").innerHTML = cvColumnas(M);
+  $("cv-temporada").hidden = !V.temporada;
+  $("cv-temporada").innerHTML = V.temporada ? `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2.5"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/></svg><span>${esc(V.temporada)}</span>` : "";
+  const C = V.clientes;
+  $("cv-cli-tit").innerHTML = esc(C.titulo) + info("Quién te compra", "La parte de las ventas en bolivianos de cada tipo de cliente en el período elegido.");
+  $("cv-cli-sub").textContent = C.sub; $("cv-cli").innerHTML = cvDona(C);
+  const Ti = V.tipos, ver = S.cvTipos ? Ti.lista : Ti.lista.slice(0, Ti.primeros);
+  $("cv-tip-tit").innerHTML = esc(Ti.titulo) + info("Qué vendes más", "Ventas en bolivianos de cada tipo de repuesto en el período elegido.");
+  $("cv-tip-sub").textContent = Ti.sub;
+  $("cv-tip").innerHTML = `<ul class="cv-barras" role="img" aria-label="${esc(Ti.aria)}">${ver.map((x, i) => `<li><span>${esc(x.tipo)}</span><b>${esc(x.monto_txt)}</b><i><i class="${i ? "" : "alto"}" style="width:${x.ancho_pct}%"></i></i></li>`).join("")}</ul>`;
+  $("b-cv-tip").hidden = !Ti.ver_todos;
+  $("b-cv-tip").textContent = S.cvTipos ? `Ver solo los ${Ti.primeros} primeros` : (Ti.ver_todos || "") + " →";
+  $("b-cv-tip").setAttribute("aria-expanded", String(S.cvTipos));
+  pintarTablasVentas();
+}
+$("cv-per").addEventListener("click", e => { const b = e.target.closest("button[data-per]"); if(!b || b.dataset.per === S.cvPer) return;
+  S.cvPer = b.dataset.per; pintarDashboard(); $("cv-per").querySelector(`[data-per="${S.cvPer}"]`).focus(); });
+$("b-cv-tip").addEventListener("click", () => { S.cvTipos = !S.cvTipos; pintarDashboard(); });
+// «Ver detalle en tablas»: las tablas del tablero de antes (SCRUM-79), con las cifras de Motor.dashboard.
+function pintarTablasVentas(){
+  const T = seguro(() => Motor.dashboard(DM(), tcHoy())); if(!T || !T.meses.length) return;
+  const dm = T.demanda_mes;
+  $("db-dem-sub").textContent = `Unidades y dinero de cada mes, de ${mesL(dm[0].mes)} a ${mesL(T.ultimo_mes)}.`;
+  $("t-db-mes").innerHTML = "<thead><tr><th>Mes</th><th>Unidades</th><th>Dinero</th></tr></thead><tbody>" +
+    dm.map(x => `<tr><td>${mesL(x.mes)}</td><td>${nf(x.unidades)}</td><td>${bs(x.monto_bs)}</td></tr>`).join("") + "</tbody>";
   // Dinero por año
   const mxA = Math.max(...T.por_anio.map(a => a.monto_bs), 1);
   // Veredicto #4: sin la columna «Meses con datos»; los años sin los 12 meses se marcan como incompletos.
@@ -2253,7 +2335,7 @@ function pintarDashboard(){
   $("b-db-rep").textContent = S.dbRep ? "Mostrar solo los 10 primeros" : `Mostrar los ${T.repuestos.length}`;
   $("b-db-rep").setAttribute("aria-expanded", String(S.dbRep));
 }
-$("b-db-rep").addEventListener("click", () => { S.dbRep = !S.dbRep; pintarDashboard(); });
+$("b-db-rep").addEventListener("click", () => { S.dbRep = !S.dbRep; pintarTablasVentas(); });
 
 /* ==================== PREDICCIONES (SCRUM-80) ==================== */
 if(S.prCorte === undefined) S.prCorte = "50";
