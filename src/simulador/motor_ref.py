@@ -1798,12 +1798,131 @@ def pedido_por_proveedor(datos, Q, ids, tc):
             "csv": "\r\n".join(";".join(_csv_campo(c) for c in f) for f in filas) + "\r\n"}
 
 
+# ---------------------------------------------------------------- Cotizar y vender (ver motor.js: vitrina, panelCotizar, resumenCotizaciones)
+
+def _bs_dos(x):
+    """«Bs 1.234,50» (ver motor.js: bsDos)."""
+    r = redondear(abs(num(x)), 2)
+    e = math.floor(r + EPS)
+    d = int(_redondeo_js((r - e) * 100))
+    if d == 100:
+        e, d = e + 1, 0
+    return ("−" if num(x) < 0 and r > 0 else "") + "Bs " + f"{e:,}".replace(",", ".") + "," + f"{d:02d}"
+
+
+def _redondeo_js(x):
+    """Math.round de JavaScript: la mitad sube."""
+    return math.floor(x + 0.5)
+
+
+def tramos_texto(tramos=None):
+    return [{"desde": t["desde"], "pct": t["pct"], "txt": f"Desde {miles_txt(t['desde'])} unidades, {_pct_txt(t['pct'])} menos"}
+            for t in sorted(tramos or TRAMOS_EJEMPLO, key=lambda t: t["desde"])]
+
+
+def _minus(s):
+    return s[:1].lower() + s[1:]
+
+
+def vitrina(datos, tc, fecha_dolar=None, tramos=None):
+    """El buscador de «Cotizar y vender» (ver motor.js: vitrina)."""
+    tc = num(tc)
+    cat = {c["repuesto_id"]: c for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+    prov = {p["proveedor_id"]: p for p in datos["proveedores"]}
+    tipos, con, tarjetas = {}, 0, []
+    for r in datos["repuestos"]:
+        c = cat.get(r["repuesto_id"]) or {}
+        st = dato_valido(r.get("stock_al_2026_11_10"))
+        p = prov.get(r["proveedor_id"])
+        plazo = dato_valido(p.get("plazo_normal_dias")) if p else None
+        precio = redondear(num(r["precio_venta_usd"]) * tc, 2)
+        tipo = c.get("categoria") or "Sin tipo"
+        tipos[tipo] = tipos.get(tipo, 0) + 1
+        if st is not None and st > 0:
+            con += 1
+        tarjetas.append({"id": r["repuesto_id"], "nombre": c.get("nombre") or r["repuesto_id"], "tipo": tipo, "imagen": c.get("imagen") or None,
+                         "descripcion": c.get("descripcion") or "", "precio_bs": precio, "precio_txt": _bs_dos(precio), "stock": st,
+                         "hay": st is not None and st > 0,
+                         "hay_txt": "Stock sin dato" if st is None else ("Hay " + miles_txt(st)) if st > 0 else
+                         "Bajo pedido" + ((": llega en unos " + miles_txt(plazo) + " " + _plural(plazo, "día", "días")) if plazo else "")})
+    n, T = len(tarjetas), tramos_texto(tramos)
+    return {
+        "frase": (f"Tienes {miles_txt(n)} " + _plural(n, "repuesto", "repuestos") + f" para vender: {miles_txt(con)} " + _plural(con, "tiene", "tienen") + " stock hoy.")
+        if n else "Todavía no hay repuestos para vender.",
+        "sub": f"Precios con el dólar oficial de hoy, Bs {_dos_decimales(tc)}. " + "; ".join(_minus(t["txt"]) if i else t["txt"] for i, t in enumerate(T)) + ".",
+        "tarjetas": tarjetas, "con_stock": con,
+        "tipos": [{"tipo": k, "n": tipos[k]} for k in sorted(tipos)],
+        "tramos": T,
+        "pie": pie_texto(dashboard(datos, tc)["ultimo_mes"], tc, fecha_dolar),
+    }
+
+
+def panel_cotizar(datos, rep_id, cantidad, tc, tramos=None):
+    """El panel «Cotizar» (ver motor.js: panelCotizar)."""
+    try:
+        c = cotizar(datos, rep_id, cantidad, tc, tramos)
+    except (ValueError, TypeError):
+        return {"error": "Escribe una cantidad entera de 1 o más."}
+    q = c["cantidad"]
+
+    def unid(n):
+        return miles_txt(n) + " " + _plural(n, "unidad", "unidades")
+    T = [dict(t, activo=c["pct_tramo"] > 0 and t["pct"] == c["pct_tramo"]) for t in tramos_texto(tramos)]
+    sig = c["siguiente_tramo"]
+    if c["en_stock"] is None:
+        stock_txt = "No hay dato de stock: hay que confirmarlo."
+    elif c["por_pedir"] == 0:
+        stock_txt = "Hay stock para entregar " + _plural(q, "la unidad", "las " + unid(q)) + "."
+    else:
+        stock_txt = (("Hay " + miles_txt(c["en_stock"]) + " en el almacén; " + _plural(c["por_pedir"], "la otra llega", "las otras " + miles_txt(c["por_pedir"]) + " llegan")) if c["en_stock"] > 0
+                     else "No hay en el almacén; " + _plural(q, "llega", "llegan")) +             " en unos " + miles_txt(c["plazo_dias"]) + " " + _plural(c["plazo_dias"], "día", "días") + ", lo que tarda el proveedor."
+    import re as _re
+    out = dict(c)
+    out.update({
+        "error": None, "tramos": T,
+        "lista_txt": _bs_dos(c["precio_lista_bs"]) + " por unidad",
+        "descuento_txt": ("Por llevar " + unid(q) + ", " + _pct_txt(c["pct_aplicado"]) + " menos por unidad" +
+                          (": es lo más que se puede sin vender por debajo del costo." if c["tope"] else ".")) if c["pct_aplicado"] > 0 else
+        "Precio de lista: el descuento empieza " + (_re.sub(r", .*$", "", _minus(T[0]["txt"])) if T else "con más unidades") + ".",
+        "unit_txt": _bs_dos(c["precio_unitario_bs"]) + " por unidad",
+        "total_txt": _bs_dos(c["total_bs"]),
+        "ahorro_txt": ("Ahorras " + _bs_dos(c["descuento_bs"]) + ".") if c["descuento_bs"] > 0 else None,
+        "siguiente_txt": ("Si llevas " + unid(sig["faltan"]) + " más, pagas " + _pct_txt(sig["pct"]) + " menos por unidad.") if sig else None,
+        "stock_txt": stock_txt,
+    })
+    return out
+
+
+FILTROS_COT = [["todas", "Todas"], ["sin_vender", "Sin vender"], ["vendidas", "Vendidas"]]
+
+
+def resumen_cotizaciones(filas, filtro=None):
+    """La lista «Cotizaciones» (ver motor.js: resumenCotizaciones)."""
+    filas = filas or []
+    vend = [f for f in filas if num(f.get("convertida")) == 1]
+    n, v = len(filas), len(vend)
+    s = n - v
+    bs = redondear(sum(num(f["total_bs"]) for f in vend), 2)
+    cuenta = {"todas": n, "sin_vender": s, "vendidas": v}
+    filtro = filtro if filtro in cuenta else "todas"
+    if n:
+        frase = f"{miles_txt(n)} " + _plural(n, "cotización", "cotizaciones") + ": " +             ((f"{miles_txt(v)} " + _plural(v, "se vendió", "se vendieron") + f" ({_bs_dos(bs)})") if v else "ninguna se vendió todavía") +             ((f" y {miles_txt(s)} " + _plural(s, "sigue", "siguen") + " sin vender.") if s else ".")
+    else:
+        frase = "Todavía no hay cotizaciones."
+    return {
+        "frase": frase, "todas": n, "sin_vender": s, "vendidas": v, "vendidas_bs": bs, "filtro": filtro,
+        "filtros": [{"k": k, "t": f"{t} ({miles_txt(cuenta[k])})"} for k, t in FILTROS_COT],
+        "numeros": [f["numero"] for f in filas if filtro == "todas" or (filtro == "vendidas") == (num(f.get("convertida")) == 1)],
+        "vacio": "Ninguna cotización se vendió todavía." if filtro == "vendidas" else "Todas las cotizaciones se vendieron." if filtro == "sin_vender"
+        else "Todavía no hay cotizaciones.",
+    }
+
 # ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 ABC_PARETO = [80, 95]
 CF_EJEMPLO = "REP-0022"
 CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"]
 CLASICA_EQUIV = {"pedir_ya": "Pedir ya", "pronto": "Vigilar", "bien": "Cubierto"}
-FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "almacen",
+FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "almacen",
                    "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado",
                    "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion"]
 

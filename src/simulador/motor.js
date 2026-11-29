@@ -1091,13 +1091,98 @@ var Motor = (function () {
       csv: filas.map(function (f) { return f.map(csvCampo).join(";"); }).join("\r\n") + "\r\n" };
   }
 
+  // ---------------------------------------------------------------- Cotizar y vender (Piezta)
+
+  // «Bs 1.234,50»: miles con punto y dos decimales con coma.
+  function bsDos(x) {
+    var r = redondear(Math.abs(num(x)), 2), e = Math.floor(r + EPS), d = Math.round((r - e) * 100);
+    if (d === 100) { e += 1; d = 0; }
+    return (num(x) < 0 && r > 0 ? "−" : "") + "Bs " + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + (d < 10 ? "0" : "") + d;
+  }
+  // Los tramos de descuento en palabras: «Desde 10 unidades, 5 % menos».
+  function tramosTexto(tramos) {
+    return (tramos || TRAMOS_EJEMPLO).slice().sort(function (a, b) { return a.desde - b.desde; }).map(function (t) {
+      return { desde: t.desde, pct: t.pct, txt: "Desde " + milesTxt(t.desde) + " unidades, " + pctTxt(t.pct) + " menos" };
+    });
+  }
+  // Lo que muestra el buscador de «Cotizar y vender»: una tarjeta por repuesto con el precio de lista del día y si hay
+  // en el almacén, los tipos para filtrar, la frase de arriba, el descuento por cantidad y el pie.
+  function vitrina(datos, tc, fechaDolar, tramos) {
+    tc = num(tc);
+    var cat = {}, prov = {}, tipos = {};
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { cat[c.repuesto_id] = c; });
+    datos.proveedores.forEach(function (p) { prov[p.proveedor_id] = p; });
+    var con = 0;
+    var tarjetas = datos.repuestos.map(function (r) {
+      var c = cat[r.repuesto_id] || {}, st = datoValido(r.stock_al_2026_11_10), p = prov[r.proveedor_id];
+      var plazo = p ? datoValido(p.plazo_normal_dias) : null, precio = redondear(num(r.precio_venta_usd) * tc, 2), tipo = c.categoria || "Sin tipo";
+      tipos[tipo] = (tipos[tipo] || 0) + 1;
+      if (st !== null && st > 0) con += 1;
+      return { id: r.repuesto_id, nombre: c.nombre || r.repuesto_id, tipo: tipo, imagen: c.imagen || null, descripcion: c.descripcion || "",
+        precio_bs: precio, precio_txt: bsDos(precio), stock: st, hay: st !== null && st > 0,
+        hay_txt: st === null ? "Stock sin dato" : st > 0 ? "Hay " + milesTxt(st) :
+          "Bajo pedido" + (plazo ? ": llega en unos " + milesTxt(plazo) + " " + plural(plazo, "día", "días") : "") };
+    });
+    var n = tarjetas.length, T = tramosTexto(tramos);
+    return {
+      frase: n ? "Tienes " + milesTxt(n) + " " + plural(n, "repuesto", "repuestos") + " para vender: " + milesTxt(con) + " " + plural(con, "tiene", "tienen") + " stock hoy."
+        : "Todavía no hay repuestos para vender.",
+      sub: "Precios con el dólar oficial de hoy, Bs " + dosDecimales(tc) + ". " + T.map(function (t, i) { return i ? t.txt.charAt(0).toLowerCase() + t.txt.slice(1) : t.txt; }).join("; ") + ".",
+      tarjetas: tarjetas, con_stock: con,
+      tipos: Object.keys(tipos).sort(porClave).map(function (k) { return { tipo: k, n: tipos[k] }; }),
+      tramos: T,
+      pie: pieTexto(dashboard(datos, tc).ultimo_mes, tc, fechaDolar)
+    };
+  }
+  // El panel «Cotizar» de un repuesto: el cálculo de cotizar y sus frases. Una cantidad que no es un entero de 1 o más
+  // no se cotiza: vuelve con el aviso para el campo.
+  function panelCotizar(datos, repId, cantidad, tc, tramos) {
+    var c;
+    try { c = cotizar(datos, repId, cantidad, tc, tramos); }
+    catch (e) { return { error: "Escribe una cantidad entera de 1 o más." }; }
+    var q = c.cantidad, unid = function (n) { return milesTxt(n) + " " + plural(n, "unidad", "unidades"); };
+    var T = tramosTexto(tramos).map(function (t) { return { desde: t.desde, pct: t.pct, txt: t.txt, activo: c.pct_tramo > 0 && t.pct === c.pct_tramo }; });
+    var sig = c.siguiente_tramo;
+    return Object.assign({}, c, {
+      error: null, tramos: T,
+      lista_txt: bsDos(c.precio_lista_bs) + " por unidad",
+      descuento_txt: c.pct_aplicado > 0 ? "Por llevar " + unid(q) + ", " + pctTxt(c.pct_aplicado) + " menos por unidad" +
+        (c.tope ? ": es lo más que se puede sin vender por debajo del costo." : ".") : "Precio de lista: el descuento empieza " + (T.length ? T[0].txt.charAt(0).toLowerCase() + T[0].txt.slice(1).replace(/, .*$/, "") : "con más unidades") + ".",
+      unit_txt: bsDos(c.precio_unitario_bs) + " por unidad",
+      total_txt: bsDos(c.total_bs),
+      ahorro_txt: c.descuento_bs > 0 ? "Ahorras " + bsDos(c.descuento_bs) + "." : null,
+      siguiente_txt: sig ? "Si llevas " + unid(sig.faltan) + " más, pagas " + pctTxt(sig.pct) + " menos por unidad." : null,
+      stock_txt: c.en_stock === null ? "No hay dato de stock: hay que confirmarlo." : c.por_pedir === 0 ? "Hay stock para entregar " + plural(q, "la unidad", "las " + unid(q)) + "." :
+        (c.en_stock > 0 ? "Hay " + milesTxt(c.en_stock) + " en el almacén; " + plural(c.por_pedir, "la otra llega", "las otras " + milesTxt(c.por_pedir) + " llegan") : "No hay en el almacén; " + plural(q, "llega", "llegan")) +
+        " en unos " + milesTxt(c.plazo_dias) + " " + plural(c.plazo_dias, "día", "días") + ", lo que tarda el proveedor."
+    });
+  }
+  // La lista «Cotizaciones»: cuántas hay, cuántas se vendieron, la frase y los filtros (todas, sin vender, vendidas).
+  // filas: las del servidor (GET /api/cotizaciones), cada una con convertida (0 o 1) y total_bs.
+  var FILTROS_COT = [["todas", "Todas"], ["sin_vender", "Sin vender"], ["vendidas", "Vendidas"]];
+  function resumenCotizaciones(filas, filtro) {
+    filas = filas || [];
+    var vend = filas.filter(function (f) { return num(f.convertida) === 1; }), n = filas.length, v = vend.length, s = n - v;
+    var bs = redondear(vend.reduce(function (a, f) { return a + num(f.total_bs); }, 0), 2);
+    var cuenta = { todas: n, sin_vender: s, vendidas: v };
+    filtro = cuenta[filtro] === undefined ? "todas" : filtro;
+    return {
+      frase: n ? milesTxt(n) + " " + plural(n, "cotización", "cotizaciones") + ": " + (v ? milesTxt(v) + " " + plural(v, "se vendió", "se vendieron") + " (" + bsDos(bs) + ")" : "ninguna se vendió todavía") +
+        (s ? " y " + milesTxt(s) + " " + plural(s, "sigue", "siguen") + " sin vender." : ".") : "Todavía no hay cotizaciones.",
+      todas: n, sin_vender: s, vendidas: v, vendidas_bs: bs, filtro: filtro,
+      filtros: FILTROS_COT.map(function (x) { return { k: x[0], t: x[1] + " (" + milesTxt(cuenta[x[0]]) + ")" }; }),
+      numeros: filas.filter(function (f) { return filtro === "todas" || (filtro === "vendidas") === (num(f.convertida) === 1); }).map(function (f) { return f.numero; }),
+      vacio: filtro === "vendidas" ? "Ninguna cotización se vendió todavía." : filtro === "sin_vender" ? "Todas las cotizaciones se vendieron." : "Todavía no hay cotizaciones."
+    };
+  }
+
   // ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 
   // Las cifras de cada técnica para la pantalla «Cómo funciona por dentro» (la única con términos técnicos: es para el
   // docente y la defensa). Todo sale de las funciones del motor y de datos_app.json; el ejemplo es un repuesto real.
   var ADI_CORTE = 1.32, CV2_CORTE = 0.49, ABC_PARETO = [80, 95], CF_EJEMPLO = "REP-0022", CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"];
   var CLASICA_EQUIV = { pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" };
-  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "almacen",
+  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "almacen",
     "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado", "temporadas", "cotizar",
     "tableroClientes", "dashboard", "rotacion"];
   function unicos(xs) { var o = []; xs.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
@@ -1627,7 +1712,7 @@ var Motor = (function () {
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
     sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, queComprar: queComprar, alcanzaPara: alcanzaPara,
-    pedidoPorProveedor: pedidoPorProveedor, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
+    pedidoPorProveedor: pedidoPorProveedor, vitrina: vitrina, panelCotizar: panelCotizar, resumenCotizaciones: resumenCotizaciones, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

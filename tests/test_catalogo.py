@@ -63,7 +63,7 @@ class Catalogo(unittest.TestCase):
         self.assertEqual(set(d["imagenes"]), {c["imagen"] for c in self.cat})
         self.assertTrue(all(v.startswith("data:image/jpeg;base64,") for v in d["imagenes"].values()))
         self.assertEqual(len(d["catalogo"]["fuentes"]), len(self.fuentes))
-        self.assertIn('id="v-catalogo"', h)
+        self.assertIn('id="v-vender"', h)   # Piezta: el catálogo es el buscador de «Cotizar y vender»
 
     def test_falta_una_categoria(self):
         with self.assertRaises(SystemExit):

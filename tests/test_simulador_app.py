@@ -114,7 +114,7 @@ class ArmadoApp(unittest.TestCase):
 
     def test_vistas_sin_mis_decisiones(self):
         for v in ["dashboard", "predicciones", "rotacion", "alertas", "simulador", "cuanto", "plan", "temporadas", "clientes",
-                  "catalogo", "cotizar"]:
+                  "vender"]:   # Piezta: catálogo y cotizar quedaron en «Cotizar y vender» (v-vender)
             self.assertIn(f'id="v-{v}"', self.html)
         self.assertNotIn("Mis decisiones", self.html)
 

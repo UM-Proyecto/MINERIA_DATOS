@@ -308,14 +308,26 @@ Todas sus cifras y frases las arma `Motor.quienMeCompra`.
 
 ### 4.9 Cotizar y vender — SCRUM-72, 73, 74, 77 y 83
 
-- **Cotizar por cantidad:** la misma cotización de la tienda; el personal puede asociarla a un cliente. Cálculo en 5.8.
-- **Catálogo:** la ficha de cada repuesto con foto, categoría, para qué sirve, precio con el dólar del día y stock.
-  Las fotos tienen licencia libre y sus créditos están en la misma pantalla.
-- **Cotizaciones guardadas:** cada cotización con su número, fecha, cliente, repuesto, cantidad, total y el correo al
-  que se envió («Ver PDF»). «Marcar venta» la suma a las ventas (y puede mostrar el aviso al vender); «Descargar en
-  Excel (CSV)» baja la lista. Una cotización sin venta también es información: demanda que no se concretó.
-- **Registrar repuestos y clientes:** formularios que el servidor valida y guarda en D1; el repuesto nuevo aparece en
-  el catálogo, el cotizador y las alertas.
+Una sola pantalla que junta el catálogo, el cotizador, las cotizaciones guardadas y el registro de repuestos y
+clientes. Sus cifras y frases salen de `Motor.vitrina`, `Motor.panelCotizar` (sobre `cotizar`, 5.8) y
+`Motor.resumenCotizaciones`; lo guardado, de la API del portal.
+
+- **Arriba:** «{{vv_frase}}» Debajo: «{{vv_sub}}»
+- **¿Qué repuesto buscas?:** buscador grande y {{vv_tipos}} tipos para filtrar (y, plegado, el filtro por vehículo).
+  Cada resultado es una tarjeta con foto, precio en Bs del día, si hay y «Cotizar». Por ejemplo, {{vv_card}}. Las fotos
+  tienen licencia libre; sus créditos están al pie del buscador.
+- **Cotizar** se abre como panel desde la tarjeta: cantidad (con − y +), los tramos de descuento con el que
+  corresponde marcado, el total y el stock. Con 12 unidades de {{cot_nombre}}: total {{vv_total}}; «{{vv_desc}}»
+  «{{vv_ahorro}}» «{{vv_sig}}» «{{vv_stock}}»
+- **Cliente:** se busca por nombre o se registra ahí mismo. «Guardar cotización» la guarda con su número y «Enviar por
+  correo» además muestra el correo de demostración, como la tienda (no sale ningún correo).
+- **Cotizaciones:** la lista con «Todas», «Sin vender» y «Vendidas», «Ver PDF», «Marcar como venta» (descuenta el
+  stock, pide confirmación y, si el repuesto cambia de estado, muestra el aviso de 4.5) y «Descargar en Excel». La
+  frase de arriba de la lista, por ejemplo: «{{vv_cz_frase}}»
+- **Agregar repuesto** (uno por uno o varios con un archivo CSV) y **Agregar cliente:** formularios con validación en
+  línea; el servidor vuelve a validar y guarda en D1. Lo nuevo aparece enseguida en el buscador.
+- **Editar** (en cada tarjeta, solo el importador): cambia nombre, tipo, proveedor, costo, margen o stock.
+- **Las direcciones de antes** (`#catalogo`, `#cotizaciones`, `#cargar`) llevan aquí.
 
 ### 4.10 Vista del proveedor — SCRUM-78
 

@@ -184,6 +184,16 @@ const T = M.dashboard(d, tc), top = T.repuestos[0];
 const c = M.cotizar(d, top.id, 12, tc);
 pon("cot_id", top.id); pon("cot_nombre", nombre(top.id)); pon("cot_lista", bs(c.precio_lista_bs, 2)); pon("cot_pct", c.pct_aplicado);
 pon("cot_unit", bs(c.precio_unitario_bs, 2)); pon("cot_sub", bs(c.subtotal_bs, 2)); pon("cot_desc", bs(c.descuento_bs, 2)); pon("cot_total", bs(c.total_bs, 2));
+// «Cotizar y vender» (Motor.vitrina y panelCotizar), con el mismo repuesto y 12 unidades.
+{
+  const V = M.vitrina(d, tc, d.tc.oficial.fecha), P = M.panelCotizar(d, top.id, 12, tc), x = V.tarjetas.find(t => t.id === top.id);
+  pon("vv_frase", V.frase); pon("vv_sub", V.sub); pon("vv_tipos", V.tipos.length);
+  pon("vv_card", `${x.nombre}: «${x.precio_txt} por unidad», «${x.hay_txt}»`);
+  pon("vv_desc", P.descuento_txt); pon("vv_total", P.total_txt); pon("vv_ahorro", P.ahorro_txt || "sin ahorro");
+  pon("vv_sig", P.siguiente_txt || "ya tiene el mayor descuento"); pon("vv_stock", P.stock_txt);
+  const R = M.resumenCotizaciones([{numero: 1, convertida: 1, total_bs: c.total_bs}, {numero: 2, convertida: 0, total_bs: c.precio_lista_bs}], "todas");
+  pon("vv_cz_frase", R.frase);
+}
 pon("tramo1", M.TRAMOS_EJEMPLO[0].desde); pon("tramo1_pct", M.TRAMOS_EJEMPLO[0].pct); pon("tramo2", M.TRAMOS_EJEMPLO[1].desde); pon("tramo2_pct", M.TRAMOS_EJEMPLO[1].pct);
 
 // ---- tablero
