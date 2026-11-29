@@ -150,6 +150,26 @@ Repite noviembre de 2025 a octubre de 2026 con las ventas reales y el dólar ofi
 
 El primer día de cada mes se revisa cada repuesto con el pronóstico hecho solo con los meses anteriores. Si la cantidad A es mayor que cero, se pide según la política; si no, no se pide. El pedido llega exactamente en el plazo normal del proveedor (sin azar). Se paga con el dólar del día de la orden: 6,96 Bs antes del 27-06-2026 y el TCO diario del BCB desde esa fecha. Devuelve las ventas perdidas, las ventas atendidas, el capital promedio, el número de pedidos, la ganancia y la lista de órdenes, sumando los 30 repuestos.
 
+### `queSeVende(datos, dolar, hoy, fechaDolar)` — la pantalla «¿Qué se vende más?» (Piezta 7)
+
+Devuelve todo lo que muestra la pantalla, ya armado:
+
+- `frase`: «N repuestos no pueden faltar: dejan el X % de tus ventas.» N es la cantidad de repuestos de clase A de
+  `rotacion` y X la suma de su `pct_valor`.
+- `clases`: A, B y C con los nombres de REGLAS.md («Imprescindibles», «Importantes», «Ocasionales»), cuántos son, su
+  parte de las ventas y la lista de repuestos; `barra_aria` los resume para lectores de pantalla.
+- `acumulan`: la `acumulacion` y el `valor_acumulado_bs` de `rotacion`, con su frase.
+- `temporada`: los 12 meses del índice general de `temporadas` (`alto_pct` respecto del mes más alto, `alta` si el
+  índice es 1,1 o más, `vs_normal` como «+40 %»), la frase del mes pico y la nota de que viene de carparts.
+- `prediccion`: la lista de `datos.prediccion` ordenada de más a menos probable, con el chip según el nivel del modelo
+  (alta → «Muy probable», media → «Posible», baja → «Poco probable»), «En X de cada 100 casos…» para la «i» y la
+  acción de `accionVenta`, que combina el nivel con el estado de `reposicion` (pedir ya, pronto, bien, sin ventas,
+  sin datos). También el resumen («2 muy probables, 6 posibles y 22 poco probables») y «Ver los 30».
+- `pie`: de `pieTexto`, el mismo pie de «¿Cómo vamos?».
+
+`que_se_vende` y `accion_venta` de `motor_ref.py` son la copia en Python; `tests/test_que_se_vende.py` compara las dos
+en 4 casos (con los niveles cruzados para pasar por todas las acciones, otra fecha y otro dólar, y sin predicción).
+
 ### `comoVamos(datos, dolar, hoy, periodo, fechaDolar)` — la pantalla «¿Cómo vamos?» (Piezta 5)
 
 Devuelve todo lo que muestra la pantalla, ya armado; la página no suma ni calcula porcentajes. `periodo` es `"12m"`
