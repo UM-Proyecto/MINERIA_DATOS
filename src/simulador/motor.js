@@ -722,6 +722,26 @@ var Motor = (function () {
     return (ultimoMes ? "Ventas hasta " + mesLargo(ultimoMes) + "; clientes, precios y stock de demostración." : "Sin ventas registradas.") +
       (fechaDolar ? " Dólar oficial del " + fechaCorta(fechaDolar) + ": Bs " + dosDecimales(tc) + "." : "");
   }
+  // Dona por tipo de cliente: 5 porciones como máximo (de la quinta en adelante se juntan en «Otros»), el % mayor al
+  // centro y el título como conclusión. cl: [{tipo, monto_bs}] de mayor a menor. La usan comoVamos y quienMeCompra.
+  function donaTipos(cl) {
+    var tot = cl.reduce(function (s, x) { return s + x.monto_bs; }, 0);
+    if (cl.length > PORCIONES_DONA) {
+      var otros = cl.slice(PORCIONES_DONA - 1).reduce(function (s, x) { return s + x.monto_bs; }, 0);
+      cl = cl.slice(0, PORCIONES_DONA - 1).concat([{ tipo: "Otros", monto_bs: otros }]);
+    }
+    var porciones = cl.map(function (x, i) {
+      var p = pluralNombre(x.tipo), pc = tot > 0 ? x.monto_bs / tot * 100 : 0;
+      return { tipo: x.tipo, etiqueta: mayuscula(p.texto), monto_bs: redondear(x.monto_bs, 2), pct: redondear(pc, 1), pct_txt: pctTxt(pc), color: COLORES_DONA[i] };
+    });
+    var p0 = porciones.length ? pluralNombre(cl[0].tipo) : null;
+    return {
+      titulo: !p0 ? "Todavía no hay compras de clientes" : porciones[0].pct > 50 ? mayuscula(p0.articulo + " " + p0.texto) + " son más de la mitad de tus ventas"
+        : mayuscula(p0.articulo + " " + p0.texto) + " son los que más te compran",
+      porciones: porciones, centro_pct: porciones.length ? porciones[0].pct_txt : "", centro_txt: porciones.length ? p0.texto.split(" ")[0] : "",
+      aria: porciones.map(function (x) { return x.etiqueta + " " + x.pct_txt; }).join(", ")
+    };
+  }
   function comoVamos(datos, tc, hoy, periodo, fechaDolar) {
     tc = num(tc); periodo = periodo === "todo" ? "todo" : "12m";
     var T = dashboard(datos, tc);
@@ -766,18 +786,7 @@ var Motor = (function () {
     });
     var orden = function (o) { return Object.keys(o).map(function (k) { return { tipo: k, monto_bs: o[k] }; })
       .sort(function (a, b) { return b.monto_bs - a.monto_bs || porClave(a.tipo, b.tipo); }); };
-    var cl = orden(porCli), totCl = cl.reduce(function (s, x) { return s + x.monto_bs; }, 0);
-    if (cl.length > PORCIONES_DONA) {
-      var otros = cl.slice(PORCIONES_DONA - 1).reduce(function (s, x) { return s + x.monto_bs; }, 0);
-      cl = cl.slice(0, PORCIONES_DONA - 1).concat([{ tipo: "Otros", monto_bs: otros }]);
-    }
-    var porciones = cl.map(function (x, i) {
-      var p = pluralNombre(x.tipo), pc = totCl > 0 ? x.monto_bs / totCl * 100 : 0;
-      return { tipo: x.tipo, etiqueta: mayuscula(p.texto), monto_bs: redondear(x.monto_bs, 2), pct: redondear(pc, 1), pct_txt: pctTxt(pc), color: COLORES_DONA[i] };
-    });
-    var p0 = porciones.length ? pluralNombre(cl[0].tipo) : null;
-    var tituloCli = !p0 ? "Todavía no hay compras de clientes" : porciones[0].pct > 50 ? mayuscula(p0.articulo + " " + p0.texto) + " son más de la mitad de tus ventas"
-      : mayuscula(p0.articulo + " " + p0.texto) + " son los que más te compran";
+    var DC = donaTipos(orden(porCli));
     var rp = orden(porRep), mxR = rp.length ? rp[0].monto_bs : 0, r0 = rp.length ? pluralNombre(rp[0].tipo) : null;
     var tipos = rp.map(function (x) {
       return { tipo: x.tipo, monto_bs: redondear(x.monto_bs, 2), monto_txt: milesTxt(x.monto_bs), ancho_pct: redondear(mxR > 0 ? x.monto_bs / mxR * 100 : 0, 1) };
@@ -800,9 +809,7 @@ var Motor = (function () {
           ", con Bs " + milesTxt(meses[pico].monto_bs) + "; el promedio es Bs " + milesTxt(prom) + " al mes."
       },
       temporada: temporada,
-      clientes: { titulo: tituloCli, sub: "Quién te compra, en bolivianos.", porciones: porciones,
-        centro_pct: porciones.length ? porciones[0].pct_txt : "", centro_txt: porciones.length ? p0.texto.split(" ")[0] : "",
-        aria: porciones.map(function (x) { return x.etiqueta + " " + x.pct_txt; }).join(", ") },
+      clientes: { titulo: DC.titulo, sub: "Quién te compra, en bolivianos.", porciones: DC.porciones, centro_pct: DC.centro_pct, centro_txt: DC.centro_txt, aria: DC.aria },
       tipos: { titulo: r0 ? mayuscula(r0.articulo + " " + r0.texto) + " son lo que más vendes" : "Todavía no hay ventas", sub: "Ventas por tipo de repuesto, en bolivianos.",
         lista: tipos, primeros: BARRAS_TIPO, ver_todos: tipos.length > BARRAS_TIPO ? "Ver los " + tipos.length + " tipos" : null,
         aria: tipos.map(function (x) { return x.tipo + " Bs " + x.monto_txt; }).join(", ") },
@@ -877,6 +884,65 @@ var Motor = (function () {
         resumen: lista.length ? "Para " + mesLargo(P.mes_predicho) + ": " + cuenta("alta") + " muy " + plural(cuenta("alta"), "probable", "probables") + ", " +
           cuenta("media") + " " + plural(cuenta("media"), "posible", "posibles") + " y " + cuenta("baja") + " poco " + plural(cuenta("baja"), "probable", "probables") + "." : "Todavía no hay predicción." },
       pie: pieTexto(dashboard(datos, tc).ultimo_mes, tc, fechaDolar)
+    };
+  }
+
+  // ---------------------------------------------------------------- ¿Quién me compra? (Piezta, fase 8)
+
+  // Todo lo que muestra «¿Quién me compra?», con las cifras de dashboard (compras por cliente, últimos 6 meses contra
+  // los 6 anteriores, trimestres) y tableroClientes (tipo de cliente y sus repuestos más comprados).
+  var BAJA_CLIENTE_PCT = 30, MEJORES_CLIENTES = 5;
+  var CHIP_CLIENTE = { sube: ["mas", "Compra más"], baja: ["menos", "Compra menos"], estable: ["igual", "Igual"], nuevo: ["nuevo", "Cliente nuevo"], "sin compras": ["sin", "Sin compras"] };
+  function trimestreTxt(t) { var q = num(t.slice(6)); return MESES_CORTOS[(q - 1) * 3] + "–" + MESES_CORTOS[q * 3 - 1] + " " + t.slice(0, 4); }
+  function quienMeCompra(datos, tc, fechaDolar) {
+    tc = num(tc);
+    var T = dashboard(datos, tc), TC = tableroClientes(datos, tc), pie = pieTexto(T.ultimo_mes, tc, fechaDolar);
+    var nota = "Los clientes son de demostración: sus nombres y compras se inventaron sobre las ventas reales de carparts.";
+    if (!T.clientes.length) return { vacio: true, frase: "Todavía no hay compras de clientes.", nota: nota, pie: pie };
+    var nom = {}, info = {};
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
+    TC.clientes.forEach(function (c) { info[c.id] = c; });
+    // La mitad de las ventas: cuántos clientes, de mayor a menor, hacen falta para llegar al 50 %.
+    var ac = 0, n = 0;
+    while (n < T.clientes.length && ac < 50 - EPS) { ac += T.clientes[n].pct_total; n++; }
+    var frase = "La mitad de tus ventas viene de " + n + " " + plural(n, "cliente", "clientes") + ".";
+    var k = Math.min(MEJORES_CLIENTES, T.clientes.length);
+    var sub = "Tus " + k + " mejores clientes dejan el " + milesTxt(T.top5_pct) + " % de lo vendido desde " + mesLargo(T.meses[0]) + ".";
+    var ultima = function (c) { return "Última compra: " + mesLargo(c.ultima_compra); };
+    var chip = function (c) {
+      var x = CHIP_CLIENTE[c.tendencia] || ["igual", c.tendencia];
+      return { k: x[0], txt: x[1], info: "Últimos 6 meses: Bs " + milesTxt(c.ult6_bs) + "; los 6 anteriores: Bs " + milesTxt(c.prev6_bs) + "." };
+    };
+    var mx = T.clientes[0].monto_bs;
+    var mejores = T.clientes.slice(0, k).map(function (c) {
+      return { id: c.id, nombre: sinFicticio(c.nombre), monto_bs: redondear(c.monto_bs, 2), monto_txt: "Bs " + milesTxt(c.monto_bs),
+        ancho_pct: redondear(mx > 0 ? c.monto_bs / mx * 100 : 0, 1), chip: chip(c), ultima: ultima(c) };
+    });
+    var bajan = T.clientes.filter(function (c) { return c.variacion_pct !== null && c.variacion_pct <= -BAJA_CLIENTE_PCT + EPS; })
+      .sort(function (a, b) { return a.variacion_pct - b.variacion_pct || porClave(a.id, b.id); })
+      .map(function (c) {
+        return { id: c.id, nombre: sinFicticio(c.nombre), tipo: info[c.id] ? info[c.id].tipo : "", ultima: ultima(c),
+          sugerencia: c.ult6_bs <= 0 ? "Llámale: no te compró nada en los últimos 6 meses." : "Llámale: compró " + milesTxt(Math.abs(c.variacion_pct)) + " % menos que antes." };
+      });
+    var dona = donaTipos(TC.por_tipo.map(function (x) { return { tipo: x.tipo, monto_bs: x.monto_bs }; })
+      .sort(function (a, b) { return b.monto_bs - a.monto_bs || porClave(a.tipo, b.tipo); }));
+    // Ficha de cada cliente para el panel: compras por trimestre y sus 3 repuestos más comprados.
+    var fichas = {};
+    T.clientes.forEach(function (c) {
+      var i = info[c.id] || {}, mxT = Math.max.apply(null, c.trimestres.concat([0]));
+      var tri = T.trimestres.map(function (t, j) { return { t: t, etiqueta: trimestreTxt(t), monto_bs: redondear(c.trimestres[j], 2), alto_pct: redondear(mxT > 0 ? c.trimestres[j] / mxT * 100 : 0, 1) }; });
+      fichas[c.id] = {
+        id: c.id, nombre: sinFicticio(c.nombre), tipo: i.tipo || "", zona: i.zona || "", monto_txt: "Bs " + milesTxt(c.monto_bs),
+        pct_txt: milesTxt(c.pct_total) + " % de tus ventas", ultima: ultima(c), chip: chip(c), trimestres: tri,
+        trim_aria: "Compras por trimestre de " + sinFicticio(c.nombre) + ": " + tri.map(function (x) { return x.etiqueta + " Bs " + milesTxt(x.monto_bs); }).join(", ") + ".",
+        top: (i.top || []).map(function (r) { return { id: r.id, nombre: nom[r.id] || r.id, texto: milesTxt(r.unidades) + " " + plural(num(r.unidades), "unidad", "unidades") }; })
+      };
+    });
+    return {
+      vacio: false, frase: frase, sub: sub, dona: dona, mejores: mejores,
+      mejores_aria: mejores.map(function (x) { return x.nombre + " " + x.monto_txt; }).join(", ") + ".",
+      bajan: bajan, bajan_titulo: bajan.length ? bajan.length + " " + plural(bajan.length, "cliente bajó", "clientes bajaron") + " sus compras un " + BAJA_CLIENTE_PCT + " % o más" : "Ningún cliente bajó sus compras",
+      fichas: fichas, nota: nota, pie: pie
     };
   }
 
@@ -1302,7 +1368,7 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

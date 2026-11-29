@@ -5,7 +5,7 @@ import re, sys
 from playwright.sync_api import sync_playwright
 
 B, out = sys.argv[1].rstrip("/"), sys.argv[2]
-IMP = ["dashboard", "vende", "alertas", "cuanto", "plan", "clientes",
+IMP = ["dashboard", "vende", "alertas", "cuanto", "plan", "compra",
        "catalogo", "cotizar", "cotizaciones", "cargar", "mineria"]
 MARCAS = re.compile(r"SINTÉTIC|ILUSTRATIV|\bsimulad[oa]s?\b|TRAMOS DE EJEMPLO|ficticio|historia nueva|\$\{|(?-i:\bundefined\b|\bNaN\b)", re.I)
 NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración."

@@ -47,7 +47,7 @@ de otra, con su título. Arriba va la pregunta y, debajo, una frase con la respu
 | ¿Qué tengo en el almacén? | `#almacen` | ¿Qué tengo en el almacén? (4.18) | Piezta 3B |
 | ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Una sola pantalla que junta Comparar proveedores y el Simulador de compra (4.19) | Piezta 6 (SCRUM-67 a 70, SCRUM-53 a 64) |
 | ¿Qué se vende más? | `#que-se-vende` | Una sola pantalla que junta Importancia y rotación, Temporadas de venta y Predicción de ventas (4.20) | Piezta 7 (SCRUM-81, SCRUM-75, SCRUM-80) |
-| ¿Quién me compra? | `#quien-me-compra` | Clientes que más compran (4.11) | SCRUM-76 |
+| ¿Quién me compra? | `#quien-me-compra` | Una sola pantalla con los clientes en nombres simples (4.21) | Piezta 8 (SCRUM-76, SCRUM-79) |
 | Cotizar y vender | `#cotizar` | Cotizar por cantidad (4.13); Catálogo (4.12); Cotizaciones guardadas (4.14); Registrar repuestos y clientes (4.15) | SCRUM-72, 74, 73 y 77 |
 | Cómo funciona por dentro (al pie) | `#como-funciona` | Minería de datos | Proyecto integrador |
 
@@ -363,6 +363,9 @@ más?» (4.20), que muestra lo mismo con nombres simples.
 
 ### 4.11 Clientes que más compran — SCRUM-76
 
+Desde la fase 8 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Quién me
+compra?» (4.21).
+
 - **Qué muestra:** los {{cli_n}} clientes ordenados por compras, en todo el año, en temporada alta o fuera de ella.
   Muestra también la concentración (los 5 primeros) y el tipo de cliente que más compra: {{cli_tipo_top}},
   {{cli_tipo_top_pct}}.
@@ -490,6 +493,24 @@ que usa `rotacion`, `temporadas`, `reposicion` y la predicción de `src/scrum-80
 - **«Ver detalle en tablas»:** los repuestos por grupo, los 12 meses comparados con un mes normal y el próximo mes
   repuesto por repuesto.
 - **Al pie:** la fecha de los datos y la del dólar (la misma función que en «¿Cómo vamos?», `pieTexto`).
+
+### 4.21 ¿Quién me compra? — Piezta 8
+
+Rediseña la pregunta (`#quien-me-compra`) con `Motor.tableroClientes` y `Motor.dashboard`. Todas sus cifras y frases
+las arma `Motor.quienMeCompra` (copia `quien_me_compra` en `motor_ref.py`). La dirección `#clientes` lleva aquí.
+
+- **Arriba:** «{{qm_frase}}» Es la cantidad de clientes que, de mayor a menor, hace falta para llegar al 50 % de lo
+  vendido. Debajo: «{{qm_sub}}» Una nota fija dice: «{{qm_nota}}»
+- **Dona por tipo de cliente:** {{qm_dona}}. Es la misma dona que en «¿Cómo vamos?» (`donaTipos`), con todas las
+  ventas desde el inicio.
+- **«Tus 5 mejores clientes»:** barras en bolivianos, con un chip que compara los últimos 6 meses con los 6
+  anteriores: «Compra más» (sube 10 % o más), «Compra menos» (baja 10 % o más) o «Igual». Su «i» muestra las dos
+  cifras, y cada barra lleva la última compra. El primero: {{qm_m0}}.
+- **«Clientes que compran menos»:** {{qm_bajan}}. Cada uno con la sugerencia «Llámale: compró X % menos que antes»
+  (o «no te compró nada en los últimos 6 meses»). El que más bajó: {{qm_b0}}.
+- **Al tocar un cliente:** un panel lateral con sus compras de cada uno de los {{qm_f_n}} trimestres y sus 3
+  repuestos más comprados. Para el primero: {{qm_f_top}}.
+- **Al pie:** la fecha de los datos y la del dólar.
 
 ## 5. Los cálculos, uno por uno, con un ejemplo
 
