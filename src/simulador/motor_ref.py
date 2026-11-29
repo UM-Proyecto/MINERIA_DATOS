@@ -699,6 +699,64 @@ def almacen(datos, tc, hoy):
             "sin_ventas": sin_ventas, "temporada": temporada}
 
 
+def _sin_ficticio(s):
+    return str(s).replace(" (ficticio)", "", 1)
+
+
+def _dos_decimales(x):
+    return f"{redondear(num(x), 2):.2f}".replace(".", ",")
+
+
+def respuestas_menu(datos, tc, hoy):
+    """Frase-respuesta de cada pregunta del menú (ver motor.js: respuestasMenu, Piezta fase 4)."""
+    tc = num(tc)
+    nom = {c["repuesto_id"]: c["nombre"] for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+    nombre = lambda i: nom.get(i) or i  # noqa: E731
+    t = dashboard(datos, tc)
+    a = almacen(datos, tc, hoy)
+    r = a["filas"]
+    umbral = _parametro_repo(datos.get("parametros"), "umbral_pronto_dias")
+    if not t["meses"]:
+        como_vamos = "Todavía no hay ventas registradas."
+    elif t["prev12_bs"] > 0:
+        v = (t["ult12_bs"] - t["prev12_bs"]) / t["prev12_bs"] * 100
+        como_vamos = (f"En los últimos 12 meses vendiste Bs {miles_txt(t['ult12_bs'])}: {miles_txt(abs(v))} % "
+                      f"{'más' if v >= 0 else 'menos'} que los 12 anteriores.")
+    else:
+        como_vamos = f"En los últimos 12 meses vendiste Bs {miles_txt(t['ult12_bs'])}."
+    k, p = a["resumen"]["pedir_ya"], a["resumen"]["pronto"]
+    if k:
+        comprar = f"Hay que pedir ya {k} " + _plural(k, "repuesto", "repuestos") + (f" y pronto {p} más." if p else ".")
+    elif p:
+        comprar = (f"Nada que pedir hoy; {p} " + _plural(p, "repuesto hay que pedirlo", "repuestos hay que pedirlos") +
+                   f" en los próximos {_num_txt(umbral)} días.")
+    else:
+        comprar = f"Nada que pedir en los próximos {_num_txt(umbral)} días."
+    urg = next((f for f in r if f["fecha_limite"] is not None), None)
+    cuanto = "Compara proveedores y prueba cuánto pedir antes de comprar."
+    if urg:
+        lista = comparar_proveedores(datos, urg["id"], tc)
+        barato = lista[0]
+        rapido = sorted(lista, key=lambda x: (x["plazo_normal_dias"], x["total_bs"], x["proveedor_id"]))[0]
+        cuanto = (f"Para {nombre(urg['id'])}, el más barato es {_sin_ficticio(barato['nombre'])} (Bs {miles_txt(barato['total_bs'])} por unidad)" +
+                  (f" y también el más rápido ({_num_txt(rapido['plazo_normal_dias'])} días)." if rapido["proveedor_id"] == barato["proveedor_id"]
+                   else f" y el más rápido, {_sin_ficticio(rapido['nombre'])} ({_num_txt(rapido['plazo_normal_dias'])} días)."))
+    con_venta = sorted((f for f in r if f["unidades_12m"] > 0), key=lambda f: (-f["unidades_12m"], f["id"]))
+    if con_venta:
+        top = con_venta[0]
+        que = (f"Lo que más se vendió en los últimos 12 meses: {nombre(top['id'])}, {miles_txt(top['unidades_12m'])} " +
+               _plural(top["unidades_12m"], "unidad", "unidades") + ".")
+    else:
+        que = "En los últimos 12 meses no hubo ventas."
+    cli = t["clientes"][0] if t["clientes"] else None
+    quien = (f"Tu mejor cliente es {_sin_ficticio(cli['nombre'])}: {miles_txt(cli['pct_total'])} % de todo lo vendido." if cli
+             else "Todavía no hay compras de clientes.")
+    return {"como-vamos": como_vamos, "comprar": comprar, "almacen": a["resumen"]["frase"] + " " + a["resumen"]["frase_valor"],
+            "cuanto-y-a-quien": cuanto, "que-se-vende": que, "quien-me-compra": quien,
+            "cotizar": f"Cotiza con el dólar oficial de hoy, Bs {_dos_decimales(tc)}, y registra cada venta.",
+            "como-funciona": "Las técnicas de minería de datos que hay detrás de cada respuesta, con sus cuentas."}
+
+
 def aviso_venta(cantidad, nombre, fila, hoy):
     """Aviso al vender (ver motor.js: avisoVenta)."""
     q = num(cantidad)

@@ -171,7 +171,8 @@ class Vista(unittest.TestCase):
         self.assertTrue(DICCIONARIO.search("el punto de pedido"))
 
     def test_en_el_menu_despues_de_las_alertas_y_solo_importador(self):
-        self.assertIn('["Decidir",["alertas","almacen","simulador","proveedores","plan"]]', self.html)
+        # Piezta fase 4: el almacén es la tercera pregunta del menú, después de «¿Qué tengo que comprar?».
+        self.assertIn('{k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},\n  {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]}', self.html)
         self.assertIn('almacen:"imp"', self.html)
         self.assertIn('["almacen","¿Qué tengo en el almacén?","alm","nuevo"]', self.html)
 

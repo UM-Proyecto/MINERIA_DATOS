@@ -17,15 +17,17 @@ node src/portal/servir_local.mjs --puerto 8790      # portal local con una base 
 | Archivo | Qué comprueba | Historia |
 |---|---|---|
 | `textos_y_ayuda.py` | En la tienda y las 16 pantallas de la empresa, a 1920 y 390: ninguna marca de dato en pantalla, ninguna etiqueta SCRUM o HU fuera de las notas al pie, la nota única a la vista, que los íconos «i» abran, sin errores de consola ni desborde. | SCRUM-82 |
-| `menu_desplazable.py` | El menú lateral se desplaza con la rueda o con el dedo, y el último ítem queda a la vista, sin que lo tape la nota, y se puede abrir. Prueba seis tamaños, desde 1920×1080 hasta el celular. | SCRUM-83 |
+| `menu_desplazable.py` | El menú lateral se desplaza con la rueda o con el dedo (en el celular, abierto con «Menú»), y el último ítem queda a la vista, sin que lo tape la nota, y se puede abrir. Prueba seis tamaños, desde 1920×1080 hasta el celular. | SCRUM-83 |
 | `cotizacion_por_correo.py` | En la tienda, un correo vacío o mal escrito no se envía; uno válido muestra la confirmación y la vista del correo, y el adjunto abre la cotización imprimible. En la empresa, la cotización figura con su correo y «Ver PDF» la abre. | SCRUM-83 |
 | `almacen.py` | «¿Qué tengo en el almacén?» a 1440 y 390 px (frases del motor, sin desborde, botones de 44 px o más), «Pedir ahora», «Recibir mercadería» con «Llegó menos», el conteo con motivo obligatorio, el historial del repuesto y el aviso al vender, que aparece solo si cambia el estado y se va a los 8 s. Con una base vacía. | Piezta 3B |
+| `menu_preguntas.py` | El menú del importador tiene exactamente las 7 preguntas y, al pie, «Cómo funciona por dentro»; cada dirección vieja (`#alertas`, `#plan`, …) abre su pregunta con su sección a la vista y queda escrita con la ruta nueva; la pregunta activa lleva `aria-current` y el tinte #E6EBFF; título y frase del motor arriba. El proveedor ve solo «Mis repuestos» y `#alertas` no le muestra nada de la empresa. En el celular el menú empieza contraído, «Menú» lo abre (ítems de 44 px o más) y elegir una pregunta lo cierra. | Piezta 4 |
 
 ```
 python tests/e2e/textos_y_ayuda.py http://localhost:8790 /tmp/capturas
 python tests/e2e/menu_desplazable.py http://localhost:8790 /tmp/capturas
 python tests/e2e/cotizacion_por_correo.py http://localhost:8790 /tmp/capturas
 python tests/e2e/almacen.py http://localhost:8790 /tmp/capturas
+python tests/e2e/menu_preguntas.py http://localhost:8790 /tmp/capturas
 ```
 
 Cada una termina con `FALLAS: ninguna` o con la lista de lo que falló, y deja capturas en la carpeta indicada. Con la

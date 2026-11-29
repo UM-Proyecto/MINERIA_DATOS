@@ -91,6 +91,9 @@ pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[
 pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
 pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
 pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
+// Frase bajo cada pregunta del menú (Motor.respuestasMenu, Piezta 4), con la misma fecha de corte.
+const RM = M.respuestasMenu(d, tc, d.corte);
+Object.entries(RM).forEach(([k, v]) => pon("rm_" + k.replace(/-/g, "_"), v));
 pon("rp_cambian", RP.filter(x => ({ pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" })[x.estado] !== ALI[x.id].etiqueta).length);
 
 // Monte Carlo

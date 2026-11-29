@@ -18,8 +18,8 @@ with sync_playwright() as p:
         info = pg.evaluate("""() => { const s = document.querySelector('.side'), n = document.querySelector('#menu'), cs = getComputedStyle(s);
           return {pos: cs.position, oy: cs.overflowY, ox: getComputedStyle(n).overflowX, sh: s.scrollHeight, ch: s.clientHeight, nsw: n.scrollWidth, ncw: n.clientWidth}; }""")
         ultimo = pg.locator("#menu a").last
-        nombre_ult = ultimo.get_attribute("data-v")
-        horizontal = info["pos"] == "static"     # en el celular el menú es una barra horizontal
+        nombre_ult = ultimo.get_attribute("data-p")
+        horizontal = info["pos"] == "static"     # en el celular el menú va arriba, contraído
         if not horizontal:
             box = pg.locator(".side").bounding_box()
             pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
@@ -35,11 +35,10 @@ with sync_playwright() as p:
                 for _ in range(10): pg.mouse.wheel(0, 300); pg.wait_for_timeout(60)
             pg.wait_for_timeout(300)
         else:
-            c = ctx.new_cdp_session(pg); nb = pg.locator("#menu").bounding_box(); y = nb["y"] + nb["height"] / 2
-            for _ in range(3):
-                c.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": w * .9, "y": y}]})
-                for k in range(1, 11): c.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": w * .9 - w * .8 * k / 10, "y": y}]})
-                c.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(300)
+            # en el celular el menú se apila arriba y está contraído: se abre con el botón «Menú»
+            pg.click("#menu-tog"); pg.wait_for_timeout(300)
+            if pg.get_attribute("#menu-tog", "aria-expanded") != "true": errs.append("el botón Menú no abre")
+            pg.locator("#menu a").last.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
         # ¿el último ítem está dentro de la pantalla y es lo primero que hay en su centro (no lo tapa la nota)?
         r = pg.evaluate("""() => { const a = [...document.querySelectorAll('#menu a')].pop(), b = a.getBoundingClientRect();
           const cx = Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), cy = Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2));

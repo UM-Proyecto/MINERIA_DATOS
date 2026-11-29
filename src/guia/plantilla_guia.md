@@ -33,27 +33,29 @@ demanda, el precio del dólar y el plazo de los proveedores.
 - **Tienda** (la raíz del sitio, `/`): es la tienda en línea de Piezta. Muestra el catálogo
   con precios en bolivianos y permite cotizar sin cuenta.
 - **Área de la empresa** (`/empresa`): se entra con usuario.
-  - `importador` / `demo-importador`: el personal de compras, con catorce pantallas.
+  - `importador` / `demo-importador`: el personal de compras, con siete preguntas en el menú.
   - `proveedor` / `demo-proveedor`: cada proveedor ve solo sus repuestos.
 
-El área de la empresa tiene catorce pantallas, agrupadas en el menú:
+El menú del área de la empresa son siete preguntas, sin grupos. Cada una junta las pantallas de antes, una debajo
+de otra, con su título. Arriba va la pregunta y, debajo, una frase con la respuesta que calcula el motor
+(`Motor.respuestasMenu`, 5.14). Al pie del menú, en chico, está «Cómo funciona por dentro»: la minería de datos.
 
-| Grupo | Pantalla | Pregunta que responde | Historia |
+| Pregunta del menú | Dirección | Secciones, en orden (pantalla de antes) | Historia |
 |---|---|---|---|
-| Resumen | Tablero de ventas | ¿Cómo van las ventas? | SCRUM-79 |
-| Resumen | Predicción de ventas | ¿Qué repuestos se venderán el mes que viene? | SCRUM-80 |
-| Decidir | Alertas de reposición | ¿Qué hay que pedir esta semana? | SCRUM-66 (HU-09) |
-| Decidir | ¿Qué tengo en el almacén? | ¿Qué hay, cuánto dura y qué pedir? | Piezta 3B |
-| Decidir | Simulador de compra | ¿Cuánto pedir y cuándo? | SCRUM-53 a SCRUM-64 |
-| Decidir | Comparar proveedores | ¿A qué proveedor conviene comprar? | SCRUM-67 a SCRUM-70 |
-| Decidir | Plan de compra con presupuesto | ¿Qué conviene comprar primero con el dinero disponible? | SCRUM-67 a SCRUM-70 |
-| Entender la demanda | Importancia y rotación (ABC) | ¿Qué repuestos son importantes y cuáles se acumulan? | SCRUM-81 |
-| Entender la demanda | Temporadas de venta | ¿En qué meses se vende más? | SCRUM-75 |
-| Entender la demanda | Clientes que más compran | ¿De qué clientes dependen las ventas? | SCRUM-76 |
-| Gestionar | Catálogo | ¿Qué vende Piezta? | SCRUM-74 |
-| Gestionar | Cotizar por cantidad | ¿Cuánto cuesta un pedido? | SCRUM-72 |
-| Gestionar | Cotizaciones guardadas | ¿Qué pidieron los clientes, aunque no hayan comprado? | SCRUM-73 |
-| Gestionar | Registrar repuestos y clientes | ¿Cómo se agregan datos nuevos? | SCRUM-77 |
+| ¿Cómo vamos? | `#como-vamos` | Tablero de ventas (4.3) | SCRUM-79 |
+| ¿Qué tengo que comprar? | `#comprar` | Alertas de reposición (4.5); Plan de compra con presupuesto (4.8) | SCRUM-66 (HU-09), SCRUM-67 a 70 |
+| ¿Qué tengo en el almacén? | `#almacen` | ¿Qué tengo en el almacén? (4.18) | Piezta 3B |
+| ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Comparar proveedores (4.7); Simulador de compra (4.6) | SCRUM-67 a 70, SCRUM-53 a 64 |
+| ¿Qué se vende más? | `#que-se-vende` | Importancia y rotación (4.9); Temporadas de venta (4.10); Predicción de ventas (4.4) | SCRUM-81, SCRUM-75, SCRUM-80 |
+| ¿Quién me compra? | `#quien-me-compra` | Clientes que más compran (4.11) | SCRUM-76 |
+| Cotizar y vender | `#cotizar` | Cotizar por cantidad (4.13); Catálogo (4.12); Cotizaciones guardadas (4.14); Registrar repuestos y clientes (4.15) | SCRUM-72, 74, 73 y 77 |
+| Cómo funciona por dentro (al pie) | `#como-funciona` | Minería de datos | Proyecto integrador |
+
+Cada sección tiene su propia dirección, `#pregunta/sección` (por ejemplo `#comprar/plan`), que abre la pregunta y baja
+hasta ella. Las direcciones de antes (`#dashboard`, `#alertas`, `#plan`, `#simulador`, `#mineria`, …) siguen
+funcionando: llevan a su pregunta y a su sección, y quedan escritas con la ruta nueva. La pregunta abierta se ve con
+fondo azul claro en el menú. En el celular, el menú va arriba, contraído: se abre con el botón «Menú» y se cierra al
+elegir una pregunta. El proveedor ve solo «Mis repuestos».
 
 La vista del proveedor es SCRUM-78. Los textos claros y los íconos «i» de todas las pantallas son SCRUM-82, y la
 cotización por correo es SCRUM-83. Dónde está el código de cada historia se ve en el README, sección «Dónde está cada
@@ -615,6 +617,24 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
     {{rp22_dias}} días para pedir. Sin temporada serían {{rp22_sin_temporada}} días: la temporada adelanta la fecha.
   - En total, {{rp_cambian}} de los 30 repuestos cambian de estado de una regla a la otra.
 
+### 5.14 La frase bajo cada pregunta del menú (Piezta 4)
+
+- **Qué es:** debajo del título de cada pregunta, una frase con la respuesta corta. La calcula el motor
+  (`Motor.respuestasMenu`, copia en `motor_ref.py`); la página solo la muestra.
+- **De dónde sale cada una:** «¿Cómo vamos?» compara los Bs vendidos en los últimos 12 meses con los 12 anteriores
+  (tablero, 4.3); «¿Qué tengo que comprar?» cuenta los «pedir ya» y «pronto» de la regla 5.13; «¿Qué tengo en el
+  almacén?» repite el resumen del almacén (4.18); «¿Cuánto pido y a quién?» toma el repuesto más urgente y dice qué
+  proveedor es el más barato y cuál el más rápido (4.7); «¿Qué se vende más?» da el repuesto con más unidades en 12
+  meses; «¿Quién me compra?», el cliente con mayor parte de lo vendido (4.11); «Cotizar y vender», el dólar del día.
+- **Con los datos al {{rp_hoy}}:**
+  - ¿Cómo vamos? «{{rm_como_vamos}}»
+  - ¿Qué tengo que comprar? «{{rm_comprar}}»
+  - ¿Qué tengo en el almacén? «{{rm_almacen}}»
+  - ¿Cuánto pido y a quién? «{{rm_cuanto_y_a_quien}}»
+  - ¿Qué se vende más? «{{rm_que_se_vende}}»
+  - ¿Quién me compra? «{{rm_quien_me_compra}}»
+  - Cotizar y vender: «{{rm_cotizar}}»
+
 ---
 
 ## 6. Qué es real y qué es de demostración, y por qué
@@ -706,6 +726,10 @@ lo que se pronostica y se mide, y una capa de demostración, con reglas escritas
     - Las ventas no son de Santa Cruz ni de estos años.
     - La predicción ordena bien pero no asegura ventas (los repuestos se venden poco).
     - Precios y stock son de demostración.
+31. **¿Por qué el menú son preguntas y no funciones?** Porque quien compra no piensa en «Alertas» o «Simulador»: piensa
+    «¿qué tengo que comprar?» o «¿cuánto pido y a quién?». Cada pregunta junta las pantallas que la responden y arriba
+    da la respuesta corta, calculada por el motor (5.14). Las técnicas siguen en «Cómo funciona por dentro», al pie,
+    y los enlaces viejos siguen funcionando.
 
 ---
 

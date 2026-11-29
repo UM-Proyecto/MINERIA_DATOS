@@ -150,6 +150,24 @@ Repite noviembre de 2025 a octubre de 2026 con las ventas reales y el dólar ofi
 
 El primer día de cada mes se revisa cada repuesto con el pronóstico hecho solo con los meses anteriores. Si la cantidad A es mayor que cero, se pide según la política; si no, no se pide. El pedido llega exactamente en el plazo normal del proveedor (sin azar). Se paga con el dólar del día de la orden: 6,96 Bs antes del 27-06-2026 y el TCO diario del BCB desde esa fecha. Devuelve las ventas perdidas, las ventas atendidas, el capital promedio, el número de pedidos, la ganancia y la lista de órdenes, sumando los 30 repuestos.
 
+### `respuestasMenu(datos, dolar, hoy)` — la frase bajo cada pregunta del menú (Piezta 4)
+
+Devuelve un objeto con una frase por pregunta del menú (`como-vamos`, `comprar`, `almacen`, `cuanto-y-a-quien`,
+`que-se-vende`, `quien-me-compra`, `cotizar`, `como-funciona`). La página la muestra debajo del título y no calcula nada:
+
+- **¿Cómo vamos?** Bs vendidos en los últimos 12 meses y la diferencia en % con los 12 anteriores (de `dashboard`).
+- **¿Qué tengo que comprar?** Cuántos repuestos están en «pedir ya» y en «pronto» (de `almacen`, que usa `reposicion`).
+- **¿Qué tengo en el almacén?** Las dos frases del resumen de `almacen` (piezas guardadas, en camino y su valor).
+- **¿Cuánto pido y a quién?** Para el repuesto más urgente (el primero con fecha límite), el proveedor más barato
+  (`compararProveedores`) y el más rápido (menor plazo; empate: el más barato, después el código).
+- **¿Qué se vende más?** El repuesto con más unidades en 12 meses (empate: el código menor).
+- **¿Quién me compra?** El cliente con más compras y su porcentaje del total (de `dashboard`).
+- **Cotizar y vender** el dólar oficial del día con dos decimales; **Cómo funciona por dentro**, una frase fija.
+
+Los nombres de clientes y proveedores salen sin la marca «(ficticio)»: la nota única al pie ya dice que son datos de
+demostración. `respuestas_menu` de `motor_ref.py` es la copia en Python; `tests/test_menu_preguntas.py` comprueba que
+den lo mismo en tres casos y que las frases no tengan términos técnicos.
+
 ## Supuestos SINTÉTICOS
 
 Estos valores no salen de MULTIPARTES ni de una fuente pública. Son supuestos del equipo para que el simulador funcione, y la app los muestra como tales.
