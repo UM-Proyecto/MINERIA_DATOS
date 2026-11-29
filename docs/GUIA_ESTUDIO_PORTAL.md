@@ -167,8 +167,8 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 434 pruebas automáticas en 36 archivos, con
-  `python -m unittest discover -s tests`, y 13 pruebas en el navegador (`tests/e2e`). Entre otras cosas
+- **Las pruebas (`tests/`).** 447 pruebas automáticas en 37 archivos, con
+  `python -m unittest discover -s tests`, y 14 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
   las frases cambien con los datos y que esta guía no tenga números escritos a mano.
@@ -182,9 +182,20 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
 
 ### 4.1 Tienda (`/`) — SCRUM-72, 74 y 78
 
-- **Qué muestra:** categorías con fotos de licencia libre; catálogo con foto, precio en bolivianos y stock; cotizador
-  con descuento por cantidad; quiénes somos y contacto, con marcadores entre corchetes (por ejemplo
-  `[Dirección de la tienda]`), porque Piezta no existe; y el acceso al área de la empresa.
+- **Qué muestra:**
+  - **Encabezado fijo y translúcido:** las secciones, un buscador, el chip «mi auto», «Mi cotización» con el número de
+    productos y un enlace discreto a «Acceso empresa».
+  - **Portada:** el dólar oficial de hoy, «El repuesto de tu auto, con su precio al instante.», cuatro etiquetas de
+    colores (la del descuento sale de los tramos del motor) y «¿Qué auto tienes?»: marca, modelo y año de la tabla de
+    aplicaciones. «Mi auto» filtra el catálogo y se guarda en el navegador (`localStorage`), así que sigue al volver.
+  - **¿Qué estás buscando?:** el dibujo del auto aprobado por el equipo, con un punto de color por categoría que filtra
+    el catálogo, y debajo las 8 categorías con su color, su ícono y cuántas opciones tienen. Cada categoría tiene su
+    color en `src/estilo/piezta.css` (REGLAS.md).
+  - **Catálogo y cotizador:** el catálogo con foto, precio en bolivianos y stock; «Cotizar» suma el repuesto a «Mi
+    cotización» (una miniatura vuela hasta el botón) y lo deja en el cotizador con descuento por cantidad.
+  - **El resto:** «¿No encuentras tu auto o el repuesto?», quiénes somos y contacto, con marcadores entre corchetes
+    (por ejemplo `[Dirección de la tienda]`), porque Piezta no existe; y el acceso al área de la empresa, en azul
+    profundo como el pie. El negro va solo en texto.
 - **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de demanda,
   aunque el cliente no compre.
 - **Datos:** catálogo (`data/processed/scrum-74/catalogo.csv`), precio de lista por el dólar del día y stock.
@@ -737,7 +748,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 434 pruebas automáticas y 13 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 447 pruebas automáticas y 14 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

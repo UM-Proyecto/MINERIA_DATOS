@@ -14,7 +14,7 @@
 -->
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:130px;-webkit-text-size-adjust:100%}
 body{margin:0;font-size:1rem;line-height:1.5}
 a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 img{max-width:100%}
@@ -154,14 +154,16 @@ input:invalid[aria-invalid="true"]{border-color:var(--pz-rojo)}
 .marcador{color:var(--pz-texto-2);font-style:italic}
 
 /* Acceso empresa */
-.empb{background:var(--pz-texto);color:#fff}.empb .ti h2{color:#fff}.empb .ti p{color:#C9CCD6}
+.empb{background:var(--pz-azul-profundo);color:#fff}.empb .ti h2{color:#fff}.empb .ti p{color:#C9CCD6}
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 /* Más específico que la tarjeta común de piezta.css (que va después y la volvía blanca: título invisible, cierre de Piezta). */
 .empb .ec{padding:24px;background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.14)}
 .empb .ec h3{margin:0 0 6px;color:#fff;font-size:1.0625rem}.empb .ec p{margin:0 0 16px;font-size:.9375rem;color:#C9CCD6}
 .ec a{display:inline-flex;align-items:center;min-height:44px;background:#fff;color:var(--pz-texto);padding:0 18px;font-weight:600;font-size:.875rem;border-radius:var(--pz-radio-chico)}
 
-footer{background:#fff;color:var(--pz-texto-2);font-size:.8125rem;padding:26px 0 40px;border-top:1px solid var(--pz-sep)}
+footer{background:var(--pz-azul-profundo);color:#C9D2F5;font-size:.8125rem;padding:30px 0 44px}
+footer .pz-logo{color:#fff}footer .pz-logo-ico{box-shadow:0 0 0 2px rgba(255,255,255,.85);border-radius:9px}
+footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 .fg{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .fg .pz-logo{font-size:1.0625rem}
 .leg{margin-top:14px;border-top:1px solid var(--pz-sep);padding-top:12px}
@@ -172,15 +174,76 @@ footer{background:#fff;color:var(--pz-texto-2);font-size:.8125rem;padding:26px 0
 .info{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin:0 0 0 6px;padding:0;vertical-align:-3px;border:1.5px solid var(--pz-texto-2);border-radius:50%;background:transparent;color:var(--pz-texto-2);font:italic 700 11px/1 Georgia,"Times New Roman",serif;cursor:help}
 .info::after{content:"";position:absolute;inset:-8px}
 .info:hover,.info[aria-expanded="true"]{border-color:var(--pz-azul);background:var(--pz-azul);color:#fff}
-#info-pop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));background:#1D1D1F;color:#fff;border-radius:12px;padding:10px 12px;font-size:.8125rem;line-height:1.5;box-shadow:var(--pz-sombra-alta)}
+#info-pop{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 24px));background:var(--pz-azul-profundo);color:#fff;border-radius:12px;padding:10px 12px;font-size:.8125rem;line-height:1.5;box-shadow:var(--pz-sombra-alta)}
 #info-pop[hidden]{display:none}#info-pop b{display:block;font-weight:600;margin-bottom:3px}
 
-@media (max-width:1080px){.menu a{padding:8px 9px;font-size:.875rem}.fichas,.rus{grid-template-columns:repeat(3,1fr)}.por{grid-template-columns:repeat(2,1fr)}}
+/* Piezta tienda: encabezado, portada, «¿Qué estás buscando?» y «Mi cotización». Colores por categoría en piezta.css. */
+.c-pastillas{--c-f:var(--pz-cat-pastillas-f);--c:var(--pz-cat-pastillas);--c-t:var(--pz-cat-pastillas-t)}
+.c-discos{--c-f:var(--pz-cat-discos-f);--c:var(--pz-cat-discos);--c-t:var(--pz-cat-discos-t)}
+.c-bujias{--c-f:var(--pz-cat-bujias-f);--c:var(--pz-cat-bujias);--c-t:var(--pz-cat-bujias-t)}
+.c-filtros{--c-f:var(--pz-cat-filtros-f);--c:var(--pz-cat-filtros);--c-t:var(--pz-cat-filtros-t)}
+.c-correas{--c-f:var(--pz-cat-correas-f);--c:var(--pz-cat-correas);--c-t:var(--pz-cat-correas-t)}
+.c-embrague{--c-f:var(--pz-cat-embrague-f);--c:var(--pz-cat-embrague);--c-t:var(--pz-cat-embrague-t)}
+.c-amortiguadores{--c-f:var(--pz-cat-amortiguadores-f);--c:var(--pz-cat-amortiguadores);--c-t:var(--pz-cat-amortiguadores-t)}
+.c-cubos{--c-f:var(--pz-cat-cubos-f);--c:var(--pz-cat-cubos);--c-t:var(--pz-cat-cubos-t)}
+.c-otra{--c-f:var(--pz-sep);--c:#5E6272;--c-t:#3E4252}
+.nav{gap:12px}
+.nav>.pz-logo{min-height:44px}
+.menu{margin:0 0 0 8px}
+.menu .emp{background:none;color:var(--pz-texto-2);margin-left:0;padding:8px 10px;font-size:.8125rem;font-weight:500}
+.menu .emp:hover{background:rgba(52,81,199,.08);color:var(--pz-azul)}
+.cab-q{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;max-width:280px;margin-left:auto;padding:0 14px;min-height:44px;border-radius:99px;background:var(--pz-suave);border:1px solid var(--pz-sep);color:var(--pz-texto-2)}
+.cab-q:focus-within{background:#fff;border-color:var(--pz-azul);box-shadow:0 0 0 3px rgba(52,81,199,.18)}
+.cab-q input[type=search]{border:0;background:transparent;height:44px;padding:0;min-width:0;font-size:.9375rem}.cab-q input:focus{outline:none}
+.miauto,.micot{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;font-size:.875rem;font-weight:600;white-space:nowrap}
+.miauto{background:#fff;border:1px solid var(--pz-borde);color:var(--pz-texto);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.miauto .c{color:var(--pz-azul)}
+.micot{background:var(--pz-azul);border:0;color:#fff}.micot:hover{background:var(--pz-azul-hover)}
+.micot-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:var(--pz-azul-hover);font-size:.75rem;font-variant-numeric:tabular-nums}
+.hero .h-dolar{display:inline-flex;max-width:none;align-items:center;gap:8px;margin:0;padding:6px 14px;border-radius:99px;background:var(--pz-info);color:var(--pz-info-texto);font-size:.875rem;font-weight:600}
+.h-dolar .dot{margin-top:0}
+.hero .auto p.msg{margin:8px 0 0;max-width:none;font-size:.8125rem}
+.hero h1{margin:16px 0 14px}
+.h-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.h-tags li{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:var(--c-f);color:var(--c-t);font-size:.875rem;font-weight:600}
+.h-tags i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.auto h2{font-size:1.375rem}
+.ma-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ma-no{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:600;color:var(--pz-azul);text-decoration:underline;text-underline-offset:3px}
+.auto-dib{background:#fff;border-radius:var(--pz-radio);box-shadow:var(--pz-sombra);padding:20px 24px;margin-bottom:22px}
+.pz-pt{cursor:pointer;outline:none}
+.pz-pt:hover circle[opacity],.pz-pt:focus-visible circle[opacity]{opacity:.45}
+.pz-pt:focus-visible rect.pz-hit{stroke:#3451C7;stroke-width:3}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat-c{display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 16px;border:0;border-radius:18px;background:var(--c-f);text-align:left;cursor:pointer}
+.cat-c .ic{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--c);display:grid;place-items:center;flex:none}
+.cat-c .ic svg{width:24px;height:24px}
+.cat-c b{display:block;font-size:.9375rem;color:var(--pz-texto);line-height:1.25}.cat-c em{font-style:normal;font-size:.8125rem;font-weight:600;color:var(--c-t)}
+.cat-c:hover{box-shadow:0 0 0 2px var(--c)}
+.ne{padding:26px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.ne h2{margin:0;font-size:1.25rem}.ne p{margin:0;color:var(--pz-texto-2)}
+.micot-dlg{border:0;margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(420px,100vw);border-radius:22px 0 0 22px;padding:22px;overflow:auto}
+.micot-dlg .b2{width:auto;margin-top:0;padding:0 16px}.micot-acc .b2{flex:1}
+.micot-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}.micot-cab h2{margin:0;font-size:1.25rem}
+.micot-s{color:var(--pz-texto-2);font-size:.875rem}
+.micot-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.micot-l li{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;padding:12px;border-radius:16px;background:var(--pz-fondo)}
+.micot-l img{width:56px;height:42px;object-fit:cover;border-radius:10px;grid-row:span 2}
+.micot-l b{font-size:.9375rem;line-height:1.3}.micot-l small{color:var(--pz-texto-2);font-size:.8125rem}
+.micot-acc{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.micot-acc button{flex:1;min-height:44px}
+.vuela{position:fixed;z-index:80;border-radius:12px;object-fit:cover;pointer-events:none;box-shadow:var(--pz-sombra-alta)}
+@media (max-width:1180px){.cab-q{max-width:200px}.miauto{max-width:180px}}
+@media (max-width:1080px){.menu a{padding:8px 9px;font-size:.875rem}.fichas,.rus{grid-template-columns:repeat(3,1fr)}.por{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:repeat(2,1fr)}
+  .burg{display:block;order:9}.menu{display:none;order:10;flex-basis:100%;flex-direction:column;align-items:stretch;padding-bottom:10px;margin:0}
+  .menu.abierto{display:flex}.nav{flex-wrap:wrap}.menu a{min-height:48px}}
 @media (max-width:760px){
-  html{scroll-padding-top:110px}
+  html{scroll-padding-top:170px}
   .w{padding:0 16px}.proto{font-size:.75rem}
   .nav{min-height:56px;flex-wrap:wrap}
-  .burg{display:block}.menu{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;padding-bottom:10px}
+  .burg{display:block;margin-left:0}.menu{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;padding-bottom:10px}
+  .nav{gap:8px;padding-top:6px;padding-bottom:8px}.pz-logo{margin-right:auto}
+  .cab-q{order:11;flex:1 1 0;max-width:none;margin:0}.miauto{order:12;max-width:46%;padding:0 12px}
+  .micot span{display:none}.cats{grid-template-columns:1fr 1fr;gap:10px}.cat-c{padding:12px;gap:10px}.cat-c .ic{width:40px;height:40px}
+  .auto-dib{padding:10px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}.auto-dib .auto-svg{min-width:640px}.micot-dlg{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}
   .menu.abierto{display:flex}.menu a{min-height:48px;padding:0 12px;font-size:1rem}.menu .emp{margin:6px 0 0;justify-content:center}
   .hero{padding:32px 0 36px}.hg{grid-template-columns:1fr;gap:24px}.hero h1{font-size:2rem}.hero p{font-size:1rem}
   section{padding:44px 0}.ti h2{font-size:1.5rem}
@@ -199,29 +262,33 @@ __ESTILO__
 <div class="proto" role="note"><div class="w"><b>Prototipo académico</b> (Minería de Datos, Univalle). Piezta es una marca ficticia: precios, stock y cotizaciones son de demostración.</div></div>
 <header class="pz-cab"><div class="w nav">
   <a class="pz-logo" href="#inicio" aria-label="Piezta, inicio">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></a>
-  <button class="burg" id="burg" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú">☰</button>
   <ul class="menu" id="menu">
-    <li><a href="#inicio">Inicio</a></li><li><a href="#repuestos">Categorías</a></li>
-    <li><a href="#catalogo">Catálogo</a></li><li><a href="#cotizar">Cotizar</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#contacto">Contacto</a></li>
+    <li><a href="#repuestos">Categorías</a></li><li><a href="#catalogo">Catálogo</a></li><li><a href="#cotizar">Cómo cotizar</a></li><li><a href="#contacto">Contacto</a></li>
     <li><a class="emp" id="a-emp" href="/empresa">Acceso empresa</a></li>
   </ul>
+  <form class="cab-q" id="cab-f" role="search"><label class="vh" for="cab-q">Buscar un repuesto</label><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 4.5 4.5"/></svg><input id="cab-q" type="search" placeholder="Buscar repuesto" autocomplete="off" enterkeyhint="search"></form>
+  <button class="miauto" id="miauto" type="button"></button>
+  <button class="micot" id="micot" type="button" aria-haspopup="dialog" aria-controls="micot-dlg"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10l2 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7z"/><path d="M9 11h6M9 15h4"/></svg><span>Mi cotización</span><b class="micot-n" id="micot-n">0</b></button>
+  <button class="burg" id="burg" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú">☰</button>
 </div></header>
 </div>
 
 <main>
 <div class="hero" id="inicio"><div class="w hg">
   <div>
-    <div class="ey">Importadora de repuestos · Santa Cruz de la Sierra</div>
-    <h1>Repuestos para su vehículo, con el precio a la vista</h1>
-    <p>Vea el precio en bolivianos con el dólar oficial del día, cuánto hay en almacén y cotice en línea, sin llamar ni esperar respuesta.</p>
-    <div class="cta"><a class="b1" href="#catalogo">Ver catálogo</a><a class="bo" href="#cotizar">Cotizar</a></div>
-    <div class="tc"><span class="dot" aria-hidden="true"></span><span id="tc-txt"></span></div>
+    <p class="h-dolar"><span class="dot" aria-hidden="true"></span><span id="h-dolar"></span></p>
+    <h1>El repuesto de tu auto, con su precio al instante.</h1>
+    <p>Elige tu auto o la pieza que buscas: ves el precio en bolivianos, cuánto hay en el almacén y te enviamos la cotización por correo.</p>
+    <ul class="h-tags" id="h-tags">
+      <li class="c-discos"><i aria-hidden="true"></i>Precio en bolivianos</li><li class="c-cubos"><i aria-hidden="true"></i>Stock a la vista</li>
+      <li class="c-correas"><i aria-hidden="true"></i>Cotización por correo</li><li class="c-pastillas"><i aria-hidden="true"></i><span id="h-desc"></span></li></ul>
   </div>
-  <div class="qc" aria-labelledby="qc-h"><h2 id="qc-h">Cotización rápida</h2><div class="s">Sin cuenta. Se la enviamos por correo con un número.</div>
-    <label for="qr-rep" data-i="Repuesto|Elija el repuesto que quiere cotizar. El precio se calcula en bolivianos con el dólar oficial del día.">Repuesto</label><select id="qr-rep"></select>
-    <label for="qr-q" data-i="Cantidad|Número de unidades, de 1 en adelante. Desde cierta cantidad se aplica un descuento: los tramos están en la sección Cotizar.">Cantidad</label><input id="qr-q" type="number" min="1" step="1" inputmode="numeric" value="10">
-    <div class="tot" aria-live="polite"><div><small id="qr-lab"></small><b id="qr-tot"></b></div><small id="qr-det" style="text-align:right"></small></div>
-    <button class="bt" type="button" id="qr-emitir">Continuar: enviar por correo</button><p class="msg" id="qr-msg" aria-live="polite"></p>
+  <div class="qc auto" id="mi-auto" aria-labelledby="ma-h"><h2 id="ma-h">¿Qué auto tienes?</h2><div class="s">Te mostramos los repuestos que le sirven, con su precio.</div>
+    <label for="ma-ma">Marca</label><select id="ma-ma"></select>
+    <div class="ma-2"><div><label for="ma-mo">Modelo</label><select id="ma-mo" disabled></select></div><div><label for="ma-an">Año</label><select id="ma-an" disabled></select></div></div>
+    <button class="bt" type="button" id="ma-ver">Ver repuestos para mi auto</button>
+    <p class="msg" id="ma-msg" aria-live="polite"></p>
+    <a class="ma-no" href="#no-encuentras">Mi auto no está en la lista</a>
   </div>
 </div></div>
 
@@ -235,36 +302,41 @@ __ESTILO__
     <div><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8" cy="8" r="1.5"/></svg></span><h3>Descuento por cantidad</h3><p id="por-desc"></p></div>
   </div></div></section>
 
-<section id="repuestos"><div class="w"><div class="ti"><h2>Categorías</h2><p>Elija una para ver sus repuestos con precio y stock.</p></div>
-  <div class="rus" id="rubros"></div></div></section>
+<section id="repuestos"><div class="w"><div class="ti"><h2>¿Qué estás buscando?</h2><p>Toca una pieza del auto o una categoría para ver sus repuestos con precio y stock.</p></div>
+  <div class="auto-dib"><svg class="auto-svg" viewBox="0 0 1100 340" role="group" aria-labelledby="auto-t" style="width: 100%; height: auto; display: block"><title id="auto-t">Auto con sus piezas señaladas: amortiguadores, pastillas de freno, embrague, cubos y rodamientos, bujías, correas, filtros de aceite y discos de freno. Toca una para ver sus repuestos.</title><ellipse cx="552" cy="292" rx="320" ry="10" fill="#EEF0F6"></ellipse><path d="M270 250 L262 222 Q258 196 285 186 L335 176 Q375 128 430 118 L590 116 Q632 118 692 166 L792 178 Q838 186 846 214 L848 250 Z" fill="#E6EBFF" stroke="#7B93F0" stroke-width="3" stroke-linejoin="round"></path><path d="M352 178 Q386 138 434 129 L503 127 L503 176 Z" fill="#FFFFFF" opacity="0.9"></path><path d="M515 127 L586 126 Q622 130 668 172 L515 176 Z" fill="#FFFFFF" opacity="0.9"></path><path d="M509 182 L509 244" stroke="#B7C5FA" stroke-width="2"></path><rect x="530" y="192" width="26" height="6" rx="3" fill="#B7C5FA"></rect><rect x="430" y="192" width="26" height="6" rx="3" fill="#B7C5FA"></rect><path d="M818 190 Q836 192 842 206 L824 206 Q816 200 818 190 Z" fill="#FFB547"></path><rect x="259" y="200" width="10" height="16" rx="4" fill="#FF7A59"></rect><circle cx="355" cy="250" r="50" fill="#FFFFFF"></circle><circle cx="745" cy="250" r="50" fill="#FFFFFF"></circle><circle cx="355" cy="250" r="38" fill="#2B3A8C"></circle><circle cx="355" cy="250" r="22" fill="#DFE4F2"></circle><circle cx="355" cy="250" r="6" fill="#7B93F0"></circle><circle cx="745" cy="250" r="38" fill="#2B3A8C"></circle><circle cx="745" cy="250" r="22" fill="#DFE4F2"></circle><circle cx="745" cy="250" r="6" fill="#7B93F0"></circle><path d="M200 118 L355 190" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M220 250 L355 250" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M530 296 L620 232" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M740 296 L722 272" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 102 L770 188" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 154 L812 200" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 206 L700 200" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 258 L745 250" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><g class="pz-pt" role="button" tabindex="0" data-rubro="Amortiguador" aria-label="Amortiguadores: ver sus repuestos"><rect class="pz-hit" x="34" y="94" width="172" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="355" cy="190" r="24" fill="transparent"></circle><circle cx="355" cy="190" r="17" fill="#0EA5E9" opacity="0.22"></circle><circle cx="355" cy="190" r="8" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="40" y="100" width="160" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="60" cy="118" r="6" fill="#0EA5E9"></circle><text x="74" y="123" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Amortiguadores</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Pastillas de freno" aria-label="Pastillas de freno: ver sus repuestos"><rect class="pz-hit" x="34" y="226" width="192" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="355" cy="250" r="24" fill="transparent"></circle><circle cx="355" cy="250" r="17" fill="#FF7A59" opacity="0.22"></circle><circle cx="355" cy="250" r="8" fill="#FF7A59" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="40" y="232" width="180" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="60" cy="250" r="6" fill="#FF7A59"></circle><text x="74" y="255" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Pastillas de freno</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Kit de embrague" aria-label="Embrague: ver sus repuestos"><rect class="pz-hit" x="464" y="290" width="132" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="620" cy="232" r="24" fill="transparent"></circle><circle cx="620" cy="232" r="17" fill="#EC4899" opacity="0.22"></circle><circle cx="620" cy="232" r="8" fill="#EC4899" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="470" y="296" width="120" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="490" cy="314" r="6" fill="#EC4899"></circle><text x="504" y="319" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Embrague</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Cubo y rodamiento de rueda" aria-label="Cubos y rodamientos: ver sus repuestos"><rect class="pz-hit" x="634" y="290" width="212" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="722" cy="272" r="24" fill="transparent"></circle><circle cx="722" cy="272" r="17" fill="#2E9E4F" opacity="0.22"></circle><circle cx="722" cy="272" r="8" fill="#2E9E4F" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="640" y="296" width="200" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="660" cy="314" r="6" fill="#2E9E4F"></circle><text x="674" y="319" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Cubos y rodamientos</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Bujía de encendido" aria-label="Bujías: ver sus repuestos"><rect class="pz-hit" x="899" y="78" width="112" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="770" cy="188" r="24" fill="transparent"></circle><circle cx="770" cy="188" r="17" fill="#F5A524" opacity="0.22"></circle><circle cx="770" cy="188" r="8" fill="#F5A524" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="84" width="100" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="102" r="6" fill="#F5A524"></circle><text x="939" y="107" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Bujías</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Correa de distribución" aria-label="Correas: ver sus repuestos"><rect class="pz-hit" x="899" y="130" width="122" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="812" cy="200" r="24" fill="transparent"></circle><circle cx="812" cy="200" r="17" fill="#8B5CF6" opacity="0.22"></circle><circle cx="812" cy="200" r="8" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="136" width="110" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="154" r="6" fill="#8B5CF6"></circle><text x="939" y="159" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Correas</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Filtro de aceite" aria-label="Filtros de aceite: ver sus repuestos"><rect class="pz-hit" x="899" y="182" width="177" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="700" cy="200" r="24" fill="transparent"></circle><circle cx="700" cy="200" r="17" fill="#14B8A6" opacity="0.22"></circle><circle cx="700" cy="200" r="8" fill="#14B8A6" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="188" width="165" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="206" r="6" fill="#14B8A6"></circle><text x="939" y="211" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Filtros de aceite</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Disco de freno" aria-label="Discos de freno: ver sus repuestos"><rect class="pz-hit" x="899" y="234" width="177" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="745" cy="250" r="24" fill="transparent"></circle><circle cx="745" cy="250" r="17" fill="#3451C7" opacity="0.22"></circle><circle cx="745" cy="250" r="8" fill="#3451C7" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="240" width="165" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="258" r="6" fill="#3451C7"></circle><text x="939" y="263" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Discos de freno</text></g></g></svg></div>
+  <div class="cats" id="rubros"></div></div></section>
 
 <section class="blanco" id="catalogo"><div class="w"><div class="ti"><h2>Catálogo con precios</h2><p>Precio por unidad en bolivianos con el dólar oficial de hoy, y cuánto hay en almacén.</p></div>
   <div class="fil"><div><label for="ca-q">Buscar</label><input id="ca-q" type="search" autocomplete="off" placeholder="Nombre, categoría o código"></div>
     <div><label for="ca-r">Categoría</label><select id="ca-r"></select></div></div>
   <div class="filv" role="group" aria-label="Filtrar por vehículo">
-    <div><label for="ca-ma" data-i="Marca del vehículo|Elija la marca de su vehículo y después el modelo y el año. Las compatibilidades de este prototipo son de demostración: confírmelas con el vendedor.">Marca</label><select id="ca-ma"></select></div>
+    <div><label for="ca-ma" data-i="Marca del vehículo|Elige la marca de tu auto y después el modelo y el año. Las compatibilidades de este prototipo son de demostración: confírmalas con el vendedor.">Marca</label><select id="ca-ma"></select></div>
     <div><label for="ca-mo">Modelo</label><select id="ca-mo" disabled></select></div>
     <div><label for="ca-an">Año</label><select id="ca-an" disabled></select></div>
     <div><button class="limpiar" type="button" id="ca-limpiar" disabled>Limpiar filtros</button></div></div>
-  <p class="nota-comp" id="ca-nota-comp">Compatibilidades de demostración (prototipo académico): confírmelas con el vendedor antes de comprar.</p>
+  <p class="nota-comp" id="ca-nota-comp">Compatibilidades de demostración (prototipo académico): confírmalas con el vendedor antes de comprar.</p>
   <div class="ca-vivo" id="ca-vivo" hidden><span id="ca-act-t"></span><button type="button" id="ca-act">Actualizar precios y stock</button></div>
   <p class="cnt" id="ca-n" aria-live="polite"></p><div class="fichas" id="fichas"></div>
   <p class="nota2">Las fotos muestran la familia del repuesto, no la pieza exacta, y tienen licencia libre.</p></div></section>
 
-<section id="cotizar"><div class="w"><div class="ti"><h2>Cotice en tres pasos</h2><p>Sin llamar ni esperar respuesta.</p></div>
-  <div class="pasos"><div class="pa"><b>1</b><h3>Elija el repuesto</h3><p>Desde el catálogo o el buscador, con foto y disponibilidad.</p></div>
-    <div class="pa"><b>2</b><h3>Escriba la cantidad</h3><p>El precio se calcula en bolivianos con el dólar oficial del Banco Central de Bolivia del día.</p></div>
-    <div class="pa"><b>3</b><h3>Recíbala por correo</h3><p>Le llega con un número y en PDF, para presentarla en la tienda.</p></div></div>
+<section id="cotizar"><div class="w"><div class="ti"><h2>Cotiza en tres pasos</h2><p>Sin llamar ni esperar respuesta.</p></div>
+  <div class="pasos"><div class="pa"><b>1</b><h3>Elige el repuesto</h3><p>Desde el catálogo o el buscador, con foto y disponibilidad.</p></div>
+    <div class="pa"><b>2</b><h3>Escribe la cantidad</h3><p>El precio se calcula en bolivianos con el dólar oficial del Banco Central de Bolivia del día.</p></div>
+    <div class="pa"><b>3</b><h3>Recíbela por correo</h3><p>Te llega con un número y en PDF, para presentarla en la tienda.</p></div></div>
   <div class="tr-t" data-i="Descuento por cantidad|Porcentaje que se descuenta del precio de lista según la cantidad pedida. El tramo resaltado es el que corresponde a su pedido.">Descuento por cantidad</div><div class="tr" id="tramos"></div>
   <div class="cot">
-    <div><label for="co-rep" data-i="Repuesto|Elija el repuesto que quiere cotizar. En el catálogo puede ver su foto, para qué sirve y cuántas unidades hay en almacén.">Repuesto</label><select id="co-rep"></select>
+    <div><label for="co-rep" data-i="Repuesto|Elige el repuesto que quieres cotizar. En el catálogo puedes ver su foto, para qué sirve y cuántas unidades hay en almacén.">Repuesto</label><select id="co-rep"></select>
       <label for="co-q" data-i="Cantidad|Número de unidades del pedido, de 1 en adelante. Si hay menos en almacén, el resto llega en el plazo del proveedor.">Cantidad</label><input id="co-q" type="number" min="1" step="1" inputmode="numeric" value="10">
-      <label for="co-nom" data-i="Su nombre o empresa|Dato opcional que figura en la cotización, para encontrarla cuando la presente en la tienda.">Su nombre o empresa (opcional)</label><input id="co-nom" type="text" maxlength="80" autocomplete="organization">
+      <label for="co-nom" data-i="Tu nombre o empresa|Dato opcional que figura en la cotización, para encontrarla cuando la presentes en la tienda.">Tu nombre o empresa (opcional)</label><input id="co-nom" type="text" maxlength="80" autocomplete="organization">
       <label for="co-correo" data-i="Correo electrónico|Dirección a la que se envía la cotización en PDF. Se guarda junto a la cotización para que Piezta pueda responderle.">Correo electrónico</label><input id="co-correo" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="nombre@empresa.com" required aria-describedby="co-correo-err"><div class="err-in" id="co-correo-err" aria-live="polite"></div>
       <button class="bt" type="button" id="co-emitir">Enviar cotización por correo</button><p class="msg" id="co-msg" aria-live="polite"></p></div>
     <div aria-live="polite"><table id="co-tabla"></table><p class="nota" id="co-nota"></p></div>
   </div>
   <div class="enviado" id="co-enviado" hidden tabindex="-1" aria-labelledby="env-h"></div></div></section>
+
+<section id="no-encuentras"><div class="w"><div class="ne qc"><h2>¿No encuentras tu auto o el repuesto?</h2>
+  <p>Escríbenos con la marca, el modelo y el año de tu auto, o el nombre de la pieza, y te decimos si podemos traerla.</p>
+  <a class="bo" href="#contacto">Ver cómo contactarnos</a></div></div></section>
 
 <section class="blanco" id="nosotros"><div class="w"><div class="ti"><h2>Quiénes somos</h2></div>
   <div class="nos"><div>
@@ -282,6 +354,12 @@ __ESTILO__
 
 <footer><div class="w"><div class="fg"><span class="pz-logo" role="img" aria-label="Piezta">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></span><span>Santa Cruz de la Sierra · marca ficticia</span></div>
   <div class="leg">Prototipo del proyecto de Minería de Datos (Univalle). Piezta es una marca ficticia. Fotos del catálogo con licencia libre. Dólar: oficial del Banco Central de Bolivia.<span class="nota-datos">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></span></div></div></footer>
+
+<dialog class="micot-dlg" id="micot-dlg" aria-labelledby="micot-t">
+  <div class="micot-cab"><h2 id="micot-t">Mi cotización</h2><button class="b2" type="button" data-cerrar>Cerrar</button></div>
+  <p class="micot-s" id="micot-s"></p>
+  <ul class="micot-l" id="micot-l"></ul>
+</dialog>
 
 <script type="application/json" id="datos">__TIENDA__</script>
 <script>
@@ -309,7 +387,7 @@ const CAT = {}; T.catalogo.forEach(c => CAT[c.repuesto_id] = c);
 const REP = {}; D.repuestos.forEach(r => REP[r.repuesto_id] = r);
 const nombre = id => CAT[id] ? CAT[id].nombre : id;
 
-/* ---- menú en el celular ---- */
+/* ---- menú en el celular (se contrae desde 1080 px) ---- */
 $("burg").addEventListener("click", () => { const m = $("menu"), a = !m.classList.contains("abierto"); m.classList.toggle("abierto", a); $("burg").setAttribute("aria-expanded", String(a)); });
 $("menu").addEventListener("click", e => { if(e.target.closest("a")){ $("menu").classList.remove("abierto"); $("burg").setAttribute("aria-expanded","false"); } });
 if(!PORTAL) $("a-emp").title = "El acceso de la empresa funciona en el portal publicado.";
@@ -317,21 +395,43 @@ if(!PORTAL) $("a-emp").title = "El acceso de la empresa funciona en el portal pu
 /* ---- descuento por cantidad en «¿Por qué Piezta?»: el primer tramo sale del motor ---- */
 const T1 = Motor.TRAMOS_EJEMPLO.slice().sort((a, b) => a.desde - b.desde)[0];
 $("por-desc").textContent = `Desde ${T1.desde} unidades, cada una sale ${T1.pct} % más barata. Más cantidad, más descuento.`;
+$("h-desc").textContent = `Descuento desde ${T1.desde} unidades`;
 
 /* ---- dólar ---- */
-function pintarTc(){ $("tc-txt").innerHTML = `Precios con el dólar oficial del Banco Central de Bolivia: <b>Bs ${nf(TC.valor)}</b> · vigente el ${fecha(TC.fecha)}`; }
+function pintarTc(){ $("h-dolar").textContent = `Dólar oficial de hoy: Bs ${nf(TC.valor)}`; $("h-dolar").title = `Banco Central de Bolivia, vigente el ${fecha(TC.fecha)}`; }
 
-/* ---- categorías: una tarjeta por categoría del catálogo, con la foto de su primer repuesto ---- */
+/* ---- «¿Qué estás buscando?»: una tarjeta por categoría, con su color, su ícono y cuántas opciones tiene ---- */
+// Color e ícono de cada categoría del catálogo (los tokens --pz-cat-… de piezta.css). Una categoría nueva, cargada en el
+// portal, va en gris con el ícono genérico.
+const ICO = {
+  pastillas: '<path d="M5 9c0-2.5 2.5-4 7-4s7 1.5 7 4v6c0 2.5-2.5 4-7 4s-7-1.5-7-4z"/><path d="M8.5 12h7"/>',
+  discos: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/>',
+  bujias: '<path d="M12 2.5v3M9.5 5.5h5v4h-5zM10.5 9.5h3v6h-3zM12 15.5v3M10 21h4"/>',
+  filtros: '<rect x="6.5" y="6" width="11" height="14" rx="3"/><path d="M6.5 10h11M6.5 16h11M10 3h4v3h-4z"/>',
+  correas: '<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="4"/><path d="M7 9l10-1M7 15l10 1"/>',
+  embrague: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>',
+  amortiguadores: '<path d="M12 2.5v3M8.5 5.5h7M9.5 8l5 2-5 2 5 2-5 2M8.5 18.5h7M12 18.5v3"/>',
+  cubos: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="6.8" r=".9"/><circle cx="16.9" cy="10.4" r=".9"/><circle cx="15" cy="16.2" r=".9"/><circle cx="9" cy="16.2" r=".9"/><circle cx="7.1" cy="10.4" r=".9"/>',
+  otra: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
+const CLAVE_CAT = {"Pastillas de freno":"pastillas", "Disco de freno":"discos", "Bujía de encendido":"bujias", "Filtro de aceite":"filtros",
+  "Correa de distribución":"correas", "Kit de embrague":"embrague", "Amortiguador":"amortiguadores", "Cubo y rodamiento de rueda":"cubos"};
+const claveCat = n => CLAVE_CAT[n] || "otra";
 let filtroRubro = "";
 function pintarRubros(){
-  const cuenta = {}, foto = {};
-  T.catalogo.forEach(c => { const r = rubroDe(c); cuenta[r] = (cuenta[r] || 0) + 1; if(!foto[r] && c.imagen && T.imagenes[c.imagen]) foto[r] = T.imagenes[c.imagen]; });
+  const cuenta = {};
+  T.catalogo.forEach(c => { const r = rubroDe(c); cuenta[r] = (cuenta[r] || 0) + 1; });
   const cats = Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es"));
-  $("rubros").innerHTML = cats.map(n => `<button class="ru" type="button" data-rubro="${esc(n)}">${foto[n] ? `<img src="${foto[n]}" alt="" loading="lazy" width="480" height="360">` : ""}<span><b>${esc(n)}</b><em>${cuenta[n]} con precio en línea →</em></span></button>`).join("");
+  $("rubros").innerHTML = cats.map(n => { const k = claveCat(n);
+    return `<button class="cat-c c-${k}" type="button" data-rubro="${esc(n)}"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span><span><b>${esc(n)}</b><em>${cuenta[n]} ${cuenta[n] === 1 ? "opción" : "opciones"}</em></span></button>`; }).join("");
   $("ca-r").innerHTML = '<option value="">Todas</option>' + cats.map(n => `<option>${esc(n)}</option>`).join("");
   $("ca-r").value = filtroRubro;
 }
-$("rubros").addEventListener("click", e => { const b = e.target.closest("button[data-rubro]"); if(!b) return; filtroRubro = b.dataset.rubro; $("ca-r").value = filtroRubro; pintarCatalogo(); location.hash = "#catalogo"; });
+// Una categoría elegida en las tarjetas o en el dibujo del auto filtra el catálogo y lo trae a la vista.
+function elegirRubro(n){ filtroRubro = n; $("ca-r").value = filtroRubro; pintarCatalogo(); $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); }
+$("rubros").addEventListener("click", e => { const b = e.target.closest("button[data-rubro]"); if(b) elegirRubro(b.dataset.rubro); });
+document.querySelectorAll(".pz-pt").forEach(g => {
+  g.addEventListener("click", () => elegirRubro(g.dataset.rubro));
+  g.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); elegirRubro(g.dataset.rubro); } }); });
 
 /* ---- filtro por vehículo (D9): marca → modelo → año, sobre la tabla de aplicaciones de demostración ---- */
 const FV = FiltroVehiculo, APL = T.aplicaciones.filas, APL_DE = FV.indice(APL);
@@ -343,18 +443,53 @@ function pintarVehiculo(){
   $("ca-ma").innerHTML = opt("", "Todas") + FV.marcas(APL).map(m => opt(m, m)).join("");
   $("ca-ma").value = V.marca;
   const mos = FV.modelos(APL, V.marca);
-  $("ca-mo").innerHTML = opt("", V.marca ? "Todos" : "Elija la marca") + mos.map(m => opt(m, m)).join("");
+  $("ca-mo").innerHTML = opt("", V.marca ? "Todos" : "Elige la marca") + mos.map(m => opt(m, m)).join("");
   $("ca-mo").disabled = !V.marca; $("ca-mo").value = V.modelo;
   const ans = FV.anios(APL, V.marca, V.modelo);
-  $("ca-an").innerHTML = opt("", V.modelo ? "Todos" : "Elija el modelo") + ans.map(a => opt(a, a)).join("");
+  $("ca-an").innerHTML = opt("", V.modelo ? "Todos" : "Elige el modelo") + ans.map(a => opt(a, a)).join("");
   $("ca-an").disabled = !V.modelo; $("ca-an").value = V.anio;
 }
 $("ca-ma").addEventListener("change", e => { V.marca = e.target.value; V.modelo = V.anio = ""; pintarVehiculo(); pintarCatalogo(); });
 $("ca-mo").addEventListener("change", e => { V.modelo = e.target.value; V.anio = ""; pintarVehiculo(); pintarCatalogo(); });
 $("ca-an").addEventListener("change", e => { V.anio = e.target.value; pintarCatalogo(); });
-function limpiarFiltros(){ V.marca = V.modelo = V.anio = ""; filtroRubro = ""; $("ca-q").value = ""; $("ca-r").value = ""; pintarVehiculo(); pintarCatalogo(); $("ca-ma").focus(); }
+function limpiarFiltros(){ V.marca = V.modelo = V.anio = ""; filtroRubro = ""; $("ca-q").value = ""; $("cab-q").value = ""; $("ca-r").value = ""; pintarVehiculo(); pintarCatalogo(); $("ca-ma").focus(); }
 document.addEventListener("click", e => { if(e.target.closest("#ca-limpiar, [data-limpiar]")) limpiarFiltros(); });
+let tCa = null;
 const vehiculoTxt = () => V.marca ? [V.marca, V.modelo, V.anio].filter(Boolean).join(" ") : "";
+const reducir = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- «Mi auto»: se elige en la portada (marca, modelo y año de la tabla de aplicaciones), filtra el catálogo y se
+   guarda en el navegador (localStorage, con try/catch: si el navegador no deja guardar, la página sigue igual). ---- */
+const CLAVE_AUTO = "piezta-mi-auto";
+let MI = {marca: "", modelo: "", anio: ""};
+function leerAuto(){ try { const x = JSON.parse(localStorage.getItem(CLAVE_AUTO) || "null");
+    if(x && FV.marcas(APL).includes(x.marca)) return {marca: x.marca, modelo: FV.modelos(APL, x.marca).includes(x.modelo) ? x.modelo : "",
+      anio: x.anio && FV.anios(APL, x.marca, x.modelo).map(String).includes(String(x.anio)) ? String(x.anio) : ""}; } catch(e){}
+  return {marca: "", modelo: "", anio: ""}; }
+function guardarAuto(a){ try { localStorage.setItem(CLAVE_AUTO, JSON.stringify(a)); } catch(e){} }
+function pintarMiAutoForm(){
+  $("ma-ma").innerHTML = opt("", "Elige la marca") + FV.marcas(APL).map(m => opt(m, m)).join(""); $("ma-ma").value = MI.marca;
+  $("ma-mo").innerHTML = opt("", MI.marca ? "Todos" : "Primero la marca") + FV.modelos(APL, MI.marca).map(m => opt(m, m)).join("");
+  $("ma-mo").disabled = !MI.marca; $("ma-mo").value = MI.modelo;
+  $("ma-an").innerHTML = opt("", MI.modelo ? "Todos" : "Primero el modelo") + FV.anios(APL, MI.marca, MI.modelo).map(a => opt(a, a)).join("");
+  $("ma-an").disabled = !MI.modelo; $("ma-an").value = MI.anio;
+}
+function pintarChip(){ const a = [MI.marca, MI.modelo, MI.anio].filter(Boolean).join(" "), guardado = leerAuto().marca;
+  $("miauto").innerHTML = guardado ? `${esc([leerAuto().marca, leerAuto().modelo, leerAuto().anio].filter(Boolean).join(" "))} <span class="c">· cambiar</span>` : "Elige tu auto";
+  $("miauto").setAttribute("aria-label", guardado ? `Mi auto: ${[leerAuto().marca, leerAuto().modelo, leerAuto().anio].filter(Boolean).join(" ")}. Cambiar` : "Elige tu auto"); }
+$("ma-ma").addEventListener("change", e => { MI = {marca: e.target.value, modelo: "", anio: ""}; pintarMiAutoForm(); $("ma-msg").textContent = ""; });
+$("ma-mo").addEventListener("change", e => { MI.modelo = e.target.value; MI.anio = ""; pintarMiAutoForm(); });
+$("ma-an").addEventListener("change", e => { MI.anio = e.target.value; });
+$("ma-ver").addEventListener("click", () => {
+  if(!MI.marca){ $("ma-msg").className = "msg mal"; $("ma-msg").textContent = "Elige al menos la marca de tu auto."; $("ma-ma").focus(); return; }
+  guardarAuto(MI); pintarChip();
+  V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; pintarVehiculo(); pintarCatalogo();
+  $("ma-msg").textContent = ""; $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); });
+$("miauto").addEventListener("click", () => { $("inicio").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); setTimeout(() => $("ma-ma").focus({preventScroll: true}), reducir() ? 0 : 450); });
+
+/* ---- buscador del encabezado: escribe en el buscador del catálogo; con Enter lleva al catálogo ---- */
+$("cab-q").addEventListener("input", e => { $("ca-q").value = e.target.value; clearTimeout(tCa); tCa = setTimeout(pintarCatalogo, 120); });
+$("cab-f").addEventListener("submit", e => { e.preventDefault(); pintarCatalogo(); $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); });
 
 /* ---- catálogo ---- */
 const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -366,7 +501,7 @@ function pintarCatalogo(){
   const veh = vehiculoTxt(), activo = !!(q || filtroRubro || V.marca);
   $("ca-limpiar").disabled = !activo;
   $("ca-n").textContent = lista.length === T.catalogo.length ? `Los ${lista.length} productos.` : lista.length ? `${lista.length} de ${T.catalogo.length} productos${veh ? " para " + veh : ""}.` : "Ningún producto coincide con los filtros elegidos.";
-  if(!lista.length){ $("fichas").innerHTML = `<div class="vacio">No hay repuestos ${veh ? "registrados para " + esc(veh) : "que coincidan"}${veh && (q || filtroRubro) ? " con la búsqueda y la categoría elegidas" : ""}. Pruebe con otro filtro.<br><button class="limpiar" type="button" data-limpiar>Limpiar filtros</button></div>`; return; }
+  if(!lista.length){ $("fichas").innerHTML = `<div class="vacio">No hay repuestos ${veh ? "registrados para " + esc(veh) : "que coincidan"}${veh && (q || filtroRubro) ? " con la búsqueda y la categoría elegidas" : ""}. Prueba con otro filtro.<br><button class="limpiar" type="button" data-limpiar>Limpiar filtros</button></div>`; return; }
   $("fichas").innerHTML = lista.map(c => { const ap = APL_DE[c.repuesto_id]; const r = REP[c.repuesto_id], st = r.stock_al_2026_11_10, pv = D.proveedores.find(p => p.proveedor_id === r.proveedor_id) || {};
     return `<article class="fi">${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="" loading="lazy" width="480" height="360">` : '<div class="sinfoto">Sin foto todavía</div>'}
       <div class="fb"><span class="k">${esc(rubroDe(c))}</span><h3>${esc(c.nombre)}</h3><p class="d">${esc(c.descripcion || "")}</p>
@@ -375,10 +510,55 @@ function pintarCatalogo(){
       ${st > 0 ? `<span class="st si">En almacén: ${nf(st,0)}</span>` : `<span class="st no">Bajo pedido: unos ${nf(pv.plazo_normal_dias,0)} días</span>`}
       <button class="b2" type="button" data-cot="${c.repuesto_id}">Cotizar</button></div></article>`; }).join("");
 }
-let tCa = null;
-$("ca-q").addEventListener("input", () => { clearTimeout(tCa); tCa = setTimeout(pintarCatalogo, 120); });
+$("ca-q").addEventListener("input", e => { $("cab-q").value = e.target.value; clearTimeout(tCa); tCa = setTimeout(pintarCatalogo, 120); });
 $("ca-r").addEventListener("change", e => { filtroRubro = e.target.value; pintarCatalogo(); });
-$("fichas").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(!b) return; S.rep = b.dataset.cot; pintarCot(); location.hash = "#cotizar"; $("co-q").focus({preventScroll:true}); });
+// «Cotizar» suma el repuesto a «Mi cotización» (una miniatura vuela hasta el botón y el número da un salto), lo deja
+// elegido en el cotizador y lleva hasta él.
+$("fichas").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(!b) return;
+  const id = b.dataset.cot; agregarCot(id, b.closest(".fi").querySelector("img"));
+  S.rep = id; pintarCot();
+  setTimeout(() => { $("cotizar").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); $("co-q").focus({preventScroll:true}); }, reducir() ? 0 : 520); });
+
+/* ---- «Mi cotización»: la lista de repuestos que el cliente fue sumando, en el navegador. Cada uno se cotiza y se envía
+   por separado con el cotizador de siempre (la cotización del servidor no cambia). ---- */
+const CLAVE_COT = "piezta-mi-cotizacion";
+let MIS = (() => { try { const x = JSON.parse(localStorage.getItem(CLAVE_COT) || "[]"); return Array.isArray(x) ? x.filter(i => typeof i === "string") : []; } catch(e){ return []; } })();
+function guardarMis(){ try { localStorage.setItem(CLAVE_COT, JSON.stringify(MIS)); } catch(e){} }
+function pintarMicot(salto){
+  const n = MIS.filter(id => CAT[id]).length;
+  $("micot-n").textContent = n; $("micot").setAttribute("aria-label", `Mi cotización: ${n} ${n === 1 ? "producto" : "productos"}`);
+  if(salto){ const el = $("micot-n");
+    el.animate(reducir() ? [{opacity: .2}, {opacity: 1}] : [{transform: "scale(1)"}, {transform: "scale(1.35)"}, {transform: "scale(1)"}], {duration: reducir() ? 200 : 320, easing: "cubic-bezier(.22,1,.36,1)"}); }
+}
+function agregarCot(id, img){
+  const nuevo = !MIS.includes(id); if(nuevo){ MIS.push(id); guardarMis(); }
+  const fin = () => pintarMicot(true);
+  if(!img || reducir()){ fin(); return; }
+  const a = img.getBoundingClientRect(), b = $("micot").getBoundingClientRect(), v = img.cloneNode();
+  v.className = "vuela"; v.setAttribute("aria-hidden", "true"); v.removeAttribute("loading");
+  Object.assign(v.style, {left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px"});
+  document.body.appendChild(v);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  v.animate([{transform: "translate(0,0) scale(1)", opacity: 1}, {transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: .6}],
+    {duration: 520, easing: "cubic-bezier(.22,1,.36,1)"}).finished.then(() => { v.remove(); fin(); }, () => { v.remove(); fin(); });
+}
+function pintarListaCot(){
+  const ids = MIS.filter(id => CAT[id]), n = ids.length;
+  $("micot-s").textContent = n ? `${n} ${n === 1 ? "producto" : "productos"}. Cada uno se cotiza con su cantidad y te llega por correo con su número.` : "Todavía no sumaste repuestos. Toca «Cotizar» en el catálogo.";
+  $("micot-l").innerHTML = ids.map(id => { const c = CAT[id];
+    return `<li>${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="">` : "<span></span>"}<b>${esc(c.nombre)}</b><small>${bs(precioLista(id))} por unidad</small>
+      <div class="micot-acc"><button class="b1" type="button" data-cotizar="${id}">Cotizar este</button><button class="b2" type="button" data-quitar="${id}" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></div></li>`; }).join("");
+}
+// Paneles: se abren desde el botón que los llamó y se cierran por el mismo camino, sin bloquear la página.
+function abrirDesde(dlg, el){ const r = el.getBoundingClientRect(); dlg.classList.remove("pz-sale"); dlg.showModal();
+  const d = dlg.getBoundingClientRect(); dlg.style.setProperty("--pz-origen", `${Math.round(r.left + r.width / 2 - d.left)}px ${Math.round(r.top + r.height / 2 - d.top)}px`); }
+function cerrarDlg(dlg){ if(!dlg.open) return; dlg.classList.add("pz-sale"); setTimeout(() => { dlg.close(); dlg.classList.remove("pz-sale"); }, reducir() ? 0 : 180); }
+$("micot").addEventListener("click", e => { pintarListaCot(); abrirDesde($("micot-dlg"), e.currentTarget); });
+$("micot-dlg").addEventListener("click", e => { const d = $("micot-dlg"), r = d.getBoundingClientRect();
+  if(e.target.closest("[data-cerrar]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))){ cerrarDlg(d); return; }
+  const q = e.target.closest("[data-quitar]"); if(q){ MIS = MIS.filter(x => x !== q.dataset.quitar); guardarMis(); pintarListaCot(); pintarMicot(false); return; }
+  const c = e.target.closest("[data-cotizar]"); if(c){ S.rep = c.dataset.cotizar; pintarCot(); cerrarDlg(d); $("cotizar").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); setTimeout(() => $("co-q").focus({preventScroll: true}), 300); } });
+$("micot-dlg").addEventListener("cancel", e => { e.preventDefault(); cerrarDlg($("micot-dlg")); });
 
 /* ---- cotizador: el de la portada y el de la sección van sincronizados ---- */
 const S = {rep: "REP-0001", q: "10"};
@@ -390,27 +570,23 @@ function pintarTramos(activo){
 }
 function cotizar(){ const q = String(S.q).trim(); return Motor.cotizar(D, S.rep, q === "" ? NaN : Number(q), TC.valor); }
 function pintarCot(){
-  ["qr-rep","co-rep"].forEach(id => { if($(id).value !== S.rep) $(id).value = S.rep; });
-  ["qr-q","co-q"].forEach(id => { if(document.activeElement !== $(id)) $(id).value = S.q; });
+  if($("co-rep").value !== S.rep) $("co-rep").value = S.rep;
+  if(document.activeElement !== $("co-q")) $("co-q").value = S.q;
   let c;
   try { c = cotizar(); } catch(e){
-    $("qr-lab").textContent = "Revise la cantidad"; $("qr-tot").textContent = "—"; $("qr-det").textContent = "";
-    $("co-tabla").innerHTML = '<tr><td>Escriba una cantidad entera de 1 o más.</td></tr>'; $("co-nota").textContent = ""; pintarTramos(null); return; }
-  $("qr-lab").textContent = c.pct_aplicado ? `Total con ${nf(c.pct_aplicado, Number.isInteger(c.pct_aplicado) ? 0 : 2)} % por cantidad` : "Total";
-  $("qr-tot").textContent = bs(c.total_bs);
-  $("qr-det").innerHTML = `${bs(c.precio_unitario_bs)} por unidad<br>${c.en_stock === c.cantidad ? nf(c.stock,0) + " en almacén" : nf(c.en_stock,0) + " en almacén"}`;
+    $("co-tabla").innerHTML = '<tr><td>Escribe una cantidad entera de 1 o más.</td></tr>'; $("co-nota").textContent = ""; pintarTramos(null); return; }
   $("co-tabla").innerHTML = `<tr><td>Precio de lista por unidad</td><td>${bs(c.precio_lista_bs)}</td></tr>
     <tr><td>Descuento por cantidad</td><td>${c.pct_aplicado ? nf(c.pct_aplicado, Number.isInteger(c.pct_aplicado) ? 0 : 2) + " %" : "sin descuento"}</td></tr>
     <tr><td>Precio por unidad</td><td>${bs(c.precio_unitario_bs)}</td></tr><tr><td>Cantidad</td><td>${nf(c.cantidad,0)}</td></tr>
     <tr><td>Subtotal a precio de lista</td><td>${bs(c.subtotal_bs)}</td></tr><tr><td>Descuento</td><td>${c.descuento_bs ? "− " + bs(c.descuento_bs) : bs(0)}</td></tr>
     <tr class="t"><td>Total</td><td>${bs(c.total_bs)}</td></tr>`;
-  const sig = c.siguiente_tramo ? `Si lleva ${nf(c.siguiente_tramo.faltan,0)} más (${nf(c.siguiente_tramo.desde,0)} en total), cada unidad sale ${c.siguiente_tramo.pct} % más barata. ` : "";
+  const sig = c.siguiente_tramo ? `Si llevas ${nf(c.siguiente_tramo.faltan,0)} más (${nf(c.siguiente_tramo.desde,0)} en total), cada unidad sale ${c.siguiente_tramo.pct} % más barata. ` : "";
   const st = c.por_pedir === 0 ? `Hay stock para las ${nf(c.cantidad,0)} unidades.` : `Hay ${nf(c.en_stock,0)} en almacén; las otras ${nf(c.por_pedir,0)} llegan en unos ${nf(c.plazo_dias,0)} días.`;
   $("co-nota").textContent = sig + st + ` Dólar oficial: ${nf(TC.valor)} Bs del ${fecha(TC.fecha)}.`;
   pintarTramos(c.pct_tramo);
 }
-["qr-rep","co-rep"].forEach(id => $(id).addEventListener("change", e => { S.rep = e.target.value; pintarCot(); }));
-["qr-q","co-q"].forEach(id => $(id).addEventListener("input", e => { S.q = e.target.value; pintarCot(); }));
+$("co-rep").addEventListener("change", e => { S.rep = e.target.value; pintarCot(); });
+$("co-q").addEventListener("input", e => { S.q = e.target.value; pintarCot(); });
 /* SCRUM-83: la cotización se envía por correo. El envío es SIMULADO: el servidor guarda la dirección y la hora, y en
    pantalla se muestra el correo que se habría mandado, con la cotización en PDF como adjunto. */
 const OP_DOC = () => ({tramos: Motor.TRAMOS_EJEMPLO, validez_dias: 7});
@@ -418,7 +594,7 @@ let ultimaCot = null;
 function validarCorreo(){
   const v = $("co-correo").value.trim(), ok = CotizacionDoc.correoValido(v);
   $("co-correo").setAttribute("aria-invalid", String(!ok));
-  $("co-correo-err").textContent = ok ? "" : v ? "Revise el correo: debe tener la forma nombre@empresa.com." : "Escriba el correo al que quiere recibir la cotización.";
+  $("co-correo-err").textContent = ok ? "" : v ? "Revisa el correo: debe tener la forma nombre@empresa.com." : "Escribe el correo al que quieres recibir la cotización.";
   return ok ? v : null;
 }
 $("co-correo").addEventListener("blur", () => { if($("co-correo").value) validarCorreo(); });
@@ -430,7 +606,7 @@ function mostrarEnviado(d){
   ultimaCot = q;
   const el = $("co-enviado");
   el.innerHTML = `<div class="ok-h">${ICO_OK}<div><h3 id="env-h">Cotización N° ${String(d.numero).padStart(6, "0")} enviada a ${esc(d.correo)}</h3>
-      <p>Total ${bs(d.total_bs)}. Presente ese número en la tienda. En este prototipo el correo no sale de verdad: abajo puede ver cómo llegaría y abrir la cotización en PDF.</p></div></div>
+      <p>Total ${bs(d.total_bs)}. Presenta ese número en la tienda. En este prototipo el correo no sale de verdad: abajo puedes ver cómo llegaría y abrir la cotización en PDF.</p></div></div>
     <div class="mail"><span class="sim">Envío de demostración en este prototipo: así se vería el correo</span>
       <dl><dt>Para</dt><dd>${esc(mail.para)}</dd><dt>De</dt><dd>Piezta · Cotizaciones en línea</dd><dt>Asunto</dt><dd>${esc(mail.asunto)}</dd></dl>
       <pre>${esc(mail.cuerpo)}</pre>
@@ -440,7 +616,7 @@ function mostrarEnviado(d){
 document.addEventListener("click", e => { if(e.target.closest("#co-adj") && ultimaCot) CotizacionDoc.abrir(CotizacionDoc.documento(ultimaCot, OP_DOC())); });
 async function emitir(){
   const m = $("co-msg"); m.className = "msg"; m.textContent = "";
-  let c; try { c = cotizar(); } catch(e){ m.className = "msg mal"; m.textContent = "Revise la cantidad."; return; }
+  let c; try { c = cotizar(); } catch(e){ m.className = "msg mal"; m.textContent = "Revisa la cantidad."; return; }
   const correo = validarCorreo(); if(!correo){ $("co-correo").focus(); return; }
   if(!PORTAL){ m.className = "msg mal"; m.textContent = "Abierta como archivo, la cotización no se envía. En el portal publicado sí."; return; }
   $("co-emitir").disabled = true; m.textContent = "Enviando…";
@@ -453,15 +629,13 @@ async function emitir(){
   } catch(err){ m.className = "msg mal"; m.textContent = "No se pudo enviar: " + err.message; }
   finally { $("co-emitir").disabled = false; }
 }
-// La cotización rápida lleva al formulario completo con el repuesto y la cantidad elegidos, y pide el correo ahí.
-$("qr-emitir").addEventListener("click", () => { $("cotizar").scrollIntoView({behavior: "smooth"}); setTimeout(() => $("co-correo").focus({preventScroll: true}), 450); });
 $("co-emitir").addEventListener("click", emitir);
 
 /* ---- menú activo según la sección visible ---- */
 if("IntersectionObserver" in window){
   const enlaces = [...document.querySelectorAll("#menu a[href^='#']")];
   const io = new IntersectionObserver(es => es.forEach(x => { if(x.isIntersecting){ enlaces.forEach(a => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + x.target.id))); } }), {rootMargin:"-45% 0px -50% 0px"});
-  ["inicio","repuestos","catalogo","cotizar","nosotros","contacto"].forEach(id => io.observe($(id)));
+  ["repuestos","catalogo","cotizar","contacto"].forEach(id => io.observe($(id)));
 }
 
 /* ---- ícono «i» (SCRUM-82): un elemento con data-i="Tema|Explicación" recibe su botón; un solo globo para la página.
@@ -505,7 +679,9 @@ window.addEventListener("resize", infoCerrar);
 /* ---- arranque. En el portal se suman el dólar del día, los repuestos cargados por el importador, sus cambios a los
    repuestos del dataset (D8: nombre, categoría, descripción, precio y proveedor) y el stock vigente (D6: el stock base
    menos las ventas confirmadas y más los ajustes). Lo que trae el HTML es el stock al 10-11-2026. ---- */
-function pintarTodo(){ $("qr-rep").innerHTML = $("co-rep").innerHTML = opciones(); pintarTc(); pintarRubros(); pintarVehiculo(); pintarCatalogo(); pintarCot(); }
+function pintarTodo(){ $("co-rep").innerHTML = opciones(); pintarTc(); pintarRubros(); pintarVehiculo(); pintarMiAutoForm(); pintarChip(); pintarMicot(false); pintarCatalogo(); pintarCot(); }
+// «Mi auto» guardado: el catálogo empieza filtrado para ese auto.
+MI = leerAuto(); if(MI.marca){ V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; }
 pintarTodo();
 /* D7: el catálogo se vuelve a pedir con el botón «Actualizar precios y stock» y al volver a la pestaña, si la versión
    de lo guardado cambió (/api/version, una lectura liviana). No pierde la categoría, la búsqueda ni el repuesto elegido
