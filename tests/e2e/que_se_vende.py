@@ -60,10 +60,14 @@ with sync_playwright() as p:
         pg.keyboard.press("Escape")
         acciones = pg.eval_on_selector_all("#vd-pred li p", "ps => ps.map(p => p.textContent)")
         ver(all(len(a) > 5 for a in acciones), f"{w}: cada repuesto con su acción")
+        # Los totales salen de la pantalla: en el portal publicado puede haber repuestos registrados además de los 30.
+        total = int(re.search(r"\d+", pg.text_content("#b-vd-pr")).group(0))
+        en_grupos = sum(int(re.search(r"(\d+) repuestos?", g).group(1)) for g in grupos)
         pg.click("#b-vd-pr"); pg.wait_for_timeout(300)
-        ver(pg.locator("#vd-pred li").count() == 30, f"{w}: «Ver los 30» los muestra todos")
+        ver(pg.locator("#vd-pred li").count() == total, f"{w}: «Ver los {total}» los muestra todos")
         pg.click("#vd-detalle > summary"); pg.wait_for_timeout(300)
-        ver(pg.locator("#t-vd-rep tbody tr").count() == 30 and pg.locator("#t-vd-mes tbody tr").count() == 12 and pg.locator("#t-vd-pr tbody tr").count() == 30, f"{w}: las tres tablas del detalle")
+        filas = [pg.locator(f"#{t} tbody tr").count() for t in ("t-vd-rep", "t-vd-mes", "t-vd-pr")]
+        ver(filas[0] >= en_grupos and filas[1] == 12 and filas[2] == total, f"{w}: las tres tablas del detalle {filas}")
         ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d\d-\d\d-\d{4}: Bs \d+,\d\d\.", pg.text_content("#vd-pie")) is not None, f"{w}: pie con fechas")
         chicos = pg.evaluate("""() => [...document.querySelectorAll('#v-vende .vd-clase > summary, #vd-acu a, #b-vd-pr, #vd-detalle > summary')]
           .filter(e => e.getBoundingClientRect().height < 44).map(e => e.id || e.className || e.tagName)""")
