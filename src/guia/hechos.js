@@ -84,6 +84,13 @@ for (const [k, id] of [["22", "REP-0022"], ["30", "REP-0030"], ["23", "REP-0023"
 pon("rp22_sba", nf(ALI["REP-0022"].venta_mes, 2)); pon("rp22_indice", nf(RPI["REP-0022"].indice_temporada, 2));
 pon("rp22_dias", nf(RPI["REP-0022"].dias_para_pedir, 1));
 pon("rp22_sin_temporada", nf(RPI["REP-0022"].posicion / (RPI["REP-0022"].unidades_12m / 365) - (RPI["REP-0022"].plazo + d.parametros.reserva_dias), 1));
+// Almacén (Motor.almacen, Piezta 3B), con la misma fecha de corte.
+const AL3 = M.almacen(d, tc, d.corte);
+pon("alm_frase", AL3.resumen.frase); pon("alm_valor", AL3.resumen.frase_valor); pon("alm_estado", AL3.resumen.frase_estado);
+pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[0].id)}: ${AL3.proximos[0].detalle}`);
+pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
+pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
+pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
 pon("rp_cambian", RP.filter(x => ({ pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" })[x.estado] !== ALI[x.id].etiqueta).length);
 
 // Monte Carlo

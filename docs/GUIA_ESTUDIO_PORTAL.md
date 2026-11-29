@@ -33,16 +33,17 @@ demanda, el precio del dólar y el plazo de los proveedores.
 - **Tienda** (la raíz del sitio, `/`): es la tienda en línea de Piezta. Muestra el catálogo
   con precios en bolivianos y permite cotizar sin cuenta.
 - **Área de la empresa** (`/empresa`): se entra con usuario.
-  - `importador` / `demo-importador`: el personal de compras, con trece pantallas.
+  - `importador` / `demo-importador`: el personal de compras, con catorce pantallas.
   - `proveedor` / `demo-proveedor`: cada proveedor ve solo sus repuestos.
 
-El área de la empresa tiene trece pantallas, agrupadas en el menú:
+El área de la empresa tiene catorce pantallas, agrupadas en el menú:
 
 | Grupo | Pantalla | Pregunta que responde | Historia |
 |---|---|---|---|
 | Resumen | Tablero de ventas | ¿Cómo van las ventas? | SCRUM-79 |
 | Resumen | Predicción de ventas | ¿Qué repuestos se venderán el mes que viene? | SCRUM-80 |
 | Decidir | Alertas de reposición | ¿Qué hay que pedir esta semana? | SCRUM-66 (HU-09) |
+| Decidir | ¿Qué tengo en el almacén? | ¿Qué hay, cuánto dura y qué pedir? | Piezta 3B |
 | Decidir | Simulador de compra | ¿Cuánto pedir y cuándo? | SCRUM-53 a SCRUM-64 |
 | Decidir | Comparar proveedores | ¿A qué proveedor conviene comprar? | SCRUM-67 a SCRUM-70 |
 | Decidir | Plan de compra con presupuesto | ¿Qué conviene comprar primero con el dinero disponible? | SCRUM-67 a SCRUM-70 |
@@ -377,6 +378,36 @@ de entrega. Lo que no es suyo no se lo entrega el servidor.
   el número, el cliente, el repuesto con su descuento, el total con el dólar del día, los tramos y una validez de 7
   días. La arma `src/portal/cotizacion_doc.js`, el mismo código en la tienda y en el área de la empresa.
 - **En la empresa:** Cotizaciones guardadas muestra a qué correo se envió cada cotización y la abre con «Ver PDF».
+
+### 4.18 ¿Qué tengo en el almacén? — Piezta 3B
+
+- **Qué muestra, de arriba hacia abajo (datos al 27-nov-2026):**
+  - la respuesta en tres frases: «Tienes 127 piezas guardadas y 23 en camino.», «Valen Bs 62.168.» y «1 repuesto hay que pedirlo ya.»;
+  - los botones «Recibir mercadería» y «Contar el almacén»;
+  - **Tus próximos pedidos:** los 26 repuestos con fecha límite, del más cercano al más lejano, con la
+    fecha grande y «en N días · el proveedor tarda P días». El primero es «Bujía de encendido de iridio: hoy · el proveedor tarda 60 días». Los que hay que pedir ya o
+    pronto tienen el botón «Pedir ahora», que crea el pedido con la cantidad sugerida, después de mostrar cantidad,
+    proveedor y costo. Debajo va el aviso de temporada: «Se viene temporada alta: en diciembre se vende un 40 % más que un mes normal. Revisa tus pedidos antes de que empiece.»;
+  - **¿Cuánto te dura cada repuesto?:** barras en semanas (la barra llena son 52), con «hay X, vienen Y»; roja si hay
+    que pedir ya, ámbar si es pronto y verde si alcanza. Los 5 más cortos a la vista; el primero es «Bujía de encendido de iridio: 9 semanas, hay 1, vienen 5»;
+  - **4 repuestos no se vendieron en todo el año:** chips con su stock. «Hay Bs 7.012 parados en ellos.» «No vuelvas a pedirlos hasta que un cliente los
+    busque»;
+  - al pie, la fecha del stock y la del dólar.
+- **Recibir mercadería:** lista los pedidos en camino; cada uno se marca «Recibido completo» o «Llegó menos» (con la
+  cantidad). Sube el stock, el pedido sale de «en camino» y las fechas se recalculan sin recargar la página.
+- **Contar el almacén:** como la HU-18, en tres pasos:
+  1. elegir los repuestos;
+  2. escribir lo contado, sin ver lo que dice el sistema;
+  3. revisar las diferencias («el sistema dice 7, contaste 6 → falta 1») con un motivo obligatorio: dañado, perdido,
+     error de registro u otro.
+
+  Cada diferencia queda como un movimiento «ajuste» con su motivo, el usuario y la fecha (API `POST /api/conteo`).
+- **Historial:** al tocar un repuesto se abre un panel con sus ventas, pedidos, recepciones y ajustes, del más nuevo
+  al más viejo (API `GET /api/historial/{repuesto}`).
+- **Aviso al vender:** si al marcar una venta el repuesto cambia de estado, aparece abajo un aviso que se va solo a
+  los 8 segundos: «Vendiste 2 unidades de … Ahora hay que pedirlo antes del …», con «Ver pedido →».
+- **Funciones:** `Motor.almacen` (las cifras y frases, sobre las mismas filas que `Motor.reposicion`) y
+  `Motor.avisoVenta`. Abierta como archivo, la pantalla muestra todo pero los botones que guardan se desactivan.
 
 ---
 

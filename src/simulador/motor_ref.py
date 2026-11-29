@@ -594,6 +594,123 @@ def plan_presupuesto(filas_reposicion, presupuesto):
     return filas
 
 
+# ------------------------------------------------------------------ almacén (ver motor.js: almacen, Piezta 3B)
+
+MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+SEMANAS_BARRA = 52
+TEMPORADA_ALTA = 1.1
+
+
+def miles_txt(x):
+    n = int(redondear(abs(x), 0))
+    return ("−" if x < 0 and n != 0 else "") + f"{n:,}".replace(",", ".")
+
+
+def _plural(n, uno, varios):
+    return uno if n == 1 else varios
+
+
+def dias_entre(desde, hasta):
+    a = [int(x) for x in desde.split("-")]
+    b = [int(x) for x in hasta.split("-")]
+    return dias_desde_civil(*b) - dias_desde_civil(*a)
+
+
+def almacen(datos, tc, hoy):
+    """Cifras y frases de «¿Qué tengo en el almacén?» (ver motor.js: almacen)."""
+    filas = reposicion(datos, tc, hoy)
+    prov = {p["proveedor_id"]: p for p in datos["proveedores"]}
+    rep = {r["repuesto_id"]: r for r in datos["repuestos"]}
+    piezas, camino, valor, parado = 0, 0, 0, 0
+    cuenta = {"pedir_ya": 0, "pronto": 0, "bien": 0, "sin_ventas": 0, "sin_datos": 0}
+    for f in filas:
+        cuenta[f["estado"]] += 1
+        if f["stock"] is not None:
+            piezas += f["stock"]
+        if f["en_camino"] is not None:
+            camino += f["en_camino"]
+        p = prov.get(rep[f["id"]]["proveedor_id"])
+        if f["stock"] is not None and p:
+            v = f["stock"] * costo_puesto(rep[f["id"]], p, tc)["total_bs"]
+            valor += v
+            if f["estado"] == "sin_ventas":
+                parado += v
+    valor, parado = redondear(valor, 2), redondear(parado, 2)
+    k = cuenta["pedir_ya"]
+    resumen = {
+        "piezas": piezas, "en_camino": camino, "valor_bs": valor, "pedir_ya": k, "pronto": cuenta["pronto"],
+        "bien": cuenta["bien"], "sin_ventas": cuenta["sin_ventas"], "sin_datos": cuenta["sin_datos"],
+        "frase": f"Tienes {miles_txt(piezas)} {_plural(piezas, 'pieza guardada', 'piezas guardadas')} y {miles_txt(camino)} en camino.",
+        "frase_valor": f"{_plural(piezas, 'Vale', 'Valen')} Bs {miles_txt(valor)}.",
+        "frase_estado": (f"{k} " + _plural(k, "repuesto hay que pedirlo ya.", "repuestos hay que pedirlos ya.")) if k > 0
+                        else "Nada se acaba esta semana.",
+    }
+    proximos = []
+    for f in filas:
+        if f["fecha_limite"] is None:
+            continue
+        dias = dias_entre(hoy, f["fecha_limite"])
+        detalle = ("hoy" if f["estado"] == "pedir_ya" else f"en {dias} {_plural(dias, 'día', 'días')}") + \
+            f" · el proveedor tarda {_num_txt(f['plazo'])} {_plural(f['plazo'], 'día', 'días')}"
+        proximos.append({"id": f["id"], "estado": f["estado"], "etiqueta": f["etiqueta"], "fecha_limite": f["fecha_limite"],
+                         "dia": int(f["fecha_limite"][8:10]), "mes": MESES_CORTOS[int(f["fecha_limite"][5:7]) - 1],
+                         "anio": int(f["fecha_limite"][:4]), "dias_restantes": dias, "plazo": f["plazo"], "detalle": detalle,
+                         "puede_pedir": f["estado"] in ("pedir_ya", "pronto"), "cantidad_sugerida": f["cantidad_sugerida"],
+                         "costo_bs": f["costo_bs"], "proveedor_id": f["proveedor_id"], "texto": f["texto"]})
+    duracion = []
+    for f in filas:
+        if f["estado"] == "sin_datos":
+            continue
+        s = f["semanas_que_alcanza"]
+        if s is None:
+            stx = "no se vendió en el año"
+        elif f["posicion"] <= 0:
+            stx = "sin stock"
+        elif s < 1:
+            stx = "menos de 1 semana"
+        elif math.floor(s + EPS) >= SEMANAS_BARRA:
+            stx = "más de un año"
+        else:
+            w = math.floor(s + EPS)
+            stx = f"{w} {_plural(w, 'semana', 'semanas')}"
+        color = {"pedir_ya": "rojo", "pronto": "ambar", "sin_ventas": "gris"}.get(f["estado"], "verde")
+        duracion.append({"id": f["id"], "estado": f["estado"], "semanas": s,
+                         "pct_barra": 100 if s is None else redondear(min(s, SEMANAS_BARRA) / SEMANAS_BARRA * 100, 1),
+                         "color": color, "hay": f["stock"], "vienen": f["en_camino"],
+                         "texto": f"hay {miles_txt(f['stock'])}, " + _plural(f["en_camino"], "viene ", "vienen ") + miles_txt(f["en_camino"]),
+                         "semanas_txt": stx})
+    duracion.sort(key=lambda x: (x["semanas"] is None, x["semanas"] if x["semanas"] is not None else 0, x["id"]))
+    sin_v = [{"id": f["id"], "stock": f["stock"]} for f in filas if f["estado"] == "sin_ventas"]
+    n = len(sin_v)
+    sin_ventas = {"repuestos": sin_v, "valor_parado_bs": parado,
+                  "titulo": f"{n} " + _plural(n, "repuesto no se vendió", "repuestos no se vendieron") + " en todo el año",
+                  "frase": "No vuelvas a " + _plural(n, "pedirlo", "pedirlos") + " hasta que un cliente " + _plural(n, "lo busque.", "los busque."),
+                  "frase_parado": f"Hay Bs {miles_txt(parado)} parados en " + _plural(n, "él", "ellos") + "."}
+    idx = temporadas(datos)["total"]["indice"]
+    mes_sig = int(fecha_mas(hoy[:8] + "01", 32)[5:7])
+    ix = idx[mes_sig - 1]
+    temporada = None
+    if ix is not None and ix >= TEMPORADA_ALTA - EPS:
+        pct = redondear((ix - 1) * 100, 0)
+        temporada = {"mes": mes_sig, "indice": ix, "pct": pct,
+                     "texto": f"Se viene temporada alta: en {MESES_TXT[mes_sig - 1]} se vende un {_num_txt(pct)} % más que un mes normal. "
+                              "Revisa tus pedidos antes de que empiece."}
+    return {"hoy": hoy, "filas": filas, "resumen": resumen, "proximos": proximos, "duracion": duracion,
+            "sin_ventas": sin_ventas, "temporada": temporada}
+
+
+def aviso_venta(cantidad, nombre, fila, hoy):
+    """Aviso al vender (ver motor.js: avisoVenta)."""
+    q = num(cantidad)
+    if fila["estado"] == "pedir_ya":
+        ahora = "Ahora hay que pedirlo ya."
+    elif fila["estado"] == "pronto":
+        ahora = f"Ahora hay que pedirlo antes del {_fecha_txt(fila['fecha_limite'], hoy)}."
+    else:
+        ahora = fila["texto"]
+    return f"Vendiste {_num_txt(q)} {_plural(q, 'unidad', 'unidades')} de {nombre}. {ahora}"
+
+
 # ------------------------------------------------------------------ proveedores
 
 def comparar_proveedores(datos, rep_id, tc):

@@ -573,6 +573,96 @@ var Motor = (function () {
     return filas;
   }
 
+  // ---------------------------------------------------------------- almacén (Piezta, fase 3B)
+
+  // Todo lo que muestra la pantalla «¿Qué tengo en el almacén?», sobre las mismas filas de reposicion: así las cifras
+  // son las mismas en todas las pantallas. Devuelve también las frases, armadas con esas cifras.
+  var MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var SEMANAS_BARRA = 52, TEMPORADA_ALTA = 1.1;
+  function milesTxt(x) {
+    var n = redondear(Math.abs(x), 0), s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return (x < 0 && n !== 0 ? "−" : "") + s;
+  }
+  function plural(n, uno, varios) { return n === 1 ? uno : varios; }
+  function diasEntre(desde, hasta) {
+    var a = desde.split("-").map(Number), b = hasta.split("-").map(Number);
+    return diasDesdeCivil(b[0], b[1], b[2]) - diasDesdeCivil(a[0], a[1], a[2]);
+  }
+
+  function almacen(datos, tc, hoy) {
+    var filas = reposicion(datos, tc, hoy);
+    var prov = {}, rep = {};
+    datos.proveedores.forEach(function (p) { prov[p.proveedor_id] = p; });
+    datos.repuestos.forEach(function (r) { rep[r.repuesto_id] = r; });
+    var piezas = 0, camino = 0, valor = 0, parado = 0, cuenta = { pedir_ya: 0, pronto: 0, bien: 0, sin_ventas: 0, sin_datos: 0 };
+    filas.forEach(function (f) {
+      cuenta[f.estado] += 1;
+      if (f.stock !== null) piezas += f.stock;
+      if (f.en_camino !== null) camino += f.en_camino;
+      var p = prov[rep[f.id].proveedor_id];
+      if (f.stock !== null && p) {
+        var v = f.stock * costoPuesto(rep[f.id], p, tc).total_bs;
+        valor += v;
+        if (f.estado === "sin_ventas") parado += v;
+      }
+    });
+    valor = redondear(valor, 2); parado = redondear(parado, 2);
+    var k = cuenta.pedir_ya;
+    var resumen = {
+      piezas: piezas, en_camino: camino, valor_bs: valor, pedir_ya: k, pronto: cuenta.pronto, bien: cuenta.bien,
+      sin_ventas: cuenta.sin_ventas, sin_datos: cuenta.sin_datos,
+      frase: "Tienes " + milesTxt(piezas) + " " + plural(piezas, "pieza guardada", "piezas guardadas") + " y " + milesTxt(camino) + " en camino.",
+      frase_valor: plural(piezas, "Vale", "Valen") + " Bs " + milesTxt(valor) + ".",
+      frase_estado: k > 0 ? k + " " + plural(k, "repuesto hay que pedirlo ya.", "repuestos hay que pedirlos ya.") : "Nada se acaba esta semana."
+    };
+    // Próximos pedidos: los que tienen fecha límite, del más cercano al más lejano.
+    var proximos = filas.filter(function (f) { return f.fecha_limite !== null; }).map(function (f) {
+      var dias = diasEntre(hoy, f.fecha_limite);
+      return { id: f.id, estado: f.estado, etiqueta: f.etiqueta, fecha_limite: f.fecha_limite, dia: Number(f.fecha_limite.slice(8, 10)),
+        mes: MESES_CORTOS[Number(f.fecha_limite.slice(5, 7)) - 1], anio: Number(f.fecha_limite.slice(0, 4)), dias_restantes: dias, plazo: f.plazo,
+        detalle: (f.estado === "pedir_ya" ? "hoy" : "en " + dias + " " + plural(dias, "día", "días")) + " · el proveedor tarda " + f.plazo + " " + plural(f.plazo, "día", "días"),
+        puede_pedir: f.estado === "pedir_ya" || f.estado === "pronto", cantidad_sugerida: f.cantidad_sugerida, costo_bs: f.costo_bs,
+        proveedor_id: f.proveedor_id, texto: f.texto };
+    });
+    // ¿Cuánto te dura cada repuesto? Semanas que alcanza; la barra llena son 52 semanas. Los sin ventas van al final.
+    var duracion = filas.filter(function (f) { return f.estado !== "sin_datos"; }).map(function (f) {
+      var s = f.semanas_que_alcanza;
+      return { id: f.id, estado: f.estado, semanas: s, pct_barra: s === null ? 100 : redondear(Math.min(s, SEMANAS_BARRA) / SEMANAS_BARRA * 100, 1),
+        color: f.estado === "pedir_ya" ? "rojo" : f.estado === "pronto" ? "ambar" : f.estado === "sin_ventas" ? "gris" : "verde",
+        hay: f.stock, vienen: f.en_camino,
+        texto: "hay " + milesTxt(f.stock) + ", " + plural(f.en_camino, "viene ", "vienen ") + milesTxt(f.en_camino),
+        semanas_txt: s === null ? "no se vendió en el año" : f.posicion <= 0 ? "sin stock" : s < 1 ? "menos de 1 semana" :
+          Math.floor(s + EPS) >= SEMANAS_BARRA ? "más de un año" : Math.floor(s + EPS) + " " + plural(Math.floor(s + EPS), "semana", "semanas") };
+    }).sort(function (a, b) {
+      if ((a.semanas === null) !== (b.semanas === null)) return a.semanas === null ? 1 : -1;
+      if (a.semanas !== b.semanas) return a.semanas - b.semanas;
+      return porClave(a.id, b.id);
+    });
+    // Lo que no se vendió en todo el año: nunca se sugiere pedirlo.
+    var sinV = filas.filter(function (f) { return f.estado === "sin_ventas"; }).map(function (f) { return { id: f.id, stock: f.stock }; });
+    var sinVentas = { repuestos: sinV, valor_parado_bs: parado,
+      titulo: sinV.length + " " + plural(sinV.length, "repuesto no se vendió", "repuestos no se vendieron") + " en todo el año",
+      frase: "No vuelvas a " + plural(sinV.length, "pedirlo", "pedirlos") + " hasta que un cliente " + plural(sinV.length, "lo busque.", "los busque."),
+      frase_parado: "Hay Bs " + milesTxt(parado) + " parados en " + plural(sinV.length, "él", "ellos") + "." };
+    // Aviso de temporada: si el mes que viene vende más que un mes normal (índice general de Motor.temporadas).
+    var idx = temporadas(datos).total.indice, mesSig = Number(fechaMas(hoy.slice(0, 8) + "01", 32).slice(5, 7));
+    var ix = idx[mesSig - 1], temporada = null;
+    if (ix !== null && ix !== undefined && ix >= TEMPORADA_ALTA - EPS) {
+      var pct = redondear((ix - 1) * 100, 0);
+      temporada = { mes: mesSig, indice: ix, pct: pct,
+        texto: "Se viene temporada alta: en " + MESES_TXT[mesSig - 1] + " se vende un " + pct + " % más que un mes normal. Revisa tus pedidos antes de que empiece." };
+    }
+    return { hoy: hoy, filas: filas, resumen: resumen, proximos: proximos, duracion: duracion, sin_ventas: sinVentas, temporada: temporada };
+  }
+
+  // Aviso al vender (fase 3B): «Vendiste 2 unidades de … Ahora hay que pedirlo antes del 4 de diciembre.»
+  function avisoVenta(cantidad, nombre, fila, hoy) {
+    var q = num(cantidad);
+    var ahora = fila.estado === "pedir_ya" ? "Ahora hay que pedirlo ya." :
+      fila.estado === "pronto" ? "Ahora hay que pedirlo antes del " + fechaTxt(fila.fecha_limite, hoy) + "." : fila.texto;
+    return "Vendiste " + q + " " + plural(q, "unidad", "unidades") + " de " + nombre + ". " + ahora;
+  }
+
   // ---------------------------------------------------------------- proveedores
 
   function compararProveedores(datos, repId, tc) {
@@ -982,7 +1072,7 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

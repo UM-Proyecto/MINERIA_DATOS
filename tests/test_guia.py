@@ -51,7 +51,7 @@ class Guia(unittest.TestCase):
         for t in ("Tienda", "Entrada", "Tablero de ventas", "Predicción de ventas", "Alertas de reposición", "Simulador de compra",
                   "Comparar proveedores", "Plan de compra con presupuesto", "Importancia y rotación", "Temporadas de venta",
                   "Clientes que más compran", "Catálogo", "Cotizar por cantidad", "Cotizaciones guardadas",
-                  "Registrar repuestos y clientes", "Vista del proveedor", "Cotización por correo"):
+                  "Registrar repuestos y clientes", "Vista del proveedor", "Cotización por correo", "¿Qué tengo en el almacén?"):
             self.assertRegex(self.generada, r"### 4\.\d+ " + re.escape(t), t)
         preguntas = re.findall(r"^\d+\. \*\*¿", self.generada, re.M)
         self.assertGreaterEqual(len(preguntas), 25)
