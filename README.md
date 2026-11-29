@@ -54,13 +54,13 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 
 | Historia | Dónde está | Pantalla |
 |---|---|---|
-| SCRUM-54 y SCRUM-71 | `src/scrum-54` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › ¿Cuánto pido y a quién? (simulador, sección 1); el dólar de todas las pantallas |
+| SCRUM-54 y SCRUM-71 | `src/scrum-54` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › ¿Cuánto pido y a quién? (el dólar de hoy y el control «Dólar en 90 días»); el dólar de todas las pantallas |
 | SCRUM-55 | `src/scrum-55` (ventas de carparts adaptadas, proveedores y stock), `docs/scrum-55` | Los datos de todas las pantallas |
-| SCRUM-53, SCRUM-56 a SCRUM-63 | `src/simulador/motor.js` (sin carpeta propia), `docs/simulador/MOTOR.md` | Empresa › ¿Cuánto pido y a quién? (simulador) |
+| SCRUM-53, SCRUM-56 a SCRUM-63 | `src/simulador/motor.js` (sin carpeta propia), `docs/simulador/MOTOR.md` | Empresa › ¿Cuánto pido y a quién? (paso 2 y «¿Y si cambia algo?»); el simulador completo, en Cómo funciona por dentro › Simulación de Monte Carlo |
 | SCRUM-64 | `src/simulador` (`preparar_datos.py`, `generar_app.py`, `plantilla_app.html`), `docs/simulador/LEEME.md` | Toda el área de la empresa |
 | SCRUM-65 | `docs/scrum-65/GUIA_simulador.md` | — (guía) |
 | SCRUM-66 | `src/simulador/motor.js` (`alertas`), sin carpeta propia | Empresa › ¿Qué tengo que comprar? |
-| SCRUM-67 a SCRUM-70 | `src/simulador/plantilla_app.html` (vistas `proveedores` y `plan`), sin carpeta propia | Empresa › ¿Cuánto pido y a quién? (comparar proveedores); ¿Qué tengo que comprar? (plan con presupuesto) |
+| SCRUM-67 a SCRUM-70 | `src/simulador/plantilla_app.html` (vista `cuanto`, paso 1, y vista `plan`), sin carpeta propia | Empresa › ¿Cuánto pido y a quién? (paso 1, «¿A quién?»); ¿Qué tengo que comprar? (plan con presupuesto) |
 | SCRUM-72 | `src/simulador/motor.js` (`cotizar`), sin carpeta propia | Tienda › Cotizar; Empresa › Cotizar y vender |
 | SCRUM-73, SCRUM-77, SCRUM-78 | `src/portal` (`worker_api.js`, `armar_portal.py`), `docs/portal/LEEME.md` | Empresa › Cotizar y vender (cotizaciones guardadas; registrar repuestos y clientes); Mis repuestos (proveedor) |
 | SCRUM-74 | `src/scrum-74` (catálogo), fotos en `data/raw/scrum-74` | Tienda › Catálogo; Empresa › Cotizar y vender (catálogo) |
@@ -75,6 +75,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | Piezta 3B (almacén, recibir, conteo y avisos) | `src/simulador/motor.js` (`almacen`, `avisoVenta`), vista `almacen` de `plantilla_app.html`, `src/portal/worker_api.js` (`/api/conteo`, `/api/historial`), sin carpeta propia; pruebas `tests/test_almacen.py` y `tests/e2e/almacen.py` | Empresa › ¿Qué tengo en el almacén?; aviso al marcar una venta |
 | Piezta 4 (menú de preguntas) | `src/simulador/plantilla_app.html` (`PREGUNTAS`, `ruta`, `rutaDe`, `ir`), `src/simulador/motor.js` (`respuestasMenu`, la frase bajo cada pregunta), sin carpeta propia; pruebas `tests/test_menu_preguntas.py` y `tests/e2e/menu_preguntas.py` | El menú de la empresa: siete preguntas y, al pie, «Cómo funciona por dentro»; las direcciones viejas (`#alertas`, `#plan`, …) llevan a su pregunta |
 | Piezta 5 («¿Cómo vamos?» rediseñada) | `src/simulador/motor.js` (`comoVamos`, `filasVenta`, `pluralNombre`) y la vista `dashboard` de `plantilla_app.html` (`pintarDashboard`), sin carpeta propia; pruebas `tests/test_como_vamos.py` y `tests/e2e/como_vamos.py` | Empresa › ¿Cómo vamos?: la frase del año, el control «Últimos 12 meses / Desde 2022», tres tarjetas, ventas de cada mes, quién te compra y qué vendes más |
+| Piezta 6 («¿Cuánto pido y a quién?» rediseñada) | `src/simulador/plantilla_app.html` (vista `cuanto`: `pintarCuanto`, `calcularCu`, `fraseCu`; rutas `ALIAS`), sin carpeta propia; el motor no cambia (`compararProveedores`, `simular`, `quiebreDolar`, `sensibilidad`); pruebas `tests/test_cuanto.py` y `tests/e2e/cuanto.py` | Empresa › ¿Cuánto pido y a quién?: la frase, paso 1 «¿A quién?», paso 2 «¿Cuánto?», «¿Y si cambia algo?», «Pedir esta opción» y «Cómo lo calculamos»; `#simulador` y `#proveedores` llevan aquí |
 | SCRUM-83 | `src/portal/cotizacion_doc.js` (cotización imprimible y correo de demostración), `src/portal/worker_api.js` (columna `correo`), `tests/e2e` | Tienda › Cotizar; Empresa › Cotizar y vender (cotizaciones guardadas, «Ver PDF») |
 | Minería de datos (proyecto integrador) | `src/simulador/plantilla_app.html` (vista `mineria`: `MN_TABS`, `pintarMineria`, `pintarVal`, `pintarCap`, `pintarTc2`, `pintarIng`), sin carpeta propia | Empresa › Cómo funciona por dentro (al pie del menú): un submenú por técnica con las funciones y gráficas que la usan, más cuatro funciones nuevas (pronóstico contra lo vendido, capital según escenarios, los dos dólares y el costo, ingresos y gastos del servicio con supuestos) |
 

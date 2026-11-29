@@ -113,7 +113,7 @@ class ArmadoApp(unittest.TestCase):
         self.assertEqual(h.lower().count("</script>"), 3)  # datos, motor y código de la app
 
     def test_vistas_sin_mis_decisiones(self):
-        for v in ["dashboard", "predicciones", "rotacion", "alertas", "simulador", "proveedores", "plan", "temporadas", "clientes",
+        for v in ["dashboard", "predicciones", "rotacion", "alertas", "simulador", "cuanto", "plan", "temporadas", "clientes",
                   "catalogo", "cotizar"]:
             self.assertIn(f'id="v-{v}"', self.html)
         self.assertNotIn("Mis decisiones", self.html)

@@ -52,7 +52,8 @@ class TerminosTecnicos(unittest.TestCase):
     def test_control_positivo(self):
         # Sin quitar lo plegado, los términos sí están (en el detalle técnico): el filtro no es un vacío que siempre pasa.
         crudo = {m.group(0) for m in RX.finditer(self.html)}
-        for t in ("Incoterm", "AUC", "Monte Carlo", "Pareto", "Clase ABC"):
+        # «Incoterm» estaba en el detalle técnico de «Comparar proveedores», que se juntó en «¿Cuánto pido y a quién?» (fase 6).
+        for t in ("costo puesto", "AUC", "Monte Carlo", "Pareto", "Clase ABC"):
             self.assertIn(t, crudo)
         # Y un término plantado en texto visible se detecta.
         self.assertTrue(RX.search(visible('<body><p>Columna Costo puesto</p>')))

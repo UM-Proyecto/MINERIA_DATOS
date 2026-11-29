@@ -5,7 +5,7 @@ import re, sys
 from playwright.sync_api import sync_playwright
 
 B, out = sys.argv[1].rstrip("/"), sys.argv[2]
-IMP = ["dashboard", "predicciones", "alertas", "simulador", "proveedores", "plan", "rotacion", "temporadas", "clientes",
+IMP = ["dashboard", "predicciones", "alertas", "cuanto", "plan", "rotacion", "temporadas", "clientes",
        "catalogo", "cotizar", "cotizaciones", "cargar", "mineria"]
 MARCAS = re.compile(r"SINTÉTIC|ILUSTRATIV|\bsimulad[oa]s?\b|TRAMOS DE EJEMPLO|ficticio|historia nueva|\$\{|(?-i:\bundefined\b|\bNaN\b)", re.I)
 NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración."
@@ -59,7 +59,7 @@ with sync_playwright() as p:
         revisar(pg, "entrar", w, errs, "document.body")
         pg.fill("#ent-u", "importador"); pg.fill("#ent-c", "demo-importador"); pg.click("#ent-b"); pg.wait_for_timeout(1500)
         for v in IMP:
-            pg.evaluate(f"location.hash='#{v}'"); pg.wait_for_timeout(1500 if v == "simulador" else 800)
+            pg.evaluate(f"location.hash='#{v}'"); pg.wait_for_timeout(1800 if v == "cuanto" else 800)
             revisar(pg, v, w, errs, f"document.getElementById('v-{v}')")
             pg.screenshot(path=f"{out}/{v}_{w}.png", full_page=True)
         nota_e = pg.evaluate(f"(() => {{ const e = [...document.querySelectorAll('.side .nota-datos-txt, .inner .nota-datos')].filter(x => x.getClientRects().length && x.innerText.includes({NOTA!r})); if(e[0] && e[0].closest('.inner')) e[0].scrollIntoView(); return e.map(x => {{ const r = x.getBoundingClientRect(); return [x.className, Math.round(r.top), Math.round(r.bottom), innerHeight, r.top >= 0 && r.bottom <= innerHeight]; }}); }})()")
