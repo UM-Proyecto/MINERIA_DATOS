@@ -219,6 +219,12 @@ con el motivo) y el plan, pero no en las vistas que necesitan historial: simulad
 | `GET /api/pedidos` | Importador | Lista de pedidos, del más nuevo al más viejo; filtro `estado` (`en_camino`, `recibido` o `cancelado`) |
 | `POST /api/pedidos/{id}/recibir` | Importador | Registra la llegada: `{"cantidad_recibida"?}` (de 1 a la cantidad pedida; sin ella, todo lo pedido). Suma un movimiento `entrada` al stock y marca el pedido `recibido`, en una transacción. Si llegó menos, queda anotado (`incompleto: true`). 409 si ya estaba recibido o cancelado: recibir dos veces no suma dos veces |
 | `POST /api/pedidos/{id}/cancelar` | Importador | Marca el pedido `cancelado`; deja de contar como en camino. 409 si ya no estaba en camino |
+| `POST /api/conteo` | Importador | Conteo físico (Piezta 3B, como la HU-18): `{"conteos": [{"repuesto_id", "contado", "motivo"?, "detalle"?}]}`. Cada diferencia con el sistema necesita un motivo (`danado`, `perdido`, `error_registro` u `otro`); si falta alguno, 400 con `sin_motivo` y no se guarda nada. Cada diferencia queda como un movimiento `ajuste` con el motivo en `nota`, el usuario y la fecha, todo en una transacción |
+| `GET /api/historial/{repuesto}` | Importador | Historial del repuesto, del más nuevo al más viejo: ventas, pedidos, recepciones, cancelaciones y ajustes, con fecha, cantidad, usuario, motivo y referencia |
+
+**Aviso al vender (Piezta 3B).** `cambio_estado` trae también `aviso`, la frase que muestra la app («Vendiste 2 unidades de … Ahora hay que pedirlo antes del …»), armada por `Motor.avisoVenta`.
+
+**Columnas nuevas de Piezta 3B (automáticas):** `movimientos_stock.nota` (el motivo de cada ajuste del conteo) y `pedidos.creado` (fecha y hora en que se hizo el pedido). La primera vez que arranca, el servidor las agrega con `ALTER TABLE … ADD COLUMN` si faltan, sin tocar las filas.
 
 **Cambio de estado al vender (Piezta 3A).** Al marcar una venta, el servidor calcula la regla «pide antes del…» del
 repuesto antes y después de la venta, con la venta ya sumada a las ventas registradas. Si el estado cambia (por

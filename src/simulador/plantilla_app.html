@@ -581,6 +581,68 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 .tm-fu tbody tr:hover td,.tm-fu tr[data-sel=true] td{background:var(--brand-soft)}
 @media (max-width:1400px){.alts.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.alts.n2,.alts.n3{grid-template-columns:1fr}}
+/* 15. ALMACÉN (Piezta 3B) */
+.alm .hero{align-items:flex-end}
+.alm-frase{font-size:1.375rem;font-weight:600;color:var(--ink);letter-spacing:-.01em;margin-top:6px}
+.alm-valor{font-size:1rem;color:var(--ink-2);margin-top:2px}
+.alm-estado{font-size:.9375rem;font-weight:600;margin-top:6px}
+.alm-acc{display:flex;gap:10px;flex-wrap:wrap}
+.alm-acc button{min-height:44px;padding:0 18px}
+.alm-prox{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alm-prox li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg)}
+.alm-fecha{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,64,.06)}
+.alm-fecha b{font-size:1.5rem;line-height:1;letter-spacing:-.02em}.alm-fecha span{font-size:.75rem;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.alm-fecha.pedir_ya b{color:var(--bad)}.alm-fecha.pronto b{color:var(--warn)}
+.alm-rep{background:none;border:0;padding:0;text-align:left;font-weight:600;color:var(--ink);min-height:44px;cursor:pointer}
+.alm-rep:hover{color:var(--brand)}
+.alm-det{display:block;font-size:.8125rem;color:var(--ink-3)}
+.alm-dura{display:grid;gap:12px}
+.alm-barra-fila{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.alm-barra-cab{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.alm-barra-cab .s{font-size:.8125rem;color:var(--ink-3)}
+.alm-barra{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.alm-barra i{display:block;height:100%;border-radius:6px}
+.alm-barra i.verde{background:#2E9E4F}.alm-barra i.ambar{background:#F5A524}.alm-barra i.rojo{background:#D92D20}.alm-barra i.gris{background:#A3A8B8}
+.alm-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.alm-chips li{display:inline-flex}
+.alm-chips button{min-height:44px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:0 14px;font-size:.875rem}
+.alm-chips b{margin-left:6px;color:var(--ink-3);font-weight:600}
+.alm-dlg{border:0;border-radius:22px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto}
+.alm-dlg.ancho{width:min(760px,calc(100vw - 24px))}
+.alm-dlg h2{margin:0 0 6px}.alm-dlg .s{color:var(--ink-3);font-size:.875rem;margin-bottom:10px}
+.alm-dlg-acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.alm-dlg-acc button{min-height:44px;padding:0 18px}
+.alm-dlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0 0}.alm-dlg dt{color:var(--ink-3)}.alm-dlg dd{margin:0;font-weight:600}
+.alm-rec{display:grid;gap:10px}
+.alm-rec-fila{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.alm-rec-fila .acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alm-rec-fila .acc button{min-height:44px;padding:0 14px}
+.alm-rec-fila input,.alm-con input[type=number]{width:96px;min-height:44px;border:1px solid var(--line-2);border-radius:12px;padding:0 10px;font-size:1rem}
+.alm-con{display:grid;gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.alm-con label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line);padding:4px 0}
+.alm-con input[type=checkbox]{width:22px;height:22px}
+.alm-con select{min-height:44px;border:1px solid var(--line-2);border-radius:12px;padding:0 10px;font-size:.9375rem}
+.alm-dif{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.alm-dif .que{font-weight:600}.alm-dif .que .falta{color:var(--bad)}.alm-dif .que .sobra{color:var(--ok)}
+.alm-panel{margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(440px,100vw);border:0;border-radius:22px 0 0 22px;padding:22px;overflow:auto}
+.alm-panel-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.alm-panel-cab button{min-height:44px;padding:0 16px}
+.alm-hist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.alm-hist li{border-left:0;border-radius:14px;background:var(--bg);padding:10px 14px;display:grid;gap:2px;font-size:.875rem}
+.alm-hist .cab{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.alm-hist .mas{color:var(--ok)}.alm-hist .menos{color:var(--bad)}.alm-hist .s{color:var(--ink-3)}
+.aviso-venta{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  width:min(640px,calc(100vw - 24px));padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);box-shadow:0 2px 6px rgba(16,24,64,.08),0 18px 48px rgba(16,24,64,.14);animation:pz-baja .3s cubic-bezier(.22,1,.36,1)}
+.aviso-venta[hidden]{display:none}
+.aviso-venta p{margin:0;flex:1 1 260px;font-size:.9375rem;color:var(--ink)}
+.aviso-venta a{font-weight:600;color:var(--brand-dark);min-height:44px;display:inline-flex;align-items:center}
+.aviso-cerrar{min-width:44px;min-height:44px;border:0;background:transparent;font-size:1.25rem;border-radius:12px}
+.aviso-venta.pz-sale{animation:pz-sale .2s ease-in forwards}
+@media (prefers-reduced-transparency:reduce){.aviso-venta{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
+  .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
+  .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
 </style>
 <style>
 __ESTILO__
@@ -596,6 +658,9 @@ __ESTILO__
   <div class="side-nota nota-datos-txt">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></div>
 </aside>
 
+<div class="aviso-venta" id="aviso-venta" role="status" aria-live="polite" hidden>
+  <p id="aviso-venta-txt"></p><a href="#almacen" id="aviso-venta-ir">Ver pedido →</a><button type="button" class="aviso-cerrar" id="aviso-venta-x" aria-label="Cerrar el aviso">×</button>
+</div>
 <div class="main"><div class="inner">
   <div class="topbar"><span id="miga">Funciones &nbsp;/&nbsp; Alertas de reposición</span><span class="sesion" id="sesion" hidden></span></div>
 
@@ -613,6 +678,51 @@ __ESTILO__
       <div id="al-clasica"></div>
     </section>
   </section>
+
+  <!-- ============ ALMACÉN (Piezta 3B) ============ -->
+  <section class="vista alm" id="v-almacen" hidden aria-labelledby="h1-alm">
+    <div class="hero"><div><div class="eyebrow">Tu almacén hoy</div><h1 id="h1-alm">¿Qué tengo en el almacén?</h1>
+      <p class="alm-frase" id="alm-frase" aria-live="polite"></p><p class="alm-valor" id="alm-valor"></p><p class="alm-estado" id="alm-estado"></p></div>
+      <div class="alm-acc"><button class="btn1" type="button" id="alm-recibir">Recibir mercadería</button><button class="btn2" type="button" id="alm-contar">Contar el almacén</button></div></div>
+    <p class="msg" id="alm-msg" aria-live="polite"></p>
+    <section class="card" style="margin-top:6px">
+      <div class="card-h"><div><h2 data-i="Tus próximos pedidos|Cada repuesto con la fecha hasta la que conviene pedirlo para que el pedido llegue antes de que se acabe. Primero los más urgentes.">Tus próximos pedidos</h2></div></div>
+      <ol class="alm-prox" id="alm-prox"></ol>
+      <button class="btn2 mas" id="alm-prox-mas" type="button" aria-expanded="false">Ver todos</button>
+      <p class="nota-sit" id="alm-temp" hidden></p>
+    </section>
+    <section class="card">
+      <div class="card-h"><div><h2 data-i="Cuánto te dura cada repuesto|Semanas que alcanza lo que hay en el almacén más lo que viene en camino, al ritmo de venta del último año. La barra llena son 52 semanas.">¿Cuánto te dura cada repuesto?</h2></div></div>
+      <div class="alm-dura" id="alm-dura"></div>
+      <button class="btn2 mas" id="alm-dura-mas" type="button" aria-expanded="false">Ver los 30</button>
+    </section>
+    <section class="card">
+      <div class="card-h"><div><h2 id="alm-sv-tit"></h2><p id="alm-sv-parado"></p></div></div>
+      <ul class="alm-chips" id="alm-sv"></ul>
+      <p class="lectura" id="alm-sv-frase" style="margin-top:12px"></p>
+    </section>
+    <p class="pie" id="alm-pie"></p>
+  </section>
+
+  <!-- Piezta 3B: diálogos del almacén y panel de historial. Se abren desde el botón o la fila que los llama. -->
+  <dialog id="alm-ped-dlg" class="alm-dlg" aria-labelledby="alm-ped-tit">
+    <h2 id="alm-ped-tit">¿Hacer este pedido?</h2><div id="alm-ped-cuerpo"></div><p class="msg" id="alm-ped-msg" aria-live="polite"></p>
+    <div class="alm-dlg-acc"><button class="btn1" type="button" id="alm-ped-ok">Hacer el pedido</button><button class="btn2" type="button" data-cerrar>Cancelar</button></div>
+  </dialog>
+  <dialog id="alm-rec-dlg" class="alm-dlg" aria-labelledby="alm-rec-tit">
+    <h2 id="alm-rec-tit">Recibir mercadería</h2><p class="s">Marca lo que llegó. Si llegó menos de lo pedido, escribe cuánto.</p>
+    <div id="alm-rec-lista"></div><p class="msg" id="alm-rec-msg" aria-live="polite"></p>
+    <div class="alm-dlg-acc"><button class="btn2" type="button" data-cerrar>Cerrar</button></div>
+  </dialog>
+  <dialog id="alm-con-dlg" class="alm-dlg ancho" aria-labelledby="alm-con-tit">
+    <h2 id="alm-con-tit">Contar el almacén</h2><p class="s" id="alm-con-paso"></p>
+    <div id="alm-con-cuerpo"></div><p class="msg" id="alm-con-msg" aria-live="polite"></p>
+    <div class="alm-dlg-acc"><button class="btn1" type="button" id="alm-con-sig">Siguiente</button><button class="btn2" type="button" id="alm-con-atras">Atrás</button><button class="btn2" type="button" data-cerrar>Cancelar</button></div>
+  </dialog>
+  <dialog id="alm-hist" class="alm-panel" aria-labelledby="alm-hist-tit">
+    <div class="alm-panel-cab"><h2 id="alm-hist-tit">Historial</h2><button class="btn2" type="button" data-cerrar>Cerrar</button></div>
+    <p class="s" id="alm-hist-sub"></p><ol class="alm-hist" id="alm-hist-lista"></ol>
+  </dialog>
 
   <!-- ============ SIMULADOR ============ -->
   <section class="vista" id="v-simulador" hidden aria-labelledby="h1-sim">
@@ -1190,7 +1300,7 @@ const pron = {}; const pronostico = id => pron[id] || (pron[id] = Motor.pronosti
 const ventaDia = id => Math.max(pronostico(id).unidades_mes / 30, 1e-6);
 
 /* ---- Menú ---- */
-const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', sim:'<path d="M2 13h12M4 10l3-3 2 2 4-5"/>',
+const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<path d="M2 6l6-3.5L14 6v7.5H2z"/><path d="M5 13.5v-5h6v5M5 11h6"/>', sim:'<path d="M2 13h12M4 10l3-3 2 2 4-5"/>',
   prov:'<rect x="2" y="4" width="12" height="9" rx="1"/><path d="M5 4V2.5h6V4"/>', cl:'<circle cx="5" cy="10" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="11" cy="11" r="1.5"/><path d="M2 2v12h12"/>',
   bt:'<path d="M3 8a5 5 0 1 0 1.5-3.5"/><path d="M3 2.5V5h2.5"/>',
   cz:'<path d="M3 2h7l3 3v9H3z"/><path d="M5.5 7.5h5M5.5 10.5h5"/>', cg:'<path d="M8 3v10M3 8h10"/><rect x="1.5" y="1.5" width="13" height="13" rx="2"/>',
@@ -1207,7 +1317,7 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', sim:'<
    cliente cotiza en la tienda pública (/). */
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
-const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", alertas:"imp", simulador:"imp", proveedores:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
+const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", alertas:"imp", almacen:"imp", simulador:"imp", proveedores:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
   catalogo:"todos", cotizar:"todos", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
@@ -1217,11 +1327,11 @@ function puede(v){ const q = QUIEN[v], r = rol();
   if(q === "prov") return PORTAL && r === "proveedor";
   return r === "importador"; }
 const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],
-  ["alertas","Alertas de reposición","al","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["proveedores","Comparar proveedores","prov","nuevo"],
+  ["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["proveedores","Comparar proveedores","prov","nuevo"],
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
   ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
   ["cotizaciones","Cotizaciones guardadas","cz","nuevo"],["cargar","Registrar repuestos y clientes","cg","nuevo"],["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
-const GRUPOS = [["Resumen",["dashboard","predicciones"]],["Decidir",["alertas","simulador","proveedores","plan"]],["Entender la demanda",["rotacion","temporadas","clientes"]],
+const GRUPOS = [["Resumen",["dashboard","predicciones"]],["Decidir",["alertas","almacen","simulador","proveedores","plan"]],["Entender la demanda",["rotacion","temporadas","clientes"]],
   ["Gestionar",["cotizaciones","cargar","catalogo","cotizar"]],["",["mineria"]],["Proveedor",["miprov"]],["",["entrar"]]];
 // «Minería de datos» (proyecto integrador) va en ámbar, separado del verde: así lo pidió Sam en su boceto del 20-11.
 // Piezta: insignia roja con cuántos repuestos hay que pedir ya (estado pedir_ya de Motor.reposicion). Antes de que existan las
@@ -1259,7 +1369,7 @@ function ir(v){
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
-const PINTAR = {dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, proveedores:pintarProveedoresVista, plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
+const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, proveedores:pintarProveedoresVista, plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
 window.addEventListener("hashchange", () => { ir(location.hash.slice(1)); window.scrollTo(0,0); });
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
@@ -1351,6 +1461,190 @@ function abrirEnSimulador(id){ if(!(D.ventas[id] || []).length) return; S.rep = 
 $("t-alertas").addEventListener("click", e => { const tr = e.target.closest("tr[data-rep]"); if(tr) abrirEnSimulador(tr.dataset.rep); });
 $("t-alertas").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-rep]"); if(tr && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); abrirEnSimulador(tr.dataset.rep); } });
 $("b-mas").addEventListener("click", () => { S.verTodas = !S.verTodas; pintarAlertas(); });
+
+/* ==================== ALMACÉN (Piezta 3B) ==================== */
+/* Todo lo que se muestra sale de Motor.almacen (mismas filas que Motor.reposicion): cifras, frases, fechas y barras.
+   Los botones hablan con el servidor (pedidos, recibir, conteo e historial); abierta como archivo, se desactivan. */
+// Se recalcula cuando repo() se recalcula (datos del servidor, dólar o fecha nuevos): las dos cuentas van juntas.
+let ALM = null, ALM_DE = null;
+function almacen(){ const r = repo();
+  if(ALM_DE !== r){ ALM = Motor.almacen(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia()); ALM_DE = r; } return ALM; }
+const conServidor = () => PORTAL && SES.rol === "importador";
+const SIN_SERVIDOR = "Funciona en el portal publicado: abierta como archivo, la página no puede guardar.";
+if(S.almProx === undefined) S.almProx = false;
+if(S.almDura === undefined) S.almDura = false;
+function pintarAlmacen(){
+  const A = seguro(almacen, $("alm-prox")); if(!A) return;
+  const R = A.resumen;
+  $("alm-frase").textContent = R.frase; $("alm-valor").textContent = R.frase_valor;
+  $("alm-estado").textContent = R.frase_estado; $("alm-estado").className = "alm-estado " + (R.pedir_ya ? "c-bad" : "c-ok");
+  ["alm-recibir", "alm-contar"].forEach(id => { $(id).disabled = !conServidor(); $(id).title = conServidor() ? "" : SIN_SERVIDOR; });
+  const prox = S.almProx ? A.proximos : A.proximos.slice(0, 6);
+  $("alm-prox").innerHTML = prox.map(x => `<li><span class="alm-fecha ${x.estado}" aria-hidden="true"><b>${x.dia}</b><span>${x.mes}</span></span>
+      <div><button type="button" class="alm-rep" data-hist="${x.id}">${esc(nombreRep(x.id))}</button><span class="alm-det">${esc(x.detalle)}</span></div>
+      ${x.puede_pedir ? `<button type="button" class="btn1" data-pedir="${x.id}"${conServidor() ? "" : ` disabled title="${SIN_SERVIDOR}"`}>Pedir ahora</button>` : ""}</li>`).join("");
+  $("alm-prox-mas").hidden = A.proximos.length <= 6;
+  $("alm-prox-mas").textContent = S.almProx ? "Ver solo los 6 primeros" : `Ver todos (${A.proximos.length})`;
+  $("alm-prox-mas").setAttribute("aria-expanded", String(S.almProx));
+  $("alm-temp").hidden = !A.temporada; $("alm-temp").textContent = A.temporada ? A.temporada.texto : "";
+  const dura = S.almDura ? A.duracion : A.duracion.slice(0, 5);
+  $("alm-dura").innerHTML = dura.map(x => `<div class="alm-barra-fila"><div class="alm-barra-cab"><button type="button" class="alm-rep" data-hist="${x.id}">${esc(nombreRep(x.id))}</button>
+      <span><b>${esc(x.semanas_txt)}</b> <span class="s">· ${esc(x.texto)}</span></span></div>
+      <div class="alm-barra" role="img" aria-label="${esc(nombreRep(x.id))}: ${esc(x.semanas_txt)}, ${esc(x.texto)}"><i class="${x.color}" style="width:${x.pct_barra}%"></i></div></div>`).join("");
+  $("alm-dura-mas").textContent = S.almDura ? "Ver solo los 5 más cortos" : `Ver los ${A.duracion.length}`;
+  $("alm-dura-mas").setAttribute("aria-expanded", String(S.almDura));
+  const SV = A.sin_ventas;
+  $("alm-sv-tit").textContent = SV.titulo;
+  $("alm-sv-parado").textContent = SV.repuestos.length ? SV.frase_parado : "";
+  $("alm-sv").innerHTML = SV.repuestos.map(x => `<li><button type="button" data-hist="${x.id}">${esc(nombreRep(x.id))}<b>${nf(x.stock)}</b></button></li>`).join("");
+  $("alm-sv-frase").textContent = SV.repuestos.length ? SV.frase : "";
+  $("alm-pie").textContent = `Stock ${STOCK_VIGENTE ? "al día de hoy, con las ventas, recepciones y ajustes registrados" : "de la base del 10-11-2026"}. Fechas desde hoy, ${fecha(A.hoy)}. Dólar oficial: ${nf(tcHoy(), 2)} Bs del ${fecha(OF.fecha)}. Clientes, precios y stock: datos de demostración.`;
+}
+$("alm-prox-mas").addEventListener("click", () => { S.almProx = !S.almProx; pintarAlmacen(); });
+$("alm-dura-mas").addEventListener("click", () => { S.almDura = !S.almDura; pintarAlmacen(); });
+// Los diálogos y el panel crecen desde lo que los abrió y se cierran con su botón, con Escape o tocando afuera.
+function abrirDesde(dlg, el, modal){
+  const r = el ? el.getBoundingClientRect() : null;
+  dlg.classList.remove("pz-sale");
+  if(modal === false) dlg.show(); else dlg.showModal();
+  if(r){ const d = dlg.getBoundingClientRect(); dlg.style.setProperty("--pz-origen", `${Math.round(r.left + r.width / 2 - d.left)}px ${Math.round(r.top + r.height / 2 - d.top)}px`); }
+}
+function cerrarDlg(dlg){ if(!dlg.open) return; dlg.classList.add("pz-sale"); setTimeout(() => { dlg.close(); dlg.classList.remove("pz-sale"); }, 180); }
+document.querySelectorAll(".alm-dlg, .alm-panel").forEach(d => {
+  d.addEventListener("click", e => { if(e.target.closest("[data-cerrar]") || e.target === d) cerrarDlg(d); });
+  d.addEventListener("cancel", e => { e.preventDefault(); cerrarDlg(d); });
+});
+async function recargarAlmacen(){ await cargarServidor(); pintarMenu(); if(S.vista === "almacen") pintarAlmacen(); }
+
+/* ---- Pedir ahora: confirmación con cantidad, proveedor y costo, y POST /api/pedidos ---- */
+let PEDIR = null;
+$("alm-prox").addEventListener("click", e => {
+  const b = e.target.closest("[data-pedir]"); if(!b) return;
+  const x = almacen().proximos.find(p => p.id === b.dataset.pedir); if(!x) return;
+  PEDIR = x; const pv = PRV[x.proveedor_id];
+  $("alm-ped-cuerpo").innerHTML = `<p>${esc(x.texto)}</p><dl><dt>Repuesto</dt><dd>${esc(nombreRep(x.id))}</dd><dt>Cantidad</dt><dd>${nf(x.cantidad_sugerida)} ${pal(x.cantidad_sugerida, "unidad", "unidades")}</dd>
+    <dt>Proveedor</dt><dd>${esc(pv ? nombreProv(pv) : x.proveedor_id)}</dd><dt>Costo final en Santa Cruz</dt><dd>${bs(x.costo_bs)}</dd><dt>Llega en</dt><dd>unos ${nf(x.plazo)} ${pal(x.plazo, "día", "días")}</dd></dl>`;
+  $("alm-ped-msg").textContent = ""; abrirDesde($("alm-ped-dlg"), b);
+});
+$("alm-ped-ok").addEventListener("click", async () => { if(!PEDIR) return;
+  const b = $("alm-ped-ok"); b.disabled = true; $("alm-ped-msg").className = "msg"; $("alm-ped-msg").textContent = "Guardando…";
+  try {
+    const r = await api("/api/pedidos", {method:"POST", body:{repuesto_id: PEDIR.id, cantidad: PEDIR.cantidad_sugerida, proveedor_id: PEDIR.proveedor_id}});
+    cerrarDlg($("alm-ped-dlg")); PEDIR = null; await recargarAlmacen();
+    $("alm-msg").className = "msg ok"; $("alm-msg").textContent = `Pedido ${r.numero} hecho: ${nf(r.cantidad)} ${pal(r.cantidad, "unidad", "unidades")} de ${nombreRep(r.repuesto_id)}, llega cerca del ${fecha(r.fecha_llegada_estimada)}.`;
+  } catch(err){ $("alm-ped-msg").className = "msg mal"; $("alm-ped-msg").textContent = err.message; }
+  finally { b.disabled = false; } });
+
+/* ---- Recibir mercadería: los pedidos en camino, completo o con menos ---- */
+async function pintarRecibir(){
+  const L = $("alm-rec-lista"); L.innerHTML = '<p class="s">Cargando…</p>';
+  try {
+    const ped = await api("/api/pedidos?estado=en_camino");
+    L.innerHTML = ped.length ? `<div class="alm-rec">${ped.map(p => `<div class="alm-rec-fila" data-ped="${p.id}" data-cant="${p.cantidad}">
+        <div><b>${esc(p.numero)}</b> · ${esc(nombreRep(p.repuesto_id))}<span class="alm-det">${nf(p.cantidad)} ${pal(p.cantidad, "unidad", "unidades")} · llegada estimada ${fecha(p.fecha_llegada_estimada)}</span></div>
+        <div class="acc"><button type="button" class="btn1" data-rec="completo">Recibido completo</button><button type="button" class="btn2" data-rec="menos">Llegó menos</button>
+          <span data-menos hidden><label class="vh" for="rec-${p.id}">Cuántas llegaron</label><input id="rec-${p.id}" type="number" min="1" max="${p.cantidad - 1}" step="1" inputmode="numeric" placeholder="cuántas"> <button type="button" class="btn1" data-rec="confirmar">Confirmar</button></span></div></div>`).join("")}</div>`
+      : '<p class="s">No hay pedidos en camino.</p>';
+  } catch(err){ L.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+}
+$("alm-recibir").addEventListener("click", e => { if(!conServidor()) return; $("alm-rec-msg").textContent = ""; abrirDesde($("alm-rec-dlg"), e.currentTarget); pintarRecibir(); });
+$("alm-rec-lista").addEventListener("click", async e => {
+  const b = e.target.closest("[data-rec]"); if(!b) return;
+  const fila = b.closest("[data-ped]"), id = fila.dataset.ped, m = $("alm-rec-msg");
+  if(b.dataset.rec === "menos"){ const s = fila.querySelector("[data-menos]"); s.hidden = false; s.querySelector("input").focus(); return; }
+  let cuerpo = {};
+  if(b.dataset.rec === "confirmar"){ const v = Number(fila.querySelector("input").value), max = Number(fila.dataset.cant);
+    if(!Number.isInteger(v) || v < 1 || v >= max){ m.className = "msg mal"; m.textContent = `Escribe cuántas llegaron: un número entre 1 y ${max - 1}.`; return; }
+    cuerpo = {cantidad_recibida: v}; }
+  b.disabled = true; m.className = "msg"; m.textContent = "Guardando…";
+  try {
+    const r = await api(`/api/pedidos/${id}/recibir`, {method:"POST", body:cuerpo});
+    m.className = "msg ok"; m.textContent = `${r.numero} recibido: ${nf(r.cantidad_recibida)} ${pal(r.cantidad_recibida, "unidad", "unidades")}${r.incompleto ? ` de ${nf(r.cantidad)} pedidas (queda anotado que llegó menos)` : ""}. Stock: ${nf(r.stock_antes)} → ${nf(r.stock_despues)}.`;
+    fila.remove(); if(!$("alm-rec-lista").querySelector("[data-ped]")) $("alm-rec-lista").innerHTML = '<p class="s">No quedan pedidos en camino.</p>';
+    await recargarAlmacen();
+  } catch(err){ m.className = "msg mal"; m.textContent = err.message; b.disabled = false; }
+});
+
+/* ---- Contar el almacén: 1) elegir, 2) contar, 3) revisar diferencias con su motivo (como la HU-18) ---- */
+const MOTIVOS_CONTEO = [["danado", "Dañado"], ["perdido", "Perdido"], ["error_registro", "Error de registro"], ["otro", "Otro"]];
+const CONTEO = {paso: 1, elegidos: [], contado: {}};
+const stockSistema = id => id in STOCK_REAL ? STOCK_REAL[id] : (REP[id] ? REP[id].stock_al_2026_11_10 : 0);
+function pintarConteo(){
+  const C = $("alm-con-cuerpo"), ids = todos().map(r => r.repuesto_id);
+  $("alm-con-atras").hidden = CONTEO.paso === 1; $("alm-con-msg").textContent = "";
+  if(CONTEO.paso === 1){
+    $("alm-con-paso").textContent = "Paso 1 de 3: elige qué repuestos vas a contar.";
+    C.innerHTML = `<div class="alm-con"><label><span><b>Todos</b></span><input type="checkbox" id="con-todos"${CONTEO.elegidos.length === ids.length ? " checked" : ""}></label>` +
+      ids.map(id => `<label><span>${esc(nombreRep(id))} <span class="alm-det">${id}</span></span><input type="checkbox" data-con="${id}"${CONTEO.elegidos.includes(id) ? " checked" : ""}></label>`).join("") + "</div>";
+    $("alm-con-sig").textContent = "Siguiente";
+  } else if(CONTEO.paso === 2){
+    $("alm-con-paso").textContent = "Paso 2 de 3: escribe cuántas unidades contaste de cada uno.";
+    C.innerHTML = `<div class="alm-con">${CONTEO.elegidos.map(id => `<label for="cnt-${id}"><span>${esc(nombreRep(id))} <span class="alm-det">${id}</span></span><input id="cnt-${id}" type="number" min="0" step="1" inputmode="numeric" data-cnt="${id}" value="${CONTEO.contado[id] ?? ""}"></label>`).join("")}</div>`;
+    $("alm-con-sig").textContent = "Revisar";
+  } else {
+    const difs = CONTEO.elegidos.filter(id => CONTEO.contado[id] !== stockSistema(id)), iguales = CONTEO.elegidos.length - difs.length;
+    $("alm-con-paso").textContent = `Paso 3 de 3: ${difs.length ? "revisa las diferencias y elige un motivo para cada una." : "no hay diferencias."}${iguales ? ` ${iguales} ${pal(iguales, "repuesto coincide", "repuestos coinciden")} con el sistema.` : ""}`;
+    C.innerHTML = difs.length ? `<div class="alm-con">${difs.map(id => { const s = stockSistema(id), c = CONTEO.contado[id], d = c - s;
+      return `<div class="alm-dif"><div class="que">${esc(nombreRep(id))}: el sistema dice ${nf(s)}, contaste ${nf(c)} → <span class="${d < 0 ? "falta" : "sobra"}">${d < 0 ? "falta" : "sobra"} ${nf(Math.abs(d))}</span></div>
+        <label for="mot-${id}"><span>Motivo</span><select id="mot-${id}" data-mot="${id}" required><option value="">Elige un motivo</option>${MOTIVOS_CONTEO.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
+        <label for="det-${id}"><span>Detalle (opcional)</span><input id="det-${id}" type="text" maxlength="120" data-det="${id}" style="width:min(320px,55vw);min-height:44px;border:1px solid var(--line-2);border-radius:12px;padding:0 10px"></label></div>`; }).join("")}</div>` : "";
+    $("alm-con-sig").textContent = "Guardar el conteo";
+  }
+}
+$("alm-contar").addEventListener("click", e => { if(!conServidor()) return; CONTEO.paso = 1; CONTEO.elegidos = []; CONTEO.contado = {}; pintarConteo(); abrirDesde($("alm-con-dlg"), e.currentTarget); });
+$("alm-con-cuerpo").addEventListener("change", e => {
+  if(e.target.id === "con-todos"){ CONTEO.elegidos = e.target.checked ? todos().map(r => r.repuesto_id) : []; pintarConteo(); return; }
+  if(e.target.dataset.con){ const id = e.target.dataset.con; CONTEO.elegidos = e.target.checked ? CONTEO.elegidos.concat(id) : CONTEO.elegidos.filter(x => x !== id); }
+});
+$("alm-con-atras").addEventListener("click", () => { CONTEO.paso = Math.max(1, CONTEO.paso - 1); pintarConteo(); });
+$("alm-con-sig").addEventListener("click", async () => {
+  const m = $("alm-con-msg");
+  if(CONTEO.paso === 1){ if(!CONTEO.elegidos.length){ m.className = "msg mal"; m.textContent = "Elige al menos un repuesto."; return; } CONTEO.paso = 2; pintarConteo(); return; }
+  if(CONTEO.paso === 2){
+    for(const inp of $("alm-con-cuerpo").querySelectorAll("[data-cnt]")){ const v = inp.value.trim() === "" ? NaN : Number(inp.value);
+      if(!Number.isInteger(v) || v < 0){ m.className = "msg mal"; m.textContent = `Escribe lo contado de ${nombreRep(inp.dataset.cnt)}: un número entero de 0 o más.`; inp.focus(); return; }
+      CONTEO.contado[inp.dataset.cnt] = v; }
+    CONTEO.paso = 3; pintarConteo(); return;
+  }
+  const motivos = {}, detalles = {};
+  for(const s of $("alm-con-cuerpo").querySelectorAll("[data-mot]")){ if(!s.value){ m.className = "msg mal"; m.textContent = `Falta el motivo de ${nombreRep(s.dataset.mot)}.`; s.focus(); return; } motivos[s.dataset.mot] = s.value; }
+  $("alm-con-cuerpo").querySelectorAll("[data-det]").forEach(i => { if(i.value.trim()) detalles[i.dataset.det] = i.value.trim(); });
+  const b = $("alm-con-sig"); b.disabled = true; m.className = "msg"; m.textContent = "Guardando…";
+  try {
+    const r = await api("/api/conteo", {method:"POST", body:{conteos: CONTEO.elegidos.map(id => ({repuesto_id: id, contado: CONTEO.contado[id], motivo: motivos[id] || null, detalle: detalles[id] || null}))}});
+    cerrarDlg($("alm-con-dlg")); await recargarAlmacen();
+    $("alm-msg").className = "msg ok"; $("alm-msg").textContent = `Conteo guardado: ${r.ajustes.length} ${pal(r.ajustes.length, "ajuste", "ajustes")} y ${r.sin_diferencia} ${pal(r.sin_diferencia, "repuesto sin diferencia", "repuestos sin diferencia")}.`;
+  } catch(err){ m.className = "msg mal"; m.textContent = err.message; }
+  finally { b.disabled = false; }
+});
+
+/* ---- Historial por repuesto: panel lateral que crece desde la fila tocada ---- */
+// Fecha y hora en la zona del navegador, igual que en Cotizaciones guardadas; una fecha sola, sin hora.
+const FH = f => { if(!f) return "—"; const d = String(f); return d.length > 10 ? fechaLocal(d) : fecha(d); };
+async function abrirHistorial(id, el){
+  $("alm-hist-tit").textContent = nombreRep(id); $("alm-hist-sub").textContent = id;
+  $("alm-hist-lista").innerHTML = conServidor() ? '<li class="s">Cargando…</li>' : `<li class="s">${SIN_SERVIDOR}</li>`;
+  abrirDesde($("alm-hist"), el);
+  if(!conServidor()) return;
+  try {
+    const h = await api("/api/historial/" + encodeURIComponent(id));
+    $("alm-hist-lista").innerHTML = h.eventos.length ? h.eventos.map(x => `<li><div class="cab"><span>${esc(x.etiqueta)}</span><span class="${x.tipo === "venta" || (x.tipo === "ajuste" && x.cantidad < 0) ? "menos" : x.tipo === "recepcion" || (x.tipo === "ajuste" && x.cantidad > 0) ? "mas" : ""}">${x.tipo === "venta" || x.tipo === "ajuste" || x.tipo === "recepcion" ? (x.cantidad > 0 ? "+" : "−") + nf(Math.abs(x.cantidad)) : nf(x.cantidad)}</span></div>
+        <span class="s">${FH(x.fecha)} · ${esc(x.usuario || "—")}</span>${x.motivo ? `<span>${esc(x.motivo)}</span>` : ""}${x.referencia ? `<span class="s">${esc(x.referencia)}${x.llegada ? ` · llega cerca del ${fecha(x.llegada)}` : ""}</span>` : ""}</li>`).join("")
+      : '<li class="s">Este repuesto todavía no tiene movimientos registrados en el portal.</li>';
+  } catch(err){ $("alm-hist-lista").innerHTML = `<li class="err">${esc(err.message)}</li>`; }
+}
+$("v-almacen").addEventListener("click", e => { const b = e.target.closest("[data-hist]"); if(b) abrirHistorial(b.dataset.hist, b); });
+
+/* ---- Aviso al vender: abajo, translúcido, no bloquea; se va solo a los 8 s o con su botón ---- */
+let AVISO_T = null;
+function mostrarAviso(texto){
+  const a = $("aviso-venta"); clearTimeout(AVISO_T); a.classList.remove("pz-sale");
+  $("aviso-venta-txt").textContent = texto; a.hidden = false;
+  AVISO_T = setTimeout(cerrarAviso, 8000);
+}
+function cerrarAviso(){ const a = $("aviso-venta"); if(a.hidden) return; clearTimeout(AVISO_T); a.classList.add("pz-sale"); setTimeout(() => { a.hidden = true; a.classList.remove("pz-sale"); }, 200); }
+$("aviso-venta-x").addEventListener("click", cerrarAviso);
+$("aviso-venta-ir").addEventListener("click", cerrarAviso);
 
 /* ==================== SIMULADOR ==================== */
 const ALT = {
@@ -1800,6 +2094,7 @@ $("cli-per").addEventListener("click", e => { const b = e.target.closest("button
 /* Lo que sigue se dibuja dentro de un «Detalle técnico» plegado: puede usar los términos técnicos (prueba test_lenguaje_simple). */
 /* técnico: inicio */
 const TECNICA = {
+  almacen:["Regla «pide antes del…» (Motor.reposicion): venta de los últimos 12 meses ajustada por el índice estacional general, días que alcanza el stock más lo que viene en camino y fecha límite para pedir; el resumen del almacén sale de Motor.almacen y el conteo físico sigue el criterio de la HU-18","ver qué hay, cuánto dura, qué pedir y registrar lo que llega o lo que se cuenta"],
   dashboard:["Estadística descriptiva: totales, clientes y repuestos ordenados por lo que compran o venden, ventas mes a mes y concentración de las ventas en pocos clientes (principio de Pareto)","saber qué se vende, a quién y cuánto se vende antes de decidir qué comprar"],
   predicciones:["Clasificación supervisada con regresión logística: estima, a partir del historial de ventas, la probabilidad de que cada repuesto se venda; se validó con los últimos 12 meses","asegurar stock de los repuestos con más probabilidad de venderse el mes que viene"],
   rotacion:["Análisis ABC: los repuestos se ordenan por valor vendido; los que suman el primer 80 % son clase A, hasta el 95 % clase B y el resto clase C. Se cruza con la rotación, es decir, con qué rapidez se vende el stock","dar prioridad a lo importante que se vende rápido y frenar la compra de lo que se acumula"],
@@ -2243,7 +2538,7 @@ async function cargarServidor(){
 /* ---- D7: datos en vivo (decisión de Sam del 24-11-2026). Lo guardado en el servidor se vuelve a pedir con el botón
    «Actualizar», al volver a la pestaña y al entrar a una vista que lo muestra. La vista actual se vuelve a pintar con
    los mismos filtros y en la misma posición de la página. ---- */
-const VIVAS = ["dashboard", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "plan", "rotacion", "proveedores", "cargar", "miprov"];
+const VIVAS = ["dashboard", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "proveedores", "cargar", "miprov"];
 const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, timer: null};
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir
@@ -2388,6 +2683,9 @@ $("vt-ok").addEventListener("click", async () => { if(!VT) return;
     await cargarServidor(); await pintarCotizaciones();
     $("cz-msg").className = "msg ok";
     $("cz-msg").textContent = `Venta registrada: la cotización N° ${r.numero} descontó ${nf(r.cantidad)} ${(r.cantidad === 1 ? "unidad" : "unidades")} de ${nombreRep(r.repuesto_id)}. Stock: ${nf(r.stock_antes)} → ${nf(r.stock_despues)}.`;
+    // Piezta 3B: si la venta cambió el estado del repuesto, el aviso de abajo lo dice (texto armado por el motor).
+    if(r.cambio_estado && r.cambio_estado.aviso) mostrarAviso(r.cambio_estado.aviso);
+    pintarMenu();
   } catch(err){ $("vt-msg").className = "msg mal"; $("vt-msg").textContent = err.message; }
   finally { $("vt-ok").disabled = false; } });
 $("cz-csv").addEventListener("click", async () => {
