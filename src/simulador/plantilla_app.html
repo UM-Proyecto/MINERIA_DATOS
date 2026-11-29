@@ -643,6 +643,58 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 22. ¿QUÉ TENGO QUE COMPRAR? (Piezta) */
+.qc-sub{margin-top:10px;font-size:1rem;color:var(--pz-texto-2)}
+.qc-acc .btn1{min-height:44px}
+.qc-presu h2,.qc-sec h2{display:flex;align-items:center;gap:8px}
+.qc-campo{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:0 14px;min-height:48px;border-radius:12px;background:var(--pz-fondo);font-weight:600}
+.qc-campo input{border:0;background:transparent;font:inherit;font-size:1.125rem;width:12rem;min-height:44px;color:var(--pz-texto)}
+.qc-campo input:focus-visible{outline:none}.qc-campo:focus-within{box-shadow:0 0 0 3px var(--pz-tinte),inset 0 0 0 1px var(--pz-azul)}
+.qc-alc{margin-top:12px;font-size:1rem;font-weight:600;min-height:1.5em}
+.qc-pbar{display:block;width:100%;margin-top:12px;overflow:visible}
+.qc-pbar rect.entra{fill:var(--pz-g1)}.qc-pbar rect.fuera{fill:var(--pz-g4)}.qc-pbar line{stroke:var(--pz-texto);stroke-width:2}
+.punto{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}.punto.rojo{background:var(--pz-rojo)}.punto.ambar{background:var(--pz-ambar-e)}.punto.verde{background:var(--pz-verde)}
+.qc-tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.qc-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:20px;background:var(--pz-fondo)}
+.qc-card.fuera{background:#fff;box-shadow:inset 0 0 0 1px var(--pz-sep)}
+.qc-card.hecho{background:var(--pz-verde-f)}
+.qc-card-cab{display:flex;align-items:flex-start;gap:6px}
+.qc-card h3{flex:1;font-size:1.0625rem;line-height:1.3;padding-top:11px}
+.qc-sel{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0 0 0 -10px;cursor:pointer}
+.qc-sel input{width:20px;height:20px;accent-color:var(--pz-azul);cursor:pointer}
+.qc-tag{align-self:center;padding:4px 10px;border-radius:999px;background:var(--pz-sep);color:var(--pz-texto-2);font-size:.8125rem;font-weight:600;white-space:nowrap}
+.qc-quedan{font-size:1rem;font-weight:600}
+.qc-prov{font-size:.9375rem;color:var(--pz-texto-2)}
+.qc-dura{display:block;width:100%}.qc-dura rect.alc{fill:var(--pz-g1)}.qc-dura rect.tar{fill:var(--pz-rojo)}.qc-dura rect.fondo{fill:#E4E6EE}
+.qc-ley{display:flex;flex-direction:column;gap:2px;font-size:.8125rem;color:var(--pz-texto-2)}
+.qc-ley i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}.qc-ley i.alc{background:var(--pz-g1)}.qc-ley i.tar{background:var(--pz-rojo)}
+.qc-pide{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.qc-pide b{font-size:1.0625rem}
+.qc-pide .btn1{min-height:44px;min-width:96px}
+.qc-hecho{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--pz-verde-t)}
+.qc-ver{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.9375rem;color:var(--pz-azul);text-decoration:none}
+.qc-ver:hover{text-decoration:underline}
+.qc-prox{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.qc-prox li{display:grid;grid-template-columns:44px 8.5rem minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid var(--pz-sep)}
+.qc-prox li:first-child{border-top:0}
+.qc-prox li.qc-vacio{display:block;padding:6px 0;border-top:0}
+.qc-prox .qc-f{font-weight:600;color:var(--pz-ambar-t)}
+.qc-prox .qc-ver{font-size:.875rem}
+.qc-vacio{margin-top:12px;color:var(--pz-texto-2)}
+.qc-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.cv-t.verde{background:var(--pz-verde-f);box-shadow:none}.cv-t.verde .cv-t-r,.cv-t.verde .cv-t-d{color:var(--pz-verde-t)}
+.qc-dos .cv-t h2,.qc-como h2{font-size:1.0625rem;display:flex;align-items:center;gap:8px}
+.qc-dos .cv-t p,.qc-como p{margin-top:8px;font-size:.9375rem;line-height:1.5}
+.qc-como{margin-top:0}
+.qc-res{margin:8px 0 16px;font-size:.9375rem}
+.qc-res li{margin-top:4px}
+@media (max-width:760px){
+  .qc-acc{width:100%}.qc-acc .btn1{width:100%}
+  .qc-campo{display:flex}.qc-campo input{width:100%}
+  .qc-prox li{grid-template-columns:44px minmax(0,1fr) auto}
+  .qc-prox .qc-f{grid-column:2}.qc-prox .qc-n{grid-column:2}.qc-prox .qc-c{grid-column:3;grid-row:1}.qc-prox .qc-ver{grid-column:2/-1}
+}
+
 /* 21. CÓMO FUNCIONA POR DENTRO (Piezta fase 9) */
 .cf-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
 .cf-grid>*,.cf-sec,.cf-4>*,.cf-dos>*{min-width:0}
@@ -850,6 +902,43 @@ __ESTILO__
   <div class="topbar"><span id="miga">Funciones &nbsp;/&nbsp; Alertas de reposición</span><span class="sesion" id="sesion" hidden></span></div>
   <header class="preg-cab" id="preg-cab" hidden><h1 id="preg-tit"></h1><p class="preg-frase" id="preg-frase" aria-live="polite"></p></header>
 
+  <!-- ============ ¿QUÉ TENGO QUE COMPRAR? (Piezta) ============ -->
+  <section class="vista qcomp" id="v-comprar" hidden aria-labelledby="h1-qc">
+    <!-- Junta «Alertas de reposición» y el «Plan de compra con presupuesto», que siguen en «Cómo funciona por dentro».
+         Todas las cifras y frases salen de Motor.queComprar, Motor.alcanzaPara y Motor.pedidoPorProveedor (regla
+         «pide antes del…»); los pedidos, de la API de pedidos. La página solo las acomoda. -->
+    <header class="cv-cab"><div class="cv-cab-t"><p class="cv-preg">¿Qué tengo que comprar?</p><h1 id="h1-qc" aria-live="polite"></h1><p class="qc-sub" id="qc-sub"></p></div>
+      <div class="qc-acc"><button class="btn1" type="button" id="qc-descargar">Descargar pedido</button></div></header>
+    <section class="cv-card qc-presu" aria-labelledby="qc-presu-tit">
+      <h2 id="qc-presu-tit" data-i="¿Cuánto tienes para comprar?|Escribe cuánto dinero tienes y Piezta te dice qué pedidos de hoy entran, del más urgente al menos urgente.">¿Cuánto tienes para comprar?</h2>
+      <label class="qc-campo" for="qc-monto"><span>Bs</span><input id="qc-monto" type="number" min="0" step="100" inputmode="decimal" placeholder="Escribe un monto" autocomplete="off"></label>
+      <p class="qc-alc" id="qc-alc" aria-live="polite"></p>
+      <div id="qc-barra"></div>
+    </section>
+    <section class="cv-card qc-sec" aria-labelledby="qc-hoy-tit">
+      <h2 id="qc-hoy-tit" data-i="Pedir hoy|Lo que tienes y lo que viene en camino no alcanza para esperar lo que tarda el proveedor más la reserva: si no lo pides hoy, se acaba antes de que llegue."><i class="punto rojo" aria-hidden="true"></i>Pedir hoy</h2>
+      <div class="qc-tarjetas" id="qc-hoy"></div>
+      <p class="msg" id="qc-msg" aria-live="polite"></p>
+    </section>
+    <section class="cv-card qc-sec" aria-labelledby="qc-prox-tit">
+      <h2 id="qc-prox-tit" data-i="Próximos días|Repuestos que todavía alcanzan, pero que hay que pedir antes de la fecha que se muestra."><i class="punto ambar" aria-hidden="true"></i><span id="qc-prox-t">Próximos días</span></h2>
+      <ul class="qc-prox" id="qc-prox"></ul>
+    </section>
+    <div class="qc-dos">
+      <aside class="cv-t verde" id="qc-bien" aria-labelledby="qc-bien-tit"></aside>
+      <aside class="cv-card qc-como" id="qc-como" aria-labelledby="qc-como-tit"></aside>
+    </div>
+    <details class="cv-card cv-detalle" id="qc-detalle">
+      <summary>Ver detalle de los repuestos</summary>
+      <section class="card"><div class="scroll"><table id="t-qc" class="cli-t"></table></div></section>
+    </details>
+    <p class="cv-pie" id="qc-pie"></p>
+  </section>
+  <dialog id="qc-desc-dlg" class="alm-dlg" aria-labelledby="qc-desc-tit">
+    <h2 id="qc-desc-tit">Descargar pedido</h2><div id="qc-desc-cuerpo"></div><p class="msg" id="qc-desc-msg" aria-live="polite"></p>
+    <div class="alm-dlg-acc"><button class="btn1" type="button" id="qc-csv">Excel (CSV)</button><button class="btn2" type="button" id="qc-pdf">PDF para imprimir</button><button class="btn2" type="button" data-cerrar>Cerrar</button></div>
+  </dialog>
+
   <!-- ============ ALERTAS ============ -->
   <section class="vista" id="v-alertas" hidden aria-labelledby="h1-alertas">
     <div class="hero"><div><div class="eyebrow">Primera pantalla de la jefatura de compras</div><h1 id="h1-alertas">¿Qué hay que pedir?</h1>
@@ -961,7 +1050,7 @@ __ESTILO__
          El resto de la pantalla queda igual. Las cifras llegan a medida que el motor termina cada cálculo. -->
     <section class="card guia" aria-labelledby="h-guia" id="guia">
       <h2 id="h-guia">Cómo leer esta pantalla</h2>
-      <p class="guia-q">Responde a una pregunta: si hace hoy un pedido de este repuesto, ¿cuánto le conviene pedir? Si hay que pedir o no lo dice <a href="#comprar/alertas">¿Qué tengo que comprar?</a>.</p>
+      <p class="guia-q">Responde a una pregunta: si hace hoy un pedido de este repuesto, ¿cuánto le conviene pedir? Si hay que pedir o no lo dice <a href="#comprar">¿Qué tengo que comprar?</a>.</p>
       <ol id="guia-pasos" aria-live="polite"><li id="guia-1"></li><li id="guia-2"></li><li id="guia-3"></li></ol>
     </section>
 
@@ -1607,7 +1696,7 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<
    cliente cotiza en la tienda pública (/). Piezta fase 4: el proveedor ve solo «Mis repuestos»; para cotizar usa la tienda. */
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
-const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", vende:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", compra:"imp", mineria:"imp",
+const QUIEN = {comprar:"imp", dashboard:"imp", predicciones:"imp", rotacion:"imp", vende:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", compra:"imp", mineria:"imp",
   catalogo:"imp", cotizar:"imp", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
@@ -1616,16 +1705,16 @@ function puede(v){ const q = QUIEN[v], r = rol();
   if(q === "prov") return PORTAL && r === "proveedor";
   return r === "importador"; }
 const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],["vende","¿Qué se vende más?","rt","nuevo"],
-  ["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["cuanto","¿Cuánto pido y a quién?","sim","nuevo"],
+  ["comprar","¿Qué tengo que comprar?","al","nuevo"],["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["cuanto","¿Cuánto pido y a quién?","sim","nuevo"],
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
   ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["compra","¿Quién me compra?","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
   ["cotizaciones","Cotizaciones guardadas","cz","nuevo"],["cargar","Registrar repuestos y clientes","cg","nuevo"],["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
 // Piezta fase 4: el menú son preguntas. Cada una junta pantallas de antes, una debajo de otra (se rediseñan en la fase
 // 5). Los enlaces viejos (#alertas, #plan, …) siguen funcionando: llevan a su pregunta y a su sección. La ruta nueva de
-// una sección es #pregunta/vista (por ejemplo #comprar/plan); una pregunta sola es #pregunta.
+// una sección es #pregunta/vista (por ejemplo #cotizar/catalogo); una pregunta sola es #pregunta.
 const PREGUNTAS = [
   {k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"], propia:true},
-  {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},
+  {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["comprar"], propia:true},
   {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]},
   {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["cuanto"], propia:true},
   {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["vende"], propia:true},
@@ -1640,7 +1729,7 @@ const preg = k => PREGUNTAS.find(q => q.k === k);
 // Las preguntas son del importador; el proveedor y quien no entró ven solo su pantalla suelta.
 const vistasDe = k => preg(k) ? (rol() === "importador" ? preg(k).vistas.filter(puede) : []) : (SUELTAS[k] && puede(k) ? [k] : []);
 // Pantallas de antes que se juntaron en una nueva (fase 6): su dirección lleva a la nueva.
-const ALIAS = {simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende", clientes:"compra"};
+const ALIAS = {alertas:"comprar", plan:"comprar", simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende", clientes:"compra"};
 function ruta(h){
   const [a, b] = String(h || "").split("/");
   if(preg(a) && /^REP-\d+$/.test(b || "")) return {p:a, sec:null, rep:b};   // #cuanto-y-a-quien/REP-0022
@@ -1693,7 +1782,7 @@ function ir(h){
     if(r.p === "entrar" && pedida !== "entrar"){ $("ent-aviso").hidden = false; $("ent-aviso").textContent = `La pantalla «${preg(pedida) ? preg(pedida).t : (SUELTAS[pedida] || [pedida])[0]}» es para usuarios con cuenta. Entre con su usuario.`; }
     if(location.hash.slice(1) !== r.p) history.replaceState(null, "", "#" + r.p);
   }
-  // Un enlace viejo (#alertas) queda escrito con su ruta nueva (#comprar/alertas), sin sumar un paso al «Atrás».
+  // Un enlace viejo (#catalogo) queda escrito con su ruta nueva (#cotizar/catalogo), sin sumar un paso al «Atrás».
   if(r.rep && REP[r.rep] && r.rep !== S.cuRep){ S.cuRep = r.rep; S.cuProv = ""; S.cuOp = null; }
   const nueva = r.rep ? "#" + r.p + "/" + r.rep : r.sec ? rutaDe(r.sec) : "#" + r.p;
   if(location.hash && location.hash !== nueva) history.replaceState(null, "", nueva);
@@ -1715,7 +1804,7 @@ function ir(h){
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
-const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), compra:() => pintarCompra(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
+const PINTAR = {comprar:() => pintarComprar(), almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), compra:() => pintarCompra(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
 window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
@@ -1809,6 +1898,115 @@ $("t-alertas").addEventListener("click", e => { const tr = e.target.closest("tr[
 $("t-alertas").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-rep]"); if(tr && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); abrirEnSimulador(tr.dataset.rep); } });
 $("b-mas").addEventListener("click", () => { S.verTodas = !S.verTodas; pintarAlertas(); });
 
+/* ==================== ¿QUÉ TENGO QUE COMPRAR? (Piezta) ==================== */
+// Junta «Alertas de reposición» y el «Plan de compra con presupuesto». Todas las cifras y frases salen de
+// Motor.queComprar (regla «pide antes del…»), Motor.alcanzaPara (presupuesto) y Motor.pedidoPorProveedor (descarga);
+// la página solo las acomoda. «Pedir» crea el pedido con la API de pedidos (POST /api/pedidos).
+let PEDIDOS = [];
+if(S.qcMonto === undefined) S.qcMonto = "";
+if(S.qcSel === undefined) S.qcSel = {};      // lo que se marcó o desmarcó a mano para la descarga
+const datosComprar = () => Object.assign({}, DM(), {ventas_registradas: VENTAS_REG});
+let QC = null, QC_A = null;
+function qcElegido(x){
+  if(S.qcSel[x.id] !== undefined) return S.qcSel[x.id];
+  return !x.pedido && x.cantidad > 0 && (!x.prox && (QC_A.frase === null || QC_A.dentro.includes(x.id)));
+}
+const qcCasilla = x => x.pedido || !x.cantidad ? "" : `<label class="qc-sel" title="Incluir en la descarga"><input type="checkbox" data-sel="${x.id}"${qcElegido(x) ? " checked" : ""} aria-label="Incluir ${esc(x.nombre)} en la descarga"></label>`;
+const qcVer = x => (D.ventas[x.id] || []).length ? `<a class="qc-ver" href="#cuanto-y-a-quien/${x.id}" aria-label="Ver en detalle cuánto y a quién pedir ${esc(x.nombre)}">Ver en detalle cuánto y a quién →</a>` : "";
+function qcBarraDura(b){
+  return `<svg class="qc-dura" height="26" role="img" aria-label="${esc(b.aria)}"><rect class="fondo" width="100%" height="10" rx="5"/><rect class="alc" width="${b.alcanza_pct}%" height="10" rx="5"/>` +
+    `<rect class="fondo" y="16" width="100%" height="10" rx="5"/><rect class="tar" y="16" width="${b.tarda_pct}%" height="10" rx="5"/></svg>` +
+    `<p class="qc-ley"><span><i class="alc"></i>${esc(b.alcanza_txt)}</span><span><i class="tar"></i>${esc(b.tarda_txt)}</span></p>`;
+}
+function qcTarjeta(x){
+  const fuera = QC_A.fuera.includes(x.id), puede = conServidor();
+  return `<article class="qc-card${x.pedido ? " hecho" : fuera ? " fuera" : ""}" data-id="${x.id}" aria-labelledby="qc-n-${x.id}">
+    <div class="qc-card-cab">${qcCasilla(x)}<h3 id="qc-n-${x.id}" tabindex="-1">${esc(x.nombre)}</h3>${fuera && !x.pedido ? '<span class="qc-tag">No alcanza</span>' : ""}</div>
+    <p class="qc-quedan">${esc(x.quedan_txt)}</p>
+    ${x.barra ? qcBarraDura(x.barra) : ""}
+    <p class="qc-prov">${esc(x.proveedor)} · ${esc(x.llega_txt)}</p>
+    ${x.pedido ? `<p class="qc-hecho"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>${esc(x.pedido.texto)}</p>`
+      : `<div class="qc-pide"><b>${esc(x.pide_txt)}</b><button class="btn1" type="button" data-qc-pedir="${x.id}"${puede ? "" : ` disabled title="${esc(SIN_SERVIDOR)}"`}>Pedir</button></div>`}
+    ${qcVer(x)}
+  </article>`;
+}
+function pintarPresupuesto(){
+  QC_A = Motor.alcanzaPara(QC, S.qcMonto);
+  $("qc-alc").textContent = QC_A.frase || "";
+  $("qc-barra").innerHTML = QC_A.barra.length ? `<svg class="qc-pbar" height="22" role="img" aria-label="${esc(QC_A.aria)}">` +
+    QC_A.barra.map(b => `<rect x="${b.desde_pct}%" width="${b.ancho_pct}%" height="16" y="3" rx="4" class="${b.entra ? "entra" : "fuera"}"><title>${esc(b.nombre)}</title></rect>`).join("") +
+    `<line x1="${QC_A.presupuesto_pct}%" x2="${QC_A.presupuesto_pct}%" y1="0" y2="22"/></svg>` : "";
+}
+function pintarComprar(){
+  const Q = seguro(() => Motor.queComprar(datosComprar(), tcHoy(), hoyBolivia(), OF.fecha, PEDIDOS), $("qc-hoy")); if(!Q) return;
+  QC = Q;
+  $("h1-qc").textContent = Q.frase; $("qc-sub").textContent = Q.sub || ""; $("qc-sub").hidden = !Q.sub; $("qc-pie").textContent = Q.pie;
+  if($("qc-monto").value !== S.qcMonto) $("qc-monto").value = S.qcMonto;
+  pintarPresupuesto();
+  $("qc-hoy").innerHTML = Q.pedir_hoy.length ? Q.pedir_hoy.map(qcTarjeta).join("") : '<p class="qc-vacio">Hoy no hay nada que pedir.</p>';
+  $("qc-prox-t").textContent = Q.proximos.titulo;
+  $("qc-prox").innerHTML = Q.proximos.lista.length ? Q.proximos.lista.map(x => { x = Object.assign({prox:true}, x);
+    return `<li>${qcCasilla(x) || "<span></span>"}<span class="qc-f">${esc(x.fecha_txt)}</span><b class="qc-n">${esc(x.nombre)}</b><span class="qc-c">${esc(x.costo_txt)}</span>${qcVer(x)}</li>`; }).join("")
+    : `<li class="qc-vacio">${esc(Q.proximos.vacio)}</li>`;
+  $("qc-bien").innerHTML = `<h2 id="qc-bien-tit"><i class="punto verde" aria-hidden="true"></i>${esc(Q.bien.titulo)}</h2><p>${esc(Q.bien.texto)}</p><a href="#almacen">Ver el almacén →</a>`;
+  $("qc-como").innerHTML = `<h2 id="qc-como-tit">${esc(Q.como.titulo)}</h2><p>${esc(Q.como.texto)}</p><a class="qc-ver" href="#como-funciona">Ver cómo funciona por dentro →</a>`;
+  const R = seguro(repo);
+  if(R) $("t-qc").innerHTML = `<thead><tr><th>Repuesto</th><th>Estado</th><th>Qué hacer</th><th>Alcanza para</th><th>Pedir antes del</th><th>Pedir</th><th>Costo final</th></tr></thead><tbody>` +
+    R.map(a => `<tr><td><b>${esc(nombreRep(a.id))}</b><span class="ayuda">${a.id}</span></td><td>${insigniaRepo(a)}</td><td>${esc(a.texto)}</td><td>${semanasTxt(a)}</td><td>${fechaRepo(a)}</td><td>${a.cantidad_sugerida ? nf(a.cantidad_sugerida) : "—"}</td><td>${a.cantidad_sugerida ? bs(a.costo_bs) : "—"}</td></tr>`).join("") + "</tbody>";
+}
+let tQc = null;
+$("qc-monto").addEventListener("input", e => { clearTimeout(tQc); tQc = setTimeout(() => { S.qcMonto = e.target.value; S.qcSel = {}; if(QC) pintarComprar(); }, 150); });
+$("v-comprar").addEventListener("change", e => { const c = e.target.closest("[data-sel]"); if(c) S.qcSel[c.dataset.sel] = c.checked; });
+// «Pedir»: crea el pedido con la cantidad y el proveedor que da la regla; la tarjeta pasa a «Pedido el … · llega el …».
+$("qc-hoy").addEventListener("click", async e => {
+  const b = e.target.closest("[data-qc-pedir]"); if(!b || !QC) return;
+  const x = QC.pedir_hoy.find(t => t.id === b.dataset.qcPedir); if(!x || x.pedido) return;
+  b.disabled = true; b.textContent = "Pidiendo…"; $("qc-msg").className = "msg"; $("qc-msg").textContent = "";
+  try {
+    const r = await api("/api/pedidos", {method:"POST", body:{repuesto_id: x.id, cantidad: x.cantidad, proveedor_id: x.proveedor_id}});
+    await recargarAlmacen();
+    $("qc-msg").className = "msg ok"; $("qc-msg").textContent = `Pedido ${r.numero} hecho: ${unid(r.cantidad)} de ${nombreRep(r.repuesto_id)}, llega cerca del ${fecha(r.fecha_llegada_estimada)}.`;
+    const h = $("qc-n-" + x.id); if(h) h.focus();
+  } catch(err){ $("qc-msg").className = "msg mal"; $("qc-msg").textContent = err.message; b.disabled = false; b.textContent = "Pedir"; }
+});
+// «Descargar pedido»: lo marcado, agrupado por proveedor, en CSV (para Excel) o en una página para imprimir o guardar como PDF.
+let QC_DOC = null;
+function qcDocumento(){
+  const ids = QC.pedir_hoy.concat(QC.proximos.lista.map(x => Object.assign({prox:true}, x))).filter(qcElegido).map(x => x.id);
+  return Motor.pedidoPorProveedor(datosComprar(), QC, ids, tcHoy());
+}
+$("qc-descargar").addEventListener("click", () => { if(!QC) return;
+  QC_DOC = qcDocumento();
+  $("qc-desc-cuerpo").innerHTML = QC_DOC.grupos.length
+    ? `<p class="s">${esc(QC_DOC.titulo)}: ${unid(QC_DOC.unidades)}, ${bs(QC_DOC.total_bs)}.</p><ul class="qc-res">${QC_DOC.grupos.map(g => `<li><b>${esc(g.proveedor)}</b>: ${g.lineas.map(l => `${esc(l.nombre)} (${nf(l.cantidad)})`).join(", ")}</li>`).join("")}</ul>`
+    : '<p class="s">Marca al menos un repuesto en «Pedir hoy» o en los próximos días.</p>';
+  $("qc-csv").disabled = $("qc-pdf").disabled = !QC_DOC.grupos.length; $("qc-desc-msg").textContent = "";
+  abrirDesde($("qc-desc-dlg"), $("qc-descargar"));
+});
+$("qc-csv").addEventListener("click", () => { if(!QC_DOC || !QC_DOC.grupos.length) return;
+  const url = URL.createObjectURL(new Blob(["﻿" + QC_DOC.csv], {type:"text/csv;charset=utf-8"})), a = document.createElement("a");
+  a.href = url; a.download = `pedido_piezta_${QC_DOC.fecha}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("qc-desc-msg").className = "msg ok"; $("qc-desc-msg").textContent = "Listo: se descargó el archivo para Excel.";
+});
+$("qc-pdf").addEventListener("click", () => { if(!QC_DOC || !QC_DOC.grupos.length) return;
+  const X = QC_DOC, logo = '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3451C7"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="16" cy="16" r="2.4" fill="#FFB547"/></svg>';
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(X.titulo)}</title><style>
+    body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;color:#1D1D1F;margin:32px}
+    .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}h1{font-size:22px;margin:18px 0 4px}
+    h2{font-size:16px;margin:22px 0 2px}p{margin:2px 0;color:#5E6272}table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{padding:6px 8px;border-bottom:1px solid #ECEDF3;text-align:left}th{font-size:12px;color:#5E6272}td.n,th.n{text-align:right}
+    tfoot td{font-weight:700;border-bottom:0}.tot{margin-top:20px;font-size:16px;font-weight:700;color:#1D1D1F}.pie{margin-top:24px;font-size:12px}</style></head><body>
+    <div class="marca">${logo}Piezta</div><h1>${esc(X.titulo)}</h1><p>${esc(X.nota)}</p>` +
+    X.grupos.map(g => `<h2>${esc(g.proveedor)}</h2><p>${esc(g.origen)} · ${esc(g.llega_txt)}</p><table><thead><tr><th>Código</th><th>Repuesto</th><th class="n">Cantidad</th><th class="n">Costo por unidad</th><th class="n">Costo</th></tr></thead><tbody>` +
+      g.lineas.map(l => `<tr><td>${esc(l.id)}</td><td>${esc(l.nombre)}</td><td class="n">${nf(l.cantidad)}</td><td class="n">${bs2(l.costo_unit_bs)}</td><td class="n">${bs2(l.costo_bs)}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td></td><td>Subtotal</td><td class="n">${nf(g.unidades)}</td><td></td><td class="n">${bs2(g.subtotal_bs)}</td></tr></tfoot></table>`).join("") +
+    `<p class="tot">Total: ${unid(X.unidades)} · ${bs2(X.total_bs)}</p><p class="pie">Piezta es una marca ficticia; proveedores, precios y stock de demostración.</p></body></html>`;
+  const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  f.onload = () => { const w = f.contentWindow; w.focus(); w.print(); setTimeout(() => f.remove(), 60000); };
+  f.srcdoc = html; document.body.appendChild(f);
+  $("qc-desc-msg").className = "msg ok"; $("qc-desc-msg").textContent = "Se abrió la impresión: elige «Guardar como PDF» para tener el archivo.";
+});
+
 /* ==================== ALMACÉN (Piezta 3B) ==================== */
 /* Todo lo que se muestra sale de Motor.almacen (mismas filas que Motor.reposicion): cifras, frases, fechas y barras.
    Los botones hablan con el servidor (pedidos, recibir, conteo e historial); abierta como archivo, se desactivan. */
@@ -1861,7 +2059,7 @@ document.querySelectorAll(".alm-dlg, .alm-panel").forEach(d => {
   d.addEventListener("click", e => { if(e.target.closest("[data-cerrar]") || e.target === d) cerrarDlg(d); });
   d.addEventListener("cancel", e => { e.preventDefault(); cerrarDlg(d); });
 });
-async function recargarAlmacen(){ await cargarServidor(); pintarMenu(); if(enPantalla("almacen")) pintarAlmacen(); pintarPregunta(); }
+async function recargarAlmacen(){ await cargarServidor(); pintarMenu(); if(enPantalla("almacen")) pintarAlmacen(); if(enPantalla("comprar")) pintarComprar(); pintarPregunta(); }
 
 /* ---- Pedir ahora: confirmación con cantidad, proveedor y costo, y POST /api/pedidos ---- */
 let PEDIR = null;
@@ -2685,7 +2883,7 @@ function pintarDashboard(){
     <div class="cv-t"><p class="cv-t-r">Piezas vendidas${info("Piezas vendidas", "Unidades vendidas a clientes en el período elegido; en los últimos 12 meses, comparadas con los 12 anteriores.")}</p>
       <p class="cv-t-v">${nf(P.valor)}</p><p class="cv-t-d${P.baja ? " baja" : ""}">${esc(P.texto)}</p></div>
     <div class="cv-t rojo"><p class="cv-t-r">Para comprar hoy${info("Para comprar hoy", "Repuestos que hay que pedir hoy para no quedarte sin piezas, y lo que cuesta reponerlos.")}</p>
-      <p class="cv-t-v">${esc(Cm.valor_txt)}</p><p class="cv-t-d">${esc(Cm.texto)} · <a href="#comprar/alertas">Ver cuáles →</a></p></div>
+      <p class="cv-t-v">${esc(Cm.valor_txt)}</p><p class="cv-t-d">${esc(Cm.texto)} · <a href="#comprar">Ver cuáles →</a></p></div>
     <div class="cv-t ambar"><p class="cv-t-r">Dinero parado en el almacén${info("Dinero parado en el almacén", "Lo que costaron los repuestos guardados que no se vendieron en los últimos 12 meses.")}</p>
       <p class="cv-t-v">${esc(Pa.valor_txt)}</p><p class="cv-t-d">${esc(Pa.texto)}</p></div>`;
   const M = V.meses;
@@ -2866,7 +3064,7 @@ function pintarRotacion(){
   $("rt-nota").hidden = !aBaja.length;
   $("t-rt").innerHTML = `<thead><tr><th>Repuesto</th><th style="text-align:left">Importancia${info("Importancia", "Según el dinero vendido en los últimos 12 meses: los más importantes suman el primer 80 %, los de importancia media hasta el 95 % y los menos importantes el resto.")}</th><th>Vendido en 12 meses${info("Vendido en 12 meses", "Ventas en bolivianos de los últimos 12 meses.")}</th><th>Unidades vendidas<span class="ayuda">últimos 12 meses</span></th><th>Stock<span class="ayuda">+ en camino</span></th><th>Le alcanza para${info("Le alcanza para", "Meses que dura el stock actual al ritmo de venta de los últimos 12 meses.")}<span class="ayuda">meses</span></th><th>Qué tan rápido sale${info("Qué tan rápido sale", "Cuántas veces al año se vende una cantidad igual al stock actual. Menos de 1 vez al año es venta lenta.")}<span class="ayuda">veces al año</span></th><th>Meses sin venta${info("Meses sin venta", "Meses seguidos, hasta el último mes con datos, en que el repuesto no se vendió.")}</th><th style="text-align:left">Alertas</th></tr></thead><tbody>` +
     R.repuestos.map(f => { if(f.sin_datos) return `<tr><td><b>${esc(nombreRep(f.id))}</b><span class="ayuda">${f.id}</span></td><td colspan="8" style="text-align:left"><span class="insignia na">Sin datos</span> ${esc(f.motivo)}</td></tr>`;
-      const e = est[f.id], chips = (e && e.est === 0 ? '<span class="al-chip pedir"><a href="#comprar/alertas">Pedir ya</a></span>' : "") +
+      const e = est[f.id], chips = (e && e.est === 0 ? '<span class="al-chip pedir"><a href="#comprar">Pedir ya</a></span>' : "") +
         (f.acumulacion ? `<span class="al-chip sobra" title="${esc(f.motivos_acumulacion.join("; "))}">Sobra stock</span>` : "") + (f.baja_rotacion ? '<span class="al-chip baja">Se vende lento</span>' : "");
       return `<tr><td><b>${esc(nombreRep(f.id))}</b><span class="ayuda">${f.id}</span></td><td style="text-align:left">${capital(importa(f.clase_abc))}</td><td>${bs(f.valor12_bs)}</td><td>${nf(f.u12)}</td><td>${nf(f.stock)}${f.transito ? ` <span class="ayuda" style="display:inline">+${nf(f.transito)}</span>` : ""}</td><td>${f.cobertura_meses === null ? "—" : nf(f.cobertura_meses,1)}</td><td>${f.rotacion_anual === null ? "—" : nf(f.rotacion_anual,1)}</td><td>${f.meses_sin_venta}</td><td style="text-align:left">${chips ? `<span class="chips">${chips}</span>` : "—"}</td></tr>`; }).join("") + "</tbody>";
   const lento = con.filter(f => f.cobertura_meses !== null && isFinite(f.cobertura_meses)).sort((a,b) => b.cobertura_meses - a.cobertura_meses)[0];
@@ -3084,8 +3282,8 @@ async function cargarServidor(){
   // D7: todo se pide en paralelo y se aplica de una vez, sin esperas en el medio: así una vista que se pinta mientras
   // tanto nunca ve la lista de clientes vacía ni duplicada.
   const imp = SES.rol === "importador";
-  const [version, nuevos, stock, ajustes, clientes, ventas] = await Promise.all([api("/api/version").catch(() => null), api("/api/repuestos"), api("/api/stock"), api("/api/ajustes"),
-    imp ? api("/api/clientes") : null, imp ? api("/api/ventas-clientes") : null]);
+  const [version, nuevos, stock, ajustes, clientes, ventas, pedidos] = await Promise.all([api("/api/version").catch(() => null), api("/api/repuestos"), api("/api/stock"), api("/api/ajustes"),
+    imp ? api("/api/clientes") : null, imp ? api("/api/ventas-clientes") : null, imp ? api("/api/pedidos?estado=en_camino").catch(() => []) : null]);
   // La versión se pide junto con los datos: si algo cambia en el medio, la consulta siguiente lo detecta y vuelve a pedir.
   if(version){ VIVO.version = version.v; VIVO.revisado = Date.now(); }
   mezclarRepuestos(nuevos); aplicarAjustes(ajustes); aplicarStock(stock);
@@ -3098,6 +3296,8 @@ async function cargarServidor(){
   }
   // Piezta 3A: las ventas registradas en el portal entran a la regla «pide antes del…» como [mes, repuesto, unidades].
   VENTAS_REG = imp ? ventas.map(v => [v[0], v[1], v[3]]) : [];
+  // «¿Qué tengo que comprar?»: los pedidos en camino; los hechos hoy quedan en «Pedir hoy» como «Pedido el …».
+  PEDIDOS = imp ? pedidos || [] : [];
   RP_CLAVE = null;
   VIVO.t = Date.now(); pintarActualizado();
 }
@@ -3105,7 +3305,7 @@ async function cargarServidor(){
 /* ---- D7: datos en vivo (decisión de Sam del 24-11-2026). Lo guardado en el servidor se vuelve a pedir con el botón
    «Actualizar», al volver a la pestaña y al entrar a una vista que lo muestra. La vista actual se vuelve a pintar con
    los mismos filtros y en la misma posición de la página. ---- */
-const VIVAS = ["dashboard", "vende", "compra", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
+const VIVAS = ["comprar", "dashboard", "vende", "compra", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
 const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, timer: null};
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir

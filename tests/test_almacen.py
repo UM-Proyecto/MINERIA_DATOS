@@ -172,7 +172,7 @@ class Vista(unittest.TestCase):
 
     def test_en_el_menu_despues_de_las_alertas_y_solo_importador(self):
         # Piezta fase 4: el almacén es la tercera pregunta del menú, después de «¿Qué tengo que comprar?».
-        self.assertIn('{k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["alertas","plan"]},\n  {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]}', self.html)
+        self.assertIn('{k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["comprar"], propia:true},\n  {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]}', self.html)
         self.assertIn('almacen:"imp"', self.html)
         self.assertIn('["almacen","¿Qué tengo en el almacén?","alm","nuevo"]', self.html)
 

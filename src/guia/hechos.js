@@ -93,6 +93,19 @@ for (const [k, id] of [["22", "REP-0022"], ["30", "REP-0030"], ["23", "REP-0023"
 pon("rp22_sba", nf(ALI["REP-0022"].venta_mes, 2)); pon("rp22_indice", nf(RPI["REP-0022"].indice_temporada, 2));
 pon("rp22_dias", nf(RPI["REP-0022"].dias_para_pedir, 1));
 pon("rp22_sin_temporada", nf(RPI["REP-0022"].posicion / (RPI["REP-0022"].unidades_12m / 365) - (RPI["REP-0022"].plazo + d.parametros.reserva_dias), 1));
+// «¿Qué tengo que comprar?» (Motor.queComprar, alcanzaPara y pedidoPorProveedor), con la misma fecha de corte y sin
+// pedidos guardados. El presupuesto de ejemplo es la mitad de lo que cuesta pedir todo lo de hoy.
+{
+  const QC = M.queComprar(d, tc, d.corte, d.tc.oficial.fecha, []), c0 = QC.pedir_hoy[0];
+  pon("qc_frase", QC.frase); pon("qc_sub", QC.sub || "(sin frase gris: no hay nada urgente)");
+  pon("qc_card1", c0 ? `${c0.nombre}: «${c0.quedan_txt}», «${c0.proveedor} · ${c0.llega_txt}», «${c0.pide_txt}»; la barra dice «${c0.barra.alcanza_txt}» y «${c0.barra.tarda_txt}»` : "ninguno");
+  pon("qc_prox_tit", QC.proximos.titulo); pon("qc_prox_n", QC.proximos.lista.length);
+  pon("qc_bien_tit", QC.bien.titulo); pon("qc_bien_txt", QC.bien.texto); pon("qc_como", QC.como.texto);
+  const mitad = Math.round(QC.costo_bs / 2), A2 = M.alcanzaPara(QC, mitad), A3 = M.alcanzaPara(QC, QC.costo_bs + 1000);
+  pon("qc_presu_mitad", "Bs " + nf(mitad)); pon("qc_alc_mitad", A2.frase || "—"); pon("qc_alc_todo", A3.frase || "—");
+  const X = M.pedidoPorProveedor(d, QC, QC.pedir_hoy.map(x => x.id), tc);
+  pon("qc_desc", X.grupos.length ? `${X.grupos.length} ${X.grupos.length === 1 ? "proveedor" : "proveedores"}, ${nf(X.unidades)} unidades, Bs ${nf(X.total_bs, 2)}` : "nada para descargar");
+}
 // Almacén (Motor.almacen, Piezta 3B), con la misma fecha de corte.
 const AL3 = M.almacen(d, tc, d.corte);
 pon("alm_frase", AL3.resumen.frase); pon("alm_valor", AL3.resumen.frase_valor); pon("alm_estado", AL3.resumen.frase_estado);

@@ -167,8 +167,8 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 403 pruebas automáticas en 34 archivos, con
-  `python -m unittest discover -s tests`, y 11 pruebas en el navegador (`tests/e2e`). Entre otras cosas
+- **Las pruebas (`tests/`).** 420 pruebas automáticas en 35 archivos, con
+  `python -m unittest discover -s tests`, y 12 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
   las frases cambien con los datos y que esta guía no tenga números escritos a mano.
@@ -220,17 +220,26 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 
 ### 4.4 ¿Qué tengo que comprar? — SCRUM-66 (HU-09), SCRUM-67 a 70 y Piezta 3A
 
-- **Qué responde y cuándo** (regla «pide antes del…», 5.13, función `Motor.reposicion`): los 30
-  repuestos ordenados por urgencia. Con los datos al 27 de noviembre de 2026: 1 «Pedir ya», 1 «Pronto»,
-  24 «Bien» y 4 «Sin ventas». Cada fila dice qué hacer, por ejemplo «Pide ya: lo que tienes alcanza para 9 semanas y el proveedor tarda 60 días.», con
-  para cuántas semanas alcanza, hasta qué fecha pedir, cuánto y su costo. La insignia roja del menú cuenta los «Pedir
-  ya».
-- **Plan con presupuesto** (`Motor.planPresupuesto`): con un presupuesto, ordena lo que hay que pedir (primero «Pedir
-  ya», después «Pronto», por fecha) y marca hasta dónde alcanza el dinero. Los repuestos sin ventas nunca entran.
-- **La regla clásica** (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) queda en el «Detalle técnico»: con los
-  mismos datos daría 3 «Pedir ya», 4 en vigilancia y 23 cubiertos. Por qué se
-  cambió: 7.2.
-- **Al tocar una fila** se abre «¿Cuánto pido y a quién?» con ese repuesto.
+Todas sus cifras y frases las arma `Motor.queComprar`, sobre la regla «pide antes del…» (5.13, `Motor.reposicion`).
+Con los datos al 27 de noviembre de 2026, los 30 repuestos quedan en 1 «Pedir ya», 1 «Pronto»,
+24 «Bien» y 4 «Sin ventas».
+
+- **Arriba:** «Hoy hay que pedir 1 repuesto. Cuesta Bs 835.» Debajo, en gris: «Si no lo pides ahora, se acaba antes de que llegue el pedido.» La insignia roja del menú cuenta lo mismo.
+- **¿Cuánto tienes para comprar?** (`Motor.alcanzaPara`): se escribe un monto y responde al instante, del más urgente
+  al menos urgente. Con Bs 418: «No te alcanza ni para el primero: cuesta Bs 835.» Con todo lo necesario y Bs 1.000 más: «Te alcanza para el repuesto y te sobran Bs 1.000.»
+  Una barra muestra lo que cuesta cada repuesto y hasta dónde llega el dinero; las tarjetas que no entran dicen «No
+  alcanza».
+- **Pedir hoy** (punto rojo): una tarjeta por repuesto. Bujía de encendido de iridio: «Quedan 1 y vienen 5», «Proveedor China Beta · Llega en unos 60 días», «Pide 4 · Bs 835»; la barra dice «Te alcanza para 68 días» y «El pedido tarda 60 días, más 15 de reserva». «Pedir» crea el pedido con la API de pedidos
+  (`POST /api/pedidos`) y la tarjeta pasa a «Pedido el … · llega el …».
+- **Próximos 30 días** (punto ámbar): los «Pronto», con su fecha límite, el repuesto y el costo. Hoy: 1.
+- **Abajo:** «Los otros 28 repuestos están bien» (En 24 lo que tienes alcanza más allá de los próximos 30 días, y 4 no se vendieron en todo el año: no hace falta pedirlos.) y «¿Cómo lo sabe Piezta?»: «Mira cuánto vendiste por día en el último año, cuánto tienes y cuánto tarda el proveedor: si lo que tienes no alcanza para esperar el pedido más 15 días de reserva, te avisa que lo pidas.»
+- **Descargar pedido** (`Motor.pedidoPorProveedor`): lo marcado, agrupado por proveedor, en CSV para Excel (separado
+  con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: 1 proveedor, 4 unidades, Bs 835,20.
+- **Cada tarjeta** tiene «Ver en detalle cuánto y a quién →», que abre «¿Cuánto pido y a quién?» con ese repuesto.
+- **Ver detalle de los repuestos:** los 30 con su estado y qué hacer, por ejemplo «Pide ya: lo que tienes alcanza para 9 semanas y el proveedor tarda 60 días.».
+- **Las pantallas de antes** («Alertas de reposición» y «Plan de compra con presupuesto», `Motor.planPresupuesto`)
+  quedan en «Cómo funciona por dentro». La regla clásica (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) daría
+  3 «Pedir ya», 4 en vigilancia y 23 cubiertos. Por qué se cambió: 7.2.
 
 ### 4.5 ¿Qué tengo en el almacén? — Piezta 3B
 
@@ -331,7 +340,7 @@ y dónde se usa:
 6. **Regresión logística:** el cálculo de REP-0022 término por término (p = 58,3 %; el portal muestra 58,2 %
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
    (5.9).
-7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 22 funciones del motor.
+7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 25 funciones del motor.
 
 Un anexo trae los ingresos y gastos del servicio. Cada sección tiene «Ver la pantalla técnica completa», donde se
 abren las pantallas de antes:
@@ -380,7 +389,8 @@ Taller mecánico, con 56 %. Función `Motor.tableroClientes`.
 #### Comparar proveedores y plan de compra — SCRUM-67 a 70
 
 El costo final en Santa Cruz con cada proveedor (`Motor.compararProveedores`, ejemplo en 5.5) y el plan con
-presupuesto (`Motor.planPresupuesto`). Hoy son el paso 1 de 4.6 y la segunda parte de 4.4.
+presupuesto (`Motor.planPresupuesto`). Hoy son el paso 1 de 4.6 y, en palabras simples, «¿Cuánto tienes para
+comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en la sección 4, «Regla de reposición».
 
 ---
 
@@ -715,7 +725,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 403 pruebas automáticas y 11 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 420 pruebas automáticas y 12 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

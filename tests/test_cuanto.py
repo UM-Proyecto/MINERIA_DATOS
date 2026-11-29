@@ -44,7 +44,7 @@ class Plantilla(unittest.TestCase):
 
     def test_una_seccion_nueva_y_sin_comparar_proveedores(self):
         self.assertIn('{k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["cuanto"], propia:true}', self.html)
-        self.assertIn('const ALIAS = {simulador:"cuanto", proveedores:"cuanto",', self.html)
+        self.assertIn('simulador:"cuanto", proveedores:"cuanto",', self.html)
         for x in ('id="v-proveedores"', "pintarProveedoresVista", 'id="t-pv"', '"proveedores","Comparar proveedores"'):
             self.assertNotIn(x, self.html)
         # El simulador de antes sigue, mostrado en «Cómo funciona por dentro» (técnica de Monte Carlo).
