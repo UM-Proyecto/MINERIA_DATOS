@@ -36,7 +36,7 @@ class CotizacionDoc(unittest.TestCase):
     def test_documento_trae_lo_pedido(self):
         doc = self.r["doc"]
         for t in ("COTIZACIÓN N° 000007", "PROTOTIPO ACADÉMICO", "compras@tallerelcruce.com", "Código REP-0019",
-                  "Emitida el 17-nov-2026", "válida hasta el 24-nov-2026", "11,67 Bs por dólar", "13-nov-2026",
+                  "Emitida el 17 de noviembre de 2026", "válida hasta el 24 de noviembre de 2026", "11,67 Bs por dólar", "13 de noviembre de 2026",
                   "10 a 49 unidades", "50 o más unidades", "https://robjhyndman.com/expsmooth/",
                   "Piezta es una marca ficticia", "<title>Cotización N° 000007 · Piezta</title>", "<p>Piezta · Santa Cruz de la Sierra</p>",
                   "datos de demostración", "Imprimir o guardar en PDF", "@page{size:A4"):
@@ -66,7 +66,7 @@ class CotizacionDoc(unittest.TestCase):
         self.assertEqual(m["para"], "compras@tallerelcruce.com")
         self.assertEqual(m["asunto"], "Cotización N° 000007 de Piezta: Correa de distribución")
         self.assertEqual(m["adjunto"], "Cotizacion_Piezta_000007.pdf")
-        for t in ("Cantidad: 12 unidades", "Total: Bs 6.872,76", "5 % de descuento por cantidad", "válida hasta el 24-nov-2026",
+        for t in ("Cantidad: 12 unidades", "Total: Bs 6.872,76", "5 % de descuento por cantidad", "válida hasta el 24 de noviembre de 2026",
                   "Piezta · Santa Cruz de la Sierra", "marca ficticia", "presente este número en la tienda"):
             self.assertIn(t, m["cuerpo"], t)
 

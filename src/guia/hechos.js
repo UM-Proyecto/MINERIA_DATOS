@@ -13,8 +13,8 @@ const MC = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct"
 const nf = (x, dec = 0) => { const v = Number(x), p = Math.abs(v).toFixed(dec).split("."); return (v < 0 ? "−" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (p[1] ? "," + p[1] : ""); };
 const bs = (x, dec = 0) => "Bs " + nf(x, dec);
 const pc = (x, dec = 0) => nf(x * 100, dec) + " %";
-const mesL = m => MC[+m.slice(5, 7) - 1] + "-" + m.slice(0, 4);
-const fecha = f => `${+f.slice(8, 10)}-${MC[+f.slice(5, 7) - 1]}-${f.slice(0, 4)}`;
+const mesL = m => MES[+m.slice(5, 7) - 1] + " de " + m.slice(0, 4);
+const fecha = f => `${+f.slice(8, 10)} de ${MES[+f.slice(5, 7) - 1]} de ${f.slice(0, 4)}`;
 const H = {};
 const pon = (k, v) => { if (k in H) throw new Error("clave repetida: " + k); H[k] = String(v); };
 
@@ -34,6 +34,15 @@ pon("tc_paralelo", nf(d.tc.paralelo.valor, 2)); pon("tc_paralelo_fecha", fecha(d
 pon("simulaciones", nf(d.parametros.simulaciones)); pon("semilla", d.parametros.semilla);
 pon("costo_pedido", bs(d.parametros.costo_pedido_bs)); pon("costo_capital", nf(d.parametros.costo_capital_mensual * 100, 1) + " %");
 
+// ---- pruebas del repositorio y proveedores (para «Cómo funciona por detrás» y las preguntas del docente)
+{
+  const fs = require("fs"), dir = path.join(RAIZ, "tests");
+  const archivos = fs.readdirSync(dir).filter(f => /^test_.*\.py$/.test(f));
+  pon("n_archivos_prueba", archivos.length);
+  pon("n_pruebas", nf(archivos.reduce((s, f) => s + (fs.readFileSync(path.join(dir, f), "utf8").match(/^\s*def test_/gm) || []).length, 0)));
+  pon("n_e2e", fs.readdirSync(path.join(dir, "e2e")).filter(f => /\.py$/.test(f) && !f.startsWith("_")).length);
+  pon("n_prov", d.proveedores.length);
+}
 // ---- repuesto de ejemplo: REP-0022 (el primero de la lista del simulador y el más probable de la predicción)
 const ID = "REP-0022", r = d.repuestos.find(x => x.repuesto_id === ID), prov = d.proveedores.find(p => p.proveedor_id === r.proveedor_id);
 const nombre = id => d.catalogo.repuestos.find(c => c.repuesto_id === id).nombre;

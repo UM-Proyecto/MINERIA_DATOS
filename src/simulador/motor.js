@@ -704,7 +704,8 @@ var Motor = (function () {
   function pctTxt(x) { var r = redondear(num(x), 1); return (r % 1 === 0 ? String(r) : r.toFixed(1).replace(".", ",")) + " %"; }
   function mayuscula(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
   function mesLargo(m) { return MESES_TXT[num(m.slice(5, 7)) - 1] + " de " + m.slice(0, 4); }
-  function fechaCorta(iso) { var p = String(iso).split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+  // «27 de noviembre de 2026» (formato de fechas de Piezta).
+  function fechaCorta(iso) { var p = String(iso).split("-"); return num(p[2]) + " de " + MESES_TXT[num(p[1]) - 1] + " de " + p[0]; }
   // «Taller mecánico» → «talleres mecánicos», «Flota de empresa» → «flotas de empresa»: plural de las palabras antes
   // de « de » (la «y» queda igual), y el artículo según la primera palabra.
   function pluralNombre(s) {

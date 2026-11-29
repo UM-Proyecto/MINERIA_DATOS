@@ -1,7 +1,8 @@
-# Guía de estudio del portal Piezta
+# Guía de estudio de Piezta
 
 Esta guía es para que el equipo (Samuel, Sabrina y Fiorella) pueda explicar cada parte del portal sin ayuda: qué
-muestra cada pantalla, de dónde sale cada dato, cómo se calcula cada cifra y qué es real y qué es de demostración.
+muestra cada pregunta del menú, de dónde sale cada dato, cómo se calcula cada cifra y qué es real y qué es de
+demostración.
 
 > **Cómo se armó esta guía.** Ninguna cifra está escrita a mano. El script `src/guia/hechos.js` calcula cada número
 > con el mismo motor y los mismos datos que usa el portal, y `src/guia/generar_guia.py` los pone en este texto. La
@@ -11,10 +12,10 @@ muestra cada pantalla, de dónde sale cada dato, cómo se calcula cada cifra y q
 
 Contenido:
 
-1. El portal en una página
+1. Piezta en una página
 2. De dónde salen los datos
 3. Cómo funciona por detrás
-4. Pantalla por pantalla
+4. Pregunta por pregunta
 5. Los cálculos, uno por uno, con un ejemplo
 6. Qué es real y qué es de demostración
 7. Preguntas probables del docente
@@ -22,44 +23,37 @@ Contenido:
 
 ---
 
-## 1. El portal en una página
+## 1. Piezta en una página
 
-El portal es un prototipo académico de Minería de Datos (Univalle) para Piezta, una importadora de repuestos
-**ficticia** de Santa Cruz. Hasta el 28-11-2026 el proyecto usó la marca y el sitio de MULTIPARTES, una importadora
-real; desde esa fecha no lleva nada tomado de su sitio (reglas en `docs/piezta/REGLAS.md`). Responde a una pregunta de negocio: **qué repuestos comprar, cuántos y cuándo**, teniendo en cuenta la
-demanda, el precio del dólar y el plazo de los proveedores.
+**Piezta** es una importadora de repuestos de auto **ficticia** de Santa Cruz de la Sierra, creada para el proyecto
+integrador de Minería de Datos (Univalle). Su portal responde a una pregunta de negocio: **qué repuestos comprar,
+cuántos, a quién y cuándo**, con la demanda real, el dólar del día y el plazo de los proveedores.
 
-- Dirección: <https://multipartes-univalle.pages.dev>
-- **Tienda** (la raíz del sitio, `/`): es la tienda en línea de Piezta. Muestra el catálogo
-  con precios en bolivianos y permite cotizar sin cuenta.
-- **Área de la empresa** (`/empresa`): se entra con usuario.
-  - `importador` / `demo-importador`: el personal de compras, con siete preguntas en el menú.
-  - `proveedor` / `demo-proveedor`: cada proveedor ve solo sus repuestos.
+- **Sitio:** <https://multipartes-univalle.pages.dev>. La dirección conserva el nombre anterior del proyecto.
+- **Tienda** (`/`): catálogo con precios en bolivianos y cotización sin cuenta.
+- **Área de la empresa** (`/empresa`), con dos usuarios de demostración:
+  - `importador` / `demo-importador`: el personal de compras, con el menú de siete preguntas;
+  - `proveedor` / `demo-proveedor`: cada proveedor ve solo sus repuestos («Mis repuestos»).
+- **Antes se llamó MULTIPARTES.** Hasta el 28 de noviembre de 2026 el proyecto usó la marca y el sitio de MULTIPARTES,
+  una importadora real. Desde esa fecha no lleva nada tomado de su sitio (`docs/piezta/REGLAS.md`).
 
-El menú del área de la empresa son siete preguntas, sin grupos. Cada una junta las pantallas de antes, una debajo
-de otra, con su título. Arriba va la pregunta y, debajo, una frase con la respuesta que calcula el motor
-(`Motor.respuestasMenu`, 5.14). Al pie del menú, en chico, está «Cómo funciona por dentro»: la minería de datos.
+El menú son siete preguntas, sin grupos. Cada una abre con una frase-respuesta calculada desde los datos; al pie,
+en chico, está «Cómo funciona por dentro», la única pantalla con términos técnicos.
 
-| Pregunta del menú | Dirección | Secciones, en orden (pantalla de antes) | Historia |
+| Pregunta | Dirección | Qué responde | Historias |
 |---|---|---|---|
-| ¿Cómo vamos? | `#como-vamos` | Tablero de ventas (4.3) | SCRUM-79 |
-| ¿Qué tengo que comprar? | `#comprar` | Alertas de reposición (4.5); Plan de compra con presupuesto (4.8) | SCRUM-66 (HU-09), SCRUM-67 a 70 |
-| ¿Qué tengo en el almacén? | `#almacen` | ¿Qué tengo en el almacén? (4.18) | Piezta 3B |
-| ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Una sola pantalla que junta Comparar proveedores y el Simulador de compra (4.19) | Piezta 6 (SCRUM-67 a 70, SCRUM-53 a 64) |
-| ¿Qué se vende más? | `#que-se-vende` | Una sola pantalla que junta Importancia y rotación, Temporadas de venta y Predicción de ventas (4.20) | Piezta 7 (SCRUM-81, SCRUM-75, SCRUM-80) |
-| ¿Quién me compra? | `#quien-me-compra` | Una sola pantalla con los clientes en nombres simples (4.21) | Piezta 8 (SCRUM-76, SCRUM-79) |
-| Cotizar y vender | `#cotizar` | Cotizar por cantidad (4.13); Catálogo (4.12); Cotizaciones guardadas (4.14); Registrar repuestos y clientes (4.15) | SCRUM-72, 74, 73 y 77 |
-| Cómo funciona por dentro (al pie) | `#como-funciona` | Una página por técnica, con las pantallas técnicas de antes plegadas (4.22) | Proyecto integrador, Piezta 9 |
+| ¿Cómo vamos? | `#como-vamos` | Ventas del año contra el anterior, qué hay que comprar hoy, dinero parado, meses, clientes y tipos de repuesto | SCRUM-79, Piezta 5 |
+| ¿Qué tengo que comprar? | `#comprar` | Qué pedir y hasta cuándo («pide antes del…») y el plan con presupuesto | SCRUM-66 (HU-09), SCRUM-67 a 70, Piezta 3A |
+| ¿Qué tengo en el almacén? | `#almacen` | Stock, próximos pedidos, cuánto dura cada repuesto, recibir y contar | Piezta 3B (HU-18) |
+| ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Proveedor más conveniente, cuánto pedir, qué pasa si cambia el dólar | SCRUM-53 a 64, 67 a 70, Piezta 6 |
+| ¿Qué se vende más? | `#que-se-vende` | Imprescindibles, importantes y ocasionales; temporadas; el próximo mes | SCRUM-75, 80 y 81, Piezta 7 |
+| ¿Quién me compra? | `#quien-me-compra` | De quién dependen las ventas y quién compra menos | SCRUM-76 y 79, Piezta 8 |
+| Cotizar y vender | `#cotizar` | Cotizar por cantidad, catálogo, cotizaciones guardadas, registrar datos | SCRUM-72, 73, 74, 77 y 83 |
+| Cómo funciona por dentro (al pie) | `#como-funciona` | Las técnicas, con fórmula y ejemplo | Proyecto integrador, Piezta 9 |
 
-Cada sección tiene su propia dirección, `#pregunta/sección` (por ejemplo `#comprar/plan`), que abre la pregunta y baja
-hasta ella. Las direcciones de antes (`#dashboard`, `#alertas`, `#plan`, `#simulador`, `#mineria`, …) siguen
-funcionando: llevan a su pregunta y a su sección, y quedan escritas con la ruta nueva. La pregunta abierta se ve con
-fondo azul claro en el menú. En el celular, el menú va arriba, contraído: se abre con el botón «Menú» y se cierra al
-elegir una pregunta. El proveedor ve solo «Mis repuestos».
-
-La vista del proveedor es SCRUM-78. Los textos claros y los íconos «i» de todas las pantallas son SCRUM-82, y la
-cotización por correo es SCRUM-83. Dónde está el código de cada historia se ve en el README, sección «Dónde está cada
-historia».
+Las direcciones de antes (`#dashboard`, `#alertas`, `#simulador`, `#rotacion`, `#clientes`, `#mineria`, …) siguen
+funcionando: llevan a su pregunta. En el celular el menú va arriba y se abre con «Menú». Dónde está el código de cada
+historia se ve en el README.
 
 ---
 
@@ -76,10 +70,10 @@ historia».
   - Paquete R `expsmooth`, licencia GPL: <https://cran.r-project.org/package=expsmooth>
   - La copia que usamos está en `data/raw/scrum-55/expsmooth_data.zip`, con su huella sha256 para comprobar que no
     cambió.
-- **Por qué se eligió.** La empresa real que inspiró el proyecto no nos entregó sus ventas. carparts es la referencia académica para pronosticar
-  demanda de repuestos, porque la mayoría de los meses no hay venta, como pasa con los repuestos reales: de las
-  {{n_series_carparts}} series, {{n_intermitentes_carparts}} son de venta intermitente y {{n_irregulares_carparts}}
-  irregular.
+- **Por qué se eligió.** La empresa real que inspiró el proyecto no nos entregó sus ventas. carparts es la referencia
+  académica para pronosticar demanda de repuestos, porque la mayoría de los meses no hay venta, como pasa con los
+  repuestos reales: de las {{n_series_carparts}} series, {{n_intermitentes_carparts}} son de venta intermitente y
+  {{n_irregulares_carparts}} irregular.
 - **Qué se le hizo (SCRUM-55, `src/scrum-55/adaptar_carparts.py`).**
   - Se eligieron {{n_repuestos}} repuestos con una regla escrita: 6 de cada combinación de tipo de demanda y clase
     ABC, entre las series completas con al menos 6 meses con venta.
@@ -92,16 +86,16 @@ historia».
 
 ### 2.2 El dólar oficial: Banco Central de Bolivia (dato real)
 
-- **Qué es.** El tipo de cambio oficial (TC): cuántos bolivianos cuesta un dólar según el Banco Central de Bolivia
-  (BCB). Hoy: **{{tc}} Bs** por dólar, vigente el {{tc_fecha}}.
+- **Qué es.** El tipo de cambio oficial: cuántos bolivianos cuesta un dólar según el Banco Central de Bolivia (BCB).
+  Hoy: **{{tc}} Bs** por dólar, vigente el {{tc_fecha}}.
 - **Cómo se trae (SCRUM-54).** El script `src/scrum-54/obtener_tco_bcb.py`:
   1. lee la página pública <https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php>;
   2. quita el HTML, lee la tabla «Tipo de cambio oficial, diario» y comprueba que no falten días;
   3. guarda la página original con su huella sha256 en `data/raw/scrum-54/`;
   4. guarda la serie limpia en `data/processed/scrum-54/tco_bcb_diario.csv`.
-- **Se actualiza solo (SCRUM-71).** GitHub Actions corre ese script dos veces al día (09:30 y 18:00 de Bolivia),
-  con el archivo `.github/workflows/tco-diario.yml`. Si hay un valor nuevo, regenera los datos, la app, la tienda y
-  esta guía, corre las pruebas y lo guarda en el repositorio.
+- **Se actualiza solo (SCRUM-71).** GitHub Actions corre ese script dos veces al día (09:30 y 18:00 de Bolivia), con
+  `.github/workflows/tco-diario.yml`. Si hay un valor nuevo, regenera los datos, la empresa, la tienda y esta guía,
+  corre las pruebas y lo guarda en el repositorio.
 - **Serie:** {{tc_serie_n}} días, desde el {{tc_serie_ini}} ({{tc_serie_ini_valor}} Bs). Antes de esa fecha el dólar
   oficial fue fijo, de 6,96 Bs.
 
@@ -111,32 +105,30 @@ historia».
   las importaciones. La diferencia entre los dos es el flete y el seguro: desde China da **{{flete_china_pct}} %** del
   valor FOB. Está en `data/processed/hu-30-31/hu31_costos_importacion.csv`.
 - **Dólar paralelo (fuente privada, solo referencia).** {{tc_paralelo}} Bs al {{tc_paralelo_fecha}}: promedio de
-  venta en plataformas de compraventa entre personas (P2P). Se lee una vez al día de dolarbolivia.net y, si no
-  responde, de Binance P2P (dólar digital USDT contra bolivianos), con `src/scrum-54/obtener_paralelo.py`. La serie
-  está en `data/processed/scrum-54/dolar_paralelo_diario.csv`, con la fuente de cada día. Si ninguna fuente
-  responde, se conserva el último valor y la pantalla dice de qué fecha es. Se muestra en el simulador, pero **no
-  entra en ningún cálculo**.
+  venta en plataformas de compraventa entre personas (P2P), leído una vez al día de dolarbolivia.net o, si no
+  responde, de Binance P2P (`src/scrum-54/obtener_paralelo.py`). **No entra en ningún cálculo.**
 
 ### 2.4 Lo que es de demostración y con qué regla se generó
 
-La empresa real que inspiró el proyecto no nos dio sus proveedores, precios, stock ni clientes. Para que el portal funcione, el equipo los
-generó con reglas escritas y una semilla fija: con la misma semilla, el resultado sale idéntico cada vez.
+La empresa real que inspiró el proyecto no nos dio sus proveedores, precios, stock ni clientes. Para que el portal
+funcione, el equipo los generó con reglas escritas y una semilla fija: con la misma semilla, el resultado sale idéntico
+cada vez.
 
 | Dato | Regla | Archivo |
 |---|---|---|
-| 10 proveedores | 3 de Brasil, 4 de China y 3 de EE. UU., cada uno con su Incoterm, plazo, variación del plazo y puntualidad; a cada repuesto se le sortea uno | `data/processed/scrum-55/proveedores.csv` |
+| {{n_prov}} proveedores | 3 de Brasil, 4 de China y 3 de EE. UU., cada uno con su Incoterm, plazo, variación del plazo y puntualidad; a cada repuesto se le sortea uno | `data/processed/scrum-55/proveedores.csv` |
 | Costo de fábrica en USD | Sorteado en un rango según la clase ABC: A de 5 a 35 USD, B de 15 a 70, C de 30 a 150 | `repuestos.csv`, columna `costo_unitario_usd` |
-| Flete de Brasil (6 %) y EE. UU. (10 %) | Supuesto del equipo: no hay dato público en el repositorio | `proveedores.csv`, columna `flete_fuente` |
-| Gastos de importación ({{ej_gastos_pct}} %) | Seguro 0,88 % + nacionalización y agente aduanero 3,476 % + comisión 1,142 % (HU-31) | `proveedores.csv`, columna `gastos_pct_cif` |
-| Precio de venta | Costo puesto más un margen de 35 % (A), 45 % (B) o 60 % (C) | `repuestos.csv`, columnas `margen_pct` y `precio_venta_bs` |
-| Stock y pedidos en camino | Se reprodujeron las ventas reales día por día desde agosto de 2022 con una regla de reposición (s, S), ver 5.6 | `repuestos.csv`, `compras_historicas.csv` |
+| Flete de Brasil y EE. UU. | Supuesto del equipo: no hay dato público en el repositorio | `proveedores.csv`, columna `flete_fuente` |
+| Gastos de importación ({{ej_gastos_pct}} %) | Seguro, nacionalización y agente aduanero y comisión de gestión (HU-31) | `proveedores.csv`, columna `gastos_pct_cif` |
+| Precio de venta | Costo final en Santa Cruz más un margen según la clase (35 %, 45 % o 60 %) | `repuestos.csv`, columnas `margen_pct` y `precio_venta_bs` |
+| Stock y pedidos en camino | Se reprodujeron las ventas reales día por día desde agosto de 2022 con la regla (s, S), ver 5.6 | `repuestos.csv`, `compras_historicas.csv` |
 | Nombres y categorías de los repuestos | carparts solo trae un código; el nombre se asignó por costo (SCRUM-74) | `data/processed/scrum-74/catalogo.csv` |
-| 20 clientes | Cada unidad vendida (real) se asignó a un cliente según su tamaño y su preferencia por la categoría (SCRUM-76) | `data/processed/scrum-76/` |
+| {{cli_n}} clientes | Cada unidad vendida (real) se asignó a un cliente según su tamaño y su preferencia por la categoría (SCRUM-76) | `data/processed/scrum-76/` |
 | Tramos de descuento | {{tramo1}} a {{tramo2}}−1 unidades: {{tramo1_pct}} %; {{tramo2}} o más: {{tramo2_pct}} % | `src/simulador/motor.js`, `TRAMOS_EJEMPLO` |
 | Costo por pedido y del dinero | {{costo_pedido}} por pedido y {{costo_capital}} al mes | `datos_app.json`, `parametros` |
 
-En pantalla esto se dice una sola vez, en la nota al pie del menú y de la tienda: «Ventas: base pública carparts.
-Clientes, proveedores, precios y stock: datos de demostración.» (decisión de Sam del 17-11-2026).
+En pantalla esto se dice una sola vez, en la nota fija del menú y de la tienda: «Ventas: base pública carparts.
+Clientes, proveedores, precios y stock: datos de demostración.»
 
 ---
 
@@ -149,397 +141,248 @@ Clientes, proveedores, precios y stock: datos de demostración.» (decisión de 
   catálogo        ──► scrum-74 ──► catalogo.csv ───────────────┼──► preparar_datos.py ──► datos_app.json
   clientes        ──► scrum-76 ──► ventas por cliente ─────────┤                              │
   predicción      ──► scrum-80 ──► prediccion.json ────────────┘                              ▼
-                                                    generar_app.py + motor.js ──► app del área de la empresa
+                                                    generar_app.py + motor.js ──► área de la empresa
                                                     generar_tienda.py + motor.js ──► tienda
 
   EN INTERNET
   GitHub (rama main) ──► el servidor lee de ahí los datos y las dos páginas
-  Cloudflare Pages   ──► servidor del portal (worker_api.js) + base de datos D1 (cotizaciones, repuestos y clientes)
+  Cloudflare Pages   ──► servidor del portal (worker_api.js) + base D1 (cotizaciones, pedidos, movimientos, clientes)
   GitHub Actions     ──► dólar diario (tco-diario.yml) y publicación del servidor (portal-deploy.yml)
 ```
 
-- **El motor (`src/simulador/motor.js`).** Hace todos los cálculos: costo puesto, pronóstico, alertas, simulación,
-  cotización, tablero y rotación. Está en JavaScript para que corra dentro de la página, sin servidor. Tiene una
-  copia en Python (`motor_ref.py`) que solo sirve para probarlo: las dos versiones deben dar el mismo resultado.
+- **El motor (`src/simulador/motor.js`).** Hace todos los cálculos y arma todas las frases de las pantallas: costo
+  final, pronóstico, regla «pide antes del…», almacén, simulación, cotización, tablero, rotación y las respuestas de
+  cada pregunta. Está en JavaScript para que corra dentro de la página. Tiene una copia en Python (`motor_ref.py`) que
+  solo sirve para probarlo: las dos versiones deben dar el mismo resultado. **Las páginas no calculan:** solo
+  muestran lo que devuelve el motor o el servidor.
 - **Los generadores.** `generar_app.py` y `generar_tienda.py` arman cada página en un solo archivo HTML, con los
-  datos, el motor y las fotos adentro. Por eso también se pueden abrir sin internet desde `reports/`.
-- **El estilo (`src/estilo/piezta.css` y `src/estilo/logo.svg`).** Los dos generadores incrustan el mismo sistema
-  visual de Piezta: colores, letra del sistema, tarjetas, botones, menú translúcido y movimiento. Sus reglas están
-  en `docs/piezta/REGLAS.md`.
+  datos, el motor, el estilo y las fotos adentro. Por eso también abren sin internet desde `reports/`.
+- **El estilo (`src/estilo/piezta.css`).** El sistema visual de Piezta, compartido por las dos páginas: colores,
+  letra del sistema, tarjetas, botones de 44 px, menú translúcido, movimiento y las preferencias del sistema (menos
+  movimiento, menos transparencia, más contraste). Sus reglas están en `docs/piezta/REGLAS.md`.
 - **El servidor (`src/portal/worker_api.js`).** Corre en Cloudflare.
   - Entrega la tienda en `/` y el área de la empresa en `/empresa`.
   - Controla quién entra (sesión firmada, con un rol por usuario).
-  - Guarda en la base D1 lo que la página sola no puede guardar: cotizaciones, repuestos y clientes nuevos.
+  - Guarda en la base D1 cotizaciones, ventas, pedidos a proveedores, recepciones, conteos y clientes nuevos.
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
-  - Lee los datos y las páginas desde la rama `main` de GitHub (variable `FUENTE_REF`), así que un cambio en `main`
-    se ve en el sitio en unos 10 minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** Son más de 200; se corren con `python3 -m unittest discover -s tests`. Entre otras
-  cosas comprueban:
-  - que el motor en JavaScript y su copia en Python den lo mismo;
-  - que la predicción no use datos del futuro;
-  - que cada precio del servidor coincida con el motor;
-  - que no vuelvan a aparecer marcas de datos en pantalla;
-  - que esta guía no tenga números escritos a mano.
+  - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
+    minutos, sin volver a publicar.
+- **Las pruebas (`tests/`).** {{n_pruebas}} pruebas automáticas en {{n_archivos_prueba}} archivos, con
+  `python -m unittest discover -s tests`, y {{n_e2e}} pruebas en el navegador (`tests/e2e`). Entre otras cosas
+  comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
+  que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
+  las frases cambien con los datos y que esta guía no tenga números escritos a mano.
 
 ---
 
-## 4. Pantalla por pantalla
+## 4. Pregunta por pregunta
 
-En cada pantalla del área de la empresa, debajo del título, una línea dice qué técnica usa y para qué decisión
-sirve. Los íconos «i» explican cada indicador, gráfico y columna.
+Cada pregunta abre con su frase-respuesta, calculada por el motor. Los íconos «i» explican cada indicador en una
+frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
 
 ### 4.1 Tienda (`/`) — SCRUM-72, 74 y 78
 
-- **Qué muestra:** la tienda de Piezta:
-  - categorías, con fotos de licencia libre;
-  - catálogo con foto, precio en bolivianos y stock;
-  - cotizador con descuento por cantidad;
-  - quiénes somos y contacto, con marcadores entre corchetes (por ejemplo `[Dirección de la tienda]`), porque
-    Piezta no existe;
-  - acceso al área de la empresa.
-- **Antes:** hasta el 28-11-2026 era una mejora del sitio de MULTIPARTES y mostraba sus textos, sucursales, rubros,
-  logotipo y catálogos PDF. Ya no lleva nada de eso.
-- **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de
-  demanda, aunque el cliente no compre.
-- **Datos:**
-  - catálogo: `data/processed/scrum-74/catalogo.csv`;
-  - precio: `repuestos.csv` (`precio_venta_usd`) por el dólar del día;
-  - stock: `stock_al_2026_11_10`.
+- **Qué muestra:** categorías con fotos de licencia libre; catálogo con foto, precio en bolivianos y stock; cotizador
+  con descuento por cantidad; quiénes somos y contacto, con marcadores entre corchetes (por ejemplo
+  `[Dirección de la tienda]`), porque Piezta no existe; y el acceso al área de la empresa.
+- **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de demanda,
+  aunque el cliente no compre.
+- **Datos:** catálogo (`data/processed/scrum-74/catalogo.csv`), precio de lista por el dólar del día y stock.
 - **Ejemplo:** {{cot_nombre}} ({{cot_id}}), 12 unidades → {{cot_total}}. El cálculo está en 5.8.
+- **Cotización por correo (SCRUM-83):** al cotizar se pide un correo y se valida su forma. Al «enviar», la pantalla
+  muestra cómo llegaría el correo, con la cotización en PDF adjunta. **El envío es de demostración:** no sale ningún
+  correo; el servidor guarda la dirección y la hora junto a la cotización. La cotización imprimible la arma
+  `src/portal/cotizacion_doc.js`, el mismo código en la tienda y en la empresa.
 
 ### 4.2 Entrada (`/empresa`)
 
 Pantalla de usuario y clave. Los usuarios son de demostración y están escritos en el servidor; la sesión dura unas
 horas y va firmada con una clave secreta guardada en Cloudflare.
 
-### 4.3 Tablero de ventas: «¿Cómo vamos?» — SCRUM-79 y Piezta 5
+### 4.3 ¿Cómo vamos? — SCRUM-79 y Piezta 5
 
-Es la primera pantalla del área de la empresa (`#como-vamos`). Desde la fase 5 sigue el boceto «¿Cómo vamos?
-(inicio)» del canvas de Piezta. Todas sus cifras y frases las arma `Motor.comoVamos` (copia en `motor_ref.py`).
+Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 
-- **Qué muestra (datos al {{rp_hoy}}):**
-  - arriba, la frase: «{{cv_frase}}» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras; con
-    «Desde 2022» la frase es «{{cv_frase_todo}}»;
-  - tres tarjetas: piezas vendidas, {{cv_piezas}} ({{cv_piezas_txt}}); «Para comprar hoy», {{cv_comprar}}
-    ({{cv_comprar_bs}}, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», {{cv_parado}}
-    {{cv_parado_txt}}. Estas dos últimas son de hoy y no cambian con el período;
-  - ventas de cada mes: columnas en bolivianos, el mes más alto en azul fuerte y una línea punteada con el promedio.
-    El título es la conclusión: «{{cv_mes_tit}}». Debajo: «{{cv_mes_sub}}»;
-  - aviso de temporada: «{{cv_temporada}}»;
-  - «Quién te compra», dona por tipo de cliente (5 porciones como máximo; si hay más tipos, el resto va en «Otros»):
-    «{{cv_cli_tit}}» ({{cv_cli}});
-  - «¿Qué vendes más?», barras por tipo de repuesto, los 5 primeros y «Ver los {{cv_tipos_n}} tipos»: «{{cv_tip_tit}}».
-    Desde 2022 cambia: «{{cv_tip_todo_tit}}»;
-  - «Ver detalle en tablas», plegado: ventas de cada mes, por año y por repuesto (las tablas del tablero de antes);
-  - al pie: «{{cv_pie}}»
-- **Técnica:** estadística descriptiva (totales, promedios, comparación con el año anterior) y concentración por
-  tipo de cliente y de repuesto. La temporada es el índice estacional de 5.11.
-- **Datos y cálculo:**
-  - unidades: las compras por cliente de `data/processed/scrum-76/ventas_por_cliente.csv`, que reparten las ventas
-    de `ventas_mensuales.csv`; el tipo de cliente sale de `clientes.csv` y el tipo de repuesto del catálogo;
-  - bolivianos: unidades × precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para
-    poder compararlos);
-  - «Este año» son los 12 meses que terminan en el último mes con datos ({{db_ult_mes}}), contra los 12 anteriores;
-  - «Para comprar hoy» suma los «pedir ya» de la regla 5.13 y su costo; «Dinero parado» es lo que costaron los
-    repuestos que no se vendieron en 12 meses (4.18);
-  - los títulos se arman con el plural del tipo («Taller mecánico» → «los talleres mecánicos»);
-  - funciones `Motor.comoVamos` y `Motor.dashboard`.
-- **Las mismas cifras de antes:** ventas totales {{db_total}} ({{db_unidades}} unidades de {{mes_ini}} a
-  {{mes_fin}}); últimos 12 meses {{db_ult12}} contra {{db_prev12}} ({{db_var12}}); repuesto más vendido
-  {{db_top_rep}} ({{db_top_rep_u}} unidades); cliente que más compra {{db_top_cli}} ({{db_top_cli_pct}}); los 5
-  primeros suman el {{db_top5}}.
+- **Arriba (datos al {{rp_hoy}}):** «{{cv_frase}}» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras;
+  con «Desde 2022» la frase es «{{cv_frase_todo}}».
+- **Tres tarjetas:** piezas vendidas, {{cv_piezas}} ({{cv_piezas_txt}}); «Para comprar hoy», {{cv_comprar}}
+  ({{cv_comprar_bs}}, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», {{cv_parado}}
+  {{cv_parado_txt}}. Estas dos son de hoy y no cambian con el período.
+- **Ventas de cada mes:** columnas en bolivianos, el mes más alto en azul fuerte y una línea punteada con el promedio.
+  El título es la conclusión: «{{cv_mes_tit}}». Debajo, el aviso de temporada: «{{cv_temporada}}».
+- **Quién te compra:** dona por tipo de cliente, con 5 porciones como máximo: «{{cv_cli_tit}}» ({{cv_cli}}).
+- **¿Qué vendes más?:** barras por tipo de repuesto y «Ver los {{cv_tipos_n}} tipos»: «{{cv_tip_tit}}».
+- **Ver detalle en tablas:** ventas de cada mes, por año y por repuesto.
+- **Cómo se calcula:** unidades de las compras por cliente (`data/processed/scrum-76/ventas_por_cliente.csv`) ×
+  precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Este
+  año» son los 12 meses que terminan en {{db_ult_mes}}. En total: {{db_total}} ({{db_unidades}} unidades de {{mes_ini}}
+  a {{mes_fin}}); los 5 mejores clientes suman el {{db_top5}}.
 
-### 4.4 Predicción de ventas — SCRUM-80
+### 4.4 ¿Qué tengo que comprar? — SCRUM-66 (HU-09), SCRUM-67 a 70 y Piezta 3A
 
-Desde la fase 7 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Qué se vende
-más?» (4.20), que muestra lo mismo con nombres simples.
+- **Qué responde y cuándo** (regla «pide antes del…», 5.13, función `Motor.reposicion`): los {{n_repuestos}}
+  repuestos ordenados por urgencia. Con los datos al {{rp_hoy}}: {{rp_pedir}} «Pedir ya», {{rp_pronto}} «Pronto»,
+  {{rp_bien}} «Bien» y {{rp_sin_ventas}} «Sin ventas». Cada fila dice qué hacer, por ejemplo «{{rp22_texto}}», con
+  para cuántas semanas alcanza, hasta qué fecha pedir, cuánto y su costo. La insignia roja del menú cuenta los «Pedir
+  ya».
+- **Plan con presupuesto** (`Motor.planPresupuesto`): con un presupuesto, ordena lo que hay que pedir (primero «Pedir
+  ya», después «Pronto», por fecha) y marca hasta dónde alcanza el dinero. Los repuestos sin ventas nunca entran.
+- **La regla clásica** (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) queda en el «Detalle técnico»: con los
+  mismos datos daría {{al_pedir}} «Pedir ya», {{al_vigilar}} en vigilancia y {{al_cubierto}} cubiertos. Por qué se
+  cambió: 7.2.
+- **Al tocar una fila** se abre «¿Cuánto pido y a quién?» con ese repuesto.
 
-- **Qué muestra:** para cada repuesto, la probabilidad de vender al menos una unidad en {{pr_mes}}.
-  - {{pr_alta}} repuestos son «probables» (50 % o más), {{pr_media}} «posibles» (entre {{pr_youden}} y 50 %) y
-    {{pr_baja}} «poco probables».
-  - El más probable es {{ej_nombre}} ({{ej_id}}), con {{pr_p}}.
-- **Técnica:** clasificación supervisada con regresión logística (ver 5.9), validada con 12 meses que el modelo no vio.
-- **Datos:**
-  - ventas reales (`ventas_mensuales.csv`);
-  - resultado en `data/processed/scrum-80/prediccion.json`, calculado por `src/scrum-80/predecir_venta.py`.
-- **Validación:**
-  - AUC {{pr_auc}}, contra {{pr_auc_regla}} de la regla «se vende si se vendió el mes anterior»;
-  - puntaje de Brier {{pr_brier}}, contra {{pr_brier_base}} de decir siempre {{pr_tasa_base}};
-  - matriz de confusión con dos cortes (50 % y {{pr_youden}}), calibración y peso de cada variable.
+### 4.5 ¿Qué tengo en el almacén? — Piezta 3B
 
-### 4.5 Alertas de reposición — SCRUM-66 (HU-09)
+- **Arriba:** «{{alm_frase}}», «{{alm_valor}}» y «{{alm_estado}}», con los botones «Recibir mercadería» y «Contar el
+  almacén».
+- **Tus próximos pedidos:** los {{alm_prox_n}} repuestos con fecha límite, del más cercano al más lejano. El primero:
+  «{{alm_prox1}}». Los urgentes tienen «Pedir ahora», que crea el pedido con la cantidad sugerida. Debajo, el aviso de
+  temporada: {{alm_temporada}}.
+- **¿Cuánto te dura cada repuesto?:** barras en semanas, roja si hay que pedir ya, ámbar si es pronto y verde si
+  alcanza. El primero: «{{alm_dura1}}».
+- **{{alm_sv_tit}}:** «{{alm_sv_parado}}» No vuelvas a pedirlos hasta que un cliente los busque.
+- **Recibir mercadería:** cada pedido en camino se marca «Recibido completo» o «Llegó menos»; sube el stock y las
+  fechas se recalculan sin recargar.
+- **Contar el almacén** (como la HU-18): elegir los repuestos, escribir lo contado sin ver lo que dice el sistema y
+  explicar cada diferencia con un motivo obligatorio (dañado, perdido, error de registro u otro). Cada diferencia queda
+  como un ajuste con su motivo, el usuario y la fecha.
+- **Historial:** al tocar un repuesto, sus ventas, pedidos, recepciones y ajustes.
+- **Aviso al vender:** si al marcar una venta el repuesto cambia de estado, aparece «Vendiste 2 unidades de … Ahora
+  hay que pedirlo antes del …», con «Ver pedido →».
+- **Funciones:** `Motor.almacen` y `Motor.avisoVenta`.
 
-- **Qué muestra (desde Piezta 3A, regla «pide antes del…»):** los 30 repuestos ordenados por urgencia. Con los
-  datos al {{rp_hoy}}: {{rp_pedir}} «Pedir ya», {{rp_pronto}} «Pronto», {{rp_bien}} «Bien» y {{rp_sin_ventas}} «Sin
-  ventas».
-  - Cada fila dice, en una frase, qué hacer: por ejemplo, «{{rp22_texto}}».
-  - Muestra también para cuántas semanas alcanza lo que hay, hasta qué fecha pedir, cuánto pedir y su costo.
-- **Cómo se calcula:** ver 5.13. Función `Motor.reposicion`.
-- **Regla clásica:** la de antes (punto de pedido y nivel máximo de SCRUM-55, ver 5.6; función `Motor.alertas`) queda
-  en el «Detalle técnico» de la pantalla, al lado de la nueva. Con los mismos datos daría {{al_pedir}} «Pedir ya»,
-  {{al_vigilar}} en vigilancia y {{al_cubierto}} cubiertos.
-  - Ejemplo con la regla clásica: {{ej_id}} tiene {{ej_stock}} unidad en almacén y {{ej_camino}} en camino. Su punto
-    de pedido es {{ej_s}} y su nivel máximo {{ej_S}}, así que está en «{{ej_estado}}». Cantidad sugerida:
-    {{ej_cant_sugerida}} unidades, que cuestan {{ej_costo_sugerido}} puestas en Santa Cruz.
-- **Para qué:** saber qué pedir y hasta cuándo. Al elegir una fila se abre el simulador con ese repuesto.
+### 4.6 ¿Cuánto pido y a quién? — SCRUM-53 a 64, 67 a 70 y Piezta 6
 
-### 4.6 Simulador de compra — SCRUM-53 a SCRUM-64
+Junta la comparación de proveedores y el simulador de compra. Usa `Motor.compararProveedores`, `simular`,
+`quiebreDolar` y `sensibilidad`. `#cuanto-y-a-quien/REP-0022` abre ese repuesto.
 
-Desde la fase 6 esta pantalla técnica se ve en «Cómo funciona por dentro» (técnica de Monte Carlo); en el menú la
-reemplaza «¿Cuánto pido y a quién?» (4.19), que usa las mismas funciones del motor.
+- **Ejemplo:** {{cu_id}} ({{cu_nombre}}), con los supuestos de base.
+- **Arriba:** «Te conviene pedir {{cu_rec_q}} a {{cu_prov}}.» y qué hacer si cambia el dólar: {{cu_quiebre}}.
+- **Paso 1, «¿A quién?»:** los {{cu_n_prov}} proveedores con el costo final de una unidad en Santa Cruz (con flete y
+  aduana). El más conveniente es {{cu_prov}}: {{cu_prov_bs}}, llega en {{cu_prov_plazo}} días y cumple a tiempo
+  {{cu_prov_cumple}} de cada 10 veces. Elegir otro recalcula todo.
+- **Paso 2, «¿Cuánto?»:** «Lo justo», «Para 1 mes más», «Para 2 meses más» y «En dos partes», cada una con cantidad,
+  costo final, «X de cada 10 veces te quedarías sin stock» y ganancia esperada. La recomendada es «{{cu_rec}}»: gana
+  en {{cu_rec_gana}} de cada 100 futuros, te quedarías sin stock {{cu_rec_sin}} de cada 10 veces y deja
+  {{cu_rec_gan}} en promedio.
+- **«¿Y si cambia algo?»:** el dólar en 90 días, las ventas y el atraso del proveedor recalculan al instante. «Lo que
+  más cambia tu ganancia es {{cu_sens}}».
+- **«Pedir esta opción»** crea el pedido; **«Cómo lo calculamos»** explica los {{simulaciones}} futuros posibles y
+  lleva a «Cómo funciona por dentro».
 
-- **Qué muestra:** para un repuesto y un proveedor, cuatro alternativas de compra evaluadas en {{simulaciones}}
-  escenarios de 90 días.
-  - A: reponer lo justo.
-  - B: cubrir 30 días más.
-  - C: cubrir 60 días más.
-  - D: la cantidad de C dividida en dos pedidos.
-- **Supuestos que se pueden mover:**
-  - el dólar en 90 días (de 9 a 15 Bs);
-  - la venta (de −30 % a +30 % sobre el pronóstico);
-  - el atraso del proveedor (de 0 a 30 días);
-  - si el precio de venta sube con el dólar.
-- **Técnica:** simulación de Monte Carlo (ver 5.7).
-- **Ejemplo:** {{ej_id}} con {{ej_prov}}, sin mover los supuestos:
+### 4.7 ¿Qué se vende más? — SCRUM-75, 80 y 81, Piezta 7
 
-  | Alternativa | Cantidad | Puntaje (de 100) | Riesgo de quedarse sin stock | Ganancia media | Escenario desfavorable |
-  |---|---|---|---|---|---|
-  | A | {{mc_A_cant}} | {{mc_A_puntaje}} | {{mc_A_riesgo}} de 100 | {{mc_A_gan}} | {{mc_A_p10}} |
-  | B | {{mc_B_cant}} | {{mc_B_puntaje}} | {{mc_B_riesgo}} de 100 | {{mc_B_gan}} | {{mc_B_p10}} |
-  | C | {{mc_C_cant}} | {{mc_C_puntaje}} | {{mc_C_riesgo}} de 100 | {{mc_C_gan}} | {{mc_C_p10}} |
-  | D | {{mc_D_cant}} | {{mc_D_puntaje}} | {{mc_D_riesgo}} de 100 | {{mc_D_gan}} | {{mc_D_p10}} |
+Todas sus cifras y frases las arma `Motor.queSeVende`.
 
-  Gana la alternativa {{mc_mejor}}.
-- **Dólar de quiebre:** si se espera que el dólar pase de **{{mc_quiebre}} Bs** en 90 días, la mejor deja de ser
-  {{mc_quiebre_antes}} y pasa a ser {{mc_quiebre_despues}}.
-- **Qué supuesto pesa más:** {{sens_1}}. Moverlo de un extremo al otro cambia la ganancia esperada en {{sens_1_bs}};
-  el que menos pesa la cambia en {{sens_3_bs}}.
-- **Herramientas que respaldan cada alternativa:** el pronóstico de la venta (gráfico con la serie real) y la tabla
-  de proveedores con su costo puesto.
+- **Arriba (datos al {{rp_hoy}}):** «{{qv_frase}}»
+- **Imprescindibles, importantes y ocasionales** (la clase ABC con nombres simples, 5.1): {{qv_barra}} Al lado:
+  «{{qv_acu}}», con enlace al almacén.
+- **¿En qué meses se vende más?** (índice estacional, 5.11): temporada alta en {{qv_altas}}. «{{qv_mes_frase}}» El
+  calendario viene de carparts.
+- **¿Qué se venderá el próximo mes?** (regresión logística, 5.9): «{{qv_resumen}}» Cada repuesto lleva «Muy
+  probable», «Posible» o «Poco probable»; el porcentaje va en el ícono «i». La acción combina el chip con el estado de
+  reposición. Por ejemplo: {{qv_p0}}.
 
-### 4.7 Comparar proveedores — SCRUM-67 a 70
+### 4.8 ¿Quién me compra? — SCRUM-76 y 79, Piezta 8
 
-Desde la fase 6 es el paso 1 de «¿Cuánto pido y a quién?» (4.19): ya no es una pantalla aparte.
+Todas sus cifras y frases las arma `Motor.quienMeCompra`.
 
-- **Qué muestra:** para un repuesto, el costo puesto en Santa Cruz con cada uno de los 10 proveedores, su plazo, su
-  variación y su puntualidad.
-- **Para qué:** el más barato en fábrica no siempre es el más barato puesto en Santa Cruz, por el Incoterm, el flete
-  y la puntualidad.
-- **Función:** `Motor.compararProveedores`. Ejemplo en 5.5.
+- **Arriba:** «{{qm_frase}}» Debajo: «{{qm_sub}}» Nota fija: «{{qm_nota}}»
+- **Dona por tipo de cliente:** {{qm_dona}}.
+- **Tus 5 mejores clientes:** barras en bolivianos con un chip «Compra más», «Compra menos» o «Igual» (últimos 6
+  meses contra los 6 anteriores) y su última compra. El primero: {{qm_m0}}.
+- **Clientes que compran menos:** {{qm_bajan}}, cada uno con «Llámale: compró X % menos que antes». El que más bajó:
+  {{qm_b0}}.
+- **Al tocar un cliente:** panel con sus compras de los {{qm_f_n}} trimestres y sus 3 repuestos más comprados. Para el
+  primero: {{qm_f_top}}.
 
-### 4.8 Plan de compra con presupuesto — SCRUM-67 a 70
+### 4.9 Cotizar y vender — SCRUM-72, 73, 74, 77 y 83
 
-- **Qué muestra:** con un presupuesto dado, ordena lo que hay que pedir según la regla «pide antes del…»: primero
-  «Pedir ya» y después «Pronto», por fecha límite. Marca hasta dónde alcanza el dinero. Los repuestos sin ventas en 12
-  meses nunca entran.
-- **Función:** `Motor.planPresupuesto`, sobre las filas de `Motor.reposicion`.
+- **Cotizar por cantidad:** la misma cotización de la tienda; el personal puede asociarla a un cliente. Cálculo en 5.8.
+- **Catálogo:** la ficha de cada repuesto con foto, categoría, para qué sirve, precio con el dólar del día y stock.
+  Las fotos tienen licencia libre y sus créditos están en la misma pantalla.
+- **Cotizaciones guardadas:** cada cotización con su número, fecha, cliente, repuesto, cantidad, total y el correo al
+  que se envió («Ver PDF»). «Marcar venta» la suma a las ventas (y puede mostrar el aviso al vender); «Descargar en
+  Excel (CSV)» baja la lista. Una cotización sin venta también es información: demanda que no se concretó.
+- **Registrar repuestos y clientes:** formularios que el servidor valida y guarda en D1; el repuesto nuevo aparece en
+  el catálogo, el cotizador y las alertas.
 
-### 4.9 Importancia y rotación (ABC) — SCRUM-81
+### 4.10 Vista del proveedor — SCRUM-78
 
-Desde la fase 7 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Qué se vende
-más?» (4.20), que muestra lo mismo con nombres simples.
+El proveedor ve solo «Mis repuestos»: su estado, cuánto se le pediría, el monto estimado y su puntualidad. Lo que no
+es suyo no se lo entrega el servidor, y las direcciones de la empresa no le muestran nada.
 
-- **Qué muestra:** cada repuesto según su peso en las ventas de los últimos 12 meses (clase ABC por dinero) y la
-  rapidez con que se vende su stock.
-  - Clase A: {{rt_A}} repuestos concentran el {{rt_A_pct}} de {{rt_total12}}.
-  - Alertas: acumulación en {{rt_acum}} repuestos ({{rt_acum_bs}} inmovilizados) y baja rotación en {{rt_baja}}.
-  - La matriz cruza las dos cosas: {{rt_A_alta}} repuestos son A de rotación alta («no pueden faltar») y
-    {{rt_C_baja}} son C de rotación baja («no reponer»).
-- **Técnica:** análisis ABC con el principio de Pareto (ver 5.1) y rotación del stock (ver 5.10).
-- **Función:** `Motor.rotacion`.
+### 4.11 Cómo funciona por dentro — Piezta 9
 
-### 4.10 Temporadas de venta — SCRUM-75
+La única pantalla con términos técnicos: es para el docente y la defensa. Una página con índice fijo y una sección por
+técnica, cada una con qué pregunta responde, su fórmula, un ejemplo con {{ej_id}} calculado por `Motor.comoFunciona`
+y dónde se usa:
 
-Desde la fase 7 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Qué se vende
-más?» (4.20), que muestra lo mismo con nombres simples.
+1. **Datos:** lo real (carparts, BCB, flete del INE desde {{cf_flete_real}}) y lo de demostración (flete desde
+   {{cf_flete_sup}}, clientes, proveedores, precios, stock), con fechas.
+2. **Clasificación de la demanda:** {{cf_a}} repuestos de clase A suman el {{cf_a_pct}}; tipo de demanda con ADI y
+   CV² (5.1 y 5.2).
+3. **Pronóstico:** el SBA da {{cf_sba}} por mes para {{ej_id}}, el promedio de 12 meses {{cf_prom12}} y la regla
+   nueva {{cf_nueva_mes}} (5.4 y 5.13).
+4. **Regla de reposición:** la clásica y la nueva, con la tabla de REP-0022, REP-0023, REP-0029 y REP-0030
+   ({{cf_cambian}} de los {{n_repuestos}} cambian de estado).
+5. **Simulación de Monte Carlo:** puntaje, dólar de quiebre y sensibilidad (5.7).
+6. **Regresión logística:** el cálculo de {{ej_id}} término por término (p = {{cf_p}}; el portal muestra {{cf_p_portal}}
+   porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
+   (5.9).
+7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las {{cf_n_fun}} funciones del motor.
 
-- **Qué muestra:** la venta promedio de cada mes del año.
-  - El mes de mayor venta es {{tm_pico}}, que vende {{tm_pico_i}} veces el promedio; el de menor venta es
-    {{tm_flojo}} ({{tm_flojo_i}}).
-  - Los meses de temporada alta, los que superan el promedio, son {{tm_n_fuertes}}: {{tm_fuertes}}.
-- **Técnica:** índice estacional (ver 5.11).
-- **Advertencia para explicarla:** como las fechas se trasladaron, el calendario es el de carparts corrido siete
-  meses, no el de Santa Cruz.
+Un anexo trae los ingresos y gastos del servicio. Cada sección tiene «Ver la pantalla técnica completa», donde se
+abren las pantallas de antes:
 
-### 4.11 Clientes que más compran — SCRUM-76
+#### Simulador de compra — SCRUM-53 a SCRUM-64
 
-Desde la fase 8 esta pantalla técnica se ve en «Cómo funciona por dentro»; en el menú la reemplaza «¿Quién me
-compra?» (4.21).
+Cuatro alternativas (A: lo justo; B: 30 días más; C: 60 días más; D: la cantidad de C en dos pedidos) evaluadas en
+{{simulaciones}} escenarios de 90 días. Para {{ej_id}} con {{ej_prov}}, sin mover los supuestos:
 
-- **Qué muestra:** los {{cli_n}} clientes ordenados por compras, en todo el año, en temporada alta o fuera de ella.
-  Muestra también la concentración (los 5 primeros) y el tipo de cliente que más compra: {{cli_tipo_top}},
-  {{cli_tipo_top_pct}}.
-- **Datos:** los clientes son de demostración. Las unidades vendidas son reales, pero quién las compró lo decidió
-  una regla (ver 2.4).
-- **Función:** `Motor.tableroClientes`.
+| Alternativa | Cantidad | Puntaje (de 100) | Riesgo de quedarse sin stock | Ganancia media | Escenario desfavorable |
+|---|---|---|---|---|---|
+| A | {{mc_A_cant}} | {{mc_A_puntaje}} | {{mc_A_riesgo}} de 100 | {{mc_A_gan}} | {{mc_A_p10}} |
+| B | {{mc_B_cant}} | {{mc_B_puntaje}} | {{mc_B_riesgo}} de 100 | {{mc_B_gan}} | {{mc_B_p10}} |
+| C | {{mc_C_cant}} | {{mc_C_puntaje}} | {{mc_C_riesgo}} de 100 | {{mc_C_gan}} | {{mc_C_p10}} |
+| D | {{mc_D_cant}} | {{mc_D_puntaje}} | {{mc_D_riesgo}} de 100 | {{mc_D_gan}} | {{mc_D_p10}} |
 
-### 4.12 Catálogo — SCRUM-74
+Gana la alternativa {{mc_mejor}}. Si el dólar pasa de **{{mc_quiebre}} Bs** en 90 días, la mejor deja de ser
+{{mc_quiebre_antes}} y pasa a ser {{mc_quiebre_despues}}. El supuesto que más pesa es {{sens_1}} ({{sens_1_bs}}); el
+que menos, {{sens_3_bs}}.
 
-- **Qué muestra:** la ficha de cada repuesto: foto, categoría, para qué sirve, precio con el dólar del día y stock.
-- **Fotos:** tienen licencia libre (Openverse y Wikimedia Commons); los créditos están en la misma pantalla y en
-  `data/raw/scrum-74/fuentes_imagenes.csv`. Muestran la categoría del repuesto, no la pieza exacta.
+#### Predicción de ventas — SCRUM-80
 
-### 4.13 Cotizar por cantidad — SCRUM-72
+La probabilidad de vender al menos una unidad en {{pr_mes}}: {{pr_alta}} repuestos «probables» (50 % o más),
+{{pr_media}} «posibles» (entre {{pr_youden}} y 50 %) y {{pr_baja}} «poco probables». El más probable es
+{{ej_nombre}} ({{ej_id}}), con {{pr_p}}. AUC {{pr_auc}} contra {{pr_auc_regla}} de la regla simple; Brier {{pr_brier}}
+contra {{pr_brier_base}}. Resultado en `data/processed/scrum-80/prediccion.json`, calculado por
+`src/scrum-80/predecir_venta.py`.
 
-Es la misma cotización de la tienda, dentro del área de la empresa. El personal puede además asociarla a un cliente
-registrado. Cálculo en 5.8.
+#### Importancia y rotación (ABC) — SCRUM-81
 
-### 4.14 Cotizaciones guardadas — SCRUM-73
+{{rt_A}} repuestos de clase A concentran el {{rt_A_pct}} de {{rt_total12}}. Acumulación en {{rt_acum}} repuestos
+({{rt_acum_bs}} parados) y baja rotación en {{rt_baja}}. {{rt_A_alta}} son A de rotación alta («no pueden faltar») y
+{{rt_C_baja}} C de rotación baja («no reponer»). Función `Motor.rotacion`.
 
-- **Qué muestra:** cada cotización emitida, con su número correlativo, fecha, cliente, repuesto, cantidad y total.
-- **Datos:** se guardan en la tabla `cotizaciones` de la base D1 de Cloudflare.
-- **Acciones:**
-  - «Marcar venta» la suma a las ventas del Tablero y de Clientes.
-  - «Descargar en Excel (CSV)» baja la lista filtrada.
-- **Para qué:** una cotización sin venta también es información, porque muestra demanda que no se concretó.
+#### Temporadas de venta — SCRUM-75
 
-### 4.15 Registrar repuestos y clientes — SCRUM-77
+El mes de mayor venta es {{tm_pico}} ({{tm_pico_i}} veces el promedio) y el de menor, {{tm_flojo}}
+({{tm_flojo_i}}). Los meses de temporada alta son {{tm_n_fuertes}}: {{tm_fuertes}}. Como las fechas se trasladaron, el
+calendario es el de carparts, no el de Santa Cruz.
 
-Formularios para agregar un repuesto (nombre, categoría, proveedor, costo, margen, stock) o un cliente. El servidor
-valida cada campo y lo guarda en D1; el repuesto nuevo aparece en el catálogo, el cotizador y las alertas.
+#### Clientes que más compran — SCRUM-76
 
-### 4.16 Vista del proveedor — SCRUM-78
+Los {{cli_n}} clientes ordenados por compras, en temporada alta y fuera de ella. El tipo que más compra es
+{{cli_tipo_top}}, con {{cli_tipo_top_pct}}. Función `Motor.tableroClientes`.
 
-El proveedor ve solo sus repuestos: su estado de alerta, cuánto se le pediría, el monto estimado y su puntualidad
-de entrega. Lo que no es suyo no se lo entrega el servidor.
+#### Comparar proveedores y plan de compra — SCRUM-67 a 70
 
-### 4.17 Cotización por correo — SCRUM-83
-
-- **Flujo:** en la tienda, al cotizar se pide un correo y se valida su forma. Al «enviar», la pantalla confirma el
-  envío y muestra cómo llegaría el correo: para, asunto, cuerpo y la cotización en PDF como adjunto.
-- **El envío es de demostración:** no sale ningún correo. El servidor guarda la dirección y la hora junto a la
-  cotización, y aparecen en Cotizaciones guardadas.
-- **La cotización imprimible:** lleva el logotipo de Piezta sobre su azul, la franja de prototipo académico,
-  el número, el cliente, el repuesto con su descuento, el total con el dólar del día, los tramos y una validez de 7
-  días. La arma `src/portal/cotizacion_doc.js`, el mismo código en la tienda y en el área de la empresa.
-- **En la empresa:** Cotizaciones guardadas muestra a qué correo se envió cada cotización y la abre con «Ver PDF».
-
-### 4.18 ¿Qué tengo en el almacén? — Piezta 3B
-
-- **Qué muestra, de arriba hacia abajo (datos al {{rp_hoy}}):**
-  - la respuesta en tres frases: «{{alm_frase}}», «{{alm_valor}}» y «{{alm_estado}}»;
-  - los botones «Recibir mercadería» y «Contar el almacén»;
-  - **Tus próximos pedidos:** los {{alm_prox_n}} repuestos con fecha límite, del más cercano al más lejano, con la
-    fecha grande y «en N días · el proveedor tarda P días». El primero es «{{alm_prox1}}». Los que hay que pedir ya o
-    pronto tienen el botón «Pedir ahora», que crea el pedido con la cantidad sugerida, después de mostrar cantidad,
-    proveedor y costo. Debajo va el aviso de temporada: {{alm_temporada}};
-  - **¿Cuánto te dura cada repuesto?:** barras en semanas (la barra llena son 52), con «hay X, vienen Y»; roja si hay
-    que pedir ya, ámbar si es pronto y verde si alcanza. Los 5 más cortos a la vista; el primero es «{{alm_dura1}}»;
-  - **{{alm_sv_tit}}:** chips con su stock. «{{alm_sv_parado}}» «No vuelvas a pedirlos hasta que un cliente los
-    busque»;
-  - al pie, la fecha del stock y la del dólar.
-- **Recibir mercadería:** lista los pedidos en camino; cada uno se marca «Recibido completo» o «Llegó menos» (con la
-  cantidad). Sube el stock, el pedido sale de «en camino» y las fechas se recalculan sin recargar la página.
-- **Contar el almacén:** como la HU-18, en tres pasos:
-  1. elegir los repuestos;
-  2. escribir lo contado, sin ver lo que dice el sistema;
-  3. revisar las diferencias («el sistema dice 7, contaste 6 → falta 1») con un motivo obligatorio: dañado, perdido,
-     error de registro u otro.
-
-  Cada diferencia queda como un movimiento «ajuste» con su motivo, el usuario y la fecha (API `POST /api/conteo`).
-- **Historial:** al tocar un repuesto se abre un panel con sus ventas, pedidos, recepciones y ajustes, del más nuevo
-  al más viejo (API `GET /api/historial/{repuesto}`).
-- **Aviso al vender:** si al marcar una venta el repuesto cambia de estado, aparece abajo un aviso que se va solo a
-  los 8 segundos: «Vendiste 2 unidades de … Ahora hay que pedirlo antes del …», con «Ver pedido →».
-- **Funciones:** `Motor.almacen` (las cifras y frases, sobre las mismas filas que `Motor.reposicion`) y
-  `Motor.avisoVenta`. Abierta como archivo, la pantalla muestra todo pero los botones que guardan se desactivan.
+El costo final en Santa Cruz con cada proveedor (`Motor.compararProveedores`, ejemplo en 5.5) y el plan con
+presupuesto (`Motor.planPresupuesto`). Hoy son el paso 1 de 4.6 y la segunda parte de 4.4.
 
 ---
-
-### 4.19 ¿Cuánto pido y a quién? — Piezta 6
-
-Junta «Comparar proveedores» (4.7) y el «Simulador de compra» (4.6) en una pantalla (`#cuanto-y-a-quien`). El motor
-no cambió: usa `Motor.compararProveedores`, `simular`, `quiebreDolar` y `sensibilidad` tal como están. Las direcciones
-`#simulador` y `#proveedores` llevan aquí, y `#cuanto-y-a-quien/REP-0022` abre ese repuesto (así llegan las filas de
-«¿Qué tengo que comprar?»).
-
-- **Ejemplo:** {{cu_id}} ({{cu_nombre}}), con los supuestos de base y los datos al {{rp_hoy}}.
-- **Arriba:** el selector de repuesto y la frase «Te conviene pedir {{cu_rec_q}} a {{cu_prov}}.» y, después, qué hacer
-  si cambia el dólar: {{cu_quiebre}} (de `quiebreDolar`).
-- **Paso 1, «¿A quién?»:** los {{cu_n_prov}} proveedores con el costo final de una unidad en Santa Cruz (con flete y
-  aduana), en barras, del más barato al más caro. El más conveniente es el de menor costo: {{cu_prov}}, {{cu_prov_bs}},
-  llega en {{cu_prov_plazo}} días y cumple a tiempo {{cu_prov_cumple}} de cada 10 veces. Elegir otro recalcula todo.
-- **Paso 2, «¿Cuánto?»:** las cuatro opciones de `simular` con nombres simples: «Lo justo» (A), «Para 1 mes más» (B),
-  «Para 2 meses más» (C) y «En dos partes» (D). Cada una con cantidad, costo final, «X de cada 10 veces te quedarías
-  sin stock» y ganancia esperada. La recomendada es «{{cu_rec}}»: gana en {{cu_rec_gana}} de cada 100 futuros, te
-  quedarías sin stock {{cu_rec_sin}} de cada 10 veces y deja {{cu_rec_gan}} en promedio.
-- **«¿Y si cambia algo?»:** el dólar en 90 días, las ventas (−30 % a +30 %) y el atraso del proveedor (0 a 30 días)
-  recalculan al instante. Debajo: «Lo que más cambia tu ganancia es {{cu_sens}}» (de `sensibilidad`).
-- **«Pedir esta opción»** crea el pedido con `/api/pedidos`: la cantidad de hoy (en «En dos partes», la primera mitad)
-  con el proveedor elegido.
-- **«Cómo lo calculamos»**, plegado: «probamos {{simulaciones}} futuros posibles con las ventas reales, el plazo del
-  proveedor y el dólar», con enlace a «Cómo funciona por dentro», en la técnica de Monte Carlo.
-- **Lo único que hace la página:** acomoda lo que devuelve el motor y pasa el «de cada 100» del motor a «de cada 10»,
-  redondeando a la decena.
-
-### 4.20 ¿Qué se vende más? — Piezta 7
-
-Junta Importancia y rotación (4.9), Temporadas de venta (4.10) y la Predicción de ventas (4.4) en una pantalla
-(`#que-se-vende`). Todas sus cifras y frases las arma `Motor.queSeVende` (copia `que_se_vende` en `motor_ref.py`),
-que usa `rotacion`, `temporadas`, `reposicion` y la predicción de `src/scrum-80/prediccion.json`. Las direcciones
-`#rotacion`, `#temporadas` y `#predicciones` llevan aquí.
-
-- **Arriba (datos al {{rp_hoy}}):** «{{qv_frase}}» Son los imprescindibles: la clase A de 5.1.
-- **«Imprescindibles, importantes y ocasionales»:** la clase ABC con nombres simples (A, B y C). Una barra apilada al
-  100 % y una tarjeta por grupo que, al tocarla, muestra sus repuestos: {{qv_barra}} Al lado: «{{qv_acu}}», con
-  enlace a «¿Qué tengo en el almacén?».
-- **«¿En qué meses se vende más?»:** las 12 columnas de un año normal comparadas con un mes normal (el índice
-  estacional de 5.11), con la temporada alta en azul fuerte ({{qv_altas}}). La frase: «{{qv_mes_frase}}» Una nota
-  aclara que el calendario viene de la base carparts.
-- **«¿Qué se venderá el próximo mes?»:** «{{qv_resumen}}» Cada repuesto lleva un chip según el nivel del modelo de
-  4.4: «Muy probable» (alta), «Posible» (media) o «Poco probable» (baja). El porcentaje va en el ícono «i», como «X
-  de cada 100 casos». La acción combina el nivel con el estado de «pide antes del…» (5.13). Por ejemplo: {{qv_p0}}.
-  Se ven los 10 primeros; «Ver los 30» muestra todos.
-- **«Ver detalle en tablas»:** los repuestos por grupo, los 12 meses comparados con un mes normal y el próximo mes
-  repuesto por repuesto.
-- **Al pie:** la fecha de los datos y la del dólar (la misma función que en «¿Cómo vamos?», `pieTexto`).
-
-### 4.21 ¿Quién me compra? — Piezta 8
-
-Rediseña la pregunta (`#quien-me-compra`) con `Motor.tableroClientes` y `Motor.dashboard`. Todas sus cifras y frases
-las arma `Motor.quienMeCompra` (copia `quien_me_compra` en `motor_ref.py`). La dirección `#clientes` lleva aquí.
-
-- **Arriba:** «{{qm_frase}}» Es la cantidad de clientes que, de mayor a menor, hace falta para llegar al 50 % de lo
-  vendido. Debajo: «{{qm_sub}}» Una nota fija dice: «{{qm_nota}}»
-- **Dona por tipo de cliente:** {{qm_dona}}. Es la misma dona que en «¿Cómo vamos?» (`donaTipos`), con todas las
-  ventas desde el inicio.
-- **«Tus 5 mejores clientes»:** barras en bolivianos, con un chip que compara los últimos 6 meses con los 6
-  anteriores: «Compra más» (sube 10 % o más), «Compra menos» (baja 10 % o más) o «Igual». Su «i» muestra las dos
-  cifras, y cada barra lleva la última compra. El primero: {{qm_m0}}.
-- **«Clientes que compran menos»:** {{qm_bajan}}. Cada uno con la sugerencia «Llámale: compró X % menos que antes»
-  (o «no te compró nada en los últimos 6 meses»). El que más bajó: {{qm_b0}}.
-- **Al tocar un cliente:** un panel lateral con sus compras de cada uno de los {{qm_f_n}} trimestres y sus 3
-  repuestos más comprados. Para el primero: {{qm_f_top}}.
-- **Al pie:** la fecha de los datos y la del dólar.
-
-### 4.22 Cómo funciona por dentro — Piezta 9
-
-Es la única pantalla donde sí van los términos técnicos: es para el docente y la defensa. Una sola página con un índice
-fijo a la izquierda (en el celular, arriba) y una sección por técnica. Cada una dice qué pregunta responde, su fórmula,
-un ejemplo con {{ej_id}} calculado por el motor y dónde se usa en Piezta. Las cifras salen de `Motor.comoFunciona`
-(copia `como_funciona` en `motor_ref.py`) y del conteo de pruebas que hace `generar_app.py` al armar la página.
-
-1. **Datos:** qué es real (ventas de carparts, dólar del BCB, flete del INE desde {{cf_flete_real}}) y qué es de
-   demostración (clientes, proveedores, precios, stock, gastos de importación y el flete desde {{cf_flete_sup}}), con
-   sus fechas.
-2. **Clasificación de la demanda:** Pareto por dinero de 12 meses ({{cf_a}} repuestos de clase A suman el {{cf_a_pct}}),
-   la clase por unidades y el tipo de demanda con ADI y CV² (5.1 y 5.2).
-3. **Pronóstico:** el SBA paso a paso ({{cf_sba}} por mes para {{ej_id}}) frente al promedio de 12 meses
-   ({{cf_prom12}}), y por qué la regla nueva usa la venta reciente con temporada ({{cf_nueva_mes}} por mes) (5.4 y 5.13).
-4. **Regla de reposición:** la clásica (s, S) y «pide antes del…», con la tabla de REP-0022, REP-0023, REP-0029 y
-   REP-0030; {{cf_cambian}} de los 30 repuestos cambian de estado (5.6 y 5.13).
-5. **Simulación de Monte Carlo:** las cuatro alternativas con puntaje, riesgo y ganancia, el dólar de quiebre y la
-   sensibilidad (5.7). Se calcula después de mostrar la página, para no trabarla.
-6. **Regresión logística:** los términos de {{ej_id}} (p = {{cf_p}}; el portal muestra {{cf_p_portal}}), la
-   validación temporal, AUC, Brier, las dos matrices de confusión (corte 50 % y de Youden) y el gráfico de calibración
-   (5.9).
-7. **Calidad:** cuántas pruebas automáticas hay y cuáles comparan JavaScript con Python (las {{cf_n_fun}} funciones
-   del motor tienen copia), las pruebas en el navegador y la serie del dólar que se actualiza cada día.
-
-- **Anexo:** ingresos y gastos del servicio (no es una técnica de minería de datos).
-- **Pantallas técnicas de antes:** cada sección tiene «Ver la pantalla técnica completa». Ahí se abren el simulador,
-  la predicción, las temporadas, la rotación, las alertas, el plan, el tablero, los clientes y las funciones nuevas
-  (pronóstico contra lo vendido, capital según escenarios, los dos dólares). Al salir vuelven a su lugar.
 
 ## 5. Los cálculos, uno por uno, con un ejemplo
 
@@ -750,10 +593,10 @@ un ejemplo con {{ej_id}} calculado por el motor y dónde se usa en Piezta. Las c
 - **Qué es:** debajo del título de cada pregunta, una frase con la respuesta corta. La calcula el motor
   (`Motor.respuestasMenu`, copia en `motor_ref.py`); la página solo la muestra.
 - **De dónde sale cada una:** «¿Cómo vamos?» compara los Bs vendidos en los últimos 12 meses con los 12 anteriores
-  (tablero, 4.3); «¿Qué tengo que comprar?» cuenta los «pedir ya» y «pronto» de la regla 5.13; «¿Qué tengo en el
-  almacén?» repite el resumen del almacén (4.18); «¿Cuánto pido y a quién?» toma el repuesto más urgente y dice qué
-  proveedor es el más barato y cuál el más rápido (4.7); «¿Qué se vende más?» da el repuesto con más unidades en 12
-  meses; «¿Quién me compra?», el cliente con mayor parte de lo vendido (4.11); «Cotizar y vender», el dólar del día.
+  (4.3); «¿Qué tengo que comprar?» cuenta los «pedir ya» y «pronto» de la regla 5.13; «¿Qué tengo en el
+  almacén?» repite el resumen del almacén (4.5); «¿Cuánto pido y a quién?» toma el repuesto más urgente y dice qué
+  proveedor es el más barato y cuál el más rápido (4.6); «¿Qué se vende más?» da el repuesto con más unidades en 12
+  meses; «¿Quién me compra?», el cliente con mayor parte de lo vendido (4.8); «Cotizar y vender», el dólar del día.
 - **Con los datos al {{rp_hoy}}:**
   - ¿Cómo vamos? «{{rm_como_vamos}}»
   - ¿Qué tengo que comprar? «{{rm_comprar}}»
@@ -771,100 +614,136 @@ un ejemplo con {{ej_id}} calculado por el motor y dónde se usa en Piezta. Las c
 |---|---|
 | Unidades vendidas por repuesto y mes (carparts, con las fechas trasladadas) | Proveedores, plazos y puntualidad |
 | Dólar oficial diario del BCB | Costos de fábrica, márgenes y precios |
-| Flete desde China (INE) | Stock y pedidos en camino |
+| Flete desde China (INE) | Flete desde Brasil y EE. UU. y gastos de importación |
+| Fotos de categorías (licencia libre) | Stock y pedidos en camino |
+| Cotizaciones, ventas, pedidos, recepciones y conteos que se registran en el portal | Clientes y a quién se vendió cada unidad |
 | — | La marca Piezta: es ficticia, sin dirección ni teléfonos |
 | — | Nombres y categorías de los repuestos |
-| Fotos de categorías (licencia libre) | Clientes y a quién se vendió cada unidad |
-| Cotizaciones que se emiten en el portal | Tramos de descuento, costo por pedido y costo del dinero |
+| — | Tramos de descuento, costo por pedido y costo del dinero |
 
-**Por qué:** la empresa real que inspiró el proyecto no entregó sus datos internos. Se eligió una base real y pública para la demanda, que es
-lo que se pronostica y se mide, y una capa de demostración, con reglas escritas y semilla fija, para lo demás.
+**Por qué:** la empresa real que inspiró el proyecto no entregó sus datos internos. Se eligió una base real y pública
+para la demanda, que es lo que se pronostica y se mide, y una capa de demostración, con reglas escritas y semilla fija,
+para lo demás.
 
 - Así cada cálculo es real en su método.
-- Si una importadora real entrega sus datos, basta con reemplazar los archivos de `data/processed/scrum-55/` y regenerar: el
-  motor y las pantallas no cambian.
+- Si una importadora real entrega sus datos, basta con reemplazar los archivos de `data/processed/scrum-55/` y
+  regenerar: el motor y las pantallas no cambian.
+- En pantalla se avisa siempre: la nota fija dice qué es de demostración, y cada pie lleva la fecha de los datos y la
+  del dólar.
 
 ---
 
 ## 7. Preguntas probables del docente
 
+### 7.1 Los datos
+
 1. **¿Los datos son reales?** Las ventas, sí: carparts (Hyndman y otros, 2008), {{n_series_carparts}} repuestos con
-   51 meses. El dólar también, del BCB. Proveedores, precios, stock y clientes son de demostración, con reglas
-   escritas.
-2. **¿Por qué carparts y no datos de una importadora real?** Porque la empresa que inspiró el proyecto no entregó sus ventas, y carparts es la referencia
-   académica para demanda intermitente de repuestos.
+   51 meses. El dólar también, del BCB, y el flete desde China, del INE. Proveedores, precios, stock y clientes son de
+   demostración, con reglas escritas.
+2. **¿Por qué carparts y no datos de una importadora real?** Porque la empresa que inspiró el proyecto no entregó sus
+   ventas, y carparts es la referencia académica para demanda intermitente de repuestos.
 3. **¿Las ventas son de Santa Cruz?** No. Son de 1998 a 2002 y se trasladaron a {{mes_ini}} a {{mes_fin}} sin
    cambiar las cantidades.
 4. **¿Cómo se actualiza el dólar?** Un script lee la página del BCB dos veces al día con GitHub Actions, valida la
    serie y regenera el portal.
 5. **¿Por qué el dólar oficial y no el paralelo?** El oficial tiene fuente pública y fecha. El paralelo
    ({{tc_paralelo}} Bs) es de fuente privada y solo se muestra como referencia.
-6. **¿Qué técnica de minería de datos usan?**
-   - Clasificación supervisada (regresión logística) en Predicción.
-   - Segmentación ABC (Pareto) en Rotación.
-   - Pronóstico de series (SBA) y simulación de Monte Carlo para decidir.
-7. **¿Qué es la clase ABC?** Ordenar por valor vendido y cortar en 80 % y 95 %. Aquí {{rt_A}} repuestos concentran
-   el {{rt_A_pct}}.
-8. **¿Por qué SBA y no un promedio?** Porque la venta es ocasional. Para {{ej_id}}, SBA da {{sba_mes}} unidades por
-   mes y el promedio simple {{ej_promedio_simple}}; el promedio simple sobreestima.
-9. **¿Qué significa un AUC de {{pr_auc}}?** Que el modelo ordena mejor que el azar (0,5) y que la regla simple
-   ({{pr_auc_regla}}), aunque no es perfecto.
-10. **¿Y el Brier?** Es el error promedio de la probabilidad: {{pr_brier}}, mejor que {{pr_brier_base}} de decir
+6. **¿Por qué se llama Piezta y antes MULTIPARTES?** Hasta el 28 de noviembre de 2026 el proyecto usaba la marca y el
+   sitio de una importadora real. Para no hacerse pasar por una empresa real, el equipo creó Piezta, una marca
+   ficticia, y quitó todo lo tomado de su sitio. La dirección del sitio conserva el nombre anterior.
+
+### 7.2 La regla de reposición
+
+7. **¿Por qué cambiaron la regla de reposición?** Porque la clásica (punto de pedido y nivel máximo con el pronóstico
+   SBA) daba resultados que una persona no entiende, con los datos al {{rp_hoy}}:
+   - REP-0030 vendió {{rp30_u12}} unidad en 12 meses y la clásica lo daba «{{rp30_clasica}}»; la nueva, «{{rp30_estado}}»;
+   - REP-0023 y REP-0029 no vendieron nada en 12 meses y la clásica los daba «{{rp23_clasica}}»; la nueva, «{{rp23_estado}}»;
+   - REP-0022 vendió {{rp22_u12}} unidades, pero el SBA estimaba {{rp22_sba}} por mes: reacciona lento cuando la venta
+     sube.
+
+   La regla nueva, «pide antes del…», usa la venta real de los últimos 12 meses ajustada por la temporada, y responde
+   con una fecha. {{rp_cambian}} de los {{n_repuestos}} repuestos cambian de estado. La clásica sigue en el «Detalle
+   técnico» y en «Cómo funciona por dentro», para compararlas.
+8. **¿Cómo se anticipa un pedido?** Con la fecha límite: días que alcanza lo que hay y lo que viene en camino, menos el
+   plazo del proveedor y la reserva. Para REP-0022 quedan {{rp22_dias}} días: «{{rp22_texto}}». La temporada (índice
+   {{rp22_indice}} en su plazo) adelanta la fecha: sin ella serían {{rp22_sin_temporada}} días. El portal lo avisa de
+   cuatro formas: la insignia roja del menú, «Tus próximos pedidos» en el almacén ({{alm_prox_n}} con fecha, el primero
+   «{{alm_prox1}}»), el aviso de temporada y el aviso al vender, si una venta cambia el estado de un repuesto.
+9. **¿Qué es (s, S)?** Pedir cuando el stock y lo que viene en camino bajan a s, hasta llegar a S. Para {{ej_id}},
+   s = {{ej_s}} y S = {{ej_S}}. Generó el stock histórico de demostración.
+10. **¿Qué pasa con los repuestos que no se venden?** Nunca se sugiere pedirlos («Sin ventas») y el almacén muestra
+    cuánto dinero está parado en ellos.
+
+### 7.3 Las técnicas
+
+11. **¿Qué técnicas de minería de datos usan?**
+    - Clasificación supervisada (regresión logística) para el próximo mes, en «¿Qué se vende más?».
+    - Segmentación ABC (Pareto) en «¿Qué se vende más?».
+    - Pronóstico de series (SBA) y simulación de Monte Carlo en «¿Cuánto pido y a quién?».
+    - Índice estacional en la regla de reposición y en las temporadas.
+    Todas se explican con fórmula y ejemplo en «Cómo funciona por dentro».
+12. **¿Qué es la clase ABC?** Ordenar por valor vendido y cortar en 80 % y 95 %. Aquí {{rt_A}} repuestos concentran
+    el {{rt_A_pct}}. En pantalla se llaman imprescindibles, importantes y ocasionales.
+13. **¿Por qué SBA y no un promedio?** Porque la venta es ocasional. Para {{ej_id}}, SBA da {{sba_mes}} unidades por
+    mes y el promedio simple {{ej_promedio_simple}}.
+14. **¿Qué significa un AUC de {{pr_auc}}?** Que el modelo ordena mejor que el azar (0,5) y que la regla simple
+    ({{pr_auc_regla}}), aunque no es perfecto.
+15. **¿Y el Brier?** Es el error promedio de la probabilidad: {{pr_brier}}, mejor que {{pr_brier_base}} de decir
     siempre la tasa base.
-11. **¿Por qué la exactitud es {{pr_exact50}} pero la sensibilidad solo {{pr_sens50}}?** Porque la mayoría de los
-    meses no hay venta: el modelo acierta diciendo «no se vende». Por eso se ofrece el corte de Youden
-    ({{pr_youden}}).
-12. **¿Cómo evitaron usar datos del futuro?** Las variables solo usan meses anteriores al predicho, y la prueba son
+16. **¿Por qué la exactitud es {{pr_exact50}} pero la sensibilidad solo {{pr_sens50}}?** Porque la mayoría de los
+    meses no hay venta: el modelo acierta diciendo «no se vende». Por eso se ofrece el corte de Youden ({{pr_youden}}).
+17. **¿Cómo evitaron usar datos del futuro?** Las variables solo usan meses anteriores al predicho, y la prueba son
     12 meses posteriores a los de aprendizaje. Una prueba automática lo comprueba.
-13. **¿Qué es el índice de Youden?** Sensibilidad + especificidad − 1. Se elige el corte que lo maximiza en los
-    datos de aprendizaje.
-14. **¿Qué es Monte Carlo aquí?** Evaluar cada alternativa en {{simulaciones}} escenarios sorteados de venta, plazo
-    y dólar, y ver cuál gana más veces.
-15. **¿Por qué el puntaje no es una probabilidad de acierto?** Porque compara alternativas entre sí: dice en cuántos
-    escenarios de cada 100 una dejó más ganancia que las otras.
-16. **¿Qué es el dólar de quiebre?** El valor del dólar a 90 días desde el que conviene comprar más hoy. Para
-    {{ej_id}}, {{mc_quiebre}} Bs.
-17. **¿Qué es el costo puesto?** Fábrica + flete + aduana, en bolivianos. Para {{ej_id}} con CIF,
-    {{ej_costo_puesto}}.
-18. **¿Qué cambia entre FOB y CIF?** Con FOB se suma el flete ({{fob_flete_pct}} % desde China); con CIF ya viene en
-    el precio.
-19. **¿Qué es (s, S)?** Pedir cuando el stock y lo que viene en camino bajan a s, hasta llegar a S. Para {{ej_id}},
-    s = {{ej_s}} y S = {{ej_S}}.
-20. **¿De dónde sale el stock si es de demostración?** De reproducir las ventas reales día por día desde 2022 con esa
-    regla (s, S).
-21. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de {{cli_n}} clientes según su tamaño y su
-    preferencia por la categoría, con semilla fija.
-22. **¿Por qué el tablero está en bolivianos si carparts no tiene precios?** Se multiplican las unidades reales por
-    el precio de lista de hoy, para comparar períodos con un mismo precio.
-23. **¿Qué es el promedio móvil?** El promedio de los últimos 12 meses, recalculado cada mes: {{db_pm_ult}} unidades
-    hoy, contra {{db_pm_prev}} hace un año.
-24. **¿Qué es el índice estacional?** La venta de cada mes ÷ el promedio. El más alto es {{tm_pico}}, con
+18. **¿Qué es el índice de Youden?** Sensibilidad + especificidad − 1. Se elige el corte que lo maximiza en los datos
+    de aprendizaje.
+19. **¿Qué es Monte Carlo aquí?** Evaluar cada forma de pedir en {{simulaciones}} futuros sorteados de venta, plazo y
+    dólar, y ver cuál deja más ganancia más veces.
+20. **¿Por qué el puntaje no es una probabilidad de acierto?** Porque compara las opciones entre sí: dice en cuántos
+    futuros de cada 100 una dejó más ganancia que las otras.
+21. **¿Qué es el dólar de quiebre?** El dólar a 90 días desde el que conviene comprar más hoy. Para {{ej_id}},
+    {{mc_quiebre}} Bs.
+22. **¿Qué es el costo final en Santa Cruz?** Fábrica + flete + aduana, en bolivianos. Para {{ej_id}} con CIF,
+    {{ej_costo_puesto}}. Con FOB se suma el flete ({{fob_flete_pct}} % desde China); con CIF ya viene en el precio.
+23. **¿Qué es el índice estacional?** La venta de cada mes ÷ el promedio. El más alto es {{tm_pico}}, con
     {{tm_pico_i}}.
-25. **¿Dónde se guardan las cotizaciones?** En la base D1 de Cloudflare, con número correlativo. El servidor
-    recalcula el precio antes de guardarlo.
-26. **¿Es seguro?** Hay sesión firmada por rol; el proveedor solo recibe sus datos y los precios los calcula el
+
+### 7.4 El portal
+
+24. **¿Por qué el menú son preguntas y no funciones?** Porque quien compra no piensa en «Alertas» o «Simulador»:
+    piensa «¿qué tengo que comprar?». Cada pregunta junta lo que la responde y abre con la respuesta corta, calculada
+    por el motor. Las técnicas van en «Cómo funciona por dentro».
+25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
+    motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
+    compara con la versión guardada.
+26. **¿Cómo saben que los cálculos están bien?** Con {{n_pruebas}} pruebas automáticas y {{n_e2e}} pruebas en el
+    navegador. El motor tiene una copia en Python que debe dar lo mismo.
+27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de {{cli_n}} clientes según su tamaño y su
+    preferencia por la categoría, con semilla fija.
+28. **¿Por qué las ventas están en bolivianos si carparts no tiene precios?** Se multiplican las unidades reales por
+    el precio de lista de hoy, para comparar períodos con un mismo precio.
+29. **¿Dónde se guardan las cotizaciones, ventas y pedidos?** En la base D1 de Cloudflare. El servidor recalcula el
+    precio con el motor antes de guardarlo.
+30. **¿Es seguro?** Hay sesión firmada por rol; el proveedor solo recibe sus datos y los precios los calcula el
     servidor.
-27. **¿Cómo saben que los cálculos están bien?** Con más de 200 pruebas automáticas. El motor tiene una copia en
-    Python que debe dar lo mismo.
-28. **¿El correo de la cotización se manda de verdad?** No: es de demostración. Se registra el correo y se muestra
+31. **¿Es accesible?** Los textos tienen contraste de 4,5:1 o más, los botones miden 44 px o más, el foco se ve al
+    navegar con el teclado, los gráficos dicen sus valores a los lectores de pantalla y se respetan las preferencias
+    de menos movimiento, menos transparencia y más contraste. Una prueba en el navegador lo revisa en cada pantalla, a
+    1440 y a 390 px.
+32. **¿El correo de la cotización se manda de verdad?** No: es de demostración. Se registra el correo y se muestra
     cómo llegaría.
-29. **¿Qué tendría que darles una importadora real para usarlo de verdad?** Sus ventas, proveedores, costos, stock y
+33. **¿Qué tendría que darles una importadora real para usarlo de verdad?** Sus ventas, proveedores, costos, stock y
     clientes. Se reemplazan los archivos de datos y se regenera.
-30. **¿Qué limitaciones tiene?**
+34. **¿Qué limitaciones tiene?**
     - Las ventas no son de Santa Cruz ni de estos años.
     - La predicción ordena bien pero no asegura ventas (los repuestos se venden poco).
-    - Precios y stock son de demostración.
-31. **¿Por qué el menú son preguntas y no funciones?** Porque quien compra no piensa en «Alertas» o «Simulador»: piensa
-    «¿qué tengo que comprar?» o «¿cuánto pido y a quién?». Cada pregunta junta las pantallas que la responden y arriba
-    da la respuesta corta, calculada por el motor (5.14). Las técnicas siguen en «Cómo funciona por dentro», al pie,
-    y los enlaces viejos siguen funcionando.
+    - Precios, stock y clientes son de demostración.
 
 ---
 
 ## 8. Glosario
 
 - **ABC:** clasificación de los repuestos por importancia económica. A, primer 80 % del valor; B, hasta el 95 %; C,
-  el resto.
+  el resto. En pantalla: imprescindibles, importantes y ocasionales.
 - **ADI:** intervalo medio entre ventas, en meses.
 - **AUC:** área bajo la curva ROC; capacidad de un modelo para ordenar los casos. 0,5 es azar y 1 es perfecto.
 - **BCB:** Banco Central de Bolivia.
@@ -872,25 +751,28 @@ lo que se pronostica y se mide, y una capa de demostración, con reglas escritas
 - **carparts:** conjunto público de ventas mensuales de repuestos de auto (Hyndman y otros, 2008).
 - **CIF, FOB, EXW:** Incoterms. CIF incluye flete y seguro hasta destino; FOB, puesto en el barco de origen; EXW, se
   retira en la fábrica.
-- **Cobertura:** meses que dura el stock al ritmo de venta.
-- **Costo puesto:** costo de tener una unidad en el almacén: fábrica + flete + aduana.
+- **Cobertura:** meses que dura el stock al ritmo de venta. En pantalla: «te alcanza para X semanas».
+- **Costo puesto:** costo de tener una unidad en el almacén: fábrica + flete + aduana. En pantalla: costo final en
+  Santa Cruz.
 - **Croston / SBA:** métodos de pronóstico para venta ocasional; SBA corrige el sesgo de Croston.
 - **CV²:** variabilidad del tamaño de la venta.
-- **D1:** base de datos de Cloudflare donde el portal guarda cotizaciones, repuestos y clientes.
+- **D1:** base de datos de Cloudflare donde el portal guarda cotizaciones, ventas, pedidos, movimientos y clientes.
 - **Estandarizar:** restar la media y dividir por el desvío, para comparar variables en una misma escala.
 - **Incoterm:** regla internacional que define qué gastos de envío paga cada parte.
 - **INE:** Instituto Nacional de Estadística de Bolivia.
 - **Matriz de confusión:** tabla que cruza lo que predijo un modelo con lo que pasó.
-- **Monte Carlo:** método que repite un cálculo en muchos escenarios sorteados al azar.
+- **Monte Carlo:** método que repite un cálculo en muchos escenarios sorteados al azar. En pantalla: «probamos
+  {{simulaciones}} futuros posibles».
 - **P2P:** plataformas de compraventa de dólares entre personas.
 - **Pareto (principio de):** pocos elementos explican la mayor parte del total.
+- **«Pide antes del…»:** la regla de reposición de Piezta (5.13).
 - **Promedio móvil:** promedio de los últimos n períodos, recalculado en cada período.
 - **Regresión logística:** modelo que estima una probabilidad entre 0 y 1 a partir de variables.
 - **Rotación:** veces al año que se vende el equivalente al stock.
-- **(s, S):** política de reposición: pedir al llegar a s, hasta S.
+- **(s, S):** política de reposición clásica: pedir al llegar a s, hasta S.
 - **Semilla:** número que fija los sorteos para que el resultado se pueda repetir.
 - **Sensibilidad / especificidad:** proporción de ventas previstas / de meses sin venta bien previstos.
-- **Stock de seguridad:** unidades extra para cubrir variaciones de la venta o del plazo.
+- **Stock de seguridad:** unidades extra para cubrir variaciones de la venta o del plazo. En pantalla: reserva.
 - **TC:** tipo de cambio; precio del dólar en bolivianos.
 - **Validación temporal:** probar un modelo con meses posteriores a los que usó para aprender.
 - **Youden (índice de):** sensibilidad + especificidad − 1; sirve para elegir el corte de una probabilidad.

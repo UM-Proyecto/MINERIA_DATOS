@@ -50,6 +50,10 @@ svg text{font-family:var(--pz-fuente)}
 .pz-btn-2,.btn2,.b2,.bo,.limpiar{background:#fff;color:var(--pz-texto);border:1px solid var(--pz-borde);font-weight:600;
   letter-spacing:0;text-transform:none}
 .pz-btn-2:hover,.btn2:hover,.b2:hover,.bo:hover,.limpiar:hover:not(:disabled){background:var(--pz-suave);border-color:#C4C8D6}
+/* Desactivados: colores propios en vez de transparencia, para que el texto mantenga 4,5:1 (cierre de Piezta). */
+button:disabled,.pz-btn:disabled,.btn1:disabled,.btn2:disabled,.b1:disabled,.b2:disabled,.bo:disabled,.bt:disabled,.limpiar:disabled,.cat-veh .btn2:disabled{opacity:1;cursor:default}
+.pz-btn:disabled,.btn1:disabled,.b1:disabled,.bt:disabled{background:var(--pz-texto-2);border-color:var(--pz-texto-2);color:#fff}
+.pz-btn-2:disabled,.btn2:disabled,.b2:disabled,.bo:disabled,.limpiar:disabled,.cat-veh .btn2:disabled{background:var(--pz-suave);color:var(--pz-texto-2);border-color:var(--pz-sep)}
 /* Todo lo que se presiona reacciona: escala .97 en 100 ms. */
 button,.pz-btn,.btn1,.btn2,.b1,.bo,.bt,.b2,.chip,a.ec-a{transition:transform 100ms ease-out,background-color 150ms,
   border-color 150ms,box-shadow 150ms}
@@ -99,7 +103,7 @@ details[open]>:not(summary){animation:pz-baja var(--pz-dur) var(--pz-curva);tran
   dialog.pz-sale,#info-pop.pz-sale{animation:none !important;opacity:0}
 }
 @media (prefers-reduced-transparency:reduce){
-  .side,.pz-barra,header.pz-cab,.side .side-nota{background:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  .side,.pz-barra,header.pz-cab,.side .side-nota,.cf-indice,.aviso-venta{background:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 }
 @media (prefers-contrast:more){
   :root{--pz-texto-2:#3A3D48;--pz-sep:#9EA2B3;--pz-borde:#6B6F80}

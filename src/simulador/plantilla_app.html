@@ -168,7 +168,7 @@ svg.chart .grid{stroke:var(--line);stroke-width:1}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:8px}
 .nota{font-size:12px;color:var(--ink-3);margin-top:10px}
 details{margin-top:10px;font-size:13px}
-summary{cursor:pointer;color:var(--ink-2);font-weight:600;min-height:32px;display:flex;align-items:center}
+summary{cursor:pointer;color:var(--ink-2);font-weight:600;min-height:44px;display:flex;align-items:center}
 .prov input{accent-color:var(--brand);width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 .herr{margin-top:28px}
 .herr>h2{font-size:20px;font-weight:600;margin-bottom:4px}
@@ -375,7 +375,7 @@ body.entrada .inner{max-width:none}
 /* 14. PORTAL (SCRUM-73, 77 y 78) */
 .sesion{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
 .sesion .act{color:var(--ink-3, var(--ink-2));font-size:11.5px;white-space:nowrap}
-.sesion button{min-height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:12.5px}
+.sesion button{min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:12.5px}
 /* Revisión visual del 24-11-2026: con «Actualizado hace…» y «Actualizar», la miga y el nombre se partían en dos o
    tres renglones y a 800 px la página se desbordaba. La miga se recorta con puntos suspensivos, el nombre no se
    parte, y en pantallas angostas el «hace…» pasa al título del botón y «(demostración)» se oculta. */
@@ -1319,7 +1319,7 @@ __ESTILO__
       <div class="acc-izq"><a class="acc-volver" href="/">← Volver a la tienda</a><span class="pz-logo acc-logo" id="acc-logo" role="img" aria-label="Piezta">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></span>
         <h1 id="h1-ent">Área de la empresa</h1>
         <p>Acceso para el personal de Piezta y sus proveedores. Los clientes no necesitan cuenta: pueden cotizar desde la tienda.</p>
-        <div class="acc-rol"><b>Personal de Piezta</b><span>Ventas, predicciones, alertas de reposición, simulador de compra, cotizaciones y registro de datos.</span></div>
+        <div class="acc-rol"><b>Personal de Piezta</b><span>Las siete preguntas de compras: cómo vamos, qué comprar, el almacén, cuánto pedir y a quién, qué se vende, quién compra y cotizar.</span></div>
         <div class="acc-rol"><b>Proveedores</b><span>Sus repuestos en Piezta, qué se les pedirá pronto y su puntualidad de entrega.</span></div></div>
       <div class="acc-der"><div class="acc-f">
         <h2>Entrar</h2><div class="s">Ingrese con el usuario y la clave que le asignó Piezta.</div>
@@ -1550,8 +1550,10 @@ function nf(n, d = 0){
 }
 const bs = n => "Bs " + nf(n);
 const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESES_L = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIA = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-const fecha = f => { const [y,m,d] = f.split("-"); return +d + "-" + MES[+m-1] + "-" + y; };
+// Fechas como en las frases del motor: «4 de diciembre», con el año si no es el actual (cierre de Piezta).
+const fecha = f => { const [y,m,d] = String(f).slice(0, 10).split("-"); return +d + " de " + MESES_L[+m-1] + (y === String(new Date(Date.now() - 4 * 3600e3).getUTCFullYear()) ? "" : " de " + y); };
 const fechaDia = f => DIA[new Date(f + "T12:00:00").getDay()] + " " + fecha(f);
 // SCRUM-71: el BCB publica un valor por día. Si el último tiene más de un día, se avisa desde qué fecha se usa.
 const diasTc = () => { const h = new Date(), hoy = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()), [y,m,d] = OF.fecha.split("-"); return Math.round((hoy - Date.UTC(+y, +m - 1, +d)) / 864e5); };
@@ -2437,7 +2439,7 @@ const TECNICA = {
 Object.entries(TECNICA).forEach(([v, [t, d]]) => { const h = document.querySelector(`#v-${v} .hero > div`);
   if(h) h.insertAdjacentHTML("beforeend", `<p class="tecnica"><span><b>Para qué sirve esta pantalla:</b> ${d}.</span></p>` + tecnico(`<p><b>Técnica:</b> ${t}.</p>`)); });
 const nomCli = n => String(n).replace(" (ficticio)", "");
-const mesL = m => MES[+m.slice(5,7) - 1] + "-" + m.slice(0,4);
+const mesL = m => MESES_L[+m.slice(5,7) - 1] + " de " + m.slice(0,4);
 const pct = (x, d = 0) => x === null || x === undefined ? "—" : nf(x, d) + " %";
 
 /* ==================== ¿QUIÉN ME COMPRA? (Piezta fase 8) ==================== */

@@ -66,7 +66,7 @@ with sync_playwright() as p:
         chicos = pg.evaluate("() => [...document.querySelectorAll('#cf-indice button, #v-mineria details.cf-mas > summary')].filter(e => e.getBoundingClientRect().height < 44).length")
         ver(chicos == 0, f"{w}: índice y plegables de 44 px o más ({chicos} chicos)")
         ver(pg.evaluate("document.documentElement.scrollWidth") <= w, f"{w}: sin desborde horizontal")
-        ver(re.search(r"Dólar oficial del \d\d-\d\d-\d{4}: Bs \d+,\d\d\.", pg.text_content("#cf-pie")) is not None, f"{w}: pie con fechas")
+        ver(re.search(r"Dólar oficial del \d{1,2} de \w+ de \d{4}: Bs \d+,\d\d\.", pg.text_content("#cf-pie")) is not None, f"{w}: pie con fechas")
         if out: pg.screenshot(path=f"{out}/como_funciona_{w}.png", full_page=True)
         ver(not errs, f"{w}: sin errores de la página {errs}")
         ctx.close()
