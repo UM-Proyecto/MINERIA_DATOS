@@ -150,6 +150,25 @@ Repite noviembre de 2025 a octubre de 2026 con las ventas reales y el dólar ofi
 
 El primer día de cada mes se revisa cada repuesto con el pronóstico hecho solo con los meses anteriores. Si la cantidad A es mayor que cero, se pide según la política; si no, no se pide. El pedido llega exactamente en el plazo normal del proveedor (sin azar). Se paga con el dólar del día de la orden: 6,96 Bs antes del 27-06-2026 y el TCO diario del BCB desde esa fecha. Devuelve las ventas perdidas, las ventas atendidas, el capital promedio, el número de pedidos, la ganancia y la lista de órdenes, sumando los 30 repuestos.
 
+### `quienMeCompra(datos, dolar, fechaDolar)` — la pantalla «¿Quién me compra?» (Piezta 8)
+
+Usa `dashboard` (compras por cliente, `ult6_bs` y `prev6_bs`, `tendencia`, `ultima_compra`, trimestres) y
+`tableroClientes` (tipo, zona y los 3 repuestos más comprados de cada cliente). Devuelve:
+
+- `frase`: «La mitad de tus ventas viene de N clientes.» N es cuántos clientes, de mayor a menor, hacen falta para
+  llegar al 50 % de lo vendido. `sub` da el % real de los 5 primeros (`top5_pct`).
+- `dona`: de `donaTipos`, la misma función que arma la dona de `comoVamos` (5 porciones como máximo, «Otros»).
+- `mejores`: los 5 primeros, con el ancho de su barra, el chip («Compra más», «Compra menos», «Igual», «Cliente
+  nuevo» o «Sin compras», según `tendencia`), la «i» con las dos cifras y la última compra.
+- `bajan`: los que bajaron 30 % o más (`variacion_pct` ≤ −30), del que más bajó al que menos, con «Llámale: compró X %
+  menos que antes.» o «Llámale: no te compró nada en los últimos 6 meses.».
+- `fichas`: por cliente, los trimestres («jul–sep 2022») con su alto relativo, el texto para lectores de pantalla y
+  sus 3 repuestos más comprados.
+- `nota` (clientes de demostración) y `pie`.
+
+`quien_me_compra` y `dona_tipos` de `motor_ref.py` son la copia en Python; `tests/test_quien_me_compra.py` compara las
+dos en 4 casos (otro dólar, más de 5 tipos de cliente y sin compras) y comprueba que `comoVamos` siga igual.
+
 ### `queSeVende(datos, dolar, hoy, fechaDolar)` — la pantalla «¿Qué se vende más?» (Piezta 7)
 
 Devuelve todo lo que muestra la pantalla, ya armado:

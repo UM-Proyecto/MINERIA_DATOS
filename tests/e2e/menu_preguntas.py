@@ -43,14 +43,14 @@ with sync_playwright() as p:
     for vieja, nueva in VIEJAS.items():
         pg.goto(B + "/empresa#" + vieja); pg.wait_for_timeout(900)
         # Fase 6: «Comparar proveedores» y el simulador se juntaron en una sección nueva (v-cuanto).
-        sec = "cuanto" if vieja in ("simulador", "proveedores") else "vende" if vieja in ("rotacion", "temporadas", "predicciones") else vieja   # fases 6 y 7
+        sec = "cuanto" if vieja in ("simulador", "proveedores") else "vende" if vieja in ("rotacion", "temporadas", "predicciones") else "compra" if vieja == "clientes" else vieja   # fases 6 a 8
         r = pg.evaluate("""v => { const s = document.getElementById('v-' + v), b = s.getBoundingClientRect(),
             a = document.querySelector('[aria-current=page][data-p]');
           return {oculto: s.hidden || !s.offsetParent, top: Math.round(b.top), activa: a && a.dataset.p, tinte: a && getComputedStyle(a).backgroundColor,
                   tit: document.getElementById('preg-tit').textContent, frase: document.getElementById('preg-frase').textContent,
                   cab: !document.getElementById('preg-cab').hidden, hash: location.hash}; }""", sec)
         # «¿Cómo vamos?» (fase 5) lleva su propia cabecera: la frase es el título de la sección, sin la cabecera común.
-        propias = {"como-vamos": ("#h1-db", "Este año vendiste"), "cuanto-y-a-quien": ("#h1-cu", ""), "que-se-vende": ("#h1-vd", "")}   # cabecera propia (fases 5 a 7)
+        propias = {"como-vamos": ("#h1-db", "Este año vendiste"), "cuanto-y-a-quien": ("#h1-cu", ""), "que-se-vende": ("#h1-vd", ""), "quien-me-compra": ("#h1-qm", "La mitad")}   # cabecera propia (fases 5 a 8)
         if nueva == "cuanto-y-a-quien": pg.wait_for_function("document.getElementById('h1-cu').textContent.length > 0", timeout=15000)
         cab_ok = (not r["cab"] and pg.text_content(propias[nueva][0]).startswith(propias[nueva][1])) if nueva in propias else (r["cab"] and r["frase"])
         ok = not r["oculto"] and r["activa"] == nueva and -5 <= r["top"] < 300 and cab_ok
@@ -64,7 +64,7 @@ with sync_playwright() as p:
         pg.click(f'[data-p="{k}"]'); pg.wait_for_timeout(900)
         tit = pg.text_content("#preg-tit"); vis = pg.eval_on_selector_all(".vista", "ss => ss.filter(s => !s.hidden && !s.parentElement.closest('.vista')).map(s => s.id)")
         print(f"#{k}", tit, vis)
-        if k in ("como-vamos", "cuanto-y-a-quien", "que-se-vende"): tit = pg.text_content("#miga")   # sin cabecera común: la pregunta va en la miga
+        if k in ("como-vamos", "cuanto-y-a-quien", "que-se-vende", "quien-me-compra"): tit = pg.text_content("#miga")   # sin cabecera común: la pregunta va en la miga
         if tit != (PREGUNTAS + ["Cómo funciona por dentro"])[i] or not vis: falla(f"#{k}: {tit} {vis}")
         if out and k in ("comprar", "que-se-vende", "cotizar"): pg.screenshot(path=f"{out}/preguntas_{k}_1440.png")
     pg.goto(B + "/empresa#comprar/plan"); pg.wait_for_timeout(900)

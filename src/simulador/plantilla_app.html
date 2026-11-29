@@ -643,6 +643,27 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 20. ¿QUIÉN ME COMPRA? (Piezta fase 8) */
+.qm-sub{margin-top:8px;font-size:1.0625rem;color:var(--pz-texto-2)}
+.qm-nota{margin:0 0 16px}
+.qm-top,.qm-baja{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.qm-top li{display:flex;flex-direction:column;gap:6px}
+.qm-top small,.qm-baja small{font-size:.8125rem;color:var(--pz-texto-2)}
+.qm-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qm-fila b{margin-left:auto}
+.qm-cli{min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--pz-azul);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.qm-chip{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;background:#EEF0F6;color:var(--pz-texto-2)}
+.qm-chip.mas{background:var(--pz-verde-f);color:var(--pz-verde-t)}.qm-chip.menos{background:var(--pz-rojo-f);color:var(--pz-rojo-t)}
+.qm-chip.nuevo{background:var(--pz-tinte);color:var(--pz-azul-hover)}
+.qm-baja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.qm-baja li{padding:12px 14px;border:1px solid var(--pz-sep);border-radius:14px;background:#fff}
+.qm-baja p{margin-top:2px;font-weight:600;color:var(--pz-rojo-t)}
+.qm-baja .ayuda{margin-left:8px}
+.qm-ficha{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#qm-panel h3{margin-top:20px;font-size:1rem}
+.qm-tri{width:100%;height:auto;display:block;margin-top:8px}.qm-tri rect{fill:var(--pz-g2)}.qm-tri text{font-size:12px;fill:var(--pz-texto-2)}
+.qm-rep{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
 /* 19. ¿QUÉ SE VENDE MÁS? (Piezta fase 7) */
 .vd-dos{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:16px;align-items:start}
 .vd-dos>.cv-card{margin-top:0}
@@ -1074,6 +1095,25 @@ __ESTILO__
   </section>
 
   <!-- ============ CLIENTES (SCRUM-76) ============ -->
+  <section class="vista qm" id="v-compra" hidden aria-labelledby="h1-qm">
+    <!-- Piezta fase 8: todas las cifras y frases salen de Motor.quienMeCompra (dashboard y tableroClientes). -->
+    <header class="cv-cab"><div class="cv-cab-t"><p class="cv-preg">¿Quién me compra?</p><h1 id="h1-qm" aria-live="polite"></h1><p class="qm-sub" id="qm-sub"></p></div></header>
+    <p class="cv-aviso qm-nota" id="qm-nota"></p>
+    <div class="cv-dos">
+      <section class="cv-card" aria-labelledby="qm-dona-tit"><h2 id="qm-dona-tit"></h2><p class="cv-sub">Quién te compra, por tipo de cliente, en bolivianos.</p><div class="cv-dona" id="qm-dona"></div></section>
+      <section class="cv-card" aria-labelledby="qm-top-tit"><h2 id="qm-top-tit"></h2><p class="cv-sub">Lo que te compró cada uno, en bolivianos. Toca un cliente para ver su detalle.</p><ul class="qm-top" id="qm-top"></ul></section>
+    </div>
+    <section class="cv-card" aria-labelledby="qm-baja-tit">
+      <h2 id="qm-baja-tit">Clientes que compran menos</h2><p class="cv-sub" id="qm-baja-sub"></p>
+      <ul class="qm-baja" id="qm-baja"></ul>
+    </section>
+    <p class="cv-pie" id="qm-pie"></p>
+    <dialog id="qm-panel" class="alm-panel" aria-labelledby="qm-panel-tit">
+      <div class="alm-panel-cab"><h2 id="qm-panel-tit"></h2><button class="btn2" type="button" data-cerrar>Cerrar</button></div>
+      <div id="qm-panel-cuerpo"></div>
+    </dialog>
+  </section>
+
   <section class="vista" id="v-clientes" hidden aria-labelledby="h1-cli">
     <div class="hero"><div><div class="eyebrow">Minería de datos: quién compra y cuándo</div><h1 id="h1-cli">¿Qué clientes compran más?</h1>
       <p>Los clientes ordenados por sus compras, dentro y fuera de los meses de temporada alta, y los repuestos que más compran.</p></div></div>
@@ -1524,7 +1564,7 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<
    cliente cotiza en la tienda pública (/). Piezta fase 4: el proveedor ve solo «Mis repuestos»; para cotizar usa la tienda. */
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
-const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", vende:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", mineria:"imp",
+const QUIEN = {dashboard:"imp", predicciones:"imp", rotacion:"imp", vende:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", compra:"imp", mineria:"imp",
   catalogo:"imp", cotizar:"imp", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
@@ -1535,7 +1575,7 @@ function puede(v){ const q = QUIEN[v], r = rol();
 const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],["vende","¿Qué se vende más?","rt","nuevo"],
   ["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["cuanto","¿Cuánto pido y a quién?","sim","nuevo"],
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
-  ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
+  ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["compra","¿Quién me compra?","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
   ["cotizaciones","Cotizaciones guardadas","cz","nuevo"],["cargar","Registrar repuestos y clientes","cg","nuevo"],["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
 // Piezta fase 4: el menú son preguntas. Cada una junta pantallas de antes, una debajo de otra (se rediseñan en la fase
 // 5). Los enlaces viejos (#alertas, #plan, …) siguen funcionando: llevan a su pregunta y a su sección. La ruta nueva de
@@ -1546,7 +1586,7 @@ const PREGUNTAS = [
   {k:"almacen", t:"¿Qué tengo en el almacén?", ic:"alm", vistas:["almacen"]},
   {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["cuanto"], propia:true},
   {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["vende"], propia:true},
-  {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["clientes"]},
+  {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["compra"], propia:true},
   // «Cotizar» va primero para que #cotizar, que antes era esa pantalla, siga abriendo lo mismo arriba de todo.
   {k:"cotizar", t:"Cotizar y vender", ic:"cot", vistas:["cotizar","catalogo","cotizaciones","cargar"]},
   {k:"como-funciona", t:"Cómo funciona por dentro", ic:"mn", vistas:["mineria"], pie:true}];
@@ -1557,7 +1597,7 @@ const preg = k => PREGUNTAS.find(q => q.k === k);
 // Las preguntas son del importador; el proveedor y quien no entró ven solo su pantalla suelta.
 const vistasDe = k => preg(k) ? (rol() === "importador" ? preg(k).vistas.filter(puede) : []) : (SUELTAS[k] && puede(k) ? [k] : []);
 // Pantallas de antes que se juntaron en una nueva (fase 6): su dirección lleva a la nueva.
-const ALIAS = {simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende"};
+const ALIAS = {simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende", clientes:"compra"};
 function ruta(h){
   const [a, b] = String(h || "").split("/");
   if(preg(a) && /^REP-\d+$/.test(b || "")) return {p:a, sec:null, rep:b};   // #cuanto-y-a-quien/REP-0022
@@ -1632,7 +1672,7 @@ function ir(h){
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
-const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
+const PINTAR = {almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), compra:() => pintarCompra(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
 window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
@@ -2359,6 +2399,46 @@ const nomCli = n => String(n).replace(" (ficticio)", "");
 const mesL = m => MES[+m.slice(5,7) - 1] + "-" + m.slice(0,4);
 const pct = (x, d = 0) => x === null || x === undefined ? "—" : nf(x, d) + " %";
 
+/* ==================== ¿QUIÉN ME COMPRA? (Piezta fase 8) ==================== */
+// Todas las cifras y frases salen de Motor.quienMeCompra; la página solo las acomoda.
+let QM = null;
+const chipCli = c => `<span class="qm-chip ${c.k}">${esc(c.txt)}</span>${info(c.txt, c.info)}`;
+function pintarCompra(){
+  const V = seguro(() => Motor.quienMeCompra(DM(), tcHoy(), OF.fecha), $("qm-top")); if(!V) return;
+  QM = V;
+  $("h1-qm").textContent = V.frase; $("qm-nota").textContent = V.nota; $("qm-pie").textContent = V.pie;
+  if(V.vacio){ ["qm-sub","qm-top","qm-baja","qm-dona"].forEach(id => $(id).innerHTML = ""); return; }
+  $("qm-sub").textContent = V.sub;
+  $("qm-dona-tit").innerHTML = esc(V.dona.titulo) + info("Quién te compra", "La parte de tus ventas en bolivianos de cada tipo de cliente, desde que hay datos.");
+  $("qm-dona").innerHTML = cvDona(V.dona);
+  $("qm-top-tit").innerHTML = `Tus ${V.mejores.length} mejores clientes` + info("Tus mejores clientes", "Los que más te compraron en bolivianos; el chip dice si ahora compran más o menos que antes, y su «i» muestra las cifras.");
+  $("qm-top").innerHTML = V.mejores.map((x, i) => `<li>
+      <div class="qm-fila"><button type="button" class="qm-cli" data-cli="${x.id}">${esc(x.nombre)}</button>${chipCli(x.chip)}<b>${esc(x.monto_txt)}</b></div>
+      <svg class="cu-barra" height="10" role="img" aria-label="${esc(x.nombre)}: ${esc(x.monto_txt)}"><rect width="${x.ancho_pct}%" height="10" rx="5" class="${i ? "" : "alto"}"/></svg>
+      <small>${esc(x.ultima)}</small></li>`).join("");
+  $("qm-baja-tit").innerHTML = "Clientes que compran menos" + info("Clientes que compran menos", "Los que ahora compran mucho menos que antes: vale la pena llamarlos.");
+  $("qm-baja-sub").textContent = V.bajan_titulo + ".";
+  $("qm-baja").innerHTML = V.bajan.map(x => `<li><button type="button" class="qm-cli" data-cli="${x.id}">${esc(x.nombre)}</button><span class="ayuda">${esc(x.tipo)}</span>
+      <p>${esc(x.sugerencia)}</p><small>${esc(x.ultima)}</small></li>`).join("");
+}
+// Panel lateral de un cliente: sus compras por trimestre y sus 3 repuestos más comprados.
+function abrirCliente(id, desde){
+  const F = QM && QM.fichas[id]; if(!F) return;
+  const n = F.trimestres.length, W = 400, H = 150, paso = W / n, ancho = paso * .7;
+  $("qm-panel-tit").textContent = F.nombre;
+  $("qm-panel-cuerpo").innerHTML = `<p class="qm-ficha">${esc(F.tipo)}${F.zona ? " · zona " + esc(F.zona) : ""}</p>
+    <p class="qm-ficha"><b>${esc(F.monto_txt)}</b> · ${esc(F.pct_txt)}</p><p class="qm-ficha">${chipCli(F.chip)}</p><p class="qm-ficha">${esc(F.ultima)}</p>
+    <h3>Sus compras por trimestre</h3>
+    <svg class="qm-tri" viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="${esc(F.trim_aria)}">` +
+      F.trimestres.map((x, i) => { const h = Math.max(1, H * x.alto_pct / 100);
+        return `<rect x="${(i * paso + (paso - ancho) / 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="3"><title>${esc(x.etiqueta)}: ${esc(bs(x.monto_bs))}</title></rect>`; }).join("") +
+      `<text x="0" y="${H + 16}">${esc(F.trimestres[0].etiqueta)}</text><text x="${W}" y="${H + 16}" text-anchor="end">${esc(F.trimestres[n - 1].etiqueta)}</text></svg>
+    <h3>Sus 3 repuestos más comprados</h3>
+    <ol class="qm-rep">${F.top.map(r => `<li>${esc(r.nombre)} <span class="ayuda">${esc(r.texto)}</span></li>`).join("")}</ol>`;
+  abrirDesde($("qm-panel"), desde);
+}
+$("v-compra").addEventListener("click", e => { const b = e.target.closest("[data-cli]"); if(b) abrirCliente(b.dataset.cli, b); });
+
 /* ==================== ¿QUÉ SE VENDE MÁS? (Piezta fase 7) ==================== */
 // Junta Importancia y ritmo de venta, Temporadas y la Predicción de ventas. Todas las cifras y frases salen de
 // Motor.queSeVende; las tablas del detalle, de Motor.rotacion. La página solo las acomoda.
@@ -2982,7 +3062,7 @@ async function cargarServidor(){
 /* ---- D7: datos en vivo (decisión de Sam del 24-11-2026). Lo guardado en el servidor se vuelve a pedir con el botón
    «Actualizar», al volver a la pestaña y al entrar a una vista que lo muestra. La vista actual se vuelve a pintar con
    los mismos filtros y en la misma posición de la página. ---- */
-const VIVAS = ["dashboard", "vende", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
+const VIVAS = ["dashboard", "vende", "compra", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
 const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, timer: null};
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir

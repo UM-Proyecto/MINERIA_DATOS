@@ -91,6 +91,14 @@ pon("alm_prox_n", AL3.proximos.length); pon("alm_prox1", `${nombre(AL3.proximos[
 pon("alm_dura1", `${nombre(AL3.duracion[0].id)}: ${AL3.duracion[0].semanas_txt}, ${AL3.duracion[0].texto}`);
 pon("alm_sv_tit", AL3.sin_ventas.titulo); pon("alm_sv_parado", AL3.sin_ventas.frase_parado);
 pon("alm_temporada", AL3.temporada ? `«${AL3.temporada.texto}»` : "ningún aviso: el mes que viene no es de temporada alta");
+// «¿Quién me compra?» (Motor.quienMeCompra, Piezta 8).
+{
+  const Q = M.quienMeCompra(d, tc, d.tc.oficial.fecha), m0 = Q.mejores[0], b0 = Q.bajan[0], F = Q.fichas[m0.id];
+  pon("qm_frase", Q.frase); pon("qm_sub", Q.sub); pon("qm_dona", `«${Q.dona.titulo}» (${Q.dona.aria})`);
+  pon("qm_m0", `${m0.nombre}, ${m0.monto_txt}, «${m0.chip.txt}» (${m0.chip.info.replace(/\.$/, "")})`);
+  pon("qm_bajan", Q.bajan_titulo.toLowerCase()); pon("qm_b0", b0 ? `${b0.nombre}: «${b0.sugerencia}»` : "ninguno");
+  pon("qm_f_top", F.top.map(r => `${r.nombre} (${r.texto})`).join(", ")); pon("qm_f_n", F.trimestres.length); pon("qm_nota", Q.nota);
+}
 // «¿Qué se vende más?» (Motor.queSeVende, Piezta 7), con la misma fecha de corte.
 {
   const QV = M.queSeVende(d, tc, d.corte, d.tc.oficial.fecha), P = QV.prediccion, p0 = P.lista[0];

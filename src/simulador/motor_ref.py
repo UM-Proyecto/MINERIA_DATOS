@@ -1295,6 +1295,32 @@ def pie_texto(ultimo_mes, tc, fecha_dolar):
             (f" Dólar oficial del {_fecha_corta(fecha_dolar)}: Bs {_dos_decimales(tc)}." if fecha_dolar else ""))
 
 
+def dona_tipos(cl):
+    """Dona por tipo de cliente (ver motor.js: donaTipos)."""
+    tot = 0
+    for x in cl:
+        tot += x["monto_bs"]
+    if len(cl) > PORCIONES_DONA:
+        otros = 0
+        for x in cl[PORCIONES_DONA - 1:]:
+            otros += x["monto_bs"]
+        cl = cl[:PORCIONES_DONA - 1] + [{"tipo": "Otros", "monto_bs": otros}]
+    porciones = []
+    for i, x in enumerate(cl):
+        pc = x["monto_bs"] / tot * 100 if tot > 0 else 0
+        porciones.append({"tipo": x["tipo"], "etiqueta": _mayuscula(plural_nombre(x["tipo"])["texto"]), "monto_bs": redondear(x["monto_bs"], 2),
+                          "pct": redondear(pc, 1), "pct_txt": _pct_txt(pc), "color": COLORES_DONA[i]})
+    p0 = plural_nombre(cl[0]["tipo"]) if porciones else None
+    if not p0:
+        titulo = "Todavía no hay compras de clientes"
+    elif porciones[0]["pct"] > 50:
+        titulo = _mayuscula(p0["articulo"] + " " + p0["texto"]) + " son más de la mitad de tus ventas"
+    else:
+        titulo = _mayuscula(p0["articulo"] + " " + p0["texto"]) + " son los que más te compran"
+    return {"titulo": titulo, "porciones": porciones, "centro_pct": porciones[0]["pct_txt"] if porciones else "",
+            "centro_txt": p0["texto"].split(" ")[0] if porciones else "", "aria": ", ".join(x["etiqueta"] + " " + x["pct_txt"] for x in porciones)}
+
+
 def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
     """Pantalla «¿Cómo vamos?» (ver motor.js: comoVamos)."""
     tc = num(tc)
@@ -1374,27 +1400,7 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
 
     def orden(o):
         return sorted(({"tipo": k, "monto_bs": v} for k, v in o.items()), key=lambda x: (-x["monto_bs"], x["tipo"]))
-    cl = orden(por_cli)
-    tot_cl = 0
-    for x in cl:
-        tot_cl += x["monto_bs"]
-    if len(cl) > PORCIONES_DONA:
-        otros = 0
-        for x in cl[PORCIONES_DONA - 1:]:
-            otros += x["monto_bs"]
-        cl = cl[:PORCIONES_DONA - 1] + [{"tipo": "Otros", "monto_bs": otros}]
-    porciones = []
-    for i, x in enumerate(cl):
-        pc = x["monto_bs"] / tot_cl * 100 if tot_cl > 0 else 0
-        porciones.append({"tipo": x["tipo"], "etiqueta": _mayuscula(plural_nombre(x["tipo"])["texto"]), "monto_bs": redondear(x["monto_bs"], 2),
-                          "pct": redondear(pc, 1), "pct_txt": _pct_txt(pc), "color": COLORES_DONA[i]})
-    p0 = plural_nombre(cl[0]["tipo"]) if porciones else None
-    if not p0:
-        titulo_cli = "Todavía no hay compras de clientes"
-    elif porciones[0]["pct"] > 50:
-        titulo_cli = _mayuscula(p0["articulo"] + " " + p0["texto"]) + " son más de la mitad de tus ventas"
-    else:
-        titulo_cli = _mayuscula(p0["articulo"] + " " + p0["texto"]) + " son los que más te compran"
+    DC = dona_tipos(orden(por_cli))
     rp = orden(por_rep)
     mx_r = rp[0]["monto_bs"] if rp else 0
     r0 = plural_nombre(rp[0]["tipo"]) if rp else None
@@ -1419,10 +1425,8 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
             "aria": (f"Ventas de cada mes de {_mes_largo(meses[0]['mes'])} a {_mes_largo(ult)}. El más alto es {_mes_largo(meses[pico]['mes'])}, "
                      f"con Bs {miles_txt(alto)}; el promedio es Bs {miles_txt(prom)} al mes.")},
         "temporada": temporada,
-        "clientes": {"titulo": titulo_cli, "sub": "Quién te compra, en bolivianos.", "porciones": porciones,
-                     "centro_pct": porciones[0]["pct_txt"] if porciones else "",
-                     "centro_txt": p0["texto"].split(" ")[0] if porciones else "",
-                     "aria": ", ".join(x["etiqueta"] + " " + x["pct_txt"] for x in porciones)},
+        "clientes": {"titulo": DC["titulo"], "sub": "Quién te compra, en bolivianos.", "porciones": DC["porciones"],
+                     "centro_pct": DC["centro_pct"], "centro_txt": DC["centro_txt"], "aria": DC["aria"]},
         "tipos": {"titulo": _mayuscula(r0["articulo"] + " " + r0["texto"]) + " son lo que más vendes" if r0 else "Todavía no hay ventas",
                   "sub": "Ventas por tipo de repuesto, en bolivianos.", "lista": tipos, "primeros": BARRAS_TIPO,
                   "ver_todos": f"Ver los {len(tipos)} tipos" if len(tipos) > BARRAS_TIPO else None,
@@ -1526,4 +1530,74 @@ def que_se_vende(datos, tc, hoy, fecha_dolar=None):
         "prediccion": {"mes": _mes_largo(P["mes_predicho"]) if P.get("mes_predicho") else "", "lista": lista, "primeros": PRIMEROS_PRED,
                        "ver_todos": f"Ver los {len(lista)}" if len(lista) > PRIMEROS_PRED else None, "resumen": resumen},
         "pie": pie_texto(dashboard(datos, tc)["ultimo_mes"], tc, fecha_dolar),
+    }
+
+
+# ---------------------------------------------------------------- ¿Quién me compra? (Piezta, fase 8)
+BAJA_CLIENTE_PCT = 30
+MEJORES_CLIENTES = 5
+CHIP_CLIENTE = {"sube": ["mas", "Compra más"], "baja": ["menos", "Compra menos"], "estable": ["igual", "Igual"],
+                "nuevo": ["nuevo", "Cliente nuevo"], "sin compras": ["sin", "Sin compras"]}
+
+
+def _trimestre_txt(t):
+    q = int(t[6:])
+    return MESES_CORTOS[(q - 1) * 3] + "–" + MESES_CORTOS[q * 3 - 1] + " " + t[:4]
+
+
+def quien_me_compra(datos, tc, fecha_dolar=None):
+    """Pantalla «¿Quién me compra?» (ver motor.js: quienMeCompra)."""
+    tc = num(tc)
+    T = dashboard(datos, tc)
+    TC = tablero_clientes(datos, tc)
+    pie = pie_texto(T["ultimo_mes"], tc, fecha_dolar)
+    nota = "Los clientes son de demostración: sus nombres y compras se inventaron sobre las ventas reales de carparts."
+    if not T["clientes"]:
+        return {"vacio": True, "frase": "Todavía no hay compras de clientes.", "nota": nota, "pie": pie}
+    nom = {c["repuesto_id"]: c["nombre"] for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+    info = {c["id"]: c for c in TC["clientes"]}
+    ac, n = 0, 0
+    while n < len(T["clientes"]) and ac < 50 - EPS:
+        ac += T["clientes"][n]["pct_total"]
+        n += 1
+    frase = f"La mitad de tus ventas viene de {n} " + _plural(n, "cliente", "clientes") + "."
+    k = min(MEJORES_CLIENTES, len(T["clientes"]))
+    sub = f"Tus {k} mejores clientes dejan el {miles_txt(T['top5_pct'])} % de lo vendido desde {_mes_largo(T['meses'][0])}."
+
+    def ultima(c):
+        return "Última compra: " + _mes_largo(c["ultima_compra"])
+
+    def chip(c):
+        x = CHIP_CLIENTE.get(c["tendencia"], ["igual", c["tendencia"]])
+        return {"k": x[0], "txt": x[1], "info": f"Últimos 6 meses: Bs {miles_txt(c['ult6_bs'])}; los 6 anteriores: Bs {miles_txt(c['prev6_bs'])}."}
+    mx = T["clientes"][0]["monto_bs"]
+    mejores = [{"id": c["id"], "nombre": _sin_ficticio(c["nombre"]), "monto_bs": redondear(c["monto_bs"], 2), "monto_txt": "Bs " + miles_txt(c["monto_bs"]),
+                "ancho_pct": redondear(c["monto_bs"] / mx * 100 if mx > 0 else 0, 1), "chip": chip(c), "ultima": ultima(c)} for c in T["clientes"][:k]]
+    bajan = []
+    for c in sorted((c for c in T["clientes"] if c["variacion_pct"] is not None and c["variacion_pct"] <= -BAJA_CLIENTE_PCT + EPS),
+                    key=lambda c: (c["variacion_pct"], c["id"])):
+        bajan.append({"id": c["id"], "nombre": _sin_ficticio(c["nombre"]), "tipo": info[c["id"]]["tipo"] if c["id"] in info else "", "ultima": ultima(c),
+                      "sugerencia": "Llámale: no te compró nada en los últimos 6 meses." if c["ult6_bs"] <= 0
+                      else f"Llámale: compró {miles_txt(abs(c['variacion_pct']))} % menos que antes."})
+    dona = dona_tipos(sorted(({"tipo": x["tipo"], "monto_bs": x["monto_bs"]} for x in TC["por_tipo"]), key=lambda x: (-x["monto_bs"], x["tipo"])))
+    fichas = {}
+    for c in T["clientes"]:
+        i = info.get(c["id"], {})
+        mx_t = max(c["trimestres"] + [0])
+        tri = [{"t": t, "etiqueta": _trimestre_txt(t), "monto_bs": redondear(c["trimestres"][j], 2),
+                "alto_pct": redondear(c["trimestres"][j] / mx_t * 100 if mx_t > 0 else 0, 1)} for j, t in enumerate(T["trimestres"])]
+        fichas[c["id"]] = {
+            "id": c["id"], "nombre": _sin_ficticio(c["nombre"]), "tipo": i.get("tipo") or "", "zona": i.get("zona") or "",
+            "monto_txt": "Bs " + miles_txt(c["monto_bs"]), "pct_txt": miles_txt(c["pct_total"]) + " % de tus ventas", "ultima": ultima(c), "chip": chip(c),
+            "trimestres": tri,
+            "trim_aria": f"Compras por trimestre de {_sin_ficticio(c['nombre'])}: " + ", ".join(x["etiqueta"] + " Bs " + miles_txt(x["monto_bs"]) for x in tri) + ".",
+            "top": [{"id": r["id"], "nombre": nom.get(r["id"]) or r["id"], "texto": miles_txt(r["unidades"]) + " " + _plural(num(r["unidades"]), "unidad", "unidades")}
+                    for r in (i.get("top") or [])]}
+    return {
+        "vacio": False, "frase": frase, "sub": sub, "dona": dona, "mejores": mejores,
+        "mejores_aria": ", ".join(x["nombre"] + " " + x["monto_txt"] for x in mejores) + ".",
+        "bajan": bajan,
+        "bajan_titulo": (f"{len(bajan)} " + _plural(len(bajan), "cliente bajó", "clientes bajaron") + f" sus compras un {BAJA_CLIENTE_PCT} % o más")
+        if bajan else "Ningún cliente bajó sus compras",
+        "fichas": fichas, "nota": nota, "pie": pie,
     }
