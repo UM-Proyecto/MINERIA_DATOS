@@ -50,7 +50,7 @@ with sync_playwright() as p:
                   tit: document.getElementById('preg-tit').textContent, frase: document.getElementById('preg-frase').textContent,
                   cab: !document.getElementById('preg-cab').hidden, hash: location.hash}; }""", sec)
         # «¿Cómo vamos?» (fase 5) lleva su propia cabecera: la frase es el título de la sección, sin la cabecera común.
-        propias = {"como-vamos": ("#h1-db", "Este año vendiste"), "cuanto-y-a-quien": ("#h1-cu", ""), "que-se-vende": ("#h1-vd", ""), "quien-me-compra": ("#h1-qm", "La mitad")}   # cabecera propia (fases 5 a 8)
+        propias = {"como-vamos": ("#h1-db", "Este año vendiste"), "cuanto-y-a-quien": ("#h1-cu", ""), "que-se-vende": ("#h1-vd", ""), "quien-me-compra": ("#h1-qm", "La mitad"), "como-funciona": ("#h1-mn", "Las técnicas")}   # cabecera propia (fases 5 a 9)
         if nueva == "cuanto-y-a-quien": pg.wait_for_function("document.getElementById('h1-cu').textContent.length > 0", timeout=15000)
         cab_ok = (not r["cab"] and pg.text_content(propias[nueva][0]).startswith(propias[nueva][1])) if nueva in propias else (r["cab"] and r["frase"])
         ok = not r["oculto"] and r["activa"] == nueva and -5 <= r["top"] < 300 and cab_ok
@@ -64,7 +64,7 @@ with sync_playwright() as p:
         pg.click(f'[data-p="{k}"]'); pg.wait_for_timeout(900)
         tit = pg.text_content("#preg-tit"); vis = pg.eval_on_selector_all(".vista", "ss => ss.filter(s => !s.hidden && !s.parentElement.closest('.vista')).map(s => s.id)")
         print(f"#{k}", tit, vis)
-        if k in ("como-vamos", "cuanto-y-a-quien", "que-se-vende", "quien-me-compra"): tit = pg.text_content("#miga")   # sin cabecera común: la pregunta va en la miga
+        if k in ("como-vamos", "cuanto-y-a-quien", "que-se-vende", "quien-me-compra", "como-funciona"): tit = pg.text_content("#miga")   # sin cabecera común: la pregunta va en la miga
         if tit != (PREGUNTAS + ["Cómo funciona por dentro"])[i] or not vis: falla(f"#{k}: {tit} {vis}")
         if out and k in ("comprar", "que-se-vende", "cotizar"): pg.screenshot(path=f"{out}/preguntas_{k}_1440.png")
     pg.goto(B + "/empresa#comprar/plan"); pg.wait_for_timeout(900)

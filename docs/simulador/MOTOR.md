@@ -150,6 +150,30 @@ Repite noviembre de 2025 a octubre de 2026 con las ventas reales y el dólar ofi
 
 El primer día de cada mes se revisa cada repuesto con el pronóstico hecho solo con los meses anteriores. Si la cantidad A es mayor que cero, se pide según la política; si no, no se pide. El pedido llega exactamente en el plazo normal del proveedor (sin azar). Se paga con el dólar del día de la orden: 6,96 Bs antes del 27-06-2026 y el TCO diario del BCB desde esa fecha. Devuelve las ventas perdidas, las ventas atendidas, el capital promedio, el número de pedidos, la ganancia y la lista de órdenes, sumando los 30 repuestos.
 
+### `comoFunciona(datos, dolar, hoy, fechaDolar, conSimulacion)` — «Cómo funciona por dentro» (Piezta 9)
+
+Las cifras de la única pantalla con términos técnicos. El ejemplo es REP-0022 (`CF_EJEMPLO`). Devuelve una parte por
+sección, todas sacadas de otras funciones del motor o de `datos_app.json`:
+
+- `datos`: ventas (repuestos, meses, desde y hasta), dólar (días de la serie del BCB), flete por origen (real del INE o
+  supuesto, con el período de la fuente real), gastos de importación y lo de demostración (clientes, proveedores,
+  fecha del stock, corte). Las marcas internas de las fuentes no se pasan a la pantalla.
+- `clasificacion`: Pareto de `rotacion` (los dos primeros, cuántos A, B y C y cuánto suman los A), la clase por
+  unidades y el tipo de demanda del ejemplo con `ADI_CORTE` (1,32) y `CV2_CORTE` (0,49). Desde esta fase,
+  `pronostico` usa `ADI_CORTE` en lugar del 1,32 escrito.
+- `pronostico`: el SBA paso a paso (z, p, factor y resultado), los últimos 12 meses y la venta diaria con temporada de
+  `reposicion`.
+- `reposicion`: la regla clásica (s, S, posición y estado de `alertas`), la nueva (`reposicion`) y la tabla de
+  REP-0022, REP-0023, REP-0029 y REP-0030, más cuántos de los 30 cambian de estado.
+- `montecarlo`: con `conSimulacion` distinto de `false`, `simular`, `quiebreDolar` y `sensibilidad` del ejemplo con su
+  proveedor asignado y los supuestos de base. La página lo pide después de mostrarse, porque tarda.
+- `logistica`: cada término de la regresión (x, media, desvío, estandarizada, peso y aporte), z, p, la probabilidad del
+  portal y la validación de `prediccion.json` (AUC, Brier, matrices, corte de Youden y calibración).
+- `calidad`: la lista de funciones del motor con copia en Python (`FUNCIONES_MOTOR`) y la serie del dólar.
+
+`como_funciona` de `motor_ref.py` es la copia en Python; `tests/test_como_funciona.py` compara las dos con la
+simulación y sin ella, y comprueba que `FUNCIONES_MOTOR` sea lo que exporta el motor.
+
 ### `quienMeCompra(datos, dolar, fechaDolar)` — la pantalla «¿Quién me compra?» (Piezta 8)
 
 Usa `dashboard` (compras por cliente, `ult6_bs` y `prev6_bs`, `tendencia`, `ultima_compra`, trimestres) y

@@ -157,30 +157,23 @@ class SingularYPlural(unittest.TestCase):
 
 
 class PestanasDeMineria(unittest.TestCase):
-    """Decisión de Sam del 24-11-2026: cada pestaña de «Minería de datos» se nombra con la pregunta de negocio que
-    responde. El nombre de la técnica va en chico debajo del título, no en el botón. MN_TABS está dentro de una región
-    técnica (la explicación de cada técnica), así que la prueba general de términos no la ve: esta revisa los botones."""
+    """Hasta la fase 8, «Minería de datos» tenía una pestaña por técnica, nombrada con la pregunta de negocio (decisión
+    de Sam del 24-11-2026). Desde Piezta 9, «Cómo funciona por dentro» es una sola página por secciones, para el docente
+    y la defensa: es la única pantalla donde sí van los términos técnicos (REGLAS.md). Esta prueba revisa que toda esa
+    pantalla esté dentro de una región técnica, que la prueba general la deje afuera y que no queden las pestañas."""
 
     @classmethod
     def setUpClass(cls):
         cls.p = PLANTILLA.read_text(encoding="utf-8")
-        bloque = cls.p[cls.p.index("const MN_TABS = ["):cls.p.index("/* técnico: fin */", cls.p.index("const MN_TABS = ["))]
-        cls.preguntas = re.findall(r'\{k:"\w+", p:"([^"]+)"', bloque)
-        cls.tecnicas = re.findall(r'tec:"([^"]+)"', bloque)
+        i = cls.p.index('<section class="vista cf" id="v-mineria"')
+        cls.sec = cls.p[i:cls.p.index('<p class="nota-datos">', i)]
 
-    def test_nueve_pestanas_con_pregunta_y_tecnica(self):
-        self.assertEqual(len(self.preguntas), 9)
-        self.assertEqual(len(self.tecnicas), 9)
-        for q in self.preguntas:
-            self.assertTrue(q.startswith("¿") and q.endswith("?"), q)
+    def test_la_pantalla_tecnica_esta_marcada(self):
+        self.assertIn("<!-- /* técnico: inicio */", self.sec)
+        self.assertIn("<!-- /* técnico: fin */ -->", self.sec)
+        self.assertTrue(RX.search(self.sec))                      # control: la sección sí tiene términos técnicos
+        self.assertIsNone(RX.search(visible("<body>" + self.sec)))  # pero quedan dentro de la región técnica
 
-    def test_botones_sin_terminos_tecnicos(self):
-        # Control positivo: los nombres de antes del cambio los detecta el mismo patrón.
-        for viejo in ("Regresión logística", "Simulación de Monte Carlo", "Punto de pedido (s, S)", "Índice estacional"):
-            self.assertTrue(RX.search(viejo), viejo)
-        self.assertEqual([q for q in self.preguntas if RX.search(q)], [])
-
-    def test_boton_y_titulo_usan_la_pregunta(self):
-        self.assertIn("${esc(t.p)}</button>", self.p)
-        self.assertIn('<h2>${esc(tab.p)}</h2><p class="mn-tec">${esc(tab.tec)}</p>', self.p)
-        self.assertNotIn("${esc(t.t)}</button>", self.p)
+    def test_sin_pestanas_viejas(self):
+        for x in ("const MN_TABS", 'id="mn-sub"', 'id="mn-intro"', "mnTab()"):
+            self.assertNotIn(x, self.p)
