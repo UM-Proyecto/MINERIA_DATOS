@@ -68,7 +68,7 @@ with sync_playwright() as p:
         pg.click("#vd-detalle > summary"); pg.wait_for_timeout(300)
         filas = [pg.locator(f"#{t} tbody tr").count() for t in ("t-vd-rep", "t-vd-mes", "t-vd-pr")]
         ver(filas[0] >= en_grupos and filas[1] == 12 and filas[2] == total, f"{w}: las tres tablas del detalle {filas}")
-        ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d\d-\d\d-\d{4}: Bs \d+,\d\d\.", pg.text_content("#vd-pie")) is not None, f"{w}: pie con fechas")
+        ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d{1,2} de \w+ de \d{4}: Bs \d+,\d\d\.", pg.text_content("#vd-pie")) is not None, f"{w}: pie con fechas")
         chicos = pg.evaluate("""() => [...document.querySelectorAll('#v-vende .vd-clase > summary, #vd-acu a, #b-vd-pr, #vd-detalle > summary')]
           .filter(e => e.getBoundingClientRect().height < 44).map(e => e.id || e.className || e.tagName)""")
         ver(not chicos, f"{w}: 44 px o más {chicos}")

@@ -40,7 +40,7 @@ with sync_playwright() as p:
         ver("Piezas vendidas" in a["tarjetas"] and "Para comprar hoy" in a["tarjetas"] and "Dinero parado en el almacén" in a["tarjetas"], f"{w}: tres tarjetas")
         ver(pg.is_visible("#cv-temporada") and "más que en un mes normal" in pg.text_content("#cv-temporada"), f"{w}: aviso de temporada")
         pie = pg.text_content("#cv-pie")
-        ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d\d-\d\d-\d{4}: Bs \d+,\d\d\.", pie) is not None, f"{w}: pie con fechas «{pie}»")
+        ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d{1,2} de \w+ de \d{4}: Bs \d+,\d\d\.", pie) is not None, f"{w}: pie con fechas «{pie}»")
         etiquetas = pg.eval_on_selector_all('#v-dashboard [role="img"]', "es => es.map(e => e.getAttribute('aria-label'))")
         ver(len(etiquetas) == 3 and all(re.search(r"\d", x or "") for x in etiquetas), f"{w}: 3 gráficos con aria-label con valores")
         if out: pg.screenshot(path=f"{out}/como_vamos_{w}.png", full_page=True)

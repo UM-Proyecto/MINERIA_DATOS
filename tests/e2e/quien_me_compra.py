@@ -56,7 +56,7 @@ with sync_playwright() as p:
         pg.click("#qm-baja .qm-cli >> nth=0"); pg.wait_for_timeout(600)
         ver(pg.is_visible("#qm-panel"), f"{w}: un cliente que compra menos también abre su panel")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
-        ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d\d-\d\d-\d{4}: Bs \d+,\d\d\.", pg.text_content("#qm-pie")) is not None, f"{w}: pie con fechas")
+        ver(re.search(r"Ventas hasta \w+ de \d{4}.*Dólar oficial del \d{1,2} de \w+ de \d{4}: Bs \d+,\d\d\.", pg.text_content("#qm-pie")) is not None, f"{w}: pie con fechas")
         chicos = pg.evaluate("() => [...document.querySelectorAll('#v-compra .qm-cli')].filter(e => e.getBoundingClientRect().height < 44).length")
         ver(chicos == 0, f"{w}: clientes tocables de 44 px o más ({chicos} chicos)")
         ver(pg.evaluate("document.documentElement.scrollWidth") <= w, f"{w}: sin desborde horizontal")

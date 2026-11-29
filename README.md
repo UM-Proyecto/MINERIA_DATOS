@@ -1,24 +1,93 @@
-# Minería de Datos: apoyo a las decisiones de compra de Piezta
+# Piezta: inteligencia de compras para una importadora de repuestos
 
-> El proyecto se llamó MULTIPARTES hasta el 28-11-2026; ahora es Piezta, una marca ficticia. El portal (tienda,
-> área de la empresa y cotización) ya no lleva nada tomado del sitio real de MULTIPARTES; las reglas de la marca y del
-> estilo están en [`docs/piezta/REGLAS.md`](docs/piezta/REGLAS.md). Los nombres de archivos, rutas, IDs y el dominio
-> no cambiaron, y los informes de `reports/hu-*` quedan como historia. La pregunta enfocada, aprobada antes del
-> cambio, se mantiene tal como se escribió.
+## Qué es Piezta
 
-Proyecto de Minería de Datos (Universidad Privada del Valle, VI semestre, 2026). Equipo: Sabrina Adrian Zelaya, Samuel
-Castillo y Fiorella Sandoval. Docente: Ing. William Mauricio. Tablero de trabajo:
+**Piezta** es una importadora de repuestos de auto **ficticia** de Santa Cruz de la Sierra. Su portal responde a una
+pregunta de negocio: **qué repuestos comprar, cuántos, a quién y cuándo**, con la demanda real de una base pública, el
+dólar oficial del día y el plazo de los proveedores. Lo hace con técnicas de minería de datos (clasificación ABC y de
+la demanda, pronóstico SBA, índice estacional, regresión logística y simulación de Monte Carlo), pero en pantalla habla
+en palabras simples: cada pregunta abre con su respuesta en una frase calculada desde los datos.
+
+Es el proyecto integrador de Minería de Datos (Universidad Privada del Valle, VI semestre, 2026). Equipo: Sabrina
+Adrian Zelaya, Samuel Castillo y Fiorella Sandoval. Docente: Ing. William Mauricio. Tablero de trabajo:
 [Jira SCRUM](https://fsandoval09.atlassian.net/jira/software/projects/SCRUM/boards/1).
 
-**Pregunta enfocada.** ¿Qué técnicas de análisis de datos permiten apoyar las decisiones de compra de la empresa
-MULTIPARTES de Santa Cruz de la Sierra durante el segundo semestre de 2026?
+- **Guía de estudio** (para explicar cada parte y preparar la defensa):
+  [`docs/GUIA_ESTUDIO_PORTAL.md`](docs/GUIA_ESTUDIO_PORTAL.md).
+- **Reglas de marca, estilo y proyecto:** [`docs/piezta/REGLAS.md`](docs/piezta/REGLAS.md).
+- **Motor de cálculo:** [`docs/simulador/MOTOR.md`](docs/simulador/MOTOR.md). **Portal y servidor:**
+  [`docs/portal/LEEME.md`](docs/portal/LEEME.md).
 
-**Respuesta del proyecto: un simulador de compras.** La app
-[`reports/simulador/MULTIPARTES_Simulador_Compras.html`](reports/simulador/MULTIPARTES_Simulador_Compras.html) se abre
-con doble clic y le dice al jefe de compras cuánto pedir y cuándo. Junta cinco técnicas: clasificación de la demanda
-(Syntetos y Boylan, ABC), pronóstico para demanda intermitente (SBA), simulación de Monte Carlo con 1.500 futuros,
-análisis de sensibilidad con dólar de quiebre y validación con los últimos 12 meses. El detalle está en la sección
-[Simulador de compras](#simulador-de-compras-scrum-53-a-scrum-70).
+## Sitio y usuarios de demostración
+
+- **Sitio:** <https://multipartes-univalle.pages.dev> (la dirección conserva el nombre anterior del proyecto).
+- **Tienda** (`/`): catálogo con precios en bolivianos, cotización por cantidad y envío de la cotización por correo
+  (de demostración).
+- **Área de la empresa** (`/empresa`):
+
+| Usuario | Clave | Qué ve |
+|---|---|---|
+| `importador` | `demo-importador` | El personal de compras: el menú de 7 preguntas y «Cómo funciona por dentro» |
+| `proveedor` | `demo-proveedor` | Un proveedor: solo «Mis repuestos» |
+
+Las ventas son reales (base pública carparts, con las fechas trasladadas a 2022-2026) y el dólar es el oficial del
+Banco Central de Bolivia, actualizado cada día. Clientes, proveedores, precios y stock son de demostración, y el portal
+lo dice en una nota fija.
+
+## El menú: 7 preguntas y las historias que cubre cada una
+
+| Pregunta | Qué responde | Historias | Dónde está |
+|---|---|---|---|
+| ¿Cómo vamos? | Ventas del año contra el anterior, qué comprar hoy, dinero parado, meses, clientes y tipos de repuesto | SCRUM-79, Piezta 5 | `Motor.comoVamos`, vista `dashboard` |
+| ¿Qué tengo que comprar? | Qué pedir y hasta cuándo («pide antes del…»), y el plan con presupuesto | HU-09, SCRUM-66 a 70, Piezta 3A | `Motor.reposicion`, `planPresupuesto`; vistas `alertas` y `plan` |
+| ¿Qué tengo en el almacén? | Stock, próximos pedidos, cuánto dura cada repuesto; recibir mercadería, contar el almacén, historial y aviso al vender | HU-18, Piezta 3B | `Motor.almacen`, `avisoVenta`; vista `almacen`; API `/api/pedidos`, `/api/conteo` |
+| ¿Cuánto pido y a quién? | Proveedor más conveniente, cuánto pedir y qué pasa si cambia el dólar; «Pedir esta opción» | SCRUM-53 a 64, 67 a 70, Piezta 6 | `Motor.compararProveedores`, `simular`, `quiebreDolar`, `sensibilidad`; vista `cuanto` |
+| ¿Qué se vende más? | Imprescindibles, importantes y ocasionales; temporadas; qué se venderá el próximo mes | SCRUM-75, 80 y 81, Piezta 7 | `Motor.queSeVende`, `src/scrum-80`; vista `vende` |
+| ¿Quién me compra? | De quién dependen las ventas y quién compra menos | SCRUM-76 y 79, Piezta 8 | `Motor.quienMeCompra`, `src/scrum-76`; vista `compra` |
+| Cotizar y vender | Cotizar por cantidad, catálogo, cotizaciones guardadas (con «Marcar venta» y «Ver PDF») y registrar repuestos y clientes | SCRUM-72, 73, 74, 77 y 83 | `Motor.cotizar`, `src/scrum-74`, `src/portal` |
+| Cómo funciona por dentro (al pie) | Las técnicas, con fórmula y un ejemplo calculado por el motor (la única pantalla con términos técnicos) | Proyecto integrador, Piezta 9 | `Motor.comoFunciona`, vista `mineria` |
+
+Además: la **tienda** (SCRUM-72, 74, 78 y 83), la **vista del proveedor** (SCRUM-78), el **dólar diario** (SCRUM-54 y
+71) y los **datos** de SCRUM-55. El código de cada historia, en detalle, está en
+[Dónde está cada historia](#dónde-está-cada-historia).
+
+## Cómo regenerar y probar
+
+Desde la raíz del repositorio (Python 3.12 y Node 22):
+
+```bash
+python src/simulador/preparar_datos.py      # datos_app.json desde los datos procesados
+python src/simulador/generar_app.py         # área de la empresa: reports/simulador/MULTIPARTES_Simulador_Compras.html
+python src/tienda/generar_tienda.py         # tienda: reports/tienda/MULTIPARTES_Tienda.html
+python src/guia/generar_guia.py             # guía de estudio, con todas sus cifras calculadas por el motor
+python -m unittest discover -s tests        # pruebas automáticas
+```
+
+Las pruebas en el navegador (Playwright) se corren contra el portal local o el publicado; ver
+[`tests/e2e/LEEME.md`](tests/e2e/LEEME.md):
+
+```bash
+python src/portal/armar_portal.py && node src/portal/servir_local.mjs --puerto 8790
+python tests/e2e/cierre.py http://localhost:8790          # textos, formato, contraste, 44 px y 390 px en todas las pantallas
+```
+
+El motor está en JavaScript para que corra dentro de la página, con una copia en Python que solo sirve para probarlo:
+las dos tienen que dar lo mismo. Ninguna cifra de las pantallas ni de la guía está escrita a mano.
+
+## Cambio de nombre: de MULTIPARTES a Piezta
+
+El proyecto se llamó **MULTIPARTES** hasta el 28 de noviembre de 2026 y usaba la marca y el sitio de una importadora
+real de Santa Cruz. Desde esa fecha es **Piezta**, una marca ficticia, y el portal no lleva nada tomado de aquel sitio
+(textos, logotipo, direcciones, teléfonos, rubros ni catálogos). No cambiaron los nombres de archivos, rutas, IDs ni el
+dominio, por eso las páginas generadas se siguen llamando `MULTIPARTES_…html`; los informes de `reports/hu-*` quedan
+como historia. La pregunta enfocada, aprobada antes del cambio, se mantiene tal como se escribió:
+
+> ¿Qué técnicas de análisis de datos permiten apoyar las decisiones de compra de la empresa MULTIPARTES de Santa Cruz
+> de la Sierra durante el segundo semestre de 2026?
+
+---
+
+# Índice del proyecto
 
 ## Dónde está cada historia
 
@@ -79,6 +148,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | Piezta 7 («¿Qué se vende más?» rediseñada) | `src/simulador/motor.js` (`queSeVende`, `accionVenta`, `pieTexto`) y la vista `vende` de `plantilla_app.html` (`pintarVende`), sin carpeta propia; pruebas `tests/test_que_se_vende.py` y `tests/e2e/que_se_vende.py` | Empresa › ¿Qué se vende más?: la frase, imprescindibles, importantes y ocasionales, los meses del año y el próximo mes; `#rotacion`, `#temporadas` y `#predicciones` llevan aquí |
 | Piezta 8 («¿Quién me compra?» rediseñada) | `src/simulador/motor.js` (`quienMeCompra`, `donaTipos`) y la vista `compra` de `plantilla_app.html` (`pintarCompra`, `abrirCliente`), sin carpeta propia; pruebas `tests/test_quien_me_compra.py` y `tests/e2e/quien_me_compra.py` | Empresa › ¿Quién me compra?: la frase de la mitad de tus ventas, la dona por tipo, tus 5 mejores clientes, los que compran menos y el panel de cada cliente; `#clientes` lleva aquí |
 | Piezta 9 («Cómo funciona por dentro» rediseñada) | `src/simulador/motor.js` (`comoFunciona`), `src/simulador/generar_app.py` (`contar_pruebas`) y la vista `mineria` de `plantilla_app.html`, sin carpeta propia; pruebas `tests/test_como_funciona.py` y `tests/e2e/como_funciona.py` | Empresa › Cómo funciona por dentro |
+| Piezta, cierre (textos, accesibilidad y guía) | `src/estilo/piezta.css` (desactivados legibles, preferencias del sistema), fechas «4 de diciembre» en las páginas, el motor y la cotización; guía de estudio reescrita (`src/guia/plantilla_guia.md`); pruebas `tests/test_cierre.py` y `tests/e2e/cierre.py` | Todas las pantallas |
 | SCRUM-83 | `src/portal/cotizacion_doc.js` (cotización imprimible y correo de demostración), `src/portal/worker_api.js` (columna `correo`), `tests/e2e` | Tienda › Cotizar; Empresa › Cotizar y vender (cotizaciones guardadas, «Ver PDF») |
 | Minería de datos (proyecto integrador) | `src/simulador/plantilla_app.html` (vista `mineria`: `CF_SECCIONES`, `pintarMineria`, `abrirMas`, `pintarVal`, `pintarCap`, `pintarTc2`, `pintarIng`), `src/simulador/motor.js` (`comoFunciona`), sin carpeta propia | Empresa › Cómo funciona por dentro (al pie del menú): desde Piezta 9, una página con índice fijo y una sección por técnica (datos, clasificación, pronóstico, reposición, Monte Carlo, regresión logística y calidad), cada una con su fórmula y un ejemplo calculado por el motor; las pantallas técnicas de antes, plegadas dentro de cada sección |
 

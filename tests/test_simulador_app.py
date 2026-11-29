@@ -159,7 +159,7 @@ class ArmadoApp(unittest.TestCase):
 
     def test_falla_sin_motor_por_linea_de_comandos(self):
         r = subprocess.run([sys.executable, str(SRC / "generar_app.py"), "--motor", str(Path(self.tmp.name) / "no.js"),
-                            "--salida", str(Path(self.tmp.name) / "x.html")], capture_output=True, text=True)
+                            "--salida", str(Path(self.tmp.name) / "x.html")], capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("No existe el motor", r.stderr)
         self.assertFalse((Path(self.tmp.name) / "x.html").exists())
@@ -217,7 +217,7 @@ class DolarParalelo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             csvp = Path(t) / "paralelo.csv"
             antes = "fecha,paralelo_bs_por_usd,fuente,fecha_lectura,marca\n2026-10-23,11.99,x,2026-10-25,PRIVADO\n"
-            csvp.write_text(antes, encoding="utf-8")
+            csvp.write_bytes(antes.encode("utf-8"))   # en bytes: en Windows, write_text cambiaría los saltos de línea
             rc = op.main(["--url-principal", "http://127.0.0.1:9/", "--url-respaldo", "http://127.0.0.1:9/", "--salida", str(csvp)])
             self.assertEqual(rc, 1)
             self.assertEqual(csvp.read_bytes(), antes.encode())

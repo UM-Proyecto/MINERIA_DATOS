@@ -1267,8 +1267,9 @@ def _mes_largo(m):
 
 
 def _fecha_corta(iso):
+    """«27 de noviembre de 2026» (ver motor.js: fechaCorta)."""
     a, m, d = str(iso).split("-")
-    return f"{d}-{m}-{a}"
+    return f"{int(d)} de {MESES_TXT[int(m) - 1]} de {a}"
 
 
 def plural_nombre(s):

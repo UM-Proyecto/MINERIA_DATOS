@@ -105,7 +105,7 @@ section{padding:64px 0}
 .st.si{background:var(--pz-verde-f);color:var(--pz-verde-t)}.st.si::before{background:var(--pz-verde)}
 .st.no{background:var(--pz-ambar-f);color:var(--pz-ambar-t)}.st.no::before{background:var(--pz-ambar-e)}
 .ca-vivo{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:.8125rem;color:var(--pz-texto-2);margin:6px 0 0}
-.ca-vivo button{min-height:40px;border:1px solid var(--pz-borde);background:#fff;border-radius:var(--pz-radio-chico);padding:0 14px;font-weight:600;font-size:.8125rem}
+.ca-vivo button{min-height:44px;border:1px solid var(--pz-borde);background:#fff;border-radius:var(--pz-radio-chico);padding:0 14px;font-weight:600;font-size:.8125rem}
 .b2{display:block;width:100%;text-align:center;font-size:.875rem;margin-top:10px}
 .nota2{font-size:.8125rem;color:var(--pz-texto-2);margin-top:14px}
 
@@ -146,8 +146,9 @@ input:invalid[aria-invalid="true"]{border-color:var(--pz-rojo)}
 /* Acceso empresa */
 .empb{background:var(--pz-texto);color:#fff}.empb .ti h2{color:#fff}.empb .ti p{color:#C9CCD6}
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.ec{padding:24px;background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.14)}
-.ec h3{margin:0 0 6px;color:#fff;font-size:1.0625rem}.ec p{margin:0 0 16px;font-size:.9375rem;color:#C9CCD6}
+/* Más específico que la tarjeta común de piezta.css (que va después y la volvía blanca: título invisible, cierre de Piezta). */
+.empb .ec{padding:24px;background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.14)}
+.empb .ec h3{margin:0 0 6px;color:#fff;font-size:1.0625rem}.empb .ec p{margin:0 0 16px;font-size:.9375rem;color:#C9CCD6}
 .ec a{display:inline-flex;align-items:center;min-height:44px;background:#fff;color:var(--pz-texto);padding:0 18px;font-weight:600;font-size:.875rem;border-radius:var(--pz-radio-chico)}
 
 footer{background:#fff;color:var(--pz-texto-2);font-size:.8125rem;padding:26px 0 40px;border-top:1px solid var(--pz-sep)}
@@ -265,7 +266,7 @@ __ESTILO__
       <p class="nota2">Piezta no existe: estos datos quedan sin llenar a propósito.</p></div></div></div></section>
 
 <section class="empb" id="empresa"><div class="w"><div class="ti"><h2>Acceso empresa</h2><p>Área separada de la tienda. Se ingresa con usuario y clave.</p></div>
-  <div class="eg"><div class="ec"><h3>Personal de Piezta</h3><p>Ventas, predicciones, alertas de reposición, simulador de compra, cotizaciones y registro de datos.</p><a href="/empresa#entrar">Entrar</a></div>
+  <div class="eg"><div class="ec"><h3>Personal de Piezta</h3><p>Las siete preguntas de compras: cómo vamos, qué comprar, el almacén, cuánto pedir y a quién, qué se vende, quién compra y cotizar.</p><a href="/empresa#entrar">Entrar</a></div>
     <div class="ec"><h3>Proveedores</h3><p>Sus repuestos en Piezta, qué se les pedirá pronto y su puntualidad de entrega.</p><a href="/empresa#entrar">Entrar</a></div></div></div></section>
 </main>
 
@@ -287,7 +288,8 @@ function nf(n, d){ d = d === undefined ? 2 : d; if(n === null || n === undefined
   const neg = n < 0, s = Math.abs(n).toFixed(d), p = s.split("."); return (neg ? "−" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (p[1] ? "," + p[1] : ""); }
 const bs = n => "Bs " + nf(n);
 const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const fecha = f => { const [y,m,d] = f.split("-"); return +d + "-" + MES[+m-1] + "-" + y; };
+const MESES_L = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fecha = f => { const [y,m,d] = String(f).slice(0, 10).split("-"); return +d + " de " + MESES_L[+m-1] + (y === String(new Date(Date.now() - 4 * 3600e3).getUTCFullYear()) ? "" : " de " + y); };
 const TC = {valor: T.tc.valor, fecha: T.tc.fecha};
 
 /* Cada repuesto se muestra en su categoría del catálogo (SCRUM-74). */

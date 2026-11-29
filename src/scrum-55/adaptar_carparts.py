@@ -442,7 +442,8 @@ def ejecutar(semilla=SEMILLA, salida=SALIDA):
     escribir_csv(salida / "compras_historicas.csv", compras)
     escribir_csv(salida / "resumen_clasificacion.csv", resumen)
     escribir_csv(salida / "clasificacion_2674.csv", detalle)
-    (salida / "fuente.json").write_text(json.dumps(fuente, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # newline="\n": el mismo archivo en Windows y en Linux (sin \r\n), para que la salida del repositorio no cambie.
+    (salida / "fuente.json").write_text(json.dumps(fuente, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return {"repuestos": len(repuestos), "ventas": len(ventas), "compras": len(compras),
             "clasificadas": len(clasificacion)}
 

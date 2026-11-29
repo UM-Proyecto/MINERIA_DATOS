@@ -60,7 +60,7 @@ with sync_playwright() as p:
         provs = pg.eval_on_selector_all(".cu-prov", "bs => bs.map(b => ({tag: !!b.querySelector('.cu-tag'), d: b.querySelector('.cu-prov-d').textContent, aria: b.querySelector('svg[role=img]').getAttribute('aria-label')}))")
         ver(len(provs) >= 2 and provs[0]["tag"] and not any(x["tag"] for x in provs[1:]), f"{w}: el más conveniente marcado ({len(provs)} proveedores)")
         ver(all(re.search(r"cumple a tiempo (10|\d) de cada 10 veces", x["d"]) and re.search(r"Bs [\d.]+ por unidad", x["aria"]) for x in provs), f"{w}: plazo, cumplimiento y barra con aria-label")
-        ver(re.search(r"Dólar oficial del \d\d-\d\d-\d{4}: Bs \d+,\d\d\.", pg.text_content("#cu-pie")) is not None, f"{w}: pie con fechas")
+        ver(re.search(r"Dólar oficial del \d{1,2} de \w+ de \d{4}: Bs \d+,\d\d\.", pg.text_content("#cu-pie")) is not None, f"{w}: pie con fechas")
         if out: pg.screenshot(path=f"{out}/cuanto_{w}.png", full_page=True)
         # Elegir otro proveedor recalcula todo.
         otro = pg.locator(".cu-prov").nth(3); nombre = otro.locator(".cu-prov-n").evaluate("e => e.firstChild.textContent")

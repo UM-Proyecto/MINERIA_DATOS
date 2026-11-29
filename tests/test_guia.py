@@ -48,13 +48,21 @@ class Guia(unittest.TestCase):
         self.assertEqual(re.findall(r"\bundefined\b|\bNaN\b", self.generada), [])
 
     def test_cubre_cada_pantalla_y_las_preguntas(self):
-        for t in ("Tienda", "Entrada", "Tablero de ventas", "Predicción de ventas", "Alertas de reposición", "Simulador de compra",
-                  "Comparar proveedores", "Plan de compra con presupuesto", "Importancia y rotación", "Temporadas de venta",
-                  "Clientes que más compran", "Catálogo", "Cotizar por cantidad", "Cotizaciones guardadas",
-                  "Registrar repuestos y clientes", "Vista del proveedor", "Cotización por correo", "¿Qué tengo en el almacén?"):
+        # Cierre de Piezta: «Guía de estudio de Piezta», pregunta por pregunta.
+        self.assertTrue(self.generada.startswith("# Guía de estudio de Piezta\n"))
+        for n in ("1. Piezta en una página", "2. De dónde salen los datos", "3. Cómo funciona por detrás", "4. Pregunta por pregunta",
+                  "5. Los cálculos, uno por uno, con un ejemplo", "6. Qué es real y qué es de demostración", "7. Preguntas probables del docente"):
+            self.assertIn("\n## " + n, self.generada)
+        for t in ("Tienda", "Entrada", "¿Cómo vamos?", "¿Qué tengo que comprar?", "¿Qué tengo en el almacén?", "¿Cuánto pido y a quién?",
+                  "¿Qué se vende más?", "¿Quién me compra?", "Cotizar y vender", "Vista del proveedor", "Cómo funciona por dentro"):
             self.assertRegex(self.generada, r"### 4\.\d+ " + re.escape(t), t)
+        # Las pantallas técnicas de antes siguen explicadas, dentro de «Cómo funciona por dentro».
+        for t in ("Simulador de compra", "Predicción de ventas", "Importancia y rotación", "Temporadas de venta", "Clientes que más compran"):
+            self.assertRegex(self.generada, r"#### " + re.escape(t), t)
         preguntas = re.findall(r"^\d+\. \*\*¿", self.generada, re.M)
-        self.assertGreaterEqual(len(preguntas), 25)
+        self.assertGreaterEqual(len(preguntas), 30)
+        for q in ("¿Por qué cambiaron la regla de reposición?", "¿Cómo se anticipa un pedido?"):
+            self.assertIn(q, self.generada)
         self.assertIn("https://robjhyndman.com/expsmooth/", self.generada)
 
 

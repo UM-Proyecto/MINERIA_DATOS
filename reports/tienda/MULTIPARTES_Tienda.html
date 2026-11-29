@@ -105,7 +105,7 @@ section{padding:64px 0}
 .st.si{background:var(--pz-verde-f);color:var(--pz-verde-t)}.st.si::before{background:var(--pz-verde)}
 .st.no{background:var(--pz-ambar-f);color:var(--pz-ambar-t)}.st.no::before{background:var(--pz-ambar-e)}
 .ca-vivo{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:.8125rem;color:var(--pz-texto-2);margin:6px 0 0}
-.ca-vivo button{min-height:40px;border:1px solid var(--pz-borde);background:#fff;border-radius:var(--pz-radio-chico);padding:0 14px;font-weight:600;font-size:.8125rem}
+.ca-vivo button{min-height:44px;border:1px solid var(--pz-borde);background:#fff;border-radius:var(--pz-radio-chico);padding:0 14px;font-weight:600;font-size:.8125rem}
 .b2{display:block;width:100%;text-align:center;font-size:.875rem;margin-top:10px}
 .nota2{font-size:.8125rem;color:var(--pz-texto-2);margin-top:14px}
 
@@ -146,8 +146,9 @@ input:invalid[aria-invalid="true"]{border-color:var(--pz-rojo)}
 /* Acceso empresa */
 .empb{background:var(--pz-texto);color:#fff}.empb .ti h2{color:#fff}.empb .ti p{color:#C9CCD6}
 .eg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.ec{padding:24px;background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.14)}
-.ec h3{margin:0 0 6px;color:#fff;font-size:1.0625rem}.ec p{margin:0 0 16px;font-size:.9375rem;color:#C9CCD6}
+/* Más específico que la tarjeta común de piezta.css (que va después y la volvía blanca: título invisible, cierre de Piezta). */
+.empb .ec{padding:24px;background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.14)}
+.empb .ec h3{margin:0 0 6px;color:#fff;font-size:1.0625rem}.empb .ec p{margin:0 0 16px;font-size:.9375rem;color:#C9CCD6}
 .ec a{display:inline-flex;align-items:center;min-height:44px;background:#fff;color:var(--pz-texto);padding:0 18px;font-weight:600;font-size:.875rem;border-radius:var(--pz-radio-chico)}
 
 footer{background:#fff;color:var(--pz-texto-2);font-size:.8125rem;padding:26px 0 40px;border-top:1px solid var(--pz-sep)}
@@ -232,6 +233,10 @@ svg text{font-family:var(--pz-fuente)}
 .pz-btn-2,.btn2,.b2,.bo,.limpiar{background:#fff;color:var(--pz-texto);border:1px solid var(--pz-borde);font-weight:600;
   letter-spacing:0;text-transform:none}
 .pz-btn-2:hover,.btn2:hover,.b2:hover,.bo:hover,.limpiar:hover:not(:disabled){background:var(--pz-suave);border-color:#C4C8D6}
+/* Desactivados: colores propios en vez de transparencia, para que el texto mantenga 4,5:1 (cierre de Piezta). */
+button:disabled,.pz-btn:disabled,.btn1:disabled,.btn2:disabled,.b1:disabled,.b2:disabled,.bo:disabled,.bt:disabled,.limpiar:disabled,.cat-veh .btn2:disabled{opacity:1;cursor:default}
+.pz-btn:disabled,.btn1:disabled,.b1:disabled,.bt:disabled{background:var(--pz-texto-2);border-color:var(--pz-texto-2);color:#fff}
+.pz-btn-2:disabled,.btn2:disabled,.b2:disabled,.bo:disabled,.limpiar:disabled,.cat-veh .btn2:disabled{background:var(--pz-suave);color:var(--pz-texto-2);border-color:var(--pz-sep)}
 /* Todo lo que se presiona reacciona: escala .97 en 100 ms. */
 button,.pz-btn,.btn1,.btn2,.b1,.bo,.bt,.b2,.chip,a.ec-a{transition:transform 100ms ease-out,background-color 150ms,
   border-color 150ms,box-shadow 150ms}
@@ -281,7 +286,7 @@ details[open]>:not(summary){animation:pz-baja var(--pz-dur) var(--pz-curva);tran
   dialog.pz-sale,#info-pop.pz-sale{animation:none !important;opacity:0}
 }
 @media (prefers-reduced-transparency:reduce){
-  .side,.pz-barra,header.pz-cab,.side .side-nota{background:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  .side,.pz-barra,header.pz-cab,.side .side-nota,.cf-indice,.aviso-venta{background:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 }
 @media (prefers-contrast:more){
   :root{--pz-texto-2:#3A3D48;--pz-sep:#9EA2B3;--pz-borde:#6B6F80}
@@ -453,7 +458,7 @@ svg.chart rect{rx:4px}
       <p class="nota2">Piezta no existe: estos datos quedan sin llenar a propósito.</p></div></div></div></section>
 
 <section class="empb" id="empresa"><div class="w"><div class="ti"><h2>Acceso empresa</h2><p>Área separada de la tienda. Se ingresa con usuario y clave.</p></div>
-  <div class="eg"><div class="ec"><h3>Personal de Piezta</h3><p>Ventas, predicciones, alertas de reposición, simulador de compra, cotizaciones y registro de datos.</p><a href="/empresa#entrar">Entrar</a></div>
+  <div class="eg"><div class="ec"><h3>Personal de Piezta</h3><p>Las siete preguntas de compras: cómo vamos, qué comprar, el almacén, cuánto pedir y a quién, qué se vende, quién compra y cotizar.</p><a href="/empresa#entrar">Entrar</a></div>
     <div class="ec"><h3>Proveedores</h3><p>Sus repuestos en Piezta, qué se les pedirá pronto y su puntualidad de entrega.</p><a href="/empresa#entrar">Entrar</a></div></div></div></section>
 </main>
 
@@ -1168,7 +1173,8 @@ var Motor = (function () {
   function pctTxt(x) { var r = redondear(num(x), 1); return (r % 1 === 0 ? String(r) : r.toFixed(1).replace(".", ",")) + " %"; }
   function mayuscula(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
   function mesLargo(m) { return MESES_TXT[num(m.slice(5, 7)) - 1] + " de " + m.slice(0, 4); }
-  function fechaCorta(iso) { var p = String(iso).split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+  // «27 de noviembre de 2026» (formato de fechas de Piezta).
+  function fechaCorta(iso) { var p = String(iso).split("-"); return num(p[2]) + " de " + MESES_TXT[num(p[1]) - 1] + " de " + p[0]; }
   // «Taller mecánico» → «talleres mecánicos», «Flota de empresa» → «flotas de empresa»: plural de las palabras antes
   // de « de » (la «y» queda igual), y el artículo según la primera palabra.
   function pluralNombre(s) {
@@ -1976,7 +1982,7 @@ if (typeof module !== "undefined") module.exports = Motor;
  */
 var CotizacionDoc = (function () {
   "use strict";
-  var MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración.";
   var DATASET = "https://robjhyndman.com/expsmooth/";
   var LOGO = '<svg class="pz-logo-ico" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#3451C7"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="16" cy="16" r="2.4" fill="#FFB547"/></svg>';
@@ -1988,7 +1994,7 @@ var CotizacionDoc = (function () {
     return (neg ? "−" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (p[1] ? "," + p[1] : "");
   }
   function bs(x) { return "Bs " + nf(x, 2); }
-  function fecha(iso) { var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso); return d.getDate() + "-" + MES[d.getMonth()] + "-" + d.getFullYear(); }
+  function fecha(iso) { var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso); return d.getDate() + " de " + MES[d.getMonth()] + " de " + d.getFullYear(); }
   function sumarDias(iso, n) { var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso); d.setDate(d.getDate() + n); return d.toISOString(); }
   function numeroTxt(n) { return String(n).padStart(6, "0"); }
   function correoValido(s) { return typeof s === "string" && s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()); }
@@ -2180,7 +2186,8 @@ function nf(n, d){ d = d === undefined ? 2 : d; if(n === null || n === undefined
   const neg = n < 0, s = Math.abs(n).toFixed(d), p = s.split("."); return (neg ? "−" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (p[1] ? "," + p[1] : ""); }
 const bs = n => "Bs " + nf(n);
 const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const fecha = f => { const [y,m,d] = f.split("-"); return +d + "-" + MES[+m-1] + "-" + y; };
+const MESES_L = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fecha = f => { const [y,m,d] = String(f).slice(0, 10).split("-"); return +d + " de " + MESES_L[+m-1] + (y === String(new Date(Date.now() - 4 * 3600e3).getUTCFullYear()) ? "" : " de " + y); };
 const TC = {valor: T.tc.valor, fecha: T.tc.fecha};
 
 /* Cada repuesto se muestra en su categoría del catálogo (SCRUM-74). */

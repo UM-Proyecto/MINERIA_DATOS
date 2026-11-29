@@ -161,7 +161,7 @@ class Motor(unittest.TestCase):
                 self.assertIsNone(DICCIONARIO.search(s), s)
                 self.assertIsNone(RX.search(s), s)
                 self.assertNotIn("(ficticio)", s)
-        self.assertEqual(self.a["pie"], "Ventas hasta octubre de 2026; clientes, precios y stock de demostración. Dólar oficial del 27-11-2026: Bs 11,85.")
+        self.assertEqual(self.a["pie"], "Ventas hasta octubre de 2026; clientes, precios y stock de demostración. Dólar oficial del 27 de noviembre de 2026: Bs 11,85.")
 
     def test_js_y_python_dan_lo_mismo(self):
         if not node():

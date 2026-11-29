@@ -1,4 +1,5 @@
 import csv
+import os
 import subprocess
 import sys
 import tempfile
@@ -157,10 +158,10 @@ class RegistroTest(unittest.TestCase):
         comando = [sys.executable, str(SRC / "registro_fuentes.py"), "actualizar", "--todos",
                    "--raiz", str(self.raiz), "--catalogo", str(self.catalogo),
                    "--registro", str(self.registro), "--historial", str(self.historial)]
-        bien = subprocess.run(comando + ["--fecha", "2026-10-20 10:00 UTC"], capture_output=True, text=True)
+        bien = subprocess.run(comando + ["--fecha", "2026-10-20 10:00 UTC"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         self.stock.unlink()
 
-        mal = subprocess.run(comando + ["--fecha", "2026-10-26 15:30 UTC"], capture_output=True, text=True)
+        mal = subprocess.run(comando + ["--fecha", "2026-10-26 15:30 UTC"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
 
         self.assertEqual(bien.returncode, 0, bien.stdout + bien.stderr)
         self.assertEqual(mal.returncode, 1, mal.stdout + mal.stderr)

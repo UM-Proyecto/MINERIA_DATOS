@@ -19,7 +19,7 @@
  */
 var CotizacionDoc = (function () {
   "use strict";
-  var MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración.";
   var DATASET = "https://robjhyndman.com/expsmooth/";
   var LOGO = '<svg class="pz-logo-ico" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#3451C7"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="16" cy="16" r="2.4" fill="#FFB547"/></svg>';
@@ -31,7 +31,7 @@ var CotizacionDoc = (function () {
     return (neg ? "−" : "") + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (p[1] ? "," + p[1] : "");
   }
   function bs(x) { return "Bs " + nf(x, 2); }
-  function fecha(iso) { var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso); return d.getDate() + "-" + MES[d.getMonth()] + "-" + d.getFullYear(); }
+  function fecha(iso) { var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso); return d.getDate() + " de " + MES[d.getMonth()] + " de " + d.getFullYear(); }
   function sumarDias(iso, n) { var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso); d.setDate(d.getDate() + n); return d.toISOString(); }
   function numeroTxt(n) { return String(n).padStart(6, "0"); }
   function correoValido(s) { return typeof s === "string" && s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()); }
