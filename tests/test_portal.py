@@ -360,8 +360,9 @@ class PortalLiviano(unittest.TestCase):
         t = ap.armar(liviano=True)
         self.assertNotIn("DATOS_INCLUIDOS =", t)
         # Motor y API, sin los datos (la completa pesa ~1,5 MB). Con la edición y el CSV de D8 la API pasó de ~63 a ~89 KB;
-        # con la regla nueva, los pedidos, el conteo y el historial de Piezta 3A y 3B, ~122 KB.
-        self.assertLess(len(t), 160_000)
+        # con la regla nueva, los pedidos, el conteo y el historial de Piezta 3A y 3B, ~122 KB; con las frases de las pantallas
+        # de las fases 5 a 9 y «¿Qué tengo que comprar?», ~170 KB.
+        self.assertLess(len(t), 190_000)
         self.assertIn("DATOS_INCLUIDOS =", ap.armar())
 
 

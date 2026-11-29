@@ -1416,13 +1416,157 @@ var Motor = (function () {
     };
   }
 
+  // ---------------------------------------------------------------- ¿Qué tengo que comprar? (Piezta)
+
+  // Todo lo que muestra la pantalla «¿Qué tengo que comprar?», sobre las filas de reposicion (regla «pide antes del…»).
+  // pedidos: los pedidos a proveedores del servidor ([{numero, repuesto_id, proveedor_id, cantidad, costo_bs,
+  // fecha_pedido, fecha_llegada_estimada, estado}]); un repuesto con un pedido en camino hecho hoy queda en «Pedir hoy»
+  // como «Pedido el …», aunque con lo que viene en camino ya no haga falta pedirlo.
+  function hechoHoy(pedidos, hoy) {
+    var o = {};
+    (pedidos || []).forEach(function (p) {
+      if (p.estado !== "en_camino" || String(p.fecha_pedido).slice(0, 10) !== hoy) return;
+      if (!o[p.repuesto_id] || porClave(o[p.repuesto_id].numero, p.numero) < 0) o[p.repuesto_id] = p;
+    });
+    return o;
+  }
+  function queComprar(datos, tc, hoy, fechaDolar, pedidos) {
+    tc = num(tc); hoy = String(hoy);
+    var R = reposicion(datos, tc, hoy), P = datos.parametros, reserva = parametroRepo(P, "reserva_dias"), umbral = parametroRepo(P, "umbral_pronto_dias");
+    var nom = {}, prov = {}, rep = {}, hechos = hechoHoy(pedidos, hoy);
+    ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
+    datos.proveedores.forEach(function (p) { prov[p.proveedor_id] = p; });
+    datos.repuestos.forEach(function (r) { rep[r.repuesto_id] = r; });
+    var nombre = function (id) { return nom[id] || id; };
+    var dias = function (n) { return milesTxt(n) + " " + plural(redondear(n, 0), "día", "días"); };
+    // Una tarjeta de «Pedir hoy»: cuánto queda, quién lo trae, cuánto pedir y la barra «alcanza / tarda».
+    var tarjeta = function (f) {
+      var p = prov[f.proveedor_id], h = hechos[f.id], necesita = f.plazo + reserva;
+      var alcanza = f.dias_que_alcanza === null ? null : Math.max(0, Math.floor(f.dias_que_alcanza + EPS));
+      var escala = Math.max(alcanza || 0, necesita), x = {
+        id: f.id, nombre: nombre(f.id), proveedor_id: f.proveedor_id, proveedor: p ? sinFicticio(p.nombre) : f.proveedor_id,
+        stock: f.stock, en_camino: f.en_camino, plazo: f.plazo, cantidad: f.cantidad_sugerida, costo_bs: f.costo_bs,
+        quedan_txt: (f.stock > 0 ? "Quedan " + milesTxt(f.stock) : "No queda ninguno") + (f.en_camino > 0 ? " y vienen " + milesTxt(f.en_camino) : " y no viene ninguno"),
+        llega_txt: "Llega en unos " + dias(f.plazo),
+        pide_txt: "Pide " + milesTxt(f.cantidad_sugerida) + " · Bs " + milesTxt(f.costo_bs),
+        texto: f.texto,
+        barra: alcanza === null ? null : { alcanza_pct: redondear(escala > 0 ? alcanza / escala * 100 : 0, 1), tarda_pct: redondear(escala > 0 ? necesita / escala * 100 : 0, 1),
+          alcanza_txt: "Te alcanza para " + dias(alcanza), tarda_txt: "El pedido tarda " + dias(f.plazo) + ", más " + milesTxt(reserva) + " de reserva",
+          aria: "Lo que tienes alcanza para " + dias(alcanza) + "; el pedido tarda " + dias(f.plazo) + " más " + dias(reserva) + " de reserva." },
+        pedido: null
+      };
+      if (h) x.pedido = { numero: h.numero, cantidad: num(h.cantidad), fecha_pedido: h.fecha_pedido, fecha_llegada: h.fecha_llegada_estimada,
+        texto: "Pedido el " + fechaTxt(String(h.fecha_pedido).slice(0, 10), hoy) + " · llega el " + fechaTxt(String(h.fecha_llegada_estimada).slice(0, 10), hoy) };
+      return x;
+    };
+    // Lo que falta pedir hoy, del más urgente al menos urgente (el orden de reposicion): «los primeros K» del
+    // presupuesto son los de arriba.
+    var pendientes = R.filter(function (f) { return f.estado === "pedir_ya" && !hechos[f.id]; });
+    var yaPedidos = R.filter(function (f) { return hechos[f.id] && f.estado !== "sin_datos"; });
+    var hoyL = pendientes.map(tarjeta).concat(yaPedidos.map(tarjeta));
+    var n = pendientes.length, costo = redondear(pendientes.reduce(function (s, f) { return s + f.costo_bs; }, 0), 2);
+    var prox = R.filter(function (f) { return f.estado === "pronto" && !hechos[f.id]; }).map(function (f) {
+      var p = prov[f.proveedor_id];
+      return { id: f.id, nombre: nombre(f.id), fecha_limite: f.fecha_limite, fecha_txt: fechaTxt(f.fecha_limite, hoy), cantidad: f.cantidad_sugerida,
+        costo_bs: f.costo_bs, costo_txt: "Bs " + milesTxt(f.costo_bs), proveedor_id: f.proveedor_id, proveedor: p ? sinFicticio(p.nombre) : f.proveedor_id,
+        plazo: f.plazo, texto: f.texto };
+    });
+    var siguiente = R.filter(function (f) { return f.fecha_limite !== null && f.estado !== "pedir_ya" && !hechos[f.id]; })
+      .sort(function (a, b) { return porClave(a.fecha_limite, b.fecha_limite) || porClave(a.id, b.id); })[0];
+    var frase = n ? "Hoy hay que pedir " + n + " " + plural(n, "repuesto", "repuestos") + ". Cuesta Bs " + milesTxt(costo) + "."
+      : (yaPedidos.length ? "Ya pediste lo urgente de hoy." : "Hoy no hay nada urgente.") +
+        (siguiente ? " El próximo pedido es el " + fechaTxt(siguiente.fecha_limite, hoy) + ": " + nombre(siguiente.id) + "." : " Ningún repuesto hay que pedirlo por ahora.");
+    var cuenta = { bien: 0, sin_ventas: 0, sin_datos: 0 };
+    R.forEach(function (f) { if (!hechos[f.id] && cuenta[f.estado] !== undefined) cuenta[f.estado] += 1; });
+    var otros = cuenta.bien + cuenta.sin_ventas;
+    var bienTxt = (cuenta.bien ? "En " + milesTxt(cuenta.bien) + " lo que tienes alcanza más allá de los próximos " + dias(umbral) : "") +
+      (cuenta.bien && cuenta.sin_ventas ? ", y " : "") +
+      (cuenta.sin_ventas ? milesTxt(cuenta.sin_ventas) + " no se " + plural(cuenta.sin_ventas, "vendió", "vendieron") + " en todo el año" : "") +
+      (otros ? ": no hace falta pedirlos." : "") +
+      (cuenta.sin_datos ? (otros ? " " : "") + "A " + milesTxt(cuenta.sin_datos) + " " + plural(cuenta.sin_datos, "le falta", "les falta") + " el stock o el plazo para decidir." : "");
+    return {
+      hoy: hoy, n: n, costo_bs: costo, frase: frase,
+      sub: n ? "Si no " + plural(n, "lo pides", "los pides") + " ahora, se " + plural(n, "acaba", "acaban") + " antes de que llegue el pedido." : null,
+      pedir_hoy: hoyL, pedidos_hoy: yaPedidos.length,
+      proximos: { titulo: "Próximos " + milesTxt(umbral) + " días", lista: prox,
+        vacio: "Nada que pedir en los próximos " + dias(umbral) + "." },
+      bien: { n: otros, titulo: otros ? "Los otros " + milesTxt(otros) + " " + plural(otros, "repuesto está bien", "repuestos están bien") : "Ningún otro repuesto para revisar", texto: bienTxt },
+      como: { titulo: "¿Cómo lo sabe Piezta?",
+        texto: "Mira cuánto vendiste por día en el último año, cuánto tienes y cuánto tarda el proveedor: si lo que tienes no alcanza para esperar el pedido más " +
+          dias(reserva) + " de reserva, te avisa que lo pidas." },
+      pie: pieTexto(dashboard(datos, tc).ultimo_mes, tc, fechaDolar)
+    };
+  }
+
+  // «¿Cuánto tienes para comprar?»: cuáles de lo que falta pedir hoy entran en el presupuesto, en el orden de la
+  // pantalla, y la barra con lo que cuesta cada uno. Sin presupuesto (vacío o no número), no responde.
+  function alcanzaPara(Q, presupuesto) {
+    var pend = Q.pedir_hoy.filter(function (x) { return !x.pedido; });
+    if (presupuesto === null || presupuesto === undefined || String(presupuesto).trim() === "" || !isFinite(Number(presupuesto)) || Number(presupuesto) < 0)
+      return { frase: null, dentro: [], fuera: [], barra: [], aria: "" };
+    var pr = redondear(Number(presupuesto), 2), acum = 0, sigue = true, dentro = [], fuera = [];
+    pend.forEach(function (x) {
+      acum = redondear(acum + x.costo_bs, 2); sigue = sigue && acum <= pr + EPS;
+      (sigue ? dentro : fuera).push(x.id);
+    });
+    var usado = redondear(pend.filter(function (x) { return dentro.indexOf(x.id) >= 0; }).reduce(function (s, x) { return s + x.costo_bs; }, 0), 2);
+    var k = dentro.length, n = pend.length, total = Math.max(acum, pr);
+    var frase = !n ? "Hoy no hace falta gastar: no hay nada urgente."
+      : k === n ? "Te alcanza para " + plural(n, "el repuesto", "los " + n) + " y te sobran Bs " + milesTxt(pr - usado) + "."
+      : k === 0 ? "No te alcanza ni para el primero: cuesta Bs " + milesTxt(pend[0].costo_bs) + "."
+      : "Te alcanza para " + plural(k, "el primero", "los primeros " + k) + ". " + plural(n - k, "Queda fuera 1", "Quedan fuera " + (n - k)) +
+        ": " + plural(n - k, "le faltan", "les faltan") + " Bs " + milesTxt(acum - pr) + ".";
+    var x0 = 0, barra = pend.map(function (x) {
+      var w = total > 0 ? x.costo_bs / total * 100 : 0, s = { id: x.id, nombre: x.nombre, desde_pct: redondear(x0, 2), ancho_pct: redondear(w, 2), entra: dentro.indexOf(x.id) >= 0 };
+      x0 += w; return s;
+    });
+    return { frase: frase, dentro: dentro, fuera: fuera, usado_bs: usado, sobra_bs: redondear(Math.max(0, pr - usado), 2),
+      presupuesto_pct: redondear(total > 0 ? pr / total * 100 : 0, 2), barra: barra,
+      aria: "Presupuesto Bs " + milesTxt(pr) + ". " + pend.map(function (x) { return x.nombre + " Bs " + milesTxt(x.costo_bs) + (dentro.indexOf(x.id) >= 0 ? ", entra" : ", queda fuera"); }).join("; ") + "." };
+  }
+
+  // «Descargar pedido»: lo elegido, agrupado por proveedor, con la fecha, las cantidades y los costos, y el CSV para
+  // abrir en Excel (separado con «;» y coma decimal). ids: los repuestos elegidos (de pedir_hoy o proximos).
+  function csvCampo(s) { s = String(s); return /[";\n]/.test(s) ? "\"" + s.replace(/"/g, "\"\"") + "\"" : s; }
+  function decimalCsv(x) { return redondear(num(x), 2).toFixed(2).replace(".", ","); }
+  function pedidoPorProveedor(datos, Q, ids, tc) {
+    var prov = {}, fil = {}, grupos = [], por = {};
+    datos.proveedores.forEach(function (p) { prov[p.proveedor_id] = p; });
+    Q.pedir_hoy.concat(Q.proximos.lista).forEach(function (x) { if (!fil[x.id] && !x.pedido) fil[x.id] = x; });
+    (ids || []).forEach(function (id) {
+      var x = fil[id]; if (!x || !(x.cantidad > 0)) return;
+      if (!por[x.proveedor_id]) {
+        var p = prov[x.proveedor_id];
+        por[x.proveedor_id] = { proveedor_id: x.proveedor_id, proveedor: x.proveedor, origen: p ? p.origen : "", plazo: x.plazo,
+          llega_txt: "Llega en unos " + milesTxt(x.plazo) + " " + plural(x.plazo, "día", "días"), lineas: [], unidades: 0, subtotal_bs: 0 };
+        grupos.push(por[x.proveedor_id]);
+      }
+      var g = por[x.proveedor_id], unit = redondear(x.costo_bs / x.cantidad, 2);
+      g.lineas.push({ id: x.id, nombre: x.nombre, cantidad: x.cantidad, costo_unit_bs: unit, costo_bs: x.costo_bs });
+      g.unidades += x.cantidad; g.subtotal_bs = redondear(g.subtotal_bs + x.costo_bs, 2);
+    });
+    grupos.sort(function (a, b) { return porClave(a.proveedor, b.proveedor); });
+    grupos.forEach(function (g) { g.lineas.sort(function (a, b) { return porClave(a.id, b.id); }); });
+    var total = redondear(grupos.reduce(function (s, g) { return s + g.subtotal_bs; }, 0), 2), uds = grupos.reduce(function (s, g) { return s + g.unidades; }, 0);
+    var filas = [["Fecha", "Proveedor", "Código", "Repuesto", "Cantidad", "Costo por unidad (Bs)", "Costo (Bs)"]];
+    grupos.forEach(function (g) {
+      g.lineas.forEach(function (l) { filas.push([Q.hoy, g.proveedor, l.id, l.nombre, String(l.cantidad), decimalCsv(l.costo_unit_bs), decimalCsv(l.costo_bs)]); });
+      filas.push(["", "Subtotal " + g.proveedor, "", "", String(g.unidades), "", decimalCsv(g.subtotal_bs)]);
+    });
+    filas.push(["", "Total", "", "", String(uds), "", decimalCsv(total)]);
+    return { fecha: Q.hoy, fecha_txt: fechaCorta(Q.hoy), grupos: grupos, unidades: uds, total_bs: total,
+      titulo: "Pedido de Piezta del " + fechaCorta(Q.hoy),
+      nota: "Costo final en Santa Cruz, con flete y aduana, con el dólar oficial de Bs " + dosDecimales(tc) + ".",
+      csv: filas.map(function (f) { return f.map(csvCampo).join(";"); }).join("\r\n") + "\r\n" };
+  }
+
   // ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 
   // Las cifras de cada técnica para la pantalla «Cómo funciona por dentro» (la única con términos técnicos: es para el
   // docente y la defensa). Todo sale de las funciones del motor y de datos_app.json; el ejemplo es un repuesto real.
   var ADI_CORTE = 1.32, CV2_CORTE = 0.49, ABC_PARETO = [80, 95], CF_EJEMPLO = "REP-0022", CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"];
   var CLASICA_EQUIV = { pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" };
-  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "almacen",
+  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "almacen",
     "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado", "temporadas", "cotizar",
     "tableroClientes", "dashboard", "rotacion"];
   function unicos(xs) { var o = []; xs.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
@@ -1951,7 +2095,8 @@ var Motor = (function () {
 
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
-    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
+    sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, queComprar: queComprar, alcanzaPara: alcanzaPara,
+    pedidoPorProveedor: pedidoPorProveedor, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

@@ -136,6 +136,38 @@ REP-0022 sale «Pedir ya» con las dos reglas, pero con la nueva por la venta re
 
 Toma las filas de `reposicion` que tienen cantidad sugerida (solo `pedir_ya` y `pronto`: los `sin_ventas` nunca entran) y las ordena por estado y por fecha límite. Después va sumando el costo. Marca `alcanza` mientras el acumulado no pase el presupuesto. Desde el primer pedido que lo pasa, todos los siguientes quedan como «no alcanza», aunque alguno más barato entrara: el plan respeta el orden de urgencia. Hasta Piezta 3A recibía las filas de `alertas` y ordenaba por estado, clase y días.
 
+### `queComprar(datos, dolar, hoy, fechaDolar, pedidos)` — la pantalla «¿Qué tengo que comprar?»
+
+Todo lo que muestra la pantalla, sobre las filas de `reposicion`. `pedidos` son los pedidos a proveedores del servidor (`GET /api/pedidos?estado=en_camino`).
+
+- **«Pedir hoy»:** los `pedir_ya`, del más urgente al menos urgente (el orden de `reposicion`). Cada tarjeta trae «Quedan X y vienen Y», el proveedor, «Llega en unos N días», «Pide Q · Bs X» y una barra que compara los días que alcanza lo que hay con el plazo del proveedor más la reserva.
+- **Pedidos de hoy:** un repuesto con un pedido en camino hecho hoy queda en «Pedir hoy» como «Pedido el … · llega el …». Pasa aunque, con lo que viene en camino, ya no haga falta pedirlo, y no se cuenta en la frase.
+- **Las frases:**
+  - arriba, «Hoy hay que pedir N repuestos. Cuesta Bs X.»;
+  - si no hay nada que pedir hoy, «Hoy no hay nada urgente. El próximo pedido es el <fecha>: <repuesto>.»;
+  - si lo de hoy ya se pidió, «Ya pediste lo urgente de hoy.» con la misma fecha del próximo pedido.
+- **Las otras partes:** la frase gris, los próximos días (los `pronto`, con su fecha límite y su costo), «Los otros N repuestos están bien» (los `bien` y los `sin_ventas`), «¿Cómo lo sabe Piezta?» y el pie con la fecha de los datos y del dólar.
+- **Los repuestos sin ventas** nunca aparecen para pedir.
+
+### `alcanzaPara(Q, presupuesto)`
+
+Recibe lo que devuelve `queComprar`. Recorre lo que falta pedir hoy en el orden de las tarjetas y va sumando el costo. Mientras el acumulado no pase el presupuesto, el repuesto entra; desde el primero que lo pasa, quedan todos fuera, igual que en `planPresupuesto`. Si el monto está vacío, es negativo o no es un número, no responde.
+
+Las frases son:
+- «Te alcanza para los N y te sobran Bs X.»;
+- «Te alcanza para los primeros K. Quedan fuera M: les faltan Bs X.»;
+- «No te alcanza ni para el primero: cuesta Bs X.»
+
+También trae la barra (dónde empieza y cuánto mide cada repuesto, y si entra) y su `aria-label`.
+
+### `pedidoPorProveedor(datos, Q, ids, dolar)`
+
+Arma «Descargar pedido» con los repuestos elegidos (`ids`, de «Pedir hoy» o de los próximos días):
+- agrupa por proveedor (por nombre) y, dentro de cada uno, ordena por código;
+- da la cantidad, el costo por unidad y el costo de cada repuesto, el subtotal de cada proveedor y el total;
+- trae el CSV para Excel, separado con «;», con coma decimal y una fila de subtotal por proveedor más la del total;
+- omite los códigos que no están y los repuestos ya pedidos.
+
 ### `compararProveedores(datos, repuesto, dolar)`
 
 El costo puesto del repuesto con cada uno de los diez proveedores, con el mismo precio de fábrica para todos, ordenado del más barato al más caro. Incluye el plazo, el desvío y el porcentaje de entregas a tiempo de cada uno, para que se vea que el más barato puede ser el más lento.

@@ -67,7 +67,7 @@ with sync_playwright() as p:
         ver(filas > 12 and pg.is_visible("#t-db-anio") and pg.is_visible("#t-db-rep"), f"{w}: «Ver detalle en tablas» abre las tablas ({filas} meses)")
         # «Ver cuáles» lleva a «¿Qué tengo que comprar?»
         pg.click("#cv-tarjetas a"); pg.wait_for_timeout(800)
-        ver(pg.evaluate("location.hash") == "#comprar/alertas", f"{w}: «Ver cuáles» lleva a #comprar/alertas")
+        ver(pg.evaluate("location.hash") == "#comprar", f"{w}: «Ver cuáles» lleva a #comprar")
         ver(not errs, f"{w}: sin errores de la página {errs}")
         ctx.close()
     br.close()

@@ -195,7 +195,7 @@ class Plantilla(unittest.TestCase):
                     "t-db-mes", "t-db-anio", "t-db-rep"):
             self.assertIn(f'id="{id_}"', self.sec, id_)
         self.assertIn("<summary>Ver detalle en tablas</summary>", self.sec)
-        self.assertIn('href="#comprar/alertas"', self.js)
+        self.assertIn('href="#comprar"', self.js)
         self.assertIn('{k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"], propia:true}', self.html)
 
     def test_la_pagina_no_calcula_cifras(self):

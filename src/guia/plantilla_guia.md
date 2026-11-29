@@ -220,17 +220,26 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 
 ### 4.4 ¿Qué tengo que comprar? — SCRUM-66 (HU-09), SCRUM-67 a 70 y Piezta 3A
 
-- **Qué responde y cuándo** (regla «pide antes del…», 5.13, función `Motor.reposicion`): los {{n_repuestos}}
-  repuestos ordenados por urgencia. Con los datos al {{rp_hoy}}: {{rp_pedir}} «Pedir ya», {{rp_pronto}} «Pronto»,
-  {{rp_bien}} «Bien» y {{rp_sin_ventas}} «Sin ventas». Cada fila dice qué hacer, por ejemplo «{{rp22_texto}}», con
-  para cuántas semanas alcanza, hasta qué fecha pedir, cuánto y su costo. La insignia roja del menú cuenta los «Pedir
-  ya».
-- **Plan con presupuesto** (`Motor.planPresupuesto`): con un presupuesto, ordena lo que hay que pedir (primero «Pedir
-  ya», después «Pronto», por fecha) y marca hasta dónde alcanza el dinero. Los repuestos sin ventas nunca entran.
-- **La regla clásica** (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) queda en el «Detalle técnico»: con los
-  mismos datos daría {{al_pedir}} «Pedir ya», {{al_vigilar}} en vigilancia y {{al_cubierto}} cubiertos. Por qué se
-  cambió: 7.2.
-- **Al tocar una fila** se abre «¿Cuánto pido y a quién?» con ese repuesto.
+Todas sus cifras y frases las arma `Motor.queComprar`, sobre la regla «pide antes del…» (5.13, `Motor.reposicion`).
+Con los datos al {{rp_hoy}}, los {{n_repuestos}} repuestos quedan en {{rp_pedir}} «Pedir ya», {{rp_pronto}} «Pronto»,
+{{rp_bien}} «Bien» y {{rp_sin_ventas}} «Sin ventas».
+
+- **Arriba:** «{{qc_frase}}» Debajo, en gris: «{{qc_sub}}» La insignia roja del menú cuenta lo mismo.
+- **¿Cuánto tienes para comprar?** (`Motor.alcanzaPara`): se escribe un monto y responde al instante, del más urgente
+  al menos urgente. Con {{qc_presu_mitad}}: «{{qc_alc_mitad}}» Con todo lo necesario y Bs 1.000 más: «{{qc_alc_todo}}»
+  Una barra muestra lo que cuesta cada repuesto y hasta dónde llega el dinero; las tarjetas que no entran dicen «No
+  alcanza».
+- **Pedir hoy** (punto rojo): una tarjeta por repuesto. {{qc_card1}}. «Pedir» crea el pedido con la API de pedidos
+  (`POST /api/pedidos`) y la tarjeta pasa a «Pedido el … · llega el …».
+- **{{qc_prox_tit}}** (punto ámbar): los «Pronto», con su fecha límite, el repuesto y el costo. Hoy: {{qc_prox_n}}.
+- **Abajo:** «{{qc_bien_tit}}» ({{qc_bien_txt}}) y «¿Cómo lo sabe Piezta?»: «{{qc_como}}»
+- **Descargar pedido** (`Motor.pedidoPorProveedor`): lo marcado, agrupado por proveedor, en CSV para Excel (separado
+  con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: {{qc_desc}}.
+- **Cada tarjeta** tiene «Ver en detalle cuánto y a quién →», que abre «¿Cuánto pido y a quién?» con ese repuesto.
+- **Ver detalle de los repuestos:** los {{n_repuestos}} con su estado y qué hacer, por ejemplo «{{rp22_texto}}».
+- **Las pantallas de antes** («Alertas de reposición» y «Plan de compra con presupuesto», `Motor.planPresupuesto`)
+  quedan en «Cómo funciona por dentro». La regla clásica (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) daría
+  {{al_pedir}} «Pedir ya», {{al_vigilar}} en vigilancia y {{al_cubierto}} cubiertos. Por qué se cambió: 7.2.
 
 ### 4.5 ¿Qué tengo en el almacén? — Piezta 3B
 
@@ -380,7 +389,8 @@ Los {{cli_n}} clientes ordenados por compras, en temporada alta y fuera de ella.
 #### Comparar proveedores y plan de compra — SCRUM-67 a 70
 
 El costo final en Santa Cruz con cada proveedor (`Motor.compararProveedores`, ejemplo en 5.5) y el plan con
-presupuesto (`Motor.planPresupuesto`). Hoy son el paso 1 de 4.6 y la segunda parte de 4.4.
+presupuesto (`Motor.planPresupuesto`). Hoy son el paso 1 de 4.6 y, en palabras simples, «¿Cuánto tienes para
+comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en la sección 4, «Regla de reposición».
 
 ---
 

@@ -1606,12 +1606,204 @@ def quien_me_compra(datos, tc, fecha_dolar=None):
     }
 
 
+# ---------------------------------------------------------------- ¿Qué tengo que comprar? (ver motor.js: queComprar)
+
+def _hecho_hoy(pedidos, hoy):
+    o = {}
+    for p in pedidos or []:
+        if p.get("estado") != "en_camino" or str(p.get("fecha_pedido"))[:10] != hoy:
+            continue
+        r = p["repuesto_id"]
+        if r not in o or str(o[r]["numero"]) < str(p["numero"]):
+            o[r] = p
+    return o
+
+
+def que_comprar(datos, tc, hoy, fecha_dolar=None, pedidos=None):
+    """Todo lo que muestra «¿Qué tengo que comprar?» (ver motor.js: queComprar)."""
+    tc, hoy = num(tc), str(hoy)
+    R = reposicion(datos, tc, hoy)
+    P = datos.get("parametros")
+    reserva, umbral = _parametro_repo(P, "reserva_dias"), _parametro_repo(P, "umbral_pronto_dias")
+    hechos = _hecho_hoy(pedidos, hoy)
+    nom = {c["repuesto_id"]: c["nombre"] for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
+    prov = {p["proveedor_id"]: p for p in datos["proveedores"]}
+
+    def nombre(i):
+        return nom.get(i) or i
+
+    def dias(n):
+        return miles_txt(n) + " " + _plural(redondear(n, 0), "día", "días")
+
+    def tarjeta(f):
+        p, h, necesita = prov.get(f["proveedor_id"]), hechos.get(f["id"]), f["plazo"] + reserva
+        alcanza = None if f["dias_que_alcanza"] is None else max(0, math.floor(f["dias_que_alcanza"] + EPS))
+        escala = max(alcanza or 0, necesita)
+        x = {
+            "id": f["id"], "nombre": nombre(f["id"]), "proveedor_id": f["proveedor_id"],
+            "proveedor": _sin_ficticio(p["nombre"]) if p else f["proveedor_id"],
+            "stock": f["stock"], "en_camino": f["en_camino"], "plazo": f["plazo"], "cantidad": f["cantidad_sugerida"], "costo_bs": f["costo_bs"],
+            "quedan_txt": ("Quedan " + miles_txt(f["stock"]) if f["stock"] > 0 else "No queda ninguno") +
+                          (" y vienen " + miles_txt(f["en_camino"]) if f["en_camino"] > 0 else " y no viene ninguno"),
+            "llega_txt": "Llega en unos " + dias(f["plazo"]),
+            "pide_txt": "Pide " + miles_txt(f["cantidad_sugerida"]) + " · Bs " + miles_txt(f["costo_bs"]),
+            "texto": f["texto"],
+            "barra": None if alcanza is None else {
+                "alcanza_pct": redondear(alcanza / escala * 100 if escala > 0 else 0, 1),
+                "tarda_pct": redondear(necesita / escala * 100 if escala > 0 else 0, 1),
+                "alcanza_txt": "Te alcanza para " + dias(alcanza),
+                "tarda_txt": "El pedido tarda " + dias(f["plazo"]) + ", más " + miles_txt(reserva) + " de reserva",
+                "aria": "Lo que tienes alcanza para " + dias(alcanza) + "; el pedido tarda " + dias(f["plazo"]) + " más " + dias(reserva) + " de reserva."},
+            "pedido": None,
+        }
+        if h:
+            x["pedido"] = {"numero": h["numero"], "cantidad": num(h["cantidad"]), "fecha_pedido": h["fecha_pedido"],
+                           "fecha_llegada": h["fecha_llegada_estimada"],
+                           "texto": "Pedido el " + _fecha_txt(str(h["fecha_pedido"])[:10], hoy) + " · llega el " +
+                                    _fecha_txt(str(h["fecha_llegada_estimada"])[:10], hoy)}
+        return x
+
+    pendientes = [f for f in R if f["estado"] == "pedir_ya" and f["id"] not in hechos]
+    ya_pedidos = [f for f in R if f["id"] in hechos and f["estado"] != "sin_datos"]
+    hoy_l = [tarjeta(f) for f in pendientes] + [tarjeta(f) for f in ya_pedidos]
+    n = len(pendientes)
+    costo = redondear(sum(f["costo_bs"] for f in pendientes), 2)
+    prox = []
+    for f in R:
+        if f["estado"] != "pronto" or f["id"] in hechos:
+            continue
+        p = prov.get(f["proveedor_id"])
+        prox.append({"id": f["id"], "nombre": nombre(f["id"]), "fecha_limite": f["fecha_limite"], "fecha_txt": _fecha_txt(f["fecha_limite"], hoy),
+                     "cantidad": f["cantidad_sugerida"], "costo_bs": f["costo_bs"], "costo_txt": "Bs " + miles_txt(f["costo_bs"]),
+                     "proveedor_id": f["proveedor_id"], "proveedor": _sin_ficticio(p["nombre"]) if p else f["proveedor_id"],
+                     "plazo": f["plazo"], "texto": f["texto"]})
+    cand = sorted((f for f in R if f["fecha_limite"] is not None and f["estado"] != "pedir_ya" and f["id"] not in hechos),
+                  key=lambda f: (f["fecha_limite"], f["id"]))
+    sig = cand[0] if cand else None
+    if n:
+        frase = f"Hoy hay que pedir {n} " + _plural(n, "repuesto", "repuestos") + f". Cuesta Bs {miles_txt(costo)}."
+    else:
+        frase = ("Ya pediste lo urgente de hoy." if ya_pedidos else "Hoy no hay nada urgente.") + \
+                (f" El próximo pedido es el {_fecha_txt(sig['fecha_limite'], hoy)}: {nombre(sig['id'])}." if sig
+                 else " Ningún repuesto hay que pedirlo por ahora.")
+    cuenta = {"bien": 0, "sin_ventas": 0, "sin_datos": 0}
+    for f in R:
+        if f["id"] not in hechos and f["estado"] in cuenta:
+            cuenta[f["estado"]] += 1
+    otros = cuenta["bien"] + cuenta["sin_ventas"]
+    bien_txt = (("En " + miles_txt(cuenta["bien"]) + " lo que tienes alcanza más allá de los próximos " + dias(umbral)) if cuenta["bien"] else "") + \
+        (", y " if cuenta["bien"] and cuenta["sin_ventas"] else "") + \
+        ((miles_txt(cuenta["sin_ventas"]) + " no se " + _plural(cuenta["sin_ventas"], "vendió", "vendieron") + " en todo el año") if cuenta["sin_ventas"] else "") + \
+        (": no hace falta pedirlos." if otros else "") + \
+        (((" " if otros else "") + "A " + miles_txt(cuenta["sin_datos"]) + " " + _plural(cuenta["sin_datos"], "le falta", "les falta") +
+          " el stock o el plazo para decidir.") if cuenta["sin_datos"] else "")
+    return {
+        "hoy": hoy, "n": n, "costo_bs": costo, "frase": frase,
+        "sub": ("Si no " + _plural(n, "lo pides", "los pides") + " ahora, se " + _plural(n, "acaba", "acaban") + " antes de que llegue el pedido.") if n else None,
+        "pedir_hoy": hoy_l, "pedidos_hoy": len(ya_pedidos),
+        "proximos": {"titulo": "Próximos " + miles_txt(umbral) + " días", "lista": prox, "vacio": "Nada que pedir en los próximos " + dias(umbral) + "."},
+        "bien": {"n": otros,
+                 "titulo": ("Los otros " + miles_txt(otros) + " " + _plural(otros, "repuesto está bien", "repuestos están bien")) if otros else "Ningún otro repuesto para revisar",
+                 "texto": bien_txt},
+        "como": {"titulo": "¿Cómo lo sabe Piezta?",
+                 "texto": "Mira cuánto vendiste por día en el último año, cuánto tienes y cuánto tarda el proveedor: si lo que tienes no alcanza para esperar el pedido más " +
+                          dias(reserva) + " de reserva, te avisa que lo pidas."},
+        "pie": pie_texto(dashboard(datos, tc)["ultimo_mes"], tc, fecha_dolar),
+    }
+
+
+def alcanza_para(Q, presupuesto):
+    """Lo que entra en el presupuesto (ver motor.js: alcanzaPara)."""
+    pend = [x for x in Q["pedir_hoy"] if not x["pedido"]]
+    try:
+        pr = float(presupuesto) if presupuesto is not None and str(presupuesto).strip() != "" else None
+    except (TypeError, ValueError):
+        pr = None
+    if pr is None or pr != pr or pr in (float("inf"), float("-inf")) or pr < 0:
+        return {"frase": None, "dentro": [], "fuera": [], "barra": [], "aria": ""}
+    pr = redondear(pr, 2)
+    acum, sigue, dentro, fuera = 0, True, [], []
+    for x in pend:
+        acum = redondear(acum + x["costo_bs"], 2)
+        sigue = sigue and acum <= pr + EPS
+        (dentro if sigue else fuera).append(x["id"])
+    usado = redondear(sum(x["costo_bs"] for x in pend if x["id"] in dentro), 2)
+    k, n, total = len(dentro), len(pend), max(acum, pr)
+    if not n:
+        frase = "Hoy no hace falta gastar: no hay nada urgente."
+    elif k == n:
+        frase = "Te alcanza para " + _plural(n, "el repuesto", f"los {n}") + f" y te sobran Bs {miles_txt(pr - usado)}."
+    elif k == 0:
+        frase = f"No te alcanza ni para el primero: cuesta Bs {miles_txt(pend[0]['costo_bs'])}."
+    else:
+        frase = "Te alcanza para " + _plural(k, "el primero", f"los primeros {k}") + ". " + _plural(n - k, "Queda fuera 1", f"Quedan fuera {n - k}") + \
+            ": " + _plural(n - k, "le faltan", "les faltan") + f" Bs {miles_txt(acum - pr)}."
+    barra, x0 = [], 0
+    for x in pend:
+        w = x["costo_bs"] / total * 100 if total > 0 else 0
+        barra.append({"id": x["id"], "nombre": x["nombre"], "desde_pct": redondear(x0, 2), "ancho_pct": redondear(w, 2), "entra": x["id"] in dentro})
+        x0 += w
+    return {"frase": frase, "dentro": dentro, "fuera": fuera, "usado_bs": usado, "sobra_bs": redondear(max(0, pr - usado), 2),
+            "presupuesto_pct": redondear(pr / total * 100 if total > 0 else 0, 2), "barra": barra,
+            "aria": f"Presupuesto Bs {miles_txt(pr)}. " + "; ".join(x["nombre"] + " Bs " + miles_txt(x["costo_bs"]) + (", entra" if x["id"] in dentro else ", queda fuera")
+                                                                for x in pend) + "."}
+
+
+def _csv_campo(s):
+    s = str(s)
+    return '"' + s.replace('"', '""') + '"' if re.search(r'[";\n]', s) else s
+
+
+def _decimal_csv(x):
+    return f"{redondear(num(x), 2):.2f}".replace(".", ",")
+
+
+def pedido_por_proveedor(datos, Q, ids, tc):
+    """«Descargar pedido»: lo elegido, por proveedor, y su CSV (ver motor.js: pedidoPorProveedor)."""
+    prov = {p["proveedor_id"]: p for p in datos["proveedores"]}
+    fil = {}
+    for x in Q["pedir_hoy"] + Q["proximos"]["lista"]:
+        if x["id"] not in fil and not x.get("pedido"):
+            fil[x["id"]] = x
+    grupos, por = [], {}
+    for i in ids or []:
+        x = fil.get(i)
+        if not x or not x["cantidad"] > 0:
+            continue
+        if x["proveedor_id"] not in por:
+            p = prov.get(x["proveedor_id"])
+            por[x["proveedor_id"]] = {"proveedor_id": x["proveedor_id"], "proveedor": x["proveedor"], "origen": p["origen"] if p else "", "plazo": x["plazo"],
+                                      "llega_txt": "Llega en unos " + miles_txt(x["plazo"]) + " " + _plural(x["plazo"], "día", "días"),
+                                      "lineas": [], "unidades": 0, "subtotal_bs": 0}
+            grupos.append(por[x["proveedor_id"]])
+        g = por[x["proveedor_id"]]
+        g["lineas"].append({"id": x["id"], "nombre": x["nombre"], "cantidad": x["cantidad"], "costo_unit_bs": redondear(x["costo_bs"] / x["cantidad"], 2),
+                            "costo_bs": x["costo_bs"]})
+        g["unidades"] += x["cantidad"]
+        g["subtotal_bs"] = redondear(g["subtotal_bs"] + x["costo_bs"], 2)
+    grupos.sort(key=lambda g: g["proveedor"])
+    for g in grupos:
+        g["lineas"].sort(key=lambda l: l["id"])
+    total = redondear(sum(g["subtotal_bs"] for g in grupos), 2)
+    uds = sum(g["unidades"] for g in grupos)
+    filas = [["Fecha", "Proveedor", "Código", "Repuesto", "Cantidad", "Costo por unidad (Bs)", "Costo (Bs)"]]
+    for g in grupos:
+        for l in g["lineas"]:
+            filas.append([Q["hoy"], g["proveedor"], l["id"], l["nombre"], _num_txt(l["cantidad"]), _decimal_csv(l["costo_unit_bs"]), _decimal_csv(l["costo_bs"])])
+        filas.append(["", "Subtotal " + g["proveedor"], "", "", _num_txt(g["unidades"]), "", _decimal_csv(g["subtotal_bs"])])
+    filas.append(["", "Total", "", "", _num_txt(uds), "", _decimal_csv(total)])
+    return {"fecha": Q["hoy"], "fecha_txt": _fecha_corta(Q["hoy"]), "grupos": grupos, "unidades": uds, "total_bs": total,
+            "titulo": "Pedido de Piezta del " + _fecha_corta(Q["hoy"]),
+            "nota": f"Costo final en Santa Cruz, con flete y aduana, con el dólar oficial de Bs {_dos_decimales(tc)}.",
+            "csv": "\r\n".join(";".join(_csv_campo(c) for c in f) for f in filas) + "\r\n"}
+
+
 # ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 ABC_PARETO = [80, 95]
 CF_EJEMPLO = "REP-0022"
 CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"]
 CLASICA_EQUIV = {"pedir_ya": "Pedir ya", "pronto": "Vigilar", "bien": "Cubierto"}
-FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "almacen",
+FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "almacen",
                    "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado",
                    "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion"]
 
