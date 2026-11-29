@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 B, out = sys.argv[1].rstrip("/"), sys.argv[2]
 IMP = ["dashboard", "vende", "comprar", "cuanto", "compra",
-       "catalogo", "cotizar", "cotizaciones", "cargar", "mineria"]
+       "vender", "mineria"]
 MARCAS = re.compile(r"SINTÉTIC|ILUSTRATIV|\bsimulad[oa]s?\b|TRAMOS DE EJEMPLO|ficticio|historia nueva|\$\{|(?-i:\bundefined\b|\bNaN\b)", re.I)
 NOTA = "Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración."
 # Piezta (28-11-2026): ninguna pantalla muestra la marca anterior ni datos de su sitio.

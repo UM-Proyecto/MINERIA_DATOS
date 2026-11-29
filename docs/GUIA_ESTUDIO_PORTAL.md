@@ -167,8 +167,8 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 420 pruebas automáticas en 35 archivos, con
-  `python -m unittest discover -s tests`, y 12 pruebas en el navegador (`tests/e2e`). Entre otras cosas
+- **Las pruebas (`tests/`).** 434 pruebas automáticas en 36 archivos, con
+  `python -m unittest discover -s tests`, y 13 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
   las frases cambien con los datos y que esta guía no tenga números escritos a mano.
@@ -308,14 +308,26 @@ Todas sus cifras y frases las arma `Motor.quienMeCompra`.
 
 ### 4.9 Cotizar y vender — SCRUM-72, 73, 74, 77 y 83
 
-- **Cotizar por cantidad:** la misma cotización de la tienda; el personal puede asociarla a un cliente. Cálculo en 5.8.
-- **Catálogo:** la ficha de cada repuesto con foto, categoría, para qué sirve, precio con el dólar del día y stock.
-  Las fotos tienen licencia libre y sus créditos están en la misma pantalla.
-- **Cotizaciones guardadas:** cada cotización con su número, fecha, cliente, repuesto, cantidad, total y el correo al
-  que se envió («Ver PDF»). «Marcar venta» la suma a las ventas (y puede mostrar el aviso al vender); «Descargar en
-  Excel (CSV)» baja la lista. Una cotización sin venta también es información: demanda que no se concretó.
-- **Registrar repuestos y clientes:** formularios que el servidor valida y guarda en D1; el repuesto nuevo aparece en
-  el catálogo, el cotizador y las alertas.
+Una sola pantalla que junta el catálogo, el cotizador, las cotizaciones guardadas y el registro de repuestos y
+clientes. Sus cifras y frases salen de `Motor.vitrina`, `Motor.panelCotizar` (sobre `cotizar`, 5.8) y
+`Motor.resumenCotizaciones`; lo guardado, de la API del portal.
+
+- **Arriba:** «Tienes 30 repuestos para vender: 30 tienen stock hoy.» Debajo: «Precios con el dólar oficial de hoy, Bs 11,85. Desde 10 unidades, 5 % menos; desde 50 unidades, 10 % menos.»
+- **¿Qué repuesto buscas?:** buscador grande y 8 tipos para filtrar (y, plegado, el filtro por vehículo).
+  Cada resultado es una tarjeta con foto, precio en Bs del día, si hay y «Cotizar». Por ejemplo, Correa de distribución para motor diésel 2.5: «Bs 612,17 por unidad», «Hay 12». Las fotos
+  tienen licencia libre; sus créditos están al pie del buscador.
+- **Cotizar** se abre como panel desde la tarjeta: cantidad (con − y +), los tramos de descuento con el que
+  corresponde marcado, el total y el stock. Con 12 unidades de Correa de distribución para motor diésel 2.5: total Bs 6.978,72; «Por llevar 12 unidades, 5 % menos por unidad.»
+  «Ahorras Bs 367,32.» «Si llevas 38 unidades más, pagas 10 % menos por unidad.» «Hay stock para entregar las 12 unidades.»
+- **Cliente:** se busca por nombre o se registra ahí mismo. «Guardar cotización» la guarda con su número y «Enviar por
+  correo» además muestra el correo de demostración, como la tienda (no sale ningún correo).
+- **Cotizaciones:** la lista con «Todas», «Sin vender» y «Vendidas», «Ver PDF», «Marcar como venta» (descuenta el
+  stock, pide confirmación y, si el repuesto cambia de estado, muestra el aviso de 4.5) y «Descargar en Excel». La
+  frase de arriba de la lista, por ejemplo: «2 cotizaciones: 1 se vendió (Bs 6.978,72) y 1 sigue sin vender.»
+- **Agregar repuesto** (uno por uno o varios con un archivo CSV) y **Agregar cliente:** formularios con validación en
+  línea; el servidor vuelve a validar y guarda en D1. Lo nuevo aparece enseguida en el buscador.
+- **Editar** (en cada tarjeta, solo el importador): cambia nombre, tipo, proveedor, costo, margen o stock.
+- **Las direcciones de antes** (`#catalogo`, `#cotizaciones`, `#cargar`) llevan aquí.
 
 ### 4.10 Vista del proveedor — SCRUM-78
 
@@ -340,7 +352,7 @@ y dónde se usa:
 6. **Regresión logística:** el cálculo de REP-0022 término por término (p = 58,3 %; el portal muestra 58,2 %
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
    (5.9).
-7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 25 funciones del motor.
+7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 28 funciones del motor.
 
 Un anexo trae los ingresos y gastos del servicio. Cada sección tiene «Ver la pantalla técnica completa», donde se
 abren las pantallas de antes:
@@ -725,7 +737,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 420 pruebas automáticas y 12 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 434 pruebas automáticas y 13 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

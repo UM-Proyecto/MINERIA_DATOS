@@ -643,6 +643,70 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 @media (max-width:760px){.alm .hero{align-items:flex-start}.alm-acc{width:100%}.alm-acc button{flex:1 1 100%}
   .alm-prox li{grid-template-columns:56px minmax(0,1fr)}.alm-prox li .btn1{grid-column:1/-1}.alm-fecha{width:56px;height:56px}
   .alm-panel{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}}
+/* 23. COTIZAR Y VENDER (Piezta) */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.vv-acc{display:flex;flex-wrap:wrap;gap:10px}.vv-acc .btn2{min-height:44px}
+.vv-q-lab{display:block;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
+.vv-q{display:flex;align-items:center;gap:10px;padding:0 18px;min-height:56px;border-radius:16px;background:var(--pz-fondo);color:var(--pz-texto-2)}
+.vv-q:focus-within{box-shadow:0 0 0 3px var(--pz-tinte),inset 0 0 0 1px var(--pz-azul)}
+.vv-q input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:1.125rem;min-height:52px;color:var(--pz-texto)}.vv-q input:focus-visible{outline:none}
+.vv-tipos{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:thin}
+.vv-chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--pz-borde);background:#fff;color:var(--pz-texto);font:inherit;font-size:.9375rem;cursor:pointer;white-space:nowrap}
+.vv-chip[aria-pressed=true]{background:var(--pz-azul);border-color:var(--pz-azul);color:#fff;font-weight:600}
+.vv-veh{margin-top:10px}.vv-veh>summary,.vv-cred>summary,.vv-csv>summary,.vv-ncli>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--pz-azul)}
+.vv-veh .cat-veh{margin-top:6px}
+.vv-n{margin:14px 0 4px;font-size:.875rem;color:var(--pz-texto-2)}
+.vv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;margin-top:10px}
+.vv-card{display:flex;flex-direction:column;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px var(--pz-sep);overflow:hidden}
+.vv-card .foto,.vv-card .sinfoto{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--pz-fondo)}
+.vv-card .sinfoto{display:flex;align-items:center;justify-content:center;color:var(--pz-texto-2);font-size:.875rem}
+.vv-card-c{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;flex:1}
+.vv-card .cat{font-size:.8125rem;color:var(--pz-texto-2)}.vv-card h3{font-size:1rem;line-height:1.3}.vv-card .cod{font-size:.75rem;color:var(--pz-texto-2)}
+.vv-card .sv{font-size:.8125rem;color:var(--pz-texto-2)}
+.vv-precio{margin-top:6px;font-size:1.375rem;font-weight:700;letter-spacing:-.02em}.vv-precio span{font-size:.8125rem;font-weight:400;color:var(--pz-texto-2)}
+.vv-hay{font-size:.875rem;font-weight:600}.vv-hay.si{color:var(--pz-verde-t)}.vv-hay.no{color:var(--pz-ambar-t)}
+.vv-card-acc{display:flex;gap:8px;margin-top:auto;padding-top:10px}.vv-card-acc button{min-height:44px;flex:1}
+.vv-cot-acc{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px}
+.pz-seg.vv-fil button{min-height:44px}.vv-cot-acc .btn2{min-height:44px}
+.vv-tabla table{width:100%}.vv-tabla th,.vv-tabla td{text-align:left;vertical-align:middle}
+.vv-cz-acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.vv-cz-acc button{min-height:44px;white-space:nowrap}
+.vv-p-rep{display:flex;gap:12px;align-items:center;margin:12px 0 8px}.vv-p-rep img{border-radius:12px;object-fit:cover}
+.vv-p-rep b{display:block;font-size:1.0625rem}.vv-p-rep span{font-size:.875rem;color:var(--pz-texto-2)}
+.vv-campo{margin-top:14px}.vv-campo label{display:block;font-weight:600}.vv-campo input[type=email]{width:100%;min-height:44px}
+.vv-cant{display:flex;align-items:center;gap:8px;margin-top:6px}.vv-cant button{min-width:44px;min-height:44px;font-size:1.25rem;padding:0}
+.vv-cant input{width:7rem;min-height:44px;text-align:center;font-size:1.125rem}
+.vv-desc{margin-top:14px}.vv-desc .lab{font-weight:600}
+.vv-tramos{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vv-tramos li{padding:8px 12px;border-radius:12px;background:var(--pz-fondo);font-size:.9375rem}
+.vv-tramos li.on{background:var(--pz-tinte);color:var(--pz-info-texto);font-weight:600}.vv-ok{margin-right:6px}
+.vv-total{margin-top:16px;padding:16px;border-radius:16px;background:var(--pz-info)}
+.vv-t-lab{font-size:.875rem;color:var(--pz-info-texto)}.vv-t-v{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.vv-t-d{margin-top:4px;font-size:.9375rem}.vv-t-d.ok{color:var(--pz-verde-t);font-weight:600}
+.vv-cli{margin-top:16px}.vv-cli .lab{font-weight:600}.vv-cli input[type=search]{width:100%;min-height:44px;margin-top:6px}
+.vv-cli-lista{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vv-cli-lista button{width:100%;min-height:44px;text-align:left;padding:6px 12px;border:1px solid var(--pz-sep);border-radius:12px;background:#fff;font:inherit;cursor:pointer}
+.vv-cli-lista small,.vv-cli-sel small{display:block;font-size:.8125rem;color:var(--pz-texto-2)}
+.vv-cli-no{font-size:.875rem;color:var(--pz-texto-2);padding:6px 0}
+.vv-cli-sel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--pz-verde-f)}.vv-cli-sel button{min-height:44px}
+.vv-form{display:grid;gap:10px}.vv-form input,.vv-form select{min-height:44px}.vv-form button{min-height:44px}
+.vv-form [aria-invalid=true]{border-color:var(--pz-rojo);box-shadow:0 0 0 1px var(--pz-rojo)}
+.err-in{color:var(--pz-rojo-t);font-size:.8125rem;min-height:0}
+.vv-enviado{margin-top:12px;padding:14px;border-radius:16px;background:var(--pz-fondo)}
+.vv-enviado .sim{display:inline-block;font-size:.75rem;font-weight:600;background:var(--pz-ambar-f);color:var(--pz-ambar-t);border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.vv-enviado dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.875rem;margin:0 0 8px}.vv-enviado dt{color:var(--pz-texto-2)}.vv-enviado dd{margin:0;word-break:break-word}
+.vv-enviado pre{white-space:pre-wrap;font:inherit;font-size:.875rem;margin:0}.vv-adj{margin-top:8px;font-size:.875rem;font-weight:600}
+#vv-p-msg .btn2{min-height:44px;margin-left:6px}
+@media (max-width:760px){
+  .vv-acc{width:100%}.vv-acc .btn2{flex:1}
+  .vv-grid{grid-template-columns:1fr 1fr;gap:10px}.vv-card-c{padding:10px 12px 12px}.vv-card h3{font-size:.875rem}.vv-card .sv{display:none}
+  .vv-precio{font-size:1.125rem}.vv-card-acc{flex-direction:column}
+  .vv-tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .vv-tabla table,.vv-tabla tbody,.vv-tabla tr,.vv-tabla td{display:block;width:100%}
+  .vv-tabla tr{padding:12px 0;border-bottom:1px solid var(--pz-sep)}
+  .vv-tabla td{border:0;padding:2px 0}.vv-tabla td[data-l]::before{content:attr(data-l) ": ";color:var(--pz-texto-2)}
+  .vv-cz-acc{justify-content:flex-start;margin-top:6px}
+}
+
 /* 22. ¿QUÉ TENGO QUE COMPRAR? (Piezta) */
 .qc-sub{margin-top:10px;font-size:1rem;color:var(--pz-texto-2)}
 .qc-acc .btn1{min-height:44px}
@@ -1354,53 +1418,136 @@ __ESTILO__
     </section>
   </section>
 
-  <!-- ============ CATÁLOGO (SCRUM-74) ============ -->
-  <section class="vista" id="v-catalogo" hidden aria-labelledby="h1-catv">
-    <div class="hero"><div><div class="eyebrow">Para el cliente: qué vende Piezta</div><h1 id="h1-catv">Catálogo de repuestos</h1>
-      <p>Cada repuesto con su foto, para qué sirve, su precio con el dólar oficial del día y las unidades disponibles en el almacén.</p></div></div>
-    <section class="card">
-      <div class="cat-fil">
-        <div><label for="catv-q">Buscar<span class="ayuda">Por nombre, categoría o código del repuesto.</span></label><input id="catv-q" type="search" autocomplete="off"></div>
-        <div><label for="catv-c">Categoría<span class="ayuda">Agrupa los repuestos que cumplen la misma función.</span></label><select id="catv-c"></select></div>
-      </div>
-      <div class="cat-veh" role="group" aria-label="Filtrar por vehículo">
-        <div><label for="catv-ma">Marca<span class="ayuda">Del vehículo del cliente.</span></label><select id="catv-ma"></select></div>
-        <div><label for="catv-mo">Modelo<span class="ayuda">Se elige después de la marca.</span></label><select id="catv-mo" disabled></select></div>
-        <div><label for="catv-an">Año<span class="ayuda">Se elige después del modelo.</span></label><select id="catv-an" disabled></select></div>
-        <div><button class="btn2" type="button" id="catv-limpiar" disabled>Limpiar filtros</button></div>
-      </div>
-      <p class="pie">Compatibilidades de demostración (prototipo académico): confírmelas con el proveedor antes de vender.</p>
-      <p class="pie" id="catv-n" aria-live="polite"></p>
-      <div class="cat-grid" id="catv-grid"></div>
-      <details><summary>Fotos: autores y licencias</summary><ul class="creditos" id="catv-cred"></ul></details>
-      <p class="pie" id="catv-pie"></p>
+  <!-- ============ COTIZAR Y VENDER (Piezta) ============ -->
+  <section class="vista vv" id="v-vender" hidden aria-labelledby="h1-vv">
+    <!-- Junta Catálogo, Cotizar por cantidad, Cotizaciones guardadas y Registrar repuestos y clientes. Las cifras y
+         frases salen de Motor.vitrina, Motor.panelCotizar y Motor.resumenCotizaciones; las cotizaciones, ventas, altas y
+         cambios, de la API del portal. La página solo las acomoda. -->
+    <header class="cv-cab"><div class="cv-cab-t"><p class="cv-preg">Cotizar y vender</p><h1 id="h1-vv" aria-live="polite"></h1><p class="qc-sub" id="vv-sub"></p></div>
+      <div class="vv-acc" id="vv-acc"><button class="btn2" type="button" id="vv-add-rep">Agregar repuesto</button><button class="btn2" type="button" id="vv-add-cli">Agregar cliente</button></div></header>
+    <section class="cv-card vv-buscar" aria-labelledby="vv-q-lab">
+      <label class="vv-q-lab" id="vv-q-lab" for="vv-q">¿Qué repuesto buscas?</label>
+      <div class="vv-q"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 4.5 4.5"/></svg>
+        <input id="vv-q" type="search" placeholder="Nombre, tipo o código" autocomplete="off" aria-describedby="catv-n"></div>
+      <div class="vv-tipos" id="vv-tipos" role="group" aria-label="Filtrar por tipo de repuesto"></div>
+      <details class="vv-veh"><summary>Filtrar por vehículo</summary>
+        <div class="cat-veh" role="group" aria-label="Filtrar por vehículo">
+          <div><label for="catv-ma">Marca<span class="ayuda">Del vehículo del cliente.</span></label><select id="catv-ma"></select></div>
+          <div><label for="catv-mo">Modelo<span class="ayuda">Se elige después de la marca.</span></label><select id="catv-mo" disabled></select></div>
+          <div><label for="catv-an">Año<span class="ayuda">Se elige después del modelo.</span></label><select id="catv-an" disabled></select></div>
+          <div><button class="btn2" type="button" id="catv-limpiar" disabled>Limpiar filtros</button></div>
+        </div>
+        <p class="pie">Compatibilidades de demostración (prototipo académico): confírmelas con el proveedor antes de vender.</p></details>
+      <p class="vv-n" id="catv-n" aria-live="polite"></p>
+      <div class="vv-grid" id="vv-grid"></div>
+      <button type="button" class="cv-ver" id="vv-todos" aria-controls="vv-grid" hidden></button>
+      <details class="vv-cred"><summary>Fotos: autores y licencias</summary><ul class="creditos" id="catv-cred"></ul></details>
     </section>
-    <!-- D8: edición de un repuesto (solo el importador, en el portal). Los estilos van aquí para no tocar el bloque común. -->
-    <style>
-      #ed-dlg{border:0;border-radius:12px;padding:22px;width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-      #ed-dlg::backdrop{background:rgba(15,23,42,.45)}
-      #ed-dlg h2{margin:0 0 4px}
-      .ficha .ed{margin-top:6px}
-      #t-csv td,#t-csv th{text-align:left;vertical-align:top}
-      #t-csv .mal{color:var(--bad, #b42318);font-weight:600}
-      .csv-acc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:12px}
-      .csv-acc input[type=file]{min-height:44px}
-    </style>
-    <dialog id="ed-dlg" aria-labelledby="ed-tit">
-      <form class="form2" id="f-ed" novalidate>
-        <div class="ancho"><h2 id="ed-tit">Editar repuesto</h2><p class="pie" id="ed-sub"></p></div>
-        <div class="ancho"><label for="ed-nom">Nombre<span class="ayuda">Cómo lo busca el cliente.</span></label><input id="ed-nom" maxlength="80" required></div>
-        <div><label for="ed-cat">Categoría<span class="ayuda">Una de las categorías del catálogo.</span></label><select id="ed-cat" required></select></div>
-        <div><label for="ed-prov">Proveedor<span class="ayuda">De él se toman el plazo, el flete y la condición de envío.</span></label><select id="ed-prov" required></select></div>
-        <div class="ancho"><label for="ed-desc">Descripción<span class="ayuda">Para qué sirve, en una o dos frases.</span></label><input id="ed-desc" maxlength="200"></div>
-        <div><label for="ed-costo">Costo de fábrica en dólares (USD)<span class="ayuda">Precio por unidad que cobra el proveedor.</span></label><input id="ed-costo" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
-        <div><label for="ed-mar">Margen en %<span class="ayuda">El precio de venta se recalcula con el costo y el margen.</span></label><input id="ed-mar" type="number" min="0" max="300" step="0.1" inputmode="decimal" required></div>
-        <div class="ancho"><label for="ed-stock">Stock vigente<span class="ayuda">Unidades en el almacén hoy. Si lo cambia, se registra un ajuste por la diferencia; las ventas ya registradas no se borran.</span></label><input id="ed-stock" type="number" step="1" inputmode="numeric" required></div>
-        <div class="ancho"><button class="btn1" type="submit" id="ed-ok">Guardar cambios</button> <button class="btn2" type="button" id="ed-cancelar">Cancelar</button>
-          <p class="msg" id="ed-msg" aria-live="polite"></p></div>
-      </form>
-    </dialog>
+    <section class="cv-card vv-cots" id="vv-cots" aria-labelledby="vv-cot-tit">
+      <h2 id="vv-cot-tit" data-i="Cotizaciones|Cada cotización guardada, con su número. «Marcar como venta» descuenta el stock y la suma a tus ventas.">Cotizaciones</h2>
+      <p class="cv-sub" id="vv-cot-frase"></p>
+      <div class="vv-cot-acc"><div class="pz-seg vv-fil" id="vv-fil" role="group" aria-label="Ver cotizaciones"></div><button class="btn2" id="cz-csv" type="button">Descargar en Excel</button></div>
+      <div class="scroll vv-tabla"><table id="t-cz"></table></div>
+      <p class="msg" id="cz-msg" aria-live="polite"></p>
+    </section>
+    <p class="cv-pie" id="vv-pie"></p>
   </section>
+  <!-- Panel «Cotizar»: se abre desde la tarjeta del repuesto. -->
+  <dialog id="vv-panel" class="alm-panel vv-panel" aria-labelledby="vv-p-tit">
+    <div class="alm-panel-cab"><h2 id="vv-p-tit">Cotizar</h2><button class="btn2" type="button" data-cerrar>Cerrar</button></div>
+    <div class="vv-p-rep" id="vv-p-rep"></div>
+    <div class="vv-campo"><label for="vv-cant">Cantidad<span class="ayuda">Unidades enteras, de 1 en adelante.</span></label>
+      <div class="vv-cant"><button type="button" class="btn2" id="vv-menos" aria-label="Una unidad menos">−</button><input id="vv-cant" type="number" min="1" step="1" inputmode="numeric" aria-describedby="vv-cant-err"><button type="button" class="btn2" id="vv-mas" aria-label="Una unidad más">+</button></div>
+      <p class="err-in" id="vv-cant-err" aria-live="polite"></p></div>
+    <div class="vv-desc"><span class="lab" data-i="Descuento por cantidad|El precio por unidad baja si llevas más unidades; nunca queda por debajo de lo que cuesta el repuesto puesto en Santa Cruz.">Descuento por cantidad</span><ul class="vv-tramos" id="vv-tramos"></ul></div>
+    <div class="vv-total" id="vv-total" aria-live="polite"></div>
+    <div class="vv-cli" id="vv-cli-box">
+      <span class="lab" data-i="Cliente|Busca un cliente registrado para que la venta cuente en sus compras, o regístralo aquí mismo.">Cliente</span>
+      <div id="vv-cli-elegido"></div>
+      <input id="vv-cli-q" type="search" placeholder="Buscar cliente por nombre" autocomplete="off" aria-label="Buscar cliente por nombre" aria-controls="vv-cli-lista">
+      <ul class="vv-cli-lista" id="vv-cli-lista"></ul>
+      <details class="vv-ncli" id="vv-ncli"><summary>Registrar un cliente nuevo</summary>
+        <form class="vv-form" id="f-vv-cli" novalidate>
+          <div><label for="vn-nom">Nombre o razón social</label><input id="vn-nom" maxlength="80" required data-err="Escribe el nombre del cliente." aria-describedby="vn-nom-err"><p class="err-in" id="vn-nom-err"></p></div>
+          <div><label for="vn-tipo">Tipo</label><select id="vn-tipo" required><option>Taller mecánico</option><option>Flota de empresa</option><option>Repuestera</option><option>Particular</option></select></div>
+          <div><label for="vn-zona">Zona</label><input id="vn-zona" maxlength="40" required data-err="Escribe la zona de Santa Cruz." aria-describedby="vn-zona-err"><p class="err-in" id="vn-zona-err"></p></div>
+          <button class="btn2" type="submit">Registrar y usar</button><p class="msg" id="vn-msg" aria-live="polite"></p>
+        </form></details>
+    </div>
+    <div class="vv-campo"><label for="vv-correo">Correo del cliente<span class="ayuda">Solo para «Enviar por correo». Envío de demostración: no sale ningún correo.</span></label>
+      <input id="vv-correo" type="email" maxlength="120" autocomplete="email" aria-describedby="vv-correo-err"><p class="err-in" id="vv-correo-err" aria-live="polite"></p></div>
+    <div class="alm-dlg-acc"><button class="btn1" type="button" id="vv-guardar">Guardar cotización</button><button class="btn2" type="button" id="vv-enviar">Enviar por correo</button></div>
+    <p class="msg" id="vv-p-msg" aria-live="polite"></p>
+    <div class="vv-enviado" id="vv-enviado" hidden tabindex="-1"></div>
+  </dialog>
+  <!-- Revisión visual del 24-11-2026: marcar la venta descuenta stock, así que se confirma antes con el repuesto, la
+       cantidad y el stock antes y después. -->
+  <dialog id="vt-dlg" class="alm-dlg" aria-labelledby="vt-tit">
+    <h2 id="vt-tit">¿Confirmar la venta?</h2>
+    <div id="vt-cuerpo"></div>
+    <p class="msg" id="vt-msg" aria-live="polite"></p>
+    <div class="alm-dlg-acc"><button class="btn1" type="button" id="vt-ok">Confirmar venta</button><button class="btn2" type="button" id="vt-cancelar">Cancelar</button></div>
+  </dialog>
+  <!-- «Agregar repuesto»: uno por uno o varios con un archivo CSV (D8). -->
+  <dialog id="vv-rep-dlg" class="alm-dlg ancho" aria-labelledby="vv-rep-tit">
+    <h2 id="vv-rep-tit">Agregar repuesto</h2><p class="s">Aparece enseguida en el buscador, en «¿Qué tengo que comprar?» y en el almacén.</p>
+    <form class="form2 vv-form" id="f-nuevo-rep" novalidate>
+      <div class="ancho"><label for="cg-nom">Nombre<span class="ayuda">Cómo lo busca el cliente, por ejemplo «Filtro de aire para motor 1.6».</span></label><input id="cg-nom" maxlength="80" required data-err="Escribe el nombre del repuesto." aria-describedby="cg-nom-err"><p class="err-in" id="cg-nom-err"></p></div>
+      <div><label for="cg-cat">Tipo<span class="ayuda">Uno de los tipos del buscador; se usa su foto.</span></label><select id="cg-cat" required></select></div>
+      <div><label for="cg-prov">Proveedor<span class="ayuda">De él se toman el plazo, el flete y lo que incluye su precio.</span></label><select id="cg-prov" required></select></div>
+      <div class="ancho"><label for="cg-desc">Descripción<span class="ayuda">Para qué sirve, en una o dos frases.</span></label><input id="cg-desc" maxlength="200"></div>
+      <div><label for="cg-costo">Costo de fábrica en dólares (USD)<span class="ayuda">Precio por unidad que cobra el proveedor.</span></label><input id="cg-costo" type="number" min="0.01" step="0.01" inputmode="decimal" required data-err="Escribe un costo mayor que cero." aria-describedby="cg-costo-err"><p class="err-in" id="cg-costo-err"></p></div>
+      <div><label for="cg-mar">Margen en %<span class="ayuda">Lo que se suma al costo final en Santa Cruz para el precio de venta.</span></label><input id="cg-mar" type="number" min="0" max="300" step="1" value="35" inputmode="numeric" required data-err="Escribe un margen de 0 a 300." aria-describedby="cg-mar-err"><p class="err-in" id="cg-mar-err"></p></div>
+      <div><label for="cg-stock">Stock<span class="ayuda">Unidades en el almacén hoy. Puede ser cero.</span></label><input id="cg-stock" type="number" min="0" step="1" value="0" inputmode="numeric" required data-err="Escribe un número entero de 0 o más." aria-describedby="cg-stock-err"><p class="err-in" id="cg-stock-err"></p></div>
+      <div><label for="cg-fecha">Fecha de ingreso<span class="ayuda">Cuándo entró al almacén.</span></label><input id="cg-fecha" type="date" required data-err="Elige la fecha de ingreso." aria-describedby="cg-fecha-err"><p class="err-in" id="cg-fecha-err"></p></div>
+      <div class="ancho alm-dlg-acc"><button class="btn1" type="submit">Guardar repuesto</button><button class="btn2" type="button" data-cerrar>Cerrar</button><p class="msg" id="cg-rep-msg" aria-live="polite"></p></div>
+    </form>
+    <details class="vv-csv"><summary>Agregar o cambiar varios con un archivo CSV</summary>
+      <ol class="pie">
+        <li>Descarga la plantilla: trae todos los repuestos actuales, uno por fila.</li>
+        <li>Para cambiar un repuesto, edita su fila. Una celda vacía no cambia nada. La columna «stock» es el stock que quieres que quede: si la llenas, se registra un ajuste por la diferencia.</li>
+        <li>Para agregar un repuesto, suma una fila con «repuesto_id» vacío y todos los datos, incluida la fecha de ingreso (AAAA-MM-DD).</li>
+        <li>Revisa el archivo. No se guarda nada hasta que pulses «Aplicar los cambios», y si alguna fila tiene un error no se aplica ninguna.</li>
+      </ol>
+      <p class="pie" id="csv-reglas"></p>
+      <div class="csv-acc">
+        <button class="btn2" type="button" id="csv-plantilla">Descargar la plantilla</button>
+        <div><label for="csv-archivo">Archivo CSV<span class="ayuda">Separado por comas o por punto y coma, en UTF-8.</span></label><input id="csv-archivo" type="file" accept=".csv,text/csv"></div>
+        <button class="btn1" type="button" id="csv-revisar">Revisar el archivo</button>
+        <button class="btn1" type="button" id="csv-aplicar" hidden>Aplicar los cambios</button>
+      </div>
+      <p class="msg" id="csv-msg" aria-live="polite"></p>
+      <div class="scroll" style="margin-top:10px"><table id="t-csv"></table></div>
+    </details>
+  </dialog>
+  <!-- «Agregar cliente». -->
+  <dialog id="vv-cli-dlg" class="alm-dlg" aria-labelledby="vv-cli-tit">
+    <h2 id="vv-cli-tit">Agregar cliente</h2><p class="s">Queda para asociarle cotizaciones y aparece en «¿Quién me compra?».</p>
+    <form class="form2 vv-form" id="f-cli" novalidate>
+      <div class="ancho"><label for="cc-nom">Nombre o razón social<span class="ayuda">Como figura en la factura.</span></label><input id="cc-nom" maxlength="80" required data-err="Escribe el nombre del cliente." aria-describedby="cc-nom-err"><p class="err-in" id="cc-nom-err"></p></div>
+      <div><label for="cc-tipo">Tipo<span class="ayuda">Para ver qué tipo de cliente compra más.</span></label><select id="cc-tipo" required><option>Taller mecánico</option><option>Flota de empresa</option><option>Repuestera</option><option>Particular</option></select></div>
+      <div><label for="cc-zona">Zona<span class="ayuda">Barrio o zona de Santa Cruz.</span></label><input id="cc-zona" maxlength="40" required data-err="Escribe la zona de Santa Cruz." aria-describedby="cc-zona-err"><p class="err-in" id="cc-zona-err"></p></div>
+      <div class="ancho alm-dlg-acc"><button class="btn1" type="submit">Registrar cliente</button><button class="btn2" type="button" data-cerrar>Cerrar</button><p class="msg" id="cg-cli-msg" aria-live="polite"></p></div>
+    </form>
+    <div class="scroll" style="margin-top:14px"><table id="t-cg-cli"></table></div>
+  </dialog>
+  <!-- D8: edición de un repuesto (solo el importador, en el portal). -->
+  <dialog id="ed-dlg" class="alm-dlg ancho" aria-labelledby="ed-tit">
+    <form class="form2 vv-form" id="f-ed" novalidate>
+      <div class="ancho"><h2 id="ed-tit">Editar repuesto</h2><p class="pie" id="ed-sub"></p></div>
+      <div class="ancho"><label for="ed-nom">Nombre<span class="ayuda">Cómo lo busca el cliente.</span></label><input id="ed-nom" maxlength="80" required></div>
+      <div><label for="ed-cat">Tipo<span class="ayuda">Uno de los tipos del buscador.</span></label><select id="ed-cat" required></select></div>
+      <div><label for="ed-prov">Proveedor<span class="ayuda">De él se toman el plazo, el flete y la condición de envío.</span></label><select id="ed-prov" required></select></div>
+      <div class="ancho"><label for="ed-desc">Descripción<span class="ayuda">Para qué sirve, en una o dos frases.</span></label><input id="ed-desc" maxlength="200"></div>
+      <div><label for="ed-costo">Costo de fábrica en dólares (USD)<span class="ayuda">Precio por unidad que cobra el proveedor.</span></label><input id="ed-costo" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <div><label for="ed-mar">Margen en %<span class="ayuda">El precio de venta se recalcula con el costo y el margen.</span></label><input id="ed-mar" type="number" min="0" max="300" step="0.1" inputmode="decimal" required></div>
+      <div class="ancho"><label for="ed-stock">Stock vigente<span class="ayuda">Unidades en el almacén hoy. Si lo cambias, se registra un ajuste por la diferencia; las ventas ya registradas no se borran.</span></label><input id="ed-stock" type="number" step="1" inputmode="numeric" required></div>
+      <div class="ancho alm-dlg-acc"><button class="btn1" type="submit" id="ed-ok">Guardar cambios</button><button class="btn2" type="button" id="ed-cancelar">Cancelar</button>
+        <p class="msg" id="ed-msg" aria-live="polite"></p></div>
+    </form>
+  </dialog>
+  <style>#t-csv td,#t-csv th{text-align:left;vertical-align:top}#t-csv .mal{color:var(--bad, #b42318);font-weight:600}
+    .csv-acc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:12px}.csv-acc input[type=file]{min-height:44px}</style>
 
   <!-- ============ ENTRAR (SCRUM-78) ============ -->
   <section class="vista" id="v-entrar" hidden aria-labelledby="h1-ent">
@@ -1425,80 +1572,6 @@ __ESTILO__
     </div>
   </section>
 
-  <!-- ============ COTIZACIONES GUARDADAS (SCRUM-73) ============ -->
-  <section class="vista" id="v-cotizaciones" hidden aria-labelledby="h1-cz">
-    <div class="hero"><div><div class="eyebrow">Lo que piden los clientes, aunque no compren</div><h1 id="h1-cz">Cotizaciones guardadas</h1>
-      <p>Cada cotización emitida queda guardada con su número. Una cotización que no terminó en venta también es información: muestra demanda que no se concretó.</p></div></div>
-    <div class="grid-k" id="cz-kpis" aria-live="polite"></div>
-    <section class="card" style="margin-top:18px">
-      <div class="cz-fil">
-        <div><label for="cz-cli">Cliente<span class="ayuda">Solo las cotizaciones asociadas a un cliente registrado.</span></label><select id="cz-cli"></select></div>
-        <div><label for="cz-rep">Repuesto<span class="ayuda">Filtra por el repuesto cotizado.</span></label><select id="cz-rep"></select></div>
-        <div><label for="cz-mes">Mes<span class="ayuda">Mes en que se emitió la cotización.</span></label><input id="cz-mes" type="month"></div>
-        <button class="btn2" id="cz-csv" type="button">Descargar en Excel (CSV)</button>
-      </div>
-      <div class="scroll" style="margin-top:14px"><table id="t-cz"></table></div>
-      <p class="msg" id="cz-msg" aria-live="polite"></p>
-      <!-- Revisión visual del 24-11-2026: marcar la venta descuenta stock, así que se confirma antes con el repuesto,
-           la cantidad y el stock antes y después. -->
-      <dialog id="vt-dlg" aria-labelledby="vt-tit" style="border:0;border-radius:12px;padding:22px;width:min(520px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)">
-        <h2 id="vt-tit" style="margin:0 0 6px">¿Confirmar la venta?</h2>
-        <div id="vt-cuerpo"></div>
-        <p class="msg" id="vt-msg" aria-live="polite"></p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button class="btn1" type="button" id="vt-ok">Confirmar venta</button><button class="btn2" type="button" id="vt-cancelar">Cancelar</button></div>
-      </dialog>
-      <p class="pie">Los precios se recalculan en el servidor con el dólar oficial del día en que se emitió cada cotización. El botón «Marcar venta» la suma a las ventas del Tablero y de Clientes.</p>
-    </section>
-  </section>
-
-  <!-- ============ CARGAR DATOS (SCRUM-77) ============ -->
-  <section class="vista" id="v-cargar" hidden aria-labelledby="h1-cg">
-    <div class="hero"><div><div class="eyebrow">Actualizar los datos desde esta pantalla</div><h1 id="h1-cg">Registrar repuestos y clientes</h1>
-      <p>Lo que se registra aquí aparece en el catálogo, el cotizador y las alertas.</p></div></div>
-    <section class="card">
-      <div class="card-h"><div><h2>Repuesto nuevo</h2><p>Sin historial de venta, las alertas lo muestran como «Sin datos» hasta que tenga ventas.</p></div></div>
-      <form class="form2" id="f-nuevo-rep" novalidate>
-        <div class="ancho"><label for="cg-nom">Nombre<span class="ayuda">Cómo lo busca el cliente, por ejemplo «Filtro de aire para motor 1.6».</span></label><input id="cg-nom" maxlength="80" required></div>
-        <div><label for="cg-cat">Categoría<span class="ayuda">Una de las categorías del catálogo; se usa su foto.</span></label><select id="cg-cat" required></select></div>
-        <div><label for="cg-prov">Proveedor<span class="ayuda">De él se toman el plazo, el flete y lo que incluye su precio.</span></label><select id="cg-prov" required></select></div>
-        <div class="ancho"><label for="cg-desc">Descripción<span class="ayuda">Para qué sirve, en una o dos frases.</span></label><input id="cg-desc" maxlength="200"></div>
-        <div><label for="cg-costo">Costo de fábrica en dólares (USD)<span class="ayuda">Precio por unidad que cobra el proveedor.</span></label><input id="cg-costo" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
-        <div><label for="cg-mar">Margen en %<span class="ayuda">Porcentaje que se suma al costo final en Santa Cruz para obtener el precio de venta.</span></label><input id="cg-mar" type="number" min="0" max="300" step="1" value="35" inputmode="numeric" required></div>
-        <div><label for="cg-stock">Stock<span class="ayuda">Unidades en el almacén hoy. Puede ser cero.</span></label><input id="cg-stock" type="number" min="0" step="1" value="0" inputmode="numeric" required></div>
-        <div><label for="cg-fecha">Fecha de ingreso<span class="ayuda">Cuándo entró al almacén o al catálogo.</span></label><input id="cg-fecha" type="date" required></div>
-        <div class="ancho"><button class="btn1" type="submit">Guardar repuesto</button><p class="msg" id="cg-rep-msg" aria-live="polite"></p></div>
-      </form>
-    </section>
-    <section class="card">
-      <div class="card-h"><div><h2>Carga masiva por CSV</h2><p>Altas y cambios de varios repuestos a la vez, con una revisión antes de guardar.</p></div></div>
-      <ol class="pie">
-        <li>Descargue la plantilla: trae todos los repuestos actuales, uno por fila.</li>
-        <li>Para cambiar un repuesto, edite su fila. Una celda vacía no cambia nada. La columna «stock» es el stock que usted quiere que quede: si la llena, se registra un ajuste por la diferencia.</li>
-        <li>Para dar de alta un repuesto, agregue una fila con «repuesto_id» vacío y todos los datos, incluida la fecha de ingreso (AAAA-MM-DD).</li>
-        <li>Revise el archivo. No se guarda nada hasta que pulse «Aplicar los cambios», y si alguna fila tiene un error no se aplica ninguna.</li>
-      </ol>
-      <p class="pie" id="csv-reglas"></p>
-      <div class="csv-acc">
-        <button class="btn2" type="button" id="csv-plantilla">Descargar la plantilla</button>
-        <div><label for="csv-archivo">Archivo CSV<span class="ayuda">Separado por comas o por punto y coma, en UTF-8.</span></label><input id="csv-archivo" type="file" accept=".csv,text/csv"></div>
-        <button class="btn1" type="button" id="csv-revisar">Revisar el archivo</button>
-        <button class="btn1" type="button" id="csv-aplicar" hidden>Aplicar los cambios</button>
-      </div>
-      <p class="msg" id="csv-msg" aria-live="polite"></p>
-      <div class="scroll" style="margin-top:10px"><table id="t-csv"></table></div>
-    </section>
-    <section class="card">
-      <div class="card-h"><div><h2>Cliente nuevo</h2><p>Queda disponible para asociarle cotizaciones y aparece en la pantalla de clientes.</p></div></div>
-      <form class="form2" id="f-cli" novalidate>
-        <div class="ancho"><label for="cc-nom">Nombre o razón social<span class="ayuda">Como figura en la factura.</span></label><input id="cc-nom" maxlength="80" required></div>
-        <div><label for="cc-tipo">Tipo<span class="ayuda">Permite ver qué tipo de cliente compra más.</span></label><select id="cc-tipo" required><option>Taller mecánico</option><option>Flota de empresa</option><option>Repuestera</option><option>Particular</option></select></div>
-        <div><label for="cc-zona">Zona<span class="ayuda">Barrio o zona de Santa Cruz.</span></label><input id="cc-zona" maxlength="40" required></div>
-        <div class="ancho"><button class="btn1" type="submit">Registrar cliente</button><p class="msg" id="cg-cli-msg" aria-live="polite"></p></div>
-      </form>
-      <div class="scroll" style="margin-top:14px"><table id="t-cg-cli"></table></div>
-    </section>
-  </section>
-
   <!-- ============ MI PROVEEDOR (SCRUM-78) ============ -->
   <section class="vista" id="v-miprov" hidden aria-labelledby="h1-mp">
     <div class="hero"><div><div class="eyebrow">Para el proveedor</div><h1 id="h1-mp">Sus repuestos en Piezta</h1>
@@ -1511,27 +1584,6 @@ __ESTILO__
     <section class="card" style="margin-top:18px">
       <div class="card-h"><div><h2 data-i="Pedidos a usted|Pedidos que Piezta le hizo: cuándo se pidieron, cuándo se espera que lleguen y si ya se recibieron.">Pedidos a usted</h2></div></div>
       <div class="scroll"><table id="t-mp-ped"></table></div>
-    </section>
-  </section>
-
-  <!-- ============ COTIZAR (SCRUM-72) ============ -->
-  <section class="vista" id="v-cotizar" hidden aria-labelledby="h1-cot">
-    <div class="hero"><div><div class="eyebrow">Para el cliente: precio al instante</div><h1 id="h1-cot">¿Cuánto cuesta un pedido?</h1>
-      <p>Elija el repuesto y la cantidad. El precio se calcula en bolivianos con el dólar oficial del día y baja si lleva más unidades.</p></div></div>
-    <section class="card">
-      <div class="cot-form">
-        <div><label for="cot-rep" data-i="Repuesto|Elija el repuesto que quiere cotizar. Entre paréntesis figuran las unidades disponibles hoy en el almacén.">Repuesto<span class="ayuda">Entre paréntesis, las unidades disponibles en el almacén.</span></label><select id="cot-rep"></select></div>
-        <div><label for="cot-q" data-i="Cantidad|Número de unidades del pedido, de 1 en adelante. A partir de cierta cantidad se aplica un descuento por volumen.">Cantidad<span class="ayuda">Unidades enteras, de 1 en adelante.</span></label><input id="cot-q" type="number" min="1" step="1" inputmode="numeric" aria-describedby="cot-err"><div class="err-in" id="cot-err" aria-live="polite"></div></div>
-      </div>
-      <div><span class="lab" data-i="Descuento por cantidad|Porcentaje que se descuenta del precio de lista según la cantidad pedida. El tramo resaltado es el que corresponde a su pedido. El descuento nunca deja el precio por debajo del costo.">Descuento por cantidad</span><div class="tramos" id="cot-tramos"></div></div>
-      <div class="cot-res" id="cot-res" aria-live="polite"></div>
-      <div class="cot-guardar" id="cot-guardar" hidden>
-        <div><label for="cot-nom" data-i="Su nombre o empresa|Dato opcional que queda guardado con la cotización, para poder encontrarla después.">Su nombre o empresa<span class="ayuda">Opcional. Sirve para encontrar la cotización después.</span></label><input id="cot-nom" maxlength="80" autocomplete="organization"></div>
-        <div id="cot-cli-box" hidden><label for="cot-cli" data-i="Cliente registrado|Solo para el personal de Piezta: asocia la cotización a un cliente registrado, para que cuente en sus compras si se marca como venta.">Cliente registrado<span class="ayuda">Asocia la cotización a un cliente registrado.</span></label><select id="cot-cli"></select></div>
-        <button class="btn1" id="cot-emitir" type="button">Emitir cotización</button>
-      </div>
-      <p class="msg" id="cot-msg" aria-live="polite"></p>
-      <p class="pie" id="cot-pie"></p>
     </section>
   </section>
 
@@ -1697,7 +1749,7 @@ const IC = {al:'<path d="M8 2l6 11H2z"/><path d="M8 6.5v3M8 11.5h.01"/>', alm:'<
 const PORTAL = !!window.PORTAL;
 const SES = {rol:null, nombre:"", token:null, prov:null};
 const QUIEN = {comprar:"imp", dashboard:"imp", predicciones:"imp", rotacion:"imp", vende:"imp", alertas:"imp", almacen:"imp", simulador:"imp", cuanto:"imp", plan:"imp", temporadas:"imp", clientes:"imp", compra:"imp", mineria:"imp",
-  catalogo:"imp", cotizar:"imp", cotizaciones:"imp-portal", cargar:"imp-portal", miprov:"prov", entrar:"anon"};
+  vender:"imp", miprov:"prov", entrar:"anon"};
 function rol(){ return PORTAL ? (SES.rol || "cliente") : "importador"; }
 function puede(v){ const q = QUIEN[v], r = rol();
   if(q === "anon") return PORTAL && !SES.rol;
@@ -1707,11 +1759,11 @@ function puede(v){ const q = QUIEN[v], r = rol();
 const VISTAS = [["dashboard","Tablero de ventas","db","SCRUM-79"],["predicciones","Predicción de ventas","pr","SCRUM-80"],["rotacion","Importancia y ritmo de venta","rt","SCRUM-81"],["vende","¿Qué se vende más?","rt","nuevo"],
   ["comprar","¿Qué tengo que comprar?","al","nuevo"],["alertas","Alertas de reposición","al","nuevo"],["almacen","¿Qué tengo en el almacén?","alm","nuevo"],["simulador","Simulador de compra","sim","SCRUM-61"],["cuanto","¿Cuánto pido y a quién?","sim","nuevo"],
   ["plan","Plan de compra con presupuesto","plan","nuevo"],
-  ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["compra","¿Quién me compra?","cli","nuevo"],["catalogo","Catálogo","cat","nuevo"],["cotizar","Cotizar por cantidad","cot","nuevo"],
-  ["cotizaciones","Cotizaciones guardadas","cz","nuevo"],["cargar","Registrar repuestos y clientes","cg","nuevo"],["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
+  ["temporadas","Temporadas de venta","tm","nuevo"],["clientes","Clientes que más compran","cli","nuevo"],["compra","¿Quién me compra?","cli","nuevo"],["vender","Cotizar y vender","cot","nuevo"],
+  ["mineria","Minería de datos","mn","nuevo"],["miprov","Mis repuestos","prov","nuevo"],["entrar","Entrar","ent","portal"]];
 // Piezta fase 4: el menú son preguntas. Cada una junta pantallas de antes, una debajo de otra (se rediseñan en la fase
 // 5). Los enlaces viejos (#alertas, #plan, …) siguen funcionando: llevan a su pregunta y a su sección. La ruta nueva de
-// una sección es #pregunta/vista (por ejemplo #cotizar/catalogo); una pregunta sola es #pregunta.
+// una sección es #pregunta/vista (si la pregunta junta varias); una pregunta sola es #pregunta.
 const PREGUNTAS = [
   {k:"como-vamos", t:"¿Cómo vamos?", ic:"db", vistas:["dashboard"], propia:true},
   {k:"comprar", t:"¿Qué tengo que comprar?", ic:"al", vistas:["comprar"], propia:true},
@@ -1719,8 +1771,8 @@ const PREGUNTAS = [
   {k:"cuanto-y-a-quien", t:"¿Cuánto pido y a quién?", ic:"sim", vistas:["cuanto"], propia:true},
   {k:"que-se-vende", t:"¿Qué se vende más?", ic:"rt", vistas:["vende"], propia:true},
   {k:"quien-me-compra", t:"¿Quién me compra?", ic:"cli", vistas:["compra"], propia:true},
-  // «Cotizar» va primero para que #cotizar, que antes era esa pantalla, siga abriendo lo mismo arriba de todo.
-  {k:"cotizar", t:"Cotizar y vender", ic:"cot", vistas:["cotizar","catalogo","cotizaciones","cargar"]},
+  // Piezta: una sola pantalla; #catalogo, #cotizaciones y #cargar (las de antes) llevan aquí.
+  {k:"cotizar", t:"Cotizar y vender", ic:"cot", vistas:["vender"], propia:true},
   {k:"como-funciona", t:"Cómo funciona por dentro", ic:"mn", vistas:["mineria"], pie:true, propia:true}];
 // Pantallas sueltas, fuera de las preguntas: la del proveedor (no cambia) y la de entrada.
 const SUELTAS = {miprov:["Mis repuestos","prov"], entrar:["Entrar","ent"]};
@@ -1729,7 +1781,7 @@ const preg = k => PREGUNTAS.find(q => q.k === k);
 // Las preguntas son del importador; el proveedor y quien no entró ven solo su pantalla suelta.
 const vistasDe = k => preg(k) ? (rol() === "importador" ? preg(k).vistas.filter(puede) : []) : (SUELTAS[k] && puede(k) ? [k] : []);
 // Pantallas de antes que se juntaron en una nueva (fase 6): su dirección lleva a la nueva.
-const ALIAS = {alertas:"comprar", plan:"comprar", simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende", clientes:"compra"};
+const ALIAS = {catalogo:"vender", cotizaciones:"vender", cargar:"vender", alertas:"comprar", plan:"comprar", simulador:"cuanto", proveedores:"cuanto", rotacion:"vende", temporadas:"vende", predicciones:"vende", clientes:"compra"};
 function ruta(h){
   const [a, b] = String(h || "").split("/");
   if(preg(a) && /^REP-\d+$/.test(b || "")) return {p:a, sec:null, rep:b};   // #cuanto-y-a-quien/REP-0022
@@ -1782,7 +1834,7 @@ function ir(h){
     if(r.p === "entrar" && pedida !== "entrar"){ $("ent-aviso").hidden = false; $("ent-aviso").textContent = `La pantalla «${preg(pedida) ? preg(pedida).t : (SUELTAS[pedida] || [pedida])[0]}» es para usuarios con cuenta. Entre con su usuario.`; }
     if(location.hash.slice(1) !== r.p) history.replaceState(null, "", "#" + r.p);
   }
-  // Un enlace viejo (#catalogo) queda escrito con su ruta nueva (#cotizar/catalogo), sin sumar un paso al «Atrás».
+  // Un enlace viejo (#catalogo) queda escrito con su ruta nueva (#cotizar), sin sumar un paso al «Atrás».
   if(r.rep && REP[r.rep] && r.rep !== S.cuRep){ S.cuRep = r.rep; S.cuProv = ""; S.cuOp = null; }
   const nueva = r.rep ? "#" + r.p + "/" + r.rep : r.sec ? rutaDe(r.sec) : "#" + r.p;
   if(location.hash && location.hash !== nueva) history.replaceState(null, "", nueva);
@@ -1804,7 +1856,7 @@ function ir(h){
     else if(Date.now() - VIVO.t > VIEJO_MS) refrescar();
   }
 }
-const PINTAR = {comprar:() => pintarComprar(), almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), compra:() => pintarCompra(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, catalogo:pintarCatalogo, cotizar:pintarCotizar, cotizaciones:pintarCotizaciones, cargar:pintarCargar, mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
+const PINTAR = {comprar:() => pintarComprar(), almacen:() => pintarAlmacen(), dashboard:pintarDashboard, predicciones:pintarPredicciones, rotacion:pintarRotacion, alertas:pintarAlertas, simulador:pintarSimulador, cuanto:() => pintarCuanto(), vende:() => pintarVende(), compra:() => pintarCompra(), plan:pintarPlan, temporadas:pintarTemporadas, clientes:pintarClientes, vender:() => pintarVender(), mineria:pintarMineria, miprov:pintarMiProv, entrar:pintarEntrar};
 window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
 
 // Explicaciones del ícono «i». Un solo globo para toda la página: clic, toque o Enter lo fija; con mouse también se
@@ -2056,7 +2108,11 @@ function abrirDesde(dlg, el, modal){
 }
 function cerrarDlg(dlg){ if(!dlg.open) return; dlg.classList.add("pz-sale"); setTimeout(() => { dlg.close(); dlg.classList.remove("pz-sale"); }, 180); }
 document.querySelectorAll(".alm-dlg, .alm-panel").forEach(d => {
-  d.addEventListener("click", e => { if(e.target.closest("[data-cerrar]") || e.target === d) cerrarDlg(d); });
+  // Tocar afuera cierra; un clic en el espacio vacío del propio diálogo (también es «d») no, por ejemplo si un aviso
+  // que aparece al salir de un campo corre el botón entre que se aprieta y se suelta.
+  d.addEventListener("click", e => { const r = d.getBoundingClientRect();
+    const afuera = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+    if(e.target.closest("[data-cerrar]") || afuera) cerrarDlg(d); });
   d.addEventListener("cancel", e => { e.preventDefault(); cerrarDlg(d); });
 });
 async function recargarAlmacen(){ await cargarServidor(); pintarMenu(); if(enPantalla("almacen")) pintarAlmacen(); if(enPantalla("comprar")) pintarComprar(); pintarPregunta(); }
@@ -3075,7 +3131,9 @@ function pintarRotacion(){
 /* técnico: fin */
 }
 
-/* ==================== CATÁLOGO (SCRUM-74) ==================== */
+/* ==================== COTIZAR Y VENDER (Piezta) ==================== */
+// Junta Catálogo, Cotizar por cantidad, Cotizaciones guardadas y Registrar repuestos y clientes. Las cifras y frases
+// salen de Motor.vitrina, Motor.panelCotizar y Motor.resumenCotizaciones; la página solo las acomoda y habla con la API.
 const CAT = {}; D.catalogo.repuestos.forEach(c => CAT[c.repuesto_id] = c);
 const nombreRep = id => CAT[id] ? CAT[id].nombre : id;
 const CATEGORIAS = [...new Set(D.catalogo.repuestos.map(c => c.categoria))];
@@ -3095,42 +3153,56 @@ function pintarVehiculoCat(){
   $("catv-an").innerHTML = op("", S.catMo ? "Todos" : "Elija el modelo") + FV.anios(APL, S.catMa, S.catMo).map(a => op(a, a)).join("");
   $("catv-an").disabled = !S.catMo; $("catv-an").value = S.catAn;
 }
-function pintarCatalogo(){
-  $("catv-c").innerHTML = '<option value="">Todas</option>' + CATEGORIAS.map(c => `<option>${esc(c)}</option>`).join("");
-  $("catv-c").value = S.catC;
-  if(document.activeElement !== $("catv-q")) $("catv-q").value = S.catQ;
-  pintarVehiculoCat();
-  filtrarCatalogo();
+let VV = null;
+const VV_PRIMEROS = 8;
+if(S.vvTodos === undefined) S.vvTodos = false;
+const sinFic = s => String(s).replace(" (ficticio)", "");
+function pintarVender(){
+  VV = seguro(() => Motor.vitrina(DM(), tcHoy(), OF.fecha), $("vv-grid")); if(!VV) return Promise.resolve();
+  $("h1-vv").textContent = VV.frase; $("vv-sub").textContent = VV.sub; $("vv-pie").textContent = VV.pie;
+  $("vv-acc").hidden = !conServidor();
+  if(!VV.tipos.some(x => x.tipo === S.catC)) S.catC = "";
+  $("vv-tipos").innerHTML = [["", "Todos"]].concat(VV.tipos.map(x => [x.tipo, x.tipo])).map(([k, tt]) =>
+    `<button type="button" class="vv-chip" data-tipo="${esc(k)}" aria-pressed="${k === S.catC}">${esc(tt)}</button>`).join("");
+  if(document.activeElement !== $("vv-q")) $("vv-q").value = S.catQ;
+  pintarVehiculoCat(); filtrarVitrina();
   $("catv-cred").innerHTML = D.catalogo.fuentes.map(f => `<li><b>${esc(CATEGORIAS.find(c => D.catalogo.repuestos.some(r => r.categoria === c && r.imagen === f.archivo)) || f.archivo)}:</b> «${esc(f.titulo)}», ${esc(f.autor)}, ${esc(f.licencia)}, vía ${esc(f.via)}. <a href="${esc(f.pagina)}" target="_blank" rel="noopener">Ver original</a></li>`).join("");
-  $("catv-pie").textContent = "Precios con el dólar oficial del día; " + (STOCK_VIGENTE ? "stock vigente: el del 10-11-2026 menos las ventas confirmadas, más los ajustes." : "stock al 10-11-2026.") + " Las fotos muestran la categoría del repuesto, no la pieza exacta (historia SCRUM-74 del proyecto).";
+  $("vv-cots").hidden = !conServidor();
+  return conServidor() ? pintarCotizaciones() : Promise.resolve();
 }
-function filtrarCatalogo(){
-  const q = S.catQ.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const lista = todos().filter(r => { const c = CAT[r.repuesto_id];
-    return (!S.catC || c.categoria === S.catC) && (!q || norm(c.nombre + " " + c.categoria + " " + r.repuesto_id + " " + r.codigo_carparts).includes(q))
-      && FV.coincide(APL_DE[r.repuesto_id], {marca: S.catMa, modelo: S.catMo, anio: S.catAn}); });
-  const veh = [S.catMa, S.catMo, S.catAn].filter(Boolean).join(" ");
+const normTxt = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function filtrarVitrina(){
+  if(!VV) return;
+  const q = normTxt(S.catQ.trim());
+  const lista = VV.tarjetas.filter(x => (!S.catC || x.tipo === S.catC) && (!q || normTxt(x.nombre + " " + x.tipo + " " + x.id + " " + ((REP[x.id] || {}).codigo_carparts || "")).includes(q))
+    && FV.coincide(APL_DE[x.id], {marca: S.catMa, modelo: S.catMo, anio: S.catAn}));
+  const veh = [S.catMa, S.catMo, S.catAn].filter(Boolean).join(" "), n = VV.tarjetas.length;
   $("catv-limpiar").disabled = !(q || S.catC || S.catMa);
-  $("catv-n").textContent = lista.length === todos().length ? `Los ${lista.length} repuestos.` : lista.length ? `${lista.length} de ${todos().length} repuestos${veh ? " para " + veh : ""}.` : "Ningún repuesto coincide con los filtros elegidos.";
-  if(!lista.length){ $("catv-grid").innerHTML = `<div class="cat-vacio">No hay repuestos ${veh ? "registrados para " + esc(veh) : "que coincidan"}${veh && (q || S.catC) ? " con la búsqueda y la categoría elegidas" : ""}. Pruebe con otro filtro.<br><button class="btn2" type="button" data-limpiar>Limpiar filtros</button></div>`; return; }
-  const tc = tcHoy();
-  $("catv-grid").innerHTML = lista.map(r => { const c = CAT[r.repuesto_id], ap = APL_DE[r.repuesto_id], precio = Motor.cotizar(DM(), r.repuesto_id, 1, tc).precio_lista_bs, st = r.stock_al_2026_11_10, pl = PRV[r.proveedor_id].plazo_normal_dias;
-    return `<article class="ficha">${c.imagen && D.imagenes[c.imagen] ? `<img class="foto" src="${D.imagenes[c.imagen]}" alt="Foto de referencia: ${esc(c.categoria.toLowerCase())}" loading="lazy" width="480" height="360">` : '<div class="sinfoto">Sin foto todavía</div>'}
-      <div class="cu"><span class="cat">${esc(c.categoria)}</span><h3>${esc(c.nombre)}</h3><span class="cod">${r.repuesto_id}${r.codigo_carparts ? " · carparts " + r.codigo_carparts : " · cargado en el portal"}</span>
-      <p class="desc">${esc(c.descripcion)}</p>${ap ? `<p class="sv" title="${esc(FV.resumen(ap, 99))}"><b>Sirve para:</b> ${esc(FV.resumen(ap, 2))}</p>` : `<p class="sv nr">${FV.SIN_DATO}</p>`}<div class="pre">${bs2(precio)}<span class="ayuda" style="display:inline;margin-left:6px">por unidad</span></div>
-      <span class="disp">${st > 0 ? `<span class="insignia si">En almacén: ${nf(st)}</span>` : `<span class="insignia" style="background:var(--warn-soft);color:var(--warn)">Bajo pedido: unos ${nf(pl)} ${pal(pl, "día", "días")}</span>`}</span>
-      <button class="btn2" type="button" data-cot="${r.repuesto_id}" aria-label="Cotizar ${esc(c.nombre)}">Cotizar por cantidad</button>${puedeEditar() ? `<button class="btn2 ed" type="button" data-ed="${r.repuesto_id}" aria-label="Editar ${esc(c.nombre)}">Editar</button>` : ""}</div></article>`; }).join("");
+  $("catv-n").textContent = lista.length === n ? `Los ${n} repuestos.` : lista.length ? `${lista.length} de ${n} repuestos${veh ? " para " + veh : ""}.` : "Ningún repuesto coincide con la búsqueda.";
+  if(!lista.length){ $("vv-todos").hidden = true; $("vv-grid").innerHTML = `<div class="cat-vacio">No hay repuestos ${veh ? "registrados para " + esc(veh) : "que coincidan"}. Prueba con otra palabra o con otro tipo.<br><button class="btn2" type="button" data-limpiar>Limpiar filtros</button></div>`; return; }
+  // Sin búsqueda ni filtros se muestran los primeros; «Ver los N repuestos» muestra todos.
+  const libre = !q && !S.catC && !S.catMa, corto = libre && !S.vvTodos && lista.length > VV_PRIMEROS;
+  $("vv-todos").hidden = !(libre && lista.length > VV_PRIMEROS);
+  $("vv-todos").textContent = S.vvTodos ? `Ver solo los ${VV_PRIMEROS} primeros` : `Ver los ${lista.length} repuestos →`;
+  $("vv-todos").setAttribute("aria-expanded", String(!corto));
+  $("vv-grid").innerHTML = (corto ? lista.slice(0, VV_PRIMEROS) : lista).map(x => { const ap = APL_DE[x.id];
+    return `<article class="vv-card" aria-labelledby="vv-n-${x.id}">${x.imagen && D.imagenes[x.imagen] ? `<img class="foto" src="${D.imagenes[x.imagen]}" alt="Foto de referencia: ${esc(x.tipo.toLowerCase())}" loading="lazy" width="480" height="360">` : '<div class="sinfoto">Sin foto todavía</div>'}
+      <div class="vv-card-c"><span class="cat">${esc(x.tipo)}</span><h3 id="vv-n-${x.id}">${esc(x.nombre)}</h3><span class="cod">${x.id}</span>
+      ${ap ? `<p class="sv" title="${esc(FV.resumen(ap, 99))}"><b>Sirve para:</b> ${esc(FV.resumen(ap, 2))}</p>` : ""}
+      <p class="vv-precio">${esc(x.precio_txt)}<span> por unidad</span></p><p class="vv-hay ${x.hay ? "si" : "no"}">${esc(x.hay_txt)}</p>
+      <div class="vv-card-acc"><button class="btn1" type="button" data-cot="${x.id}" aria-label="Cotizar ${esc(x.nombre)}">Cotizar</button>${puedeEditar() ? `<button class="btn2" type="button" data-ed="${x.id}" aria-label="Editar ${esc(x.nombre)}">Editar</button>` : ""}</div></div></article>`; }).join("");
 }
 let tCat = null;
-$("catv-q").addEventListener("input", e => { S.catQ = e.target.value; clearTimeout(tCat); tCat = setTimeout(filtrarCatalogo, 120); });
-$("catv-c").addEventListener("change", e => { S.catC = e.target.value; filtrarCatalogo(); });
-$("catv-ma").addEventListener("change", e => { S.catMa = e.target.value; S.catMo = S.catAn = ""; pintarVehiculoCat(); filtrarCatalogo(); });
-$("catv-mo").addEventListener("change", e => { S.catMo = e.target.value; S.catAn = ""; pintarVehiculoCat(); filtrarCatalogo(); });
-$("catv-an").addEventListener("change", e => { S.catAn = e.target.value; filtrarCatalogo(); });
-$("v-catalogo").addEventListener("click", e => { if(!e.target.closest("#catv-limpiar, [data-limpiar]")) return;
-  S.catQ = S.catC = S.catMa = S.catMo = S.catAn = ""; $("catv-q").value = ""; pintarCatalogo(); $("catv-ma").focus(); });
-$("catv-grid").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(b){ S.cotRep = b.dataset.cot; irA("cotizar"); }
+$("vv-todos").addEventListener("click", () => { S.vvTodos = !S.vvTodos; filtrarVitrina(); });
+$("vv-q").addEventListener("input", e => { S.catQ = e.target.value; clearTimeout(tCat); tCat = setTimeout(filtrarVitrina, 120); });
+$("vv-tipos").addEventListener("click", e => { const b = e.target.closest("[data-tipo]"); if(!b) return; S.catC = b.dataset.tipo;
+  $("vv-tipos").querySelectorAll("[data-tipo]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.tipo === S.catC))); filtrarVitrina(); });
+$("catv-ma").addEventListener("change", e => { S.catMa = e.target.value; S.catMo = S.catAn = ""; pintarVehiculoCat(); filtrarVitrina(); });
+$("catv-mo").addEventListener("change", e => { S.catMo = e.target.value; S.catAn = ""; pintarVehiculoCat(); filtrarVitrina(); });
+$("catv-an").addEventListener("change", e => { S.catAn = e.target.value; filtrarVitrina(); });
+$("v-vender").addEventListener("click", e => { if(!e.target.closest("#catv-limpiar, [data-limpiar]")) return;
+  S.catQ = S.catC = S.catMa = S.catMo = S.catAn = ""; $("vv-q").value = ""; pintarVender(); $("vv-q").focus(); });
+$("vv-grid").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(b) abrirCotizar(b.dataset.cot, b);
   const ed = e.target.closest("button[data-ed]"); if(ed) abrirEdicion(ed.dataset.ed); });
 
 /* ---- D8: editar un repuesto (del dataset o cargado). Se mandan solo los campos que cambiaron. ---- */
@@ -3157,54 +3229,12 @@ $("f-ed").addEventListener("submit", async e => { e.preventDefault();
   if("stock" in cambios && (!Number.isInteger(cambios.stock) || cambios.stock < 0)){ m.className = "msg mal"; m.textContent = "Stock vigente: escriba un número entero de 0 o más."; return; }
   m.className = "msg"; m.textContent = "Guardando…"; $("ed-ok").disabled = true;
   try { const r = await api(`/api/repuestos/${ED.id}`, {method:"PATCH", body:cambios});
-    await cargarServidor(); $("ed-dlg").close(); pintarCatalogo();
+    await cargarServidor(); $("ed-dlg").close(); await pintarVender();
     $("catv-n").textContent = `${ED.id} actualizado: ${r.cambios.map(x => NOMBRE_CAMPO[x.campo] || x.campo).join(", ")}.`;
   } catch(err){ m.className = "msg mal"; m.textContent = err.message; $("ed-ok").disabled = false; } });
 const NOMBRE_CAMPO = {nombre:"nombre", categoria:"categoría", descripcion:"descripción", costo_unitario_usd:"costo en USD", margen_pct:"margen", proveedor_id:"proveedor", stock:"stock"};
 
-/* ==================== COTIZAR (SCRUM-72) ==================== */
 const bs2 = n => "Bs " + nf(n, 2);
-function pintarCotizar(){
-  if(!S.cotRep) S.cotRep = S.rep || D.repuestos[0].repuesto_id;
-  if(S.cotQ === undefined) S.cotQ = "10";
-  $("cot-rep").innerHTML = todos().map(r => `<option value="${r.repuesto_id}">${esc(nombreRep(r.repuesto_id))} · ${r.repuesto_id} (${nf(r.stock_al_2026_11_10)} en almacén)</option>`).join("");
-  $("cot-rep").value = S.cotRep;
-  if(document.activeElement !== $("cot-q")) $("cot-q").value = S.cotQ;
-  pintarCotizarPortal();
-  cotizarAhora();
-}
-function tramosTxt(activo){
-  const t = Motor.TRAMOS_EJEMPLO.slice().sort((a,b) => a.desde - b.desde), filas = [{desde:1, hasta:t[0].desde - 1, pct:0}];
-  t.forEach((x,i) => filas.push({desde:x.desde, hasta:i + 1 < t.length ? t[i + 1].desde - 1 : null, pct:x.pct}));
-  $("cot-tramos").innerHTML = filas.map(f => `<span class="${activo !== null && f.pct === activo ? "on" : ""}">${f.hasta === null ? `${f.desde} o más` : `${f.desde} a ${f.hasta}`} unidades: ${f.pct ? f.pct + " % menos" : "precio de lista"}</span>`).join("");
-}
-function cotizarAhora(){
-  const raw = $("cot-q").value.trim();
-  let c;
-  try { c = Motor.cotizar(DM(), S.cotRep, raw === "" ? NaN : Number(raw), tcHoy()); }
-  catch(e){ $("cot-err").textContent = "Escriba una cantidad entera de 1 o más."; $("cot-q").setAttribute("aria-invalid","true"); $("cot-res").innerHTML = ""; tramosTxt(null); return; }
-  $("cot-err").textContent = ""; $("cot-q").removeAttribute("aria-invalid");
-  tramosTxt(c.pct_tramo);
-  const dolar = `dólar oficial de ${nf(OF.valor,2)} Bs actualizado el ${fecha(OF.fecha)} (Banco Central de Bolivia)`;
-  const sig = c.siguiente_tramo ? `<p class="d">Si lleva ${nf(c.siguiente_tramo.faltan)} más (${nf(c.siguiente_tramo.desde)} en total), cada unidad sale ${c.siguiente_tramo.pct} % más barata que el precio de lista.</p>` : "";
-  const stock = c.en_stock === null ? "No hay dato de stock: hay que confirmarlo." : c.por_pedir === 0 ? `Hay stock para entregar las ${nf(c.cantidad)} ${pal(c.cantidad, "unidad", "unidades")}.` : `Hay ${nf(c.en_stock)} en el almacén; las otras ${nf(c.por_pedir)} llegan en unos ${nf(c.plazo_dias)} ${pal(c.plazo_dias, "día", "días")}, el plazo del proveedor.`;
-  $("cot-res").innerHTML = `<div class="scroll"><table class="cot-desg"><thead><tr><th>Concepto</th><th>Monto</th></tr></thead><tbody>
-      <tr><td>Precio de lista por unidad</td><td>${bs2(c.precio_lista_bs)}</td></tr>
-      <tr><td>Descuento por cantidad</td><td>${c.pct_aplicado ? nf(c.pct_aplicado, Number.isInteger(c.pct_aplicado) ? 0 : 2) + " %" : "sin descuento"}</td></tr>
-      <tr><td>Precio por unidad</td><td>${bs2(c.precio_unitario_bs)}</td></tr>
-      <tr><td>Cantidad</td><td>${nf(c.cantidad)} ${pal(c.cantidad, "unidad", "unidades")}</td></tr>
-      <tr><td>Subtotal a precio de lista</td><td>${bs2(c.subtotal_bs)}</td></tr>
-      <tr><td>Descuento</td><td>${c.descuento_bs ? "− " + bs2(c.descuento_bs) : bs2(0)}</td></tr>
-      <tr class="t"><td>Total</td><td>${bs2(c.total_bs)}</td></tr></tbody></table></div>
-    <div class="cot-tot"><div class="lab">Total a pagar</div><div class="v">${bs2(c.total_bs)}</div>
-      <p class="d">${bs2(c.precio_unitario_bs)} por unidad, con el ${dolar}.${avisoTc()}</p>${sig}<p class="d">${stock}</p>
-      ${c.tope ? `<p class="d"><strong>El descuento se limitó a ${nf(c.pct_aplicado,2)} %</strong> para no vender por debajo del costo final en Santa Cruz.</p>` : ""}</div>`;
-  $("cot-guardar").hidden = !PORTAL;
-  $("cot-pie").textContent = "Precio de venta: costo final en Santa Cruz más el margen definido en la historia SCRUM-55 del proyecto, convertido con el dólar oficial del día. El descuento nunca deja el precio por debajo de ese costo. " + (PORTAL ? "Al emitirla, la cotización se guarda con su número." : "Abierta como archivo, la cotización no se guarda: solo se guarda en el portal.");
-}
-let tCot = null;
-$("cot-rep").addEventListener("change", e => { S.cotRep = e.target.value; cotizarAhora(); });
-$("cot-q").addEventListener("input", e => { S.cotQ = e.target.value; clearTimeout(tCot); tCot = setTimeout(cotizarAhora, 120); });
 
 /* ==================== PORTAL: sesión y servidor (SCRUM-73, 77 y 78) ==================== */
 const guardado = { get(){ try { return sessionStorage.getItem("mp_token"); } catch(e){ return null; } },
@@ -3305,7 +3335,7 @@ async function cargarServidor(){
 /* ---- D7: datos en vivo (decisión de Sam del 24-11-2026). Lo guardado en el servidor se vuelve a pedir con el botón
    «Actualizar», al volver a la pestaña y al entrar a una vista que lo muestra. La vista actual se vuelve a pintar con
    los mismos filtros y en la misma posición de la página. ---- */
-const VIVAS = ["comprar", "dashboard", "vende", "compra", "clientes", "catalogo", "cotizar", "cotizaciones", "alertas", "almacen", "plan", "rotacion", "cargar", "miprov"];
+const VIVAS = ["comprar", "dashboard", "vende", "compra", "clientes", "vender", "alertas", "almacen", "plan", "rotacion", "miprov"];
 const VIVO = {t: 0, cargando: null, error: false, version: null, revisado: 0, timer: null};
 const CADA_MS = 30000;    // consulta automática de /api/version, solo con la pestaña visible
 const VIEJO_MS = 15000;   // al entrar a una vista, si los datos tienen más de 15 s se vuelven a pedir
@@ -3369,61 +3399,127 @@ $("f-entrar").addEventListener("submit", async e => {
   finally { $("ent-b").disabled = false; }
 });
 
-/* ---- Cotizar: emitir y guardar (SCRUM-73) ---- */
-$("cot-emitir").addEventListener("click", async () => {
-  const q = $("cot-q").value.trim();
-  $("cot-msg").className = "msg"; $("cot-msg").textContent = "Guardando…"; $("cot-emitir").disabled = true;
-  try {
-    const body = {repuesto_id:S.cotRep, cantidad:q === "" ? null : Number(q), cliente_nombre:$("cot-nom").value};
-    if(SES.rol === "importador" && $("cot-cli").value) body.cliente_id = $("cot-cli").value;
-    const r = await api("/api/cotizaciones", {method:"POST", body});
-    $("cot-msg").className = "msg ok";
-    $("cot-msg").innerHTML = `Cotización N° ${r.numero} guardada: ${nf(r.cantidad)} ${pal(r.cantidad, "unidad", "unidades")} de ${esc(nombreRep(r.id))}, total ${bs2(r.total_bs)} con el dólar oficial de ${nf(r.tc,2)} Bs del ${fecha(r.tc_fecha)}. <button class="btn2" type="button" id="cot-pdf">Ver PDF</button>`;
-    const f = Object.assign({}, r, {repuesto_id: r.id});
-    $("cot-pdf").addEventListener("click", () => CotizacionDoc.abrir(docDe(f)));
-  } catch(err){ $("cot-msg").className = "msg mal"; $("cot-msg").textContent = "No se guardó: " + err.message; }
-  finally { $("cot-emitir").disabled = false; }
-});
-function pintarCotizarPortal(){
-  if(!PORTAL) return;
-  $("cot-cli-box").hidden = SES.rol !== "importador";
-  if(SES.rol === "importador"){ const v = $("cot-cli").value;
-    $("cot-cli").innerHTML = '<option value="">Sin cliente registrado</option>' + D.clientes.lista.map(c => `<option value="${c.cliente_id}">${esc(c.nombre.replace(" (ficticio)", ""))}</option>`).join(""); $("cot-cli").value = v; }
+/* ---- «Cotizar y vender»: el panel «Cotizar» (Motor.panelCotizar), guardar y enviar por correo (demostración) ---- */
+let VP = null;
+const OP_DOC = () => ({tramos: Motor.TRAMOS_EJEMPLO, validez_dias: 7});
+function abrirCotizar(id, desde){
+  const x = VV && VV.tarjetas.find(t => t.id === id); if(!x) return;
+  VP = {id, cli: null, P: null};
+  $("vv-p-rep").innerHTML = `${x.imagen && D.imagenes[x.imagen] ? `<img src="${D.imagenes[x.imagen]}" alt="" width="72" height="54">` : ""}<div><b>${esc(x.nombre)}</b><span>${esc(x.precio_txt)} por unidad · ${esc(x.hay_txt)}</span></div>`;
+  $("vv-cant").value = "1"; $("vv-correo").value = ""; $("vv-correo-err").textContent = ""; $("vv-correo").removeAttribute("aria-invalid");
+  $("vv-cli-q").value = ""; $("vv-ncli").open = false; $("vn-msg").textContent = "";
+  $("vv-cli-box").hidden = !conServidor(); pintarCliElegido();
+  $("vv-enviado").hidden = true; $("vv-p-msg").className = "msg"; $("vv-p-msg").textContent = PORTAL ? "" : SIN_SERVIDOR;
+  calcularPanel();
+  abrirDesde($("vv-panel"), desde); $("vv-cant").focus(); $("vv-cant").select();
 }
+function calcularPanel(){
+  if(!VP) return;
+  const raw = $("vv-cant").value.trim(), P = Motor.panelCotizar(DM(), VP.id, raw === "" ? NaN : Number(raw), tcHoy());
+  VP.P = P;
+  const mal = !!P.error;
+  $("vv-cant-err").textContent = P.error || ""; mal ? $("vv-cant").setAttribute("aria-invalid", "true") : $("vv-cant").removeAttribute("aria-invalid");
+  $("vv-guardar").disabled = $("vv-enviar").disabled = mal || !PORTAL;
+  if(mal){ $("vv-total").innerHTML = ""; return; }
+  $("vv-tramos").innerHTML = P.tramos.map(x => `<li class="${x.activo ? "on" : ""}">${x.activo ? '<span class="vv-ok" aria-hidden="true">✓</span>' : ""}${esc(x.txt)}${x.activo ? '<span class="sr"> (tu pedido)</span>' : ""}</li>`).join("");
+  $("vv-total").innerHTML = `<p class="vv-t-lab">Total</p><p class="vv-t-v">${esc(P.total_txt)}</p><p class="vv-t-d">${esc(P.unit_txt)}. ${esc(P.descuento_txt)}</p>` +
+    (P.ahorro_txt ? `<p class="vv-t-d ok">${esc(P.ahorro_txt)}</p>` : "") + (P.siguiente_txt ? `<p class="vv-t-d">${esc(P.siguiente_txt)}</p>` : "") + `<p class="vv-t-d">${esc(P.stock_txt)}</p>`;
+}
+let tPan = null;
+$("vv-cant").addEventListener("input", () => { clearTimeout(tPan); tPan = setTimeout(calcularPanel, 100); });
+[["vv-menos", -1], ["vv-mas", 1]].forEach(([id, d]) => $(id).addEventListener("click", () => {
+  const v = parseInt($("vv-cant").value, 10); $("vv-cant").value = String(Math.max(1, (isFinite(v) ? v : 0) + d)); calcularPanel(); }));
+// Cliente: buscar uno registrado o registrarlo ahí mismo.
+function pintarCliElegido(){
+  const c = VP && VP.cli && D.clientes.lista.find(x => x.cliente_id === VP.cli);
+  $("vv-cli-elegido").innerHTML = c ? `<p class="vv-cli-sel"><span>${esc(sinFic(c.nombre))}<small>${esc(c.tipo)} · ${esc(c.zona)}</small></span><button type="button" class="btn2" id="vv-cli-quitar">Quitar</button></p>` : "";
+  $("vv-cli-q").hidden = !!c; listaClientes();
+}
+function listaClientes(){
+  const q = normTxt($("vv-cli-q").value.trim());
+  if(!q || (VP && VP.cli)){ $("vv-cli-lista").innerHTML = ""; return; }
+  const L = D.clientes.lista.filter(c => c.cliente_id !== "CLI-WEB" && normTxt(c.nombre).includes(q)).slice(0, 6);
+  $("vv-cli-lista").innerHTML = L.length ? L.map(c => `<li><button type="button" data-cli="${c.cliente_id}">${esc(sinFic(c.nombre))}<small>${esc(c.tipo)} · ${esc(c.zona)}</small></button></li>`).join("")
+    : '<li class="vv-cli-no">Ningún cliente con ese nombre: regístralo abajo.</li>';
+}
+$("vv-cli-q").addEventListener("input", listaClientes);
+$("vv-cli-box").addEventListener("click", e => {
+  const b = e.target.closest("[data-cli]"); if(b){ VP.cli = b.dataset.cli; $("vv-cli-q").value = ""; pintarCliElegido(); $("vv-cli-quitar").focus(); return; }
+  if(e.target.id === "vv-cli-quitar"){ VP.cli = null; pintarCliElegido(); $("vv-cli-q").focus(); } });
+$("f-vv-cli").addEventListener("submit", async e => { e.preventDefault(); const m = $("vn-msg"), mal = validarForm(e.target);
+  if(mal){ m.className = "msg mal"; m.textContent = mal; return; }
+  m.className = "msg"; m.textContent = "Guardando…";
+  try { const r = await api("/api/clientes", {method:"POST", body:{nombre:$("vn-nom").value, tipo:$("vn-tipo").value, zona:$("vn-zona").value}});
+    await cargarServidor(); e.target.reset(); $("vv-ncli").open = false; m.textContent = "";
+    VP.cli = r.cliente_id; pintarCliElegido(); $("vv-p-msg").className = "msg ok"; $("vv-p-msg").textContent = `Cliente registrado: ${r.cliente_id}, ${r.nombre}.`;
+  } catch(err){ m.className = "msg mal"; m.textContent = err.message; } });
+function validarCorreoVv(){
+  const v = $("vv-correo").value.trim(), ok = CotizacionDoc.correoValido(v);
+  ok ? $("vv-correo").removeAttribute("aria-invalid") : $("vv-correo").setAttribute("aria-invalid", "true");
+  $("vv-correo-err").textContent = ok ? "" : v ? "Revisa el correo: debe tener la forma nombre@empresa.com." : "Escribe el correo al que se envía la cotización.";
+  return ok ? v : null;
+}
+$("vv-correo").addEventListener("blur", () => { if($("vv-correo").value) validarCorreoVv(); });
+$("vv-correo").addEventListener("input", () => { if($("vv-correo").getAttribute("aria-invalid") === "true") validarCorreoVv(); });
+let VP_DOC = null;
+async function guardarCot(conCorreo){
+  if(!VP || !VP.P || VP.P.error) return;
+  const m = $("vv-p-msg"); let correo = null;
+  if(conCorreo){ correo = validarCorreoVv(); if(!correo){ $("vv-correo").focus(); return; } }
+  if(!PORTAL){ m.className = "msg mal"; m.textContent = SIN_SERVIDOR; return; }
+  const b = $(conCorreo ? "vv-enviar" : "vv-guardar"); b.disabled = true; m.className = "msg"; m.textContent = conCorreo ? "Enviando…" : "Guardando…";
+  try {
+    const body = {repuesto_id: VP.id, cantidad: VP.P.cantidad};
+    if(VP.cli) body.cliente_id = VP.cli;
+    if(correo) body.correo = correo;
+    const r = await api("/api/cotizaciones", {method:"POST", body});
+    VP_DOC = Object.assign({}, r, {repuesto_id: r.id});
+    m.className = "msg ok";
+    m.innerHTML = `Cotización N° ${r.numero} ${correo ? "enviada" : "guardada"}: ${unid(r.cantidad)} de ${esc(nombreRep(r.id))}, total ${bs2(r.total_bs)}. <button class="btn2" type="button" id="vv-pdf">Ver PDF</button>`;
+    if(correo){ const q = Object.assign({}, VP_DOC, {repuesto_nombre: nombreRep(r.id)}), mail = CotizacionDoc.correo(q, OP_DOC());
+      $("vv-enviado").innerHTML = `<span class="sim">Envío de demostración en este prototipo: así se vería el correo</span>
+        <dl><dt>Para</dt><dd>${esc(mail.para)}</dd><dt>De</dt><dd>Piezta · Cotizaciones</dd><dt>Asunto</dt><dd>${esc(mail.asunto)}</dd></dl><pre>${esc(mail.cuerpo)}</pre><p class="vv-adj">Adjunto: ${esc(mail.adjunto)}</p>`;
+      $("vv-enviado").hidden = false; }
+    if(conServidor()) pintarCotizaciones();
+  } catch(err){ m.className = "msg mal"; m.textContent = (conCorreo ? "No se envió: " : "No se guardó: ") + err.message; }
+  finally { b.disabled = false; }
+}
+$("vv-guardar").addEventListener("click", () => guardarCot(false));
+$("vv-enviar").addEventListener("click", () => guardarCot(true));
+$("vv-panel").addEventListener("click", e => { if(e.target.id === "vv-pdf" && VP_DOC) CotizacionDoc.abrir(docDe(VP_DOC)); });
 
-/* ---- Cotizaciones guardadas (SCRUM-73) ---- */
+/* ---- Cotizaciones (SCRUM-73): la lista con sus filtros (Motor.resumenCotizaciones), «Ver PDF» y «Marcar como venta» ---- */
 // El servidor guarda la hora en UTC; se muestra la fecha de Bolivia (o la del navegador).
 const fechaLocal = iso => { const d = new Date(iso); if(isNaN(d)) return "—"; const z = n => String(n).padStart(2, "0");
   return fecha(`${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+if(S.czFil === undefined) S.czFil = "todas";
+let CZ_TODAS = [];
 async function pintarCotizaciones(){
-  const vc = $("cz-cli").value, vr = $("cz-rep").value;
-  $("cz-cli").innerHTML = '<option value="">Todos</option>' + D.clientes.lista.map(c => `<option value="${c.cliente_id}">${esc(c.nombre.replace(" (ficticio)", ""))}</option>`).join(""); $("cz-cli").value = vc;
-  $("cz-rep").innerHTML = '<option value="">Todos</option>' + todos().map(r => `<option value="${r.repuesto_id}">${esc(nombreRep(r.repuesto_id))}</option>`).join(""); $("cz-rep").value = vr;
-  $("cz-msg").textContent = "Cargando…"; $("cz-msg").className = "msg";
+  $("cz-msg").className = "msg";
   try {
-    const d = await api("/api/cotizaciones?" + filtrosCz().toString());
-    const pct = d.total ? Math.round(d.no_convertidas / d.total * 100) : 0;
-    $("cz-kpis").innerHTML = `
-      <div class="kpi"><div class="t">Cotizaciones</div><div class="v">${nf(d.total)}</div><div class="d">emitidas en total</div><span class="ayuda">Cada una con su número correlativo.</span></div>
-      <div class="kpi"><div class="t">Se vendieron</div><div class="v c-ok">${nf(d.convertidas)}</div><div class="d">marcadas como venta</div><span class="ayuda">Se suman a las ventas del Tablero y de Clientes.</span></div>
-      <div class="kpi"><div class="t">Sin venta${info("Sin venta", "Cotizaciones que no se marcaron como venta. Muestran demanda que no se concretó, por precio, plazo o falta de stock.")}</div><div class="v c-warn">${nf(d.no_convertidas)}</div><div class="d">${pct} de cada 100 cotizaciones</div></div>
-      <div class="kpi"><div class="t">En esta lista</div><div class="v">${nf(d.filas.length)}</div><div class="d">con los filtros elegidos</div><span class="ayuda">«Descargar en Excel» baja esta misma lista.</span></div>`;
-    const cli = id => { const c = D.clientes.lista.find(x => x.cliente_id === id); return c ? c.nombre.replace(" (ficticio)", "") : ""; };
-    CZ_FILAS = {}; d.filas.forEach(f => CZ_FILAS[f.numero] = f);
-    $("t-cz").innerHTML = `<thead><tr><th>Número</th><th style="text-align:left">Fecha</th><th style="text-align:left">Cliente</th><th style="text-align:left">Enviada a${info("Enviada a", "Correo al que se envió la cotización desde la tienda y hora del envío. En este prototipo el envío es de demostración: se registra, pero no sale ningún correo.")}</th><th style="text-align:left">Repuesto</th><th>Cantidad</th><th>Total</th><th>Cotización</th><th>Venta</th></tr></thead><tbody>` +
-      (d.filas.length ? d.filas.map(f => `<tr><td>${f.numero}</td><td style="text-align:left">${fechaLocal(f.fecha)}</td><td style="text-align:left">${esc(cli(f.cliente_id) || f.cliente_nombre || "—")}</td><td style="text-align:left">${f.correo ? esc(f.correo) + (f.correo_enviado ? `<span class="ayuda">${fechaLocal(f.correo_enviado)}</span>` : "") : "—"}</td><td style="text-align:left">${esc(nombreRep(f.repuesto_id))}</td><td>${nf(f.cantidad)}</td><td>${bs2(f.total_bs)}</td><td><button class="btn2" type="button" data-pdf="${f.numero}" aria-label="Ver la cotización ${f.numero} para imprimir o guardar en PDF">Ver PDF</button></td><td>${f.convertida ? '<span class="insignia si">Vendida</span>' : `<button class="btn2" type="button" data-venta="${f.numero}">Marcar venta</button>`}</td></tr>`).join("")
-        : '<tr><td colspan="9" style="text-align:left">Todavía no hay cotizaciones con estos filtros.</td></tr>') + "</tbody>";
-    $("cz-msg").textContent = "";
+    const d = await api("/api/cotizaciones");
+    CZ_TODAS = d.filas; CZ_FILAS = {}; d.filas.forEach(f => CZ_FILAS[f.numero] = f);
+    pintarListaCz();
   } catch(err){ $("cz-msg").className = "msg mal"; $("cz-msg").textContent = err.message; }
 }
+function pintarListaCz(){
+  const R = Motor.resumenCotizaciones(CZ_TODAS, S.czFil);
+  $("vv-cot-frase").textContent = R.frase;
+  $("vv-fil").innerHTML = R.filtros.map(x => `<button type="button" data-fil="${x.k}" aria-pressed="${x.k === R.filtro}">${esc(x.t)}</button>`).join("");
+  const filas = R.numeros.map(n => CZ_FILAS[n]);
+  $("t-cz").innerHTML = `<thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Repuesto</th><th>Cantidad</th><th>Total</th><th>Enviada a${info("Enviada a", "Correo al que se envió la cotización y la hora del envío. En este prototipo el envío es de demostración: se registra, pero no sale ningún correo.")}</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>` +
+    (filas.length ? filas.map(f => `<tr><td data-l="N°">${f.numero}</td><td data-l="Fecha">${fechaLocal(f.fecha)}</td><td data-l="Cliente">${esc(cli0(f.cliente_id) || f.cliente_nombre || "—")}</td>
+      <td data-l="Repuesto">${esc(nombreRep(f.repuesto_id))}</td><td data-l="Cantidad">${nf(f.cantidad)}</td><td data-l="Total"><b>${bs2(f.total_bs)}</b></td>
+      <td data-l="Enviada a">${f.correo ? esc(f.correo) + (f.correo_enviado ? `<span class="ayuda">${fechaLocal(f.correo_enviado)}</span>` : "") : "—"}</td>
+      <td class="vv-cz-acc"><button class="btn2" type="button" data-pdf="${f.numero}" aria-label="Ver la cotización ${f.numero} para imprimir o guardar en PDF">Ver PDF</button>${f.convertida ? '<span class="insignia si">Vendida</span>' : `<button class="btn1" type="button" data-venta="${f.numero}">Marcar como venta</button>`}</td></tr>`).join("")
+      : `<tr><td colspan="8">${esc(R.vacio)}</td></tr>`) + "</tbody>";
+}
+$("vv-fil").addEventListener("click", e => { const b = e.target.closest("[data-fil]"); if(!b) return; S.czFil = b.dataset.fil; pintarListaCz(); $("vv-fil").querySelector(`[data-fil="${S.czFil}"]`).focus(); });
 // SCRUM-83: la cotización imprimible es la misma que va «adjunta» en el correo de la tienda.
 let CZ_FILAS = {};
-const OP_DOC = () => ({tramos: Motor.TRAMOS_EJEMPLO, validez_dias: 7});
 const docDe = f => CotizacionDoc.documento(Object.assign({}, f, {repuesto_nombre: nombreRep(f.repuesto_id), cliente_nombre: (f.cliente_id && cli0(f.cliente_id)) || f.cliente_nombre}), OP_DOC());
 const cli0 = id => { const c = D.clientes.lista.find(x => x.cliente_id === id); return c ? c.nombre.replace(" (ficticio)", "") : ""; };
 $("t-cz").addEventListener("click", e => { const b = e.target.closest("button[data-pdf]"); if(b && CZ_FILAS[b.dataset.pdf]) CotizacionDoc.abrir(docDe(CZ_FILAS[b.dataset.pdf])); });
-function filtrosCz(){ const q = new URLSearchParams(); if($("cz-cli").value) q.set("cliente", $("cz-cli").value); if($("cz-rep").value) q.set("repuesto", $("cz-rep").value); if($("cz-mes").value) q.set("mes", $("cz-mes").value); return q; }
-["cz-cli","cz-rep","cz-mes"].forEach(id => $(id).addEventListener("change", pintarCotizaciones));
 // D6: marcar la venta descuenta la cantidad del stock. Si no alcanza, el servidor responde 409 y se pregunta si las
 // unidades salieron igual del almacén; solo entonces se reintenta con forzar.
 async function marcarVenta(n, forzar){ return api(`/api/cotizaciones/${n}/venta`, {method:"POST", body: forzar ? {forzar:true} : {}}); }
@@ -3442,13 +3538,13 @@ $("t-cz").addEventListener("click", e => { const b = e.target.closest("button[da
   $("vt-msg").textContent = ""; $("vt-msg").className = "msg";
   $("vt-dlg").showModal(); $("vt-cancelar").focus();
 });
-$("vt-cancelar").addEventListener("click", () => { $("vt-dlg").close(); VT = null; });
+$("vt-cancelar").addEventListener("click", () => { cerrarDlg($("vt-dlg")); VT = null; });
 $("vt-ok").addEventListener("click", async () => { if(!VT) return;
   $("vt-ok").disabled = true;
   try {
     const r = await marcarVenta(VT.n, VT.forzar);
-    $("vt-dlg").close(); VT = null;
-    await cargarServidor(); await pintarCotizaciones();
+    cerrarDlg($("vt-dlg")); VT = null;
+    await cargarServidor(); await pintarVender();
     $("cz-msg").className = "msg ok";
     $("cz-msg").textContent = `Venta registrada: la cotización N° ${r.numero} descontó ${nf(r.cantidad)} ${(r.cantidad === 1 ? "unidad" : "unidades")} de ${nombreRep(r.repuesto_id)}. Stock: ${nf(r.stock_antes)} → ${nf(r.stock_despues)}.`;
     // Piezta 3B: si la venta cambió el estado del repuesto, el aviso de abajo lo dice (texto armado por el motor).
@@ -3457,32 +3553,46 @@ $("vt-ok").addEventListener("click", async () => { if(!VT) return;
   } catch(err){ $("vt-msg").className = "msg mal"; $("vt-msg").textContent = err.message; }
   finally { $("vt-ok").disabled = false; } });
 $("cz-csv").addEventListener("click", async () => {
-  try { const q = filtrosCz(); q.set("formato", "csv"); const r = await api("/api/cotizaciones?" + q.toString(), {crudo:true});
+  try { const r = await api("/api/cotizaciones?formato=csv", {crudo:true});
     const url = URL.createObjectURL(await r.blob()), a = document.createElement("a"); a.href = url; a.download = "cotizaciones_piezta.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   } catch(err){ $("cz-msg").className = "msg mal"; $("cz-msg").textContent = err.message; } });
 
-/* ---- Cargar repuestos y clientes (SCRUM-77) ---- */
-function pintarCargar(){
-  if(!$("cg-cat").options.length) $("cg-cat").innerHTML = CATEGORIAS_BASE.map(c => `<option>${esc(c)}</option>`).join("");
-  $("csv-reglas").textContent = "Categorías admitidas: " + CATEGORIAS_BASE.join(", ") + ". Proveedores: " + D.proveedores.map(p => p.proveedor_id).join(", ") + ". Máximo 500 filas y 256 KB por archivo.";
-  if(!$("cg-prov").options.length) $("cg-prov").innerHTML = D.proveedores.map(p => `<option value="${p.proveedor_id}">${esc(nombreProv(p))} · ${esc(p.origen)} · ${p.plazo_normal_dias} días</option>`).join("");
-  if(!$("cg-fecha").value) $("cg-fecha").value = new Date().toISOString().slice(0,10);
-  const nuevos = D.clientes.lista.slice(BASE_CLI);
-  $("t-cg-cli").innerHTML = nuevos.length ? `<thead><tr><th style="text-align:left">Código</th><th style="text-align:left">Cliente</th><th style="text-align:left">Tipo</th><th style="text-align:left">Zona</th></tr></thead><tbody>` + nuevos.map(c => `<tr><td style="text-align:left">${c.cliente_id}</td><td style="text-align:left">${esc(c.nombre)}</td><td style="text-align:left">${esc(c.tipo)}</td><td style="text-align:left">${esc(c.zona)}</td></tr>`).join("") + "</tbody>" : "";
+/* ---- «Agregar repuesto» y «Agregar cliente» (SCRUM-77), con validación en línea ---- */
+function pintarClientesNuevos(){
+  const nuevos = D.clientes.lista.slice(BASE_CLI).filter(c => c.cliente_id !== "CLI-WEB");
+  $("t-cg-cli").innerHTML = nuevos.length ? `<caption>Clientes registrados en el portal</caption><thead><tr><th>Código</th><th>Cliente</th><th>Tipo</th><th>Zona</th></tr></thead><tbody>` + nuevos.map(c => `<tr><td>${c.cliente_id}</td><td>${esc(c.nombre)}</td><td>${esc(c.tipo)}</td><td>${esc(c.zona)}</td></tr>`).join("") + "</tbody>" : "";
 }
-function validarForm(form){ for(const el of form.querySelectorAll("input,select")){ if(!el.checkValidity() || (el.required && !String(el.value).trim())){ el.focus(); return (el.labels[0] ? el.labels[0].firstChild.textContent.trim() : el.id) + ": revise este dato."; } } return null; }
+function prepararRepuesto(){
+  if(!$("cg-cat").options.length) $("cg-cat").innerHTML = CATEGORIAS_BASE.map(c => `<option>${esc(c)}</option>`).join("");
+  $("csv-reglas").textContent = "Tipos admitidos: " + CATEGORIAS_BASE.join(", ") + ". Proveedores: " + D.proveedores.map(p => p.proveedor_id).join(", ") + ". Máximo 500 filas y 256 KB por archivo.";
+  if(!$("cg-prov").options.length) $("cg-prov").innerHTML = D.proveedores.map(p => `<option value="${p.proveedor_id}">${esc(nombreProv(p))} · ${esc(p.origen)} · ${p.plazo_normal_dias} días</option>`).join("");
+  if(!$("cg-fecha").value) $("cg-fecha").value = hoyBolivia();
+}
+$("vv-add-rep").addEventListener("click", e => { prepararRepuesto(); $("cg-rep-msg").textContent = ""; abrirDesde($("vv-rep-dlg"), e.currentTarget); $("cg-nom").focus(); });
+$("vv-add-cli").addEventListener("click", e => { pintarClientesNuevos(); $("cg-cli-msg").textContent = ""; abrirDesde($("vv-cli-dlg"), e.currentTarget); $("cc-nom").focus(); });
+// Validación en línea: cada dato se revisa al salir del campo y, si estaba mal, mientras se corrige.
+function errCampo(el){ const e = $(el.id + "-err"); if(!e) return true;
+  const ok = el.checkValidity() && (!el.required || String(el.value).trim() !== "");
+  ok ? el.removeAttribute("aria-invalid") : el.setAttribute("aria-invalid", "true"); e.textContent = ok ? "" : el.dataset.err || "Revisa este dato."; return ok; }
+document.querySelectorAll(".vv-form").forEach(f => {
+  f.addEventListener("blur", e => { if(e.target.matches("input[required]")) errCampo(e.target); }, true);
+  f.addEventListener("input", e => { if(e.target.getAttribute("aria-invalid") === "true") errCampo(e.target); }); });
+function validarForm(form){ let primero = null;
+  form.querySelectorAll("input[required],select[required]").forEach(el => { if(!errCampo(el) && !primero) primero = el; });
+  if(!primero) for(const el of form.querySelectorAll("input,select")) if(!el.checkValidity()){ primero = el; break; }
+  if(primero){ primero.focus(); return "Revisa los datos marcados."; } return null; }
 $("f-nuevo-rep").addEventListener("submit", async e => { e.preventDefault(); const m = $("cg-rep-msg"), mal = validarForm(e.target);
   if(mal){ m.className = "msg mal"; m.textContent = mal; return; }
   m.className = "msg"; m.textContent = "Guardando…";
   try { const r = await api("/api/repuestos", {method:"POST", body:{nombre:$("cg-nom").value, categoria:$("cg-cat").value, descripcion:$("cg-desc").value,
       costo_unitario_usd:Number($("cg-costo").value), margen_pct:Number($("cg-mar").value), stock:Number($("cg-stock").value), proveedor_id:$("cg-prov").value, fecha_ingreso:$("cg-fecha").value}});
-    await cargarServidor(); e.target.reset(); pintarCargar(); m.className = "msg ok"; m.textContent = `Guardado como ${r.repuesto_id}. Ya aparece en el catálogo, el cotizador y las alertas.`;
+    await cargarServidor(); e.target.reset(); prepararRepuesto(); await pintarVender(); m.className = "msg ok"; m.textContent = `Guardado como ${r.repuesto_id}. Ya aparece en el buscador.`;
   } catch(err){ m.className = "msg mal"; m.textContent = err.message; } });
 $("f-cli").addEventListener("submit", async e => { e.preventDefault(); const m = $("cg-cli-msg"), mal = validarForm(e.target);
   if(mal){ m.className = "msg mal"; m.textContent = mal; return; }
   m.className = "msg"; m.textContent = "Guardando…";
   try { const r = await api("/api/clientes", {method:"POST", body:{nombre:$("cc-nom").value, tipo:$("cc-tipo").value, zona:$("cc-zona").value}});
-    await cargarServidor(); e.target.reset(); pintarCargar(); m.className = "msg ok"; m.textContent = `Alta hecha: ${r.cliente_id}, ${r.nombre}.`;
+    await cargarServidor(); e.target.reset(); pintarClientesNuevos(); m.className = "msg ok"; m.textContent = `Alta hecha: ${r.cliente_id}, ${r.nombre}.`;
   } catch(err){ m.className = "msg mal"; m.textContent = err.message; } });
 
 /* ---- D8: carga masiva por CSV. Primero se revisa (el servidor no escribe nada) y se muestra cada fila; recién con
@@ -3519,9 +3629,9 @@ $("csv-aplicar").addEventListener("click", async () => {
   const m = $("csv-msg"); $("csv-aplicar").disabled = true; m.className = "msg"; m.textContent = "Aplicando…";
   try { const d = await enviarCsv(true); pintarInformeCsv(d);
     if(!d.aplicado){ m.className = "msg mal"; m.textContent = d.error || "No se aplicó nada."; return; }
-    await cargarServidor(); pintarCargar(); $("csv-aplicar").hidden = true; CSV_TEXTO = null; $("csv-archivo").value = "";
+    await cargarServidor(); await pintarVender(); $("csv-aplicar").hidden = true; CSV_TEXTO = null; $("csv-archivo").value = "";
     const nuevos = d.filas.filter(f => f.accion === "alta").map(f => f.repuesto_id);
-    m.className = "msg ok"; m.textContent = `Cambios aplicados: ${d.altas} ${d.altas === 1 ? "alta" : "altas"}${nuevos.length ? " (" + nuevos.join(", ") + ")" : ""} y ${d.ediciones} ${d.ediciones === 1 ? "repuesto editado" : "repuestos editados"}. Ya se ven en el catálogo, el cotizador y las alertas.`;
+    m.className = "msg ok"; m.textContent = `Cambios aplicados: ${d.altas} ${d.altas === 1 ? "alta" : "altas"}${nuevos.length ? " (" + nuevos.join(", ") + ")" : ""} y ${d.ediciones} ${d.ediciones === 1 ? "repuesto editado" : "repuestos editados"}. Ya se ven en el buscador.`;
   } catch(err){ m.className = "msg mal"; m.textContent = err.message; }
   finally { $("csv-aplicar").disabled = false; } });
 

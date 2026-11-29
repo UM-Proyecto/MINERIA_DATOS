@@ -39,9 +39,9 @@ VIEJAS = {"dashboard": ("como-vamos", "#como-vamos"), "predicciones": ("que-se-v
           "alertas": ("comprar", "#comprar"), "simulador": ("cuanto-y-a-quien", "#cuanto-y-a-quien"),
           "proveedores": ("cuanto-y-a-quien", "#cuanto-y-a-quien"), "plan": ("comprar", "#comprar"),
           "rotacion": ("que-se-vende", "#que-se-vende"), "temporadas": ("que-se-vende", "#que-se-vende"),
-          "clientes": ("quien-me-compra", "#quien-me-compra"), "catalogo": ("cotizar", "#cotizar/catalogo"),
-          "cotizar": ("cotizar", "#cotizar/cotizar"), "cotizaciones": ("cotizar", "#cotizar/cotizaciones"),
-          "cargar": ("cotizar", "#cotizar/cargar"), "mineria": ("como-funciona", "#como-funciona"),
+          "clientes": ("quien-me-compra", "#quien-me-compra"), "catalogo": ("cotizar", "#cotizar"),
+          "cotizaciones": ("cotizar", "#cotizar"),
+          "cargar": ("cotizar", "#cotizar"), "mineria": ("como-funciona", "#como-funciona"),
           "almacen": ("almacen", "#almacen")}
 
 
@@ -140,7 +140,7 @@ class Rutas(unittest.TestCase):
         v = self.r["portal-importador"]["viejas"]
         for vieja, (pregunta, nueva) in VIEJAS.items():
             self.assertEqual(v[vieja]["ruta"]["p"], pregunta, vieja)
-            self.assertEqual(v[vieja]["ruta"]["sec"], None if vieja in ("almacen", "cotizar", "alertas", "plan", "simulador", "proveedores", "rotacion", "temporadas", "predicciones", "clientes") else vieja, vieja)
+            self.assertEqual(v[vieja]["ruta"]["sec"], None if vieja in ("almacen", "cotizar", "catalogo", "cotizaciones", "cargar", "alertas", "plan", "simulador", "proveedores", "rotacion", "temporadas", "predicciones", "clientes") else vieja, vieja)
             if vieja != "cotizar":
                 self.assertEqual(v[vieja]["nueva"], nueva, vieja)
         self.assertIsNone(self.r["portal-importador"]["basura"])
@@ -159,7 +159,7 @@ class Rutas(unittest.TestCase):
             self.assertEqual(sorted(r["puede"]), sorted(set(r["puede"]) & llega), clave)
             self.assertEqual(sorted(set(r["puede"]) - set(r["alcanzables"])), sorted(set(r["puede"]) & prestadas - set(r["alcanzables"])), clave)
         self.assertIn("simulador", prestadas)
-        self.assertEqual(len(self.r["portal-importador"]["puede"]), 18)   # fases 7 y 8: «vende» y «compra»; después, «comprar»
+        self.assertEqual(len(self.r["portal-importador"]["puede"]), 15)   # fases 7 y 8: «vende» y «compra»; después, «comprar» y «vender» (junta 4)
 
 
 class Plantilla(unittest.TestCase):
