@@ -35,7 +35,10 @@ SALIDA = BASE / "reports/tienda/MULTIPARTES_Tienda.html"
 
 MARCAS = ("__TIENDA__", "__MOTOR__", "__ESTILO__")  # una vez cada una
 MARCA_LOGO = "__LOGO_PIEZTA__"  # una o más veces (barra de arriba y pie)
-CAMPOS_REP = ("repuesto_id", "proveedor_id", "precio_venta_usd", "costo_unitario_usd", "stock_al_2026_11_10")
+# WhatsApp de Piezta: solo dígitos, con el código de país (por ejemplo "59170000000"). Piezta es ficticia: mientras
+# esté vacío, la tienda muestra el marcador [Número de WhatsApp] y los botones avisan que son de demostración.
+WHATSAPP = ""
+CAMPOS_REP = ("repuesto_id", "proveedor_id", "precio_venta_usd", "costo_unitario_usd", "stock_al_2026_11_10", "en_transito_al_2026_11_10")
 CAMPOS_PROV = ("proveedor_id", "incoterm", "flete_pct_aplicado", "gastos_pct_cif", "plazo_normal_dias")
 
 
@@ -76,6 +79,7 @@ def generar(salida=SALIDA):
         raise SystemExit("motor.js no tiene la forma esperada")
     t = seguro_en_script(json.dumps(datos_tienda(), ensure_ascii=False, separators=(",", ":")))
     html = plantilla.replace("__ESTILO__", ESTILO.read_text(encoding="utf-8")).replace(MARCA_LOGO, LOGO.read_text(encoding="utf-8").strip())
+    html = html.replace("__WHATSAPP__", "".join(ch for ch in WHATSAPP if ch.isdigit()))
     html = html.replace("__TIENDA__", t).replace("__MOTOR__", seguro_en_script(motor + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(html, encoding="utf-8")

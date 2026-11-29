@@ -188,6 +188,7 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 .c-cubos{--c-f:var(--pz-cat-cubos-f);--c:var(--pz-cat-cubos);--c-t:var(--pz-cat-cubos-t)}
 .c-otra{--c-f:var(--pz-sep);--c:#5E6272;--c-t:#3E4252}
 .nav{gap:12px}
+.pz-cab .w{max-width:1320px}.menu a{white-space:nowrap}.miauto{max-width:220px}
 .nav>.pz-logo{min-height:44px}
 .menu{margin:0 0 0 8px}
 .menu .emp{background:none;color:var(--pz-texto-2);margin-left:0;padding:8px 10px;font-size:.8125rem;font-weight:500}
@@ -221,7 +222,7 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 .cat-c b{display:block;font-size:.9375rem;color:var(--pz-texto);line-height:1.25}.cat-c em{font-style:normal;font-size:.8125rem;font-weight:600;color:var(--c-t)}
 .cat-c:hover{box-shadow:0 0 0 2px var(--c)}
 .ne{padding:26px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.ne h2{margin:0;font-size:1.25rem}.ne p{margin:0;color:var(--pz-texto-2)}
-.micot-dlg{border:0;margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(420px,100vw);border-radius:22px 0 0 22px;padding:22px;overflow:auto}
+.micot-dlg{max-width:none;border:0;margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(420px,100vw);border-radius:22px 0 0 22px;padding:22px;overflow:auto}
 .micot-dlg .b2{width:auto;margin-top:0;padding:0 16px}.micot-acc .b2{flex:1}
 .micot-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}.micot-cab h2{margin:0;font-size:1.25rem}
 .micot-s{color:var(--pz-texto-2);font-size:.875rem}
@@ -230,6 +231,36 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 .micot-l img{width:56px;height:42px;object-fit:cover;border-radius:10px;grid-row:span 2}
 .micot-l b{font-size:.9375rem;line-height:1.3}.micot-l small{color:var(--pz-texto-2);font-size:.8125rem}
 .micot-acc{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.micot-acc button{flex:1;min-height:44px}
+/* Piezta tienda: catálogo, ficha y ayuda. */
+.ca-vista{margin:16px 0 4px}.pz-seg.ca-vista button{min-height:44px}
+.ca-aviso{margin:12px 0 0;padding:14px 16px;border-radius:16px;background:var(--pz-info);color:var(--pz-info-texto);font-size:.9375rem}
+.ca-aviso p{margin:0 0 10px}
+.fi{position:relative;cursor:pointer}
+.fi-foto{position:relative;background:var(--c-f);padding:12px 12px 0}
+.fi .fi-foto img,.fi .fi-foto .sinfoto{display:block;width:100%;height:auto;border-radius:14px;aspect-ratio:4/3;object-fit:cover;background:#fff}
+.fi-cat{position:absolute;top:20px;left:20px;padding:4px 10px;border-radius:99px;background:#fff;color:var(--c-t);font-size:.75rem;font-weight:700;box-shadow:0 1px 3px rgba(16,24,64,.12)}
+.sello{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:.75rem;font-weight:700}
+.sello::before{content:"";width:7px;height:7px;border-radius:50%}
+.sello.si{background:var(--pz-verde-f);color:var(--pz-verde-t)}.sello.si::before{background:var(--pz-verde)}
+.sello.conf{background:var(--pz-ambar-f);color:var(--pz-ambar-t)}.sello.conf::before{background:var(--pz-ambar-e)}
+.fi-n{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;font-weight:700;font-size:.9375rem;line-height:1.3;color:var(--pz-texto);min-height:44px}
+.fi .d1{margin:0;font-size:.8125rem;color:var(--pz-texto-2);line-height:1.45}
+.st.poco{background:var(--pz-ambar-f);color:var(--pz-ambar-t)}.st.poco::before{background:var(--pz-ambar-e)}
+.st.no{background:var(--pz-rojo-f);color:var(--pz-rojo-t)}.st.no::before{background:var(--pz-rojo)}
+.fi-acc{display:flex;gap:8px;margin-top:10px}.fi-acc>*{min-height:44px}
+.fi .fi-acc .b1{flex:1;margin:0}
+.wa-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--pz-borde);background:#fff;color:#14713D;font-weight:600;font-size:.875rem}
+.wa-b svg{width:18px;height:18px}
+.ayuda-b{display:flex;flex-wrap:wrap;gap:10px}.ayuda-b>*{min-height:44px}
+.ficha-dlg h3{margin:18px 0 6px;font-size:1rem}
+.fx-foto{position:relative;background:var(--c-f);border-radius:18px;padding:12px;margin-top:12px}.fx-foto img{display:block;width:100%;border-radius:12px;aspect-ratio:4/3;object-fit:cover}
+.fx-pr{margin:12px 0 6px;font-size:1.75rem;font-weight:700;letter-spacing:-.02em}.fx-pr small{font-size:.8125rem;font-weight:400;color:var(--pz-texto-2)}
+.ficha-dlg ul{margin:0;padding-left:20px}.ficha-dlg li{margin:3px 0}.ficha-dlg p{margin:0}
+.demo-tag{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--pz-ambar-f);color:var(--pz-ambar-t);margin-left:6px;vertical-align:2px}
+.fx-acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.fx-acc>*{min-height:44px;flex:1;display:inline-flex;align-items:center;justify-content:center;margin:0}
+.sol-dlg form label{margin-top:12px}.sol-ok{margin-top:16px}
+.wa-msg{margin:12px 0 16px;padding:12px 16px;border-radius:14px;background:#E7F6EC;color:var(--pz-texto)}
+.wa-ir{display:flex;align-items:center;justify-content:center;min-height:44px}
 .vuela{position:fixed;z-index:80;border-radius:12px;object-fit:cover;pointer-events:none;box-shadow:var(--pz-sombra-alta)}
 @media (max-width:1180px){.cab-q{max-width:200px}.miauto{max-width:180px}}
 @media (max-width:1080px){.menu a{padding:8px 9px;font-size:.875rem}.fichas,.rus{grid-template-columns:repeat(3,1fr)}.por{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:repeat(2,1fr)}
@@ -241,7 +272,7 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
   .nav{min-height:56px;flex-wrap:wrap}
   .burg{display:block;margin-left:0}.menu{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;padding-bottom:10px}
   .nav{gap:8px;padding-top:6px;padding-bottom:8px}.pz-logo{margin-right:auto}
-  .cab-q{order:11;flex:1 1 0;max-width:none;margin:0}.miauto{order:12;max-width:46%;padding:0 12px}
+  .cab-q{order:11;flex:1 1 0;max-width:none;margin:0}.miauto{order:12;max-width:46%;padding:0 12px}.miauto .c{display:none}
   .micot span{display:none}.cats{grid-template-columns:1fr 1fr;gap:10px}.cat-c{padding:12px;gap:10px}.cat-c .ic{width:40px;height:40px}
   .auto-dib{padding:10px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}.auto-dib .auto-svg{min-width:640px}.micot-dlg{border-radius:22px 22px 0 0;margin:auto 0 0;height:auto;max-height:85vh;width:100vw}
   .menu.abierto{display:flex}.menu a{min-height:48px;padding:0 12px;font-size:1rem}.menu .emp{margin:6px 0 0;justify-content:center}
@@ -250,6 +281,8 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
   .por,.pasos,.eg,.nos,.cot,.fil{grid-template-columns:1fr}.rus{grid-template-columns:1fr 1fr;gap:12px}.ru b{font-size:.875rem}
   .filv{grid-template-columns:1fr 1fr;gap:10px 12px}.filv label{margin-top:4px}
   .fichas{grid-template-columns:1fr 1fr;gap:10px}.fb{padding:12px}.fi h3{font-size:.8125rem}.fi .d{display:none}.pr{font-size:1.0625rem}
+  .fi-n{font-size:.875rem}.fi .d1{display:none}.fi-foto{padding:8px 8px 0}.fi-cat{top:14px;left:14px;font-size:.6875rem}
+  .fi-acc{flex-direction:column-reverse}.ca-vista{display:flex}.ca-vista button{flex:1;padding:0 8px;font-size:.8125rem}
   .cot{padding:18px}
 }
 </style>
@@ -306,7 +339,7 @@ __ESTILO__
   <div class="auto-dib"><svg class="auto-svg" viewBox="0 0 1100 340" role="group" aria-labelledby="auto-t" style="width: 100%; height: auto; display: block"><title id="auto-t">Auto con sus piezas señaladas: amortiguadores, pastillas de freno, embrague, cubos y rodamientos, bujías, correas, filtros de aceite y discos de freno. Toca una para ver sus repuestos.</title><ellipse cx="552" cy="292" rx="320" ry="10" fill="#EEF0F6"></ellipse><path d="M270 250 L262 222 Q258 196 285 186 L335 176 Q375 128 430 118 L590 116 Q632 118 692 166 L792 178 Q838 186 846 214 L848 250 Z" fill="#E6EBFF" stroke="#7B93F0" stroke-width="3" stroke-linejoin="round"></path><path d="M352 178 Q386 138 434 129 L503 127 L503 176 Z" fill="#FFFFFF" opacity="0.9"></path><path d="M515 127 L586 126 Q622 130 668 172 L515 176 Z" fill="#FFFFFF" opacity="0.9"></path><path d="M509 182 L509 244" stroke="#B7C5FA" stroke-width="2"></path><rect x="530" y="192" width="26" height="6" rx="3" fill="#B7C5FA"></rect><rect x="430" y="192" width="26" height="6" rx="3" fill="#B7C5FA"></rect><path d="M818 190 Q836 192 842 206 L824 206 Q816 200 818 190 Z" fill="#FFB547"></path><rect x="259" y="200" width="10" height="16" rx="4" fill="#FF7A59"></rect><circle cx="355" cy="250" r="50" fill="#FFFFFF"></circle><circle cx="745" cy="250" r="50" fill="#FFFFFF"></circle><circle cx="355" cy="250" r="38" fill="#2B3A8C"></circle><circle cx="355" cy="250" r="22" fill="#DFE4F2"></circle><circle cx="355" cy="250" r="6" fill="#7B93F0"></circle><circle cx="745" cy="250" r="38" fill="#2B3A8C"></circle><circle cx="745" cy="250" r="22" fill="#DFE4F2"></circle><circle cx="745" cy="250" r="6" fill="#7B93F0"></circle><path d="M200 118 L355 190" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M220 250 L355 250" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M530 296 L620 232" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M740 296 L722 272" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 102 L770 188" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 154 L812 200" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 206 L700 200" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><path d="M905 258 L745 250" stroke="#C9CFDD" stroke-width="1.5" fill="none"></path><g class="pz-pt" role="button" tabindex="0" data-rubro="Amortiguador" aria-label="Amortiguadores: ver sus repuestos"><rect class="pz-hit" x="34" y="94" width="172" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="355" cy="190" r="24" fill="transparent"></circle><circle cx="355" cy="190" r="17" fill="#0EA5E9" opacity="0.22"></circle><circle cx="355" cy="190" r="8" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="40" y="100" width="160" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="60" cy="118" r="6" fill="#0EA5E9"></circle><text x="74" y="123" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Amortiguadores</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Pastillas de freno" aria-label="Pastillas de freno: ver sus repuestos"><rect class="pz-hit" x="34" y="226" width="192" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="355" cy="250" r="24" fill="transparent"></circle><circle cx="355" cy="250" r="17" fill="#FF7A59" opacity="0.22"></circle><circle cx="355" cy="250" r="8" fill="#FF7A59" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="40" y="232" width="180" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="60" cy="250" r="6" fill="#FF7A59"></circle><text x="74" y="255" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Pastillas de freno</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Kit de embrague" aria-label="Embrague: ver sus repuestos"><rect class="pz-hit" x="464" y="290" width="132" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="620" cy="232" r="24" fill="transparent"></circle><circle cx="620" cy="232" r="17" fill="#EC4899" opacity="0.22"></circle><circle cx="620" cy="232" r="8" fill="#EC4899" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="470" y="296" width="120" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="490" cy="314" r="6" fill="#EC4899"></circle><text x="504" y="319" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Embrague</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Cubo y rodamiento de rueda" aria-label="Cubos y rodamientos: ver sus repuestos"><rect class="pz-hit" x="634" y="290" width="212" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="722" cy="272" r="24" fill="transparent"></circle><circle cx="722" cy="272" r="17" fill="#2E9E4F" opacity="0.22"></circle><circle cx="722" cy="272" r="8" fill="#2E9E4F" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="640" y="296" width="200" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="660" cy="314" r="6" fill="#2E9E4F"></circle><text x="674" y="319" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Cubos y rodamientos</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Bujía de encendido" aria-label="Bujías: ver sus repuestos"><rect class="pz-hit" x="899" y="78" width="112" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="770" cy="188" r="24" fill="transparent"></circle><circle cx="770" cy="188" r="17" fill="#F5A524" opacity="0.22"></circle><circle cx="770" cy="188" r="8" fill="#F5A524" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="84" width="100" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="102" r="6" fill="#F5A524"></circle><text x="939" y="107" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Bujías</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Correa de distribución" aria-label="Correas: ver sus repuestos"><rect class="pz-hit" x="899" y="130" width="122" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="812" cy="200" r="24" fill="transparent"></circle><circle cx="812" cy="200" r="17" fill="#8B5CF6" opacity="0.22"></circle><circle cx="812" cy="200" r="8" fill="#8B5CF6" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="136" width="110" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="154" r="6" fill="#8B5CF6"></circle><text x="939" y="159" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Correas</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Filtro de aceite" aria-label="Filtros de aceite: ver sus repuestos"><rect class="pz-hit" x="899" y="182" width="177" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="700" cy="200" r="24" fill="transparent"></circle><circle cx="700" cy="200" r="17" fill="#14B8A6" opacity="0.22"></circle><circle cx="700" cy="200" r="8" fill="#14B8A6" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="188" width="165" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="206" r="6" fill="#14B8A6"></circle><text x="939" y="211" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Filtros de aceite</text></g></g><g class="pz-pt" role="button" tabindex="0" data-rubro="Disco de freno" aria-label="Discos de freno: ver sus repuestos"><rect class="pz-hit" x="899" y="234" width="177" height="48" rx="24" fill="transparent"></rect><circle class="pz-hit" cx="745" cy="250" r="24" fill="transparent"></circle><circle cx="745" cy="250" r="17" fill="#3451C7" opacity="0.22"></circle><circle cx="745" cy="250" r="8" fill="#3451C7" stroke="#FFFFFF" stroke-width="3"></circle><g><rect x="905" y="240" width="165" height="36" rx="18" fill="#FFFFFF" stroke="#E4E6EE" stroke-width="1.5"></rect><circle cx="925" cy="258" r="6" fill="#3451C7"></circle><text x="939" y="263" font-family="-apple-system, Inter, sans-serif" font-size="15" font-weight="600" fill="#1D1D1F">Discos de freno</text></g></g></svg></div>
   <div class="cats" id="rubros"></div></div></section>
 
-<section class="blanco" id="catalogo"><div class="w"><div class="ti"><h2>Catálogo con precios</h2><p>Precio por unidad en bolivianos con el dólar oficial de hoy, y cuánto hay en almacén.</p></div>
+<section class="blanco" id="catalogo"><div class="w"><div class="ti"><h2 id="ca-tit">Catálogo con precios</h2><p>Precio por unidad en bolivianos con el dólar oficial de hoy, y cuánto hay en almacén.</p></div>
   <div class="fil"><div><label for="ca-q">Buscar</label><input id="ca-q" type="search" autocomplete="off" placeholder="Nombre, categoría o código"></div>
     <div><label for="ca-r">Categoría</label><select id="ca-r"></select></div></div>
   <div class="filv" role="group" aria-label="Filtrar por vehículo">
@@ -315,6 +348,8 @@ __ESTILO__
     <div><label for="ca-an">Año</label><select id="ca-an" disabled></select></div>
     <div><button class="limpiar" type="button" id="ca-limpiar" disabled>Limpiar filtros</button></div></div>
   <p class="nota-comp" id="ca-nota-comp">Compatibilidades de demostración (prototipo académico): confírmalas con el vendedor antes de comprar.</p>
+  <div class="pz-seg ca-vista" id="ca-vista" role="group" aria-label="Mostrar"><button type="button" data-vista="todos" aria-pressed="true">Todos</button><button type="button" data-vista="stock" aria-pressed="false">Hay en almacén</button><button type="button" data-vista="precio" aria-pressed="false">Menor precio</button></div>
+  <div class="ca-aviso" id="ca-aviso" role="status" hidden></div>
   <div class="ca-vivo" id="ca-vivo" hidden><span id="ca-act-t"></span><button type="button" id="ca-act">Actualizar precios y stock</button></div>
   <p class="cnt" id="ca-n" aria-live="polite"></p><div class="fichas" id="fichas"></div>
   <p class="nota2">Las fotos muestran la familia del repuesto, no la pieza exacta, y tienen licencia libre.</p></div></section>
@@ -335,8 +370,9 @@ __ESTILO__
   <div class="enviado" id="co-enviado" hidden tabindex="-1" aria-labelledby="env-h"></div></div></section>
 
 <section id="no-encuentras"><div class="w"><div class="ne qc"><h2>¿No encuentras tu auto o el repuesto?</h2>
-  <p>Escríbenos con la marca, el modelo y el año de tu auto, o el nombre de la pieza, y te decimos si podemos traerla.</p>
-  <a class="bo" href="#contacto">Ver cómo contactarnos</a></div></div></section>
+  <p>Cuéntanos qué auto tienes y qué repuesto buscas: te decimos si podemos traerlo.</p>
+  <div class="ayuda-b" id="ne-b"></div>
+  <p class="nota2" id="wa-nota">WhatsApp de Piezta: <span class="marcador">[Número de WhatsApp]</span>. Es de demostración: Piezta es una marca ficticia.</p></div></div></section>
 
 <section class="blanco" id="nosotros"><div class="w"><div class="ti"><h2>Quiénes somos</h2></div>
   <div class="nos"><div>
@@ -355,6 +391,30 @@ __ESTILO__
 <footer><div class="w"><div class="fg"><span class="pz-logo" role="img" aria-label="Piezta">__LOGO_PIEZTA__<span aria-hidden="true">Piezta</span></span><span>Santa Cruz de la Sierra · marca ficticia</span></div>
   <div class="leg">Prototipo del proyecto de Minería de Datos (Univalle). Piezta es una marca ficticia. Fotos del catálogo con licencia libre. Dólar: oficial del Banco Central de Bolivia.<span class="nota-datos">Ventas: base pública carparts. Clientes, proveedores, precios y stock: datos de demostración. <a class="nota-fuente" href="https://robjhyndman.com/expsmooth/" target="_blank" rel="noopener" title="Hyndman, Koehler, Ord y Snyder (2008), conjunto carparts">Ver la base de datos</a></span></div></div></footer>
 
+<!-- Ficha del repuesto: sale de la tarjeta tocada. -->
+<dialog class="micot-dlg ficha-dlg" id="ficha-dlg" aria-labelledby="ficha-t">
+  <div class="micot-cab"><h2 id="ficha-t"></h2><button class="b2" type="button" data-cerrar>Cerrar</button></div>
+  <div id="ficha-c"></div>
+</dialog>
+<!-- «Pídenos el repuesto»: se guarda en el servidor como solicitud. -->
+<dialog class="micot-dlg sol-dlg" id="sol-dlg" aria-labelledby="sol-t">
+  <div class="micot-cab"><h2 id="sol-t">Pídenos el repuesto</h2><button class="b2" type="button" data-cerrar>Cerrar</button></div>
+  <p class="micot-s">Te avisamos por correo si podemos conseguirlo.</p>
+  <form id="f-sol" novalidate>
+    <label for="sol-auto">Tu auto</label><input id="sol-auto" type="text" maxlength="80" required autocomplete="off" placeholder="Marca, modelo y año" data-err="Escribe la marca, el modelo y el año de tu auto." aria-describedby="sol-auto-err"><div class="err-in" id="sol-auto-err" aria-live="polite"></div>
+    <label for="sol-rep">Repuesto que buscas</label><input id="sol-rep" type="text" maxlength="120" required autocomplete="off" placeholder="Por ejemplo, filtro de aire" data-err="Escribe qué repuesto buscas." aria-describedby="sol-rep-err"><div class="err-in" id="sol-rep-err" aria-live="polite"></div>
+    <label for="sol-correo">Tu correo</label><input id="sol-correo" type="email" maxlength="120" required autocomplete="email" inputmode="email" placeholder="nombre@empresa.com" aria-describedby="sol-correo-err"><div class="err-in" id="sol-correo-err" aria-live="polite"></div>
+    <button class="bt" type="submit" id="sol-enviar">Enviar pedido</button><p class="msg" id="sol-msg" aria-live="polite"></p>
+  </form>
+  <div class="enviado sol-ok" id="sol-ok" hidden tabindex="-1"></div>
+</dialog>
+<!-- WhatsApp mientras no haya número real: muestra el mensaje y avisa que es de demostración. -->
+<dialog class="micot-dlg wa-dlg" id="wa-dlg" aria-labelledby="wa-t">
+  <div class="micot-cab"><h2 id="wa-t">WhatsApp de demostración</h2><button class="b2" type="button" data-cerrar>Cerrar</button></div>
+  <p class="micot-s">Piezta es una marca ficticia y todavía no tiene un número de WhatsApp (<span class="marcador">[Número de WhatsApp]</span>). Este es el mensaje que se enviaría:</p>
+  <blockquote class="wa-msg" id="wa-msg"></blockquote>
+  <a class="b1 wa-ir" id="wa-ir" href="https://wa.me/" target="_blank" rel="noopener">Abrir WhatsApp de todas formas</a>
+</dialog>
 <dialog class="micot-dlg" id="micot-dlg" aria-labelledby="micot-t">
   <div class="micot-cab"><h2 id="micot-t">Mi cotización</h2><button class="b2" type="button" data-cerrar>Cerrar</button></div>
   <p class="micot-s" id="micot-s"></p>
@@ -379,6 +439,9 @@ const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","
 const MESES_L = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const fecha = f => { const [y,m,d] = String(f).slice(0, 10).split("-"); return +d + " de " + MESES_L[+m-1] + (y === String(new Date(Date.now() - 4 * 3600e3).getUTCFullYear()) ? "" : " de " + y); };
 const TC = {valor: T.tc.valor, fecha: T.tc.fecha};
+// WhatsApp de Piezta: lo pone generar_tienda.py (WHATSAPP). Vacío mientras no haya un número real: los botones avisan
+// que son de demostración.
+const WA_NUMERO = "__WHATSAPP__";
 
 /* Cada repuesto se muestra en su categoría del catálogo (SCRUM-74). */
 const rubroDe = c => c.categoria;
@@ -440,19 +503,19 @@ const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
 // Las marcas de la portada son las de la tabla de compatibilidades, no una lista escrita a mano.
 $("marcas").innerHTML = FV.marcas(APL).map(m => `<li>${esc(m)}</li>`).join("");
 function pintarVehiculo(){
-  $("ca-ma").innerHTML = opt("", "Todas") + FV.marcas(APL).map(m => opt(m, m)).join("");
+  $("ca-ma").innerHTML = opt("", "Todas") + FV.marcas(APL).map(m => opt(m, m)).join("") + opt(NO_ESTA, "Mi auto no está en la lista");
   $("ca-ma").value = V.marca;
   const mos = FV.modelos(APL, V.marca);
-  $("ca-mo").innerHTML = opt("", V.marca ? "Todos" : "Elige la marca") + mos.map(m => opt(m, m)).join("");
+  $("ca-mo").innerHTML = opt("", V.marca ? "Todos" : "Elige la marca") + mos.map(m => opt(m, m)).join("") + (V.marca ? opt(NO_ESTA, "Mi auto no está en la lista") : "");
   $("ca-mo").disabled = !V.marca; $("ca-mo").value = V.modelo;
   const ans = FV.anios(APL, V.marca, V.modelo);
   $("ca-an").innerHTML = opt("", V.modelo ? "Todos" : "Elige el modelo") + ans.map(a => opt(a, a)).join("");
   $("ca-an").disabled = !V.modelo; $("ca-an").value = V.anio;
 }
-$("ca-ma").addEventListener("change", e => { V.marca = e.target.value; V.modelo = V.anio = ""; pintarVehiculo(); pintarCatalogo(); });
-$("ca-mo").addEventListener("change", e => { V.modelo = e.target.value; V.anio = ""; pintarVehiculo(); pintarCatalogo(); });
+$("ca-ma").addEventListener("change", e => { if(e.target.value === NO_ESTA) return sinMiAuto(); V.marca = e.target.value; V.modelo = V.anio = ""; AVISO = ""; pintarVehiculo(); pintarCatalogo(); });
+$("ca-mo").addEventListener("change", e => { if(e.target.value === NO_ESTA) return sinMiAuto(); V.modelo = e.target.value; V.anio = ""; AVISO = ""; pintarVehiculo(); pintarCatalogo(); });
 $("ca-an").addEventListener("change", e => { V.anio = e.target.value; pintarCatalogo(); });
-function limpiarFiltros(){ V.marca = V.modelo = V.anio = ""; filtroRubro = ""; $("ca-q").value = ""; $("cab-q").value = ""; $("ca-r").value = ""; pintarVehiculo(); pintarCatalogo(); $("ca-ma").focus(); }
+function limpiarFiltros(){ V.marca = V.modelo = V.anio = ""; filtroRubro = ""; VISTA = "todos"; AVISO = ""; $("ca-q").value = ""; $("cab-q").value = ""; $("ca-r").value = ""; pintarVehiculo(); pintarCatalogo(); $("ca-ma").focus(); }
 document.addEventListener("click", e => { if(e.target.closest("#ca-limpiar, [data-limpiar]")) limpiarFiltros(); });
 let tCa = null;
 const vehiculoTxt = () => V.marca ? [V.marca, V.modelo, V.anio].filter(Boolean).join(" ") : "";
@@ -460,7 +523,7 @@ const reducir = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---- «Mi auto»: se elige en la portada (marca, modelo y año de la tabla de aplicaciones), filtra el catálogo y se
    guarda en el navegador (localStorage, con try/catch: si el navegador no deja guardar, la página sigue igual). ---- */
-const CLAVE_AUTO = "piezta-mi-auto";
+const CLAVE_AUTO = "piezta-mi-auto", NO_ESTA = "__no_esta__";
 let MI = {marca: "", modelo: "", anio: ""};
 function leerAuto(){ try { const x = JSON.parse(localStorage.getItem(CLAVE_AUTO) || "null");
     if(x && FV.marcas(APL).includes(x.marca)) return {marca: x.marca, modelo: FV.modelos(APL, x.marca).includes(x.modelo) ? x.modelo : "",
@@ -468,8 +531,8 @@ function leerAuto(){ try { const x = JSON.parse(localStorage.getItem(CLAVE_AUTO)
   return {marca: "", modelo: "", anio: ""}; }
 function guardarAuto(a){ try { localStorage.setItem(CLAVE_AUTO, JSON.stringify(a)); } catch(e){} }
 function pintarMiAutoForm(){
-  $("ma-ma").innerHTML = opt("", "Elige la marca") + FV.marcas(APL).map(m => opt(m, m)).join(""); $("ma-ma").value = MI.marca;
-  $("ma-mo").innerHTML = opt("", MI.marca ? "Todos" : "Primero la marca") + FV.modelos(APL, MI.marca).map(m => opt(m, m)).join("");
+  $("ma-ma").innerHTML = opt("", "Elige la marca") + FV.marcas(APL).map(m => opt(m, m)).join("") + opt(NO_ESTA, "Mi auto no está en la lista"); $("ma-ma").value = MI.marca;
+  $("ma-mo").innerHTML = opt("", MI.marca ? "Todos" : "Primero la marca") + FV.modelos(APL, MI.marca).map(m => opt(m, m)).join("") + (MI.marca ? opt(NO_ESTA, "Mi auto no está en la lista") : "");
   $("ma-mo").disabled = !MI.marca; $("ma-mo").value = MI.modelo;
   $("ma-an").innerHTML = opt("", MI.modelo ? "Todos" : "Primero el modelo") + FV.anios(APL, MI.marca, MI.modelo).map(a => opt(a, a)).join("");
   $("ma-an").disabled = !MI.modelo; $("ma-an").value = MI.anio;
@@ -477,12 +540,17 @@ function pintarMiAutoForm(){
 function pintarChip(){ const a = [MI.marca, MI.modelo, MI.anio].filter(Boolean).join(" "), guardado = leerAuto().marca;
   $("miauto").innerHTML = guardado ? `${esc([leerAuto().marca, leerAuto().modelo, leerAuto().anio].filter(Boolean).join(" "))} <span class="c">· cambiar</span>` : "Elige tu auto";
   $("miauto").setAttribute("aria-label", guardado ? `Mi auto: ${[leerAuto().marca, leerAuto().modelo, leerAuto().anio].filter(Boolean).join(" ")}. Cambiar` : "Elige tu auto"); }
-$("ma-ma").addEventListener("change", e => { MI = {marca: e.target.value, modelo: "", anio: ""}; pintarMiAutoForm(); $("ma-msg").textContent = ""; });
-$("ma-mo").addEventListener("change", e => { MI.modelo = e.target.value; MI.anio = ""; pintarMiAutoForm(); });
+$("ma-ma").addEventListener("change", e => { if(e.target.value === NO_ESTA) return sinMiAuto(); MI = {marca: e.target.value, modelo: "", anio: ""}; pintarMiAutoForm(); $("ma-msg").textContent = ""; });
+$("ma-mo").addEventListener("change", e => { if(e.target.value === NO_ESTA) return sinMiAuto(); MI.modelo = e.target.value; MI.anio = ""; pintarMiAutoForm(); });
+// «Mi auto no está en la lista» (al final de marcas y modelos): todo el catálogo, sin filtro por auto, con un aviso amable.
+function sinMiAuto(){
+  MI = {marca: "", modelo: "", anio: ""}; guardarAuto(MI); AUTO = leerAuto(); pintarMiAutoForm(); pintarChip();
+  V.marca = V.modelo = V.anio = ""; AVISO = "no-esta"; pintarVehiculo(); pintarCatalogo();
+  $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); }
 $("ma-an").addEventListener("change", e => { MI.anio = e.target.value; });
 $("ma-ver").addEventListener("click", () => {
   if(!MI.marca){ $("ma-msg").className = "msg mal"; $("ma-msg").textContent = "Elige al menos la marca de tu auto."; $("ma-ma").focus(); return; }
-  guardarAuto(MI); pintarChip();
+  guardarAuto(MI); AUTO = leerAuto(); AVISO = ""; pintarChip();
   V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; pintarVehiculo(); pintarCatalogo();
   $("ma-msg").textContent = ""; $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); });
 $("miauto").addEventListener("click", () => { $("inicio").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); setTimeout(() => $("ma-ma").focus({preventScroll: true}), reducir() ? 0 : 450); });
@@ -491,33 +559,125 @@ $("miauto").addEventListener("click", () => { $("inicio").scrollIntoView({behavi
 $("cab-q").addEventListener("input", e => { $("ca-q").value = e.target.value; clearTimeout(tCa); tCa = setTimeout(pintarCatalogo, 120); });
 $("cab-f").addEventListener("submit", e => { e.preventDefault(); pintarCatalogo(); $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); });
 
-/* ---- catálogo ---- */
-const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+/* ---- catálogo: tarjetas con sello de «mi auto», qué es en una línea, stock en palabras, precio, WhatsApp y «Agregar».
+   El buscador perdona tildes, mayúsculas y errores de tipeo (Motor.buscarRepuestos); el stock en palabras sale de
+   Motor.stockTienda y el enlace de WhatsApp de Motor.enlaceWhatsapp. ---- */
 function precioLista(id){ try { return Motor.cotizar(D, id, 1, TC.valor).precio_lista_bs; } catch(e){ return null; } }
+const hoyBo = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
+const LLEGA = {};   // fecha del pedido en camino más cercano, del servidor (/api/stock)
+let VISTA = "todos", AVISO = "", AUTO = {marca: "", modelo: "", anio: ""};
+const autoTxt = a => [a.marca, a.modelo, a.anio].filter(Boolean).join(" ");
+const unaLinea = s => { const x = String(s || "").trim(); const m = /^(.+?[.!?])(\s|$)/.exec(x); return m ? m[1] : x; };
+function stockDe(id){ const r = REP[id] || {}, pv = D.proveedores.find(p => p.proveedor_id === r.proveedor_id) || {};
+  return Motor.stockTienda(r.stock_al_2026_11_10, r.en_transito_al_2026_11_10, LLEGA[id] || null, pv.plazo_normal_dias, hoyBo()); }
+function selloDe(id){ if(!AUTO.marca) return null; const ap = APL_DE[id];
+  return ap && FV.coincide(ap, AUTO) ? {cl: "si", txt: `Le sirve a tu ${AUTO.modelo || AUTO.marca}`} : {cl: "conf", txt: "Confírmalo con nosotros"}; }
+const wa = id => Motor.enlaceWhatsapp(WA_NUMERO, id ? nombre(id) : null, autoTxt(AUTO) || null);
+const ICO_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/></svg>';
+const AYUDA = () => `<div class="ayuda-b"><button class="b1" type="button" data-pedir>Pídenos el repuesto</button><a class="bo wa-b" href="${esc(wa(null).url)}" target="_blank" rel="noopener" data-wa="">${ICO_WA}Escribir por WhatsApp</a><button class="bo" type="button" data-todos>Ver todos los repuestos</button></div>`;
 function pintarCatalogo(){
-  const q = norm($("ca-q").value.trim());
-  const lista = T.catalogo.filter(c => (!filtroRubro || rubroDe(c) === filtroRubro) && (!q || norm(c.nombre + " " + c.categoria + " " + c.repuesto_id).includes(q))
-    && FV.coincide(APL_DE[c.repuesto_id], V));
-  const veh = vehiculoTxt(), activo = !!(q || filtroRubro || V.marca);
+  const qraw = $("ca-q").value.trim();
+  const orden = Motor.buscarRepuestos(T.catalogo.map(c => ({id: c.repuesto_id, nombre: c.nombre, categoria: c.categoria})), qraw);
+  let lista = orden.map(id => CAT[id]).filter(c => (!filtroRubro || rubroDe(c) === filtroRubro) && FV.coincide(APL_DE[c.repuesto_id], V));
+  if(VISTA === "stock") lista = lista.filter(c => (REP[c.repuesto_id] || {}).stock_al_2026_11_10 > 0);
+  if(VISTA === "precio") lista = lista.slice().sort((a, b) => (precioLista(a.repuesto_id) || 0) - (precioLista(b.repuesto_id) || 0));
+  const veh = vehiculoTxt(), activo = !!(qraw || filtroRubro || V.marca || VISTA !== "todos");
   $("ca-limpiar").disabled = !activo;
-  $("ca-n").textContent = lista.length === T.catalogo.length ? `Los ${lista.length} productos.` : lista.length ? `${lista.length} de ${T.catalogo.length} productos${veh ? " para " + veh : ""}.` : "Ningún producto coincide con los filtros elegidos.";
-  if(!lista.length){ $("fichas").innerHTML = `<div class="vacio">No hay repuestos ${veh ? "registrados para " + esc(veh) : "que coincidan"}${veh && (q || filtroRubro) ? " con la búsqueda y la categoría elegidas" : ""}. Prueba con otro filtro.<br><button class="limpiar" type="button" data-limpiar>Limpiar filtros</button></div>`; return; }
-  $("fichas").innerHTML = lista.map(c => { const ap = APL_DE[c.repuesto_id]; const r = REP[c.repuesto_id], st = r.stock_al_2026_11_10, pv = D.proveedores.find(p => p.proveedor_id === r.proveedor_id) || {};
-    return `<article class="fi">${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="" loading="lazy" width="480" height="360">` : '<div class="sinfoto">Sin foto todavía</div>'}
-      <div class="fb"><span class="k">${esc(rubroDe(c))}</span><h3>${esc(c.nombre)}</h3><p class="d">${esc(c.descripcion || "")}</p>
-      ${ap ? `<p class="sv" title="${esc(FV.resumen(ap, 99))}"><b>Sirve para:</b> ${esc(FV.resumen(ap, 2))}</p>` : `<p class="sv nr">${FV.SIN_DATO}</p>`}
-      <div class="pr">${bs(precioLista(c.repuesto_id))}<small> por unidad</small></div>
-      ${st > 0 ? `<span class="st si">En almacén: ${nf(st,0)}</span>` : `<span class="st no">Bajo pedido: unos ${nf(pv.plazo_normal_dias,0)} días</span>`}
-      <button class="b2" type="button" data-cot="${c.repuesto_id}">Cotizar</button></div></article>`; }).join("");
+  $("ca-tit").textContent = veh ? `Para tu ${veh}` : "Catálogo con precios";
+  $("ca-vista").querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vista === VISTA)));
+  $("ca-aviso").hidden = AVISO !== "no-esta";
+  $("ca-aviso").innerHTML = AVISO === "no-esta" ? `<p>No pasa nada: te mostramos todos los repuestos. Si no ves el que buscas, pídenoslo y te avisamos.</p>${AYUDA()}` : "";
+  $("ca-n").textContent = lista.length === T.catalogo.length ? `Los ${lista.length} productos.` : lista.length ? `${lista.length} de ${T.catalogo.length} productos${veh ? " para " + veh : ""}.` : "";
+  if(!lista.length){
+    // Nunca una página vacía: qué pasó y tres salidas (pedirlo, WhatsApp o ver todo).
+    const t = qraw ? `No encontramos ‘${esc(qraw)}’` : veh ? `Todavía no tenemos repuestos registrados para tu ${esc(veh)}` : "Ningún repuesto coincide con los filtros elegidos";
+    $("fichas").innerHTML = `<div class="vacio"><p class="vacio-t"><b>${t}</b></p><p>Prueba con otra palabra, o pídenos el repuesto y te avisamos.</p>${AYUDA()}</div>`; return; }
+  $("fichas").innerHTML = lista.map(c => { const id = c.repuesto_id, k = claveCat(rubroDe(c)), s = stockDe(id), se = selloDe(id), w = wa(id);
+    return `<article class="fi c-${k}" data-ficha="${id}"><div class="fi-foto">${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="" loading="lazy" width="480" height="360">` : '<div class="sinfoto">Sin foto todavía</div>'}<span class="fi-cat k">${esc(rubroDe(c))}</span></div>
+      <div class="fb">${se ? `<span class="sello ${se.cl}">${esc(se.txt)}</span>` : ""}<h3><button class="fi-n" type="button" data-ficha="${id}" aria-haspopup="dialog">${esc(c.nombre)}</button></h3>
+      <p class="d1">${esc(unaLinea(c.descripcion))}</p>
+      <span class="st ${s.tono}">${esc(s.txt)}</span>
+      <div class="pr">${bs(precioLista(id))}<small> por unidad</small></div>
+      <div class="fi-acc"><a class="wa-b" href="${esc(w.url)}" target="_blank" rel="noopener" data-wa="${id}" aria-label="Consultar ${esc(c.nombre)} por WhatsApp${w.demo ? " (demostración)" : ""}">${ICO_WA}WhatsApp</a><button class="b1" type="button" data-cot="${id}" aria-label="Agregar ${esc(c.nombre)} a mi cotización">Agregar</button></div></div></article>`; }).join("");
 }
+$("ca-vista").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if(!b) return; VISTA = b.dataset.vista; pintarCatalogo(); });
+
+/* ---- ficha del repuesto: sale de la tarjeta tocada ---- */
+const SENALES = {
+  pastillas: ["Chirrido o roce metálico al frenar.", "El auto tarda más en frenar o el pedal baja más.", "Se enciende la luz de frenos del tablero."],
+  discos: ["Vibración en el volante o en el pedal al frenar.", "Surcos o un borde marcado en el disco.", "Al cambiar las pastillas, conviene revisarlos."],
+  bujias: ["Al auto le cuesta arrancar.", "El motor tiembla o se apaga en ralentí.", "Gasta más combustible que antes."],
+  filtros: ["En cada cambio de aceite, sin excepción.", "Si el aceite se ve muy oscuro o espeso antes de tiempo."],
+  correas: ["Cuando lo indica el manual del auto, aunque se vea bien: si se corta, el motor se daña.", "Chillido o ruido en el motor.", "Grietas o desgaste a la vista."],
+  embrague: ["El embrague patina: el motor sube de vueltas y el auto no avanza igual.", "Cuesta meter los cambios.", "Olor a quemado al arrancar en subida."],
+  amortiguadores: ["El auto rebota o se balancea en las curvas.", "Manchas de aceite en el amortiguador.", "Las llantas se gastan de forma irregular."],
+  cubos: ["Zumbido que sube con la velocidad.", "Juego o golpeteo en la rueda.", "Se enciende la luz del ABS, si el cubo lo tiene."],
+  otra: ["Consúltanos: te decimos cuándo conviene cambiarlo."]};
+function abrirFicha(id, desde){
+  const c = CAT[id]; if(!c) return;
+  const k = claveCat(rubroDe(c)), s = stockDe(id), se = selloDe(id), ap = APL_DE[id], w = wa(id);
+  let tr = []; try { tr = Motor.panelCotizar(D, id, 1, TC.valor).tramos.map(x => x.txt); } catch(e){}
+  $("ficha-t").textContent = c.nombre;
+  $("ficha-c").innerHTML = `<div class="fx c-${k}"><div class="fx-foto">${c.imagen && T.imagenes[c.imagen] ? `<img src="${T.imagenes[c.imagen]}" alt="">` : ""}<span class="fi-cat">${esc(rubroDe(c))}</span></div>
+    ${se ? `<p style="margin-top:12px"><span class="sello ${se.cl}">${esc(se.txt)}</span></p>` : ""}
+    <p class="fx-pr">${bs(precioLista(id))}<small> por unidad</small></p><span class="st ${s.tono}">${esc(s.txt)}</span>
+    <h3>Qué es</h3><p>${esc(c.descripcion || unaLinea(c.descripcion))}</p>
+    <h3>Cuándo cambiarlo</h3><ul>${SENALES[k].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <h3>Autos compatibles <span class="demo-tag">de demostración</span></h3><p>${ap ? esc(FV.resumen(ap, 99)) : esc(FV.SIN_DATO)}</p>
+    <h3>Descuentos por cantidad</h3><ul>${tr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="fx-acc"><button class="b1" type="button" data-agregar="${id}">Agregar</button><a class="bo wa-b" href="${esc(w.url)}" target="_blank" rel="noopener" data-wa="${id}">${ICO_WA}Consultar por WhatsApp</a></div></div>`;
+  abrirDesde($("ficha-dlg"), desde);
+}
+$("fichas").addEventListener("click", e => {
+  if(e.target.closest("[data-cot], [data-wa], [data-pedir], [data-todos], a")) return;
+  const f = e.target.closest("[data-ficha]"); if(f) abrirFicha(f.dataset.ficha, f.closest(".fi") || f); });
+$("ficha-dlg").addEventListener("click", e => { const b = e.target.closest("[data-agregar]"); if(!b) return;
+  const id = b.dataset.agregar; agregarCot(id, $("ficha-dlg").querySelector(".fx-foto img")); S.rep = id; pintarCot(); });
+
+/* ---- WhatsApp: con número real abre el chat; mientras Piezta no tenga número, muestra el mensaje y lo avisa ---- */
+document.addEventListener("click", e => { const a = e.target.closest("[data-wa]"); if(!a) return;
+  const w = wa(a.dataset.wa || null); if(!w.demo) return;
+  e.preventDefault(); $("wa-msg").textContent = w.mensaje; $("wa-ir").href = w.url; abrirDesde($("wa-dlg"), a); });
+
+/* ---- ayuda: «Pídenos el repuesto» (se guarda como solicitud), «Escribir por WhatsApp» y «Ver todos los repuestos» ---- */
+function errCampo(el){ const e = $(el.id + "-err"); let ok, txt;
+  if(el.type === "email"){ ok = CotizacionDoc.correoValido(el.value.trim()); txt = el.value.trim() ? "Revisa el correo: debe tener la forma nombre@empresa.com." : "Escribe tu correo para avisarte."; }
+  else { ok = el.value.trim() !== ""; txt = el.dataset.err; }
+  el.setAttribute("aria-invalid", String(!ok)); e.textContent = ok ? "" : txt; return ok; }
+["sol-auto", "sol-rep", "sol-correo"].forEach(id => { const el = $(id);
+  el.addEventListener("blur", () => { if(el.value || el.getAttribute("aria-invalid") === "true") errCampo(el); });
+  el.addEventListener("input", () => { if(el.getAttribute("aria-invalid") === "true") errCampo(el); }); });
+function abrirSolicitud(desde){
+  if(!$("sol-auto").value) $("sol-auto").value = autoTxt(AUTO) || vehiculoTxt();
+  if(!$("sol-rep").value) $("sol-rep").value = $("ca-q").value.trim();
+  $("sol-msg").textContent = ""; $("sol-ok").hidden = true; $("f-sol").hidden = false;
+  abrirDesde($("sol-dlg"), desde); $(!$("sol-auto").value ? "sol-auto" : !$("sol-rep").value ? "sol-rep" : "sol-correo").focus();
+}
+$("f-sol").addEventListener("submit", async e => { e.preventDefault();
+  const m = $("sol-msg"), malos = ["sol-auto", "sol-rep", "sol-correo"].filter(id => !errCampo($(id)));
+  if(malos.length){ $(malos[0]).focus(); m.className = "msg mal"; m.textContent = "Revisa los datos marcados."; return; }
+  if(!PORTAL){ m.className = "msg mal"; m.textContent = "Abierta como archivo, el pedido no se guarda. En el portal publicado sí."; return; }
+  $("sol-enviar").disabled = true; m.className = "msg"; m.textContent = "Enviando…";
+  try {
+    const r = await fetch("/api/solicitudes", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({auto: $("sol-auto").value, repuesto: $("sol-rep").value, correo: $("sol-correo").value.trim()})});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || "El servidor respondió " + r.status);
+    m.textContent = ""; $("f-sol").hidden = true; $("f-sol").reset();
+    $("sol-ok").innerHTML = `<div class="ok-h">${ICO_OK}<div><h3>Te escribimos en 24 horas</h3><p>Pedido N° ${esc(d.id)}: ${esc(d.repuesto)} para tu ${esc(d.auto)}, a ${esc(d.correo)}. En este prototipo no sale ningún correo: el pedido queda guardado para Piezta.</p></div></div>`;
+    $("sol-ok").hidden = false; $("sol-ok").focus();
+  } catch(err){ m.className = "msg mal"; m.textContent = "No se pudo enviar: " + err.message; }
+  finally { $("sol-enviar").disabled = false; } });
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-pedir]"); if(p){ abrirSolicitud(p); return; }
+  if(e.target.closest("[data-todos]")){ limpiarFiltros(); $("catalogo").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); } });
 $("ca-q").addEventListener("input", e => { $("cab-q").value = e.target.value; clearTimeout(tCa); tCa = setTimeout(pintarCatalogo, 120); });
 $("ca-r").addEventListener("change", e => { filtroRubro = e.target.value; pintarCatalogo(); });
-// «Cotizar» suma el repuesto a «Mi cotización» (una miniatura vuela hasta el botón y el número da un salto), lo deja
-// elegido en el cotizador y lleva hasta él.
+// «Agregar» suma el repuesto a «Mi cotización» (una miniatura vuela hasta el botón y el número da un salto) y lo deja
+// elegido en el cotizador. Desde «Mi cotización», «Cotizar este» lleva al cotizador.
 $("fichas").addEventListener("click", e => { const b = e.target.closest("button[data-cot]"); if(!b) return;
   const id = b.dataset.cot; agregarCot(id, b.closest(".fi").querySelector("img"));
-  S.rep = id; pintarCot();
-  setTimeout(() => { $("cotizar").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); $("co-q").focus({preventScroll:true}); }, reducir() ? 0 : 520); });
+  S.rep = id; pintarCot(); });
 
 /* ---- «Mi cotización»: la lista de repuestos que el cliente fue sumando, en el navegador. Cada uno se cotiza y se envía
    por separado con el cotizador de siempre (la cotización del servidor no cambia). ---- */
@@ -559,6 +719,10 @@ $("micot-dlg").addEventListener("click", e => { const d = $("micot-dlg"), r = d.
   const q = e.target.closest("[data-quitar]"); if(q){ MIS = MIS.filter(x => x !== q.dataset.quitar); guardarMis(); pintarListaCot(); pintarMicot(false); return; }
   const c = e.target.closest("[data-cotizar]"); if(c){ S.rep = c.dataset.cotizar; pintarCot(); cerrarDlg(d); $("cotizar").scrollIntoView({behavior: reducir() ? "auto" : "smooth"}); setTimeout(() => $("co-q").focus({preventScroll: true}), 300); } });
 $("micot-dlg").addEventListener("cancel", e => { e.preventDefault(); cerrarDlg($("micot-dlg")); });
+["ficha-dlg", "sol-dlg", "wa-dlg"].forEach(id => { const d = $(id);
+  d.addEventListener("click", e => { const r = d.getBoundingClientRect();
+    if(e.target.closest("[data-cerrar]") || (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) cerrarDlg(d); });
+  d.addEventListener("cancel", e => { e.preventDefault(); cerrarDlg(d); }); });
 
 /* ---- cotizador: el de la portada y el de la sección van sincronizados ---- */
 const S = {rep: "REP-0001", q: "10"};
@@ -681,7 +845,8 @@ window.addEventListener("resize", infoCerrar);
    menos las ventas confirmadas y más los ajustes). Lo que trae el HTML es el stock al 10-11-2026. ---- */
 function pintarTodo(){ $("co-rep").innerHTML = opciones(); pintarTc(); pintarRubros(); pintarVehiculo(); pintarMiAutoForm(); pintarChip(); pintarMicot(false); pintarCatalogo(); pintarCot(); }
 // «Mi auto» guardado: el catálogo empieza filtrado para ese auto.
-MI = leerAuto(); if(MI.marca){ V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; }
+MI = leerAuto(); AUTO = leerAuto(); if(MI.marca){ V.marca = MI.marca; V.modelo = MI.modelo; V.anio = MI.anio; }
+$("ne-b").innerHTML = AYUDA(); $("wa-nota").hidden = !!WA_NUMERO;
 pintarTodo();
 /* D7: el catálogo se vuelve a pedir con el botón «Actualizar precios y stock» y al volver a la pestaña, si la versión
    de lo guardado cambió (/api/version, una lectura liviana). No pierde la categoría, la búsqueda ni el repuesto elegido
@@ -708,7 +873,8 @@ function cargarPortal(){
     (ajustes || []).forEach(a => { const r = REP[a.repuesto_id], c = CAT[a.repuesto_id]; if(!r || !c) return;
       Object.assign(r, {proveedor_id:a.proveedor_id, precio_venta_usd:a.precio_venta_usd, costo_unitario_usd:a.costo_unitario_usd});
       Object.assign(c, {nombre:a.nombre, categoria:a.categoria, descripcion:a.descripcion, imagen: imgCat[a.categoria] || c.imagen}); });
-    if(stock && stock.repuestos) stock.repuestos.forEach(x => { if(REP[x.repuesto_id]) REP[x.repuesto_id].stock_al_2026_11_10 = Math.max(0, x.stock); });
+    if(stock && stock.repuestos) stock.repuestos.forEach(x => { const r = REP[x.repuesto_id]; if(!r) return;
+      r.stock_al_2026_11_10 = Math.max(0, x.stock); if(x.en_camino !== undefined) r.en_transito_al_2026_11_10 = x.en_camino; LLEGA[x.repuesto_id] = x.llega || null; });
     if(nuevos && stock) VIVO.t = Date.now();
     $("ca-vivo").hidden = false; pintarActualizado();
     const y = scrollY; pintarTodo(); scrollTo(0, y);

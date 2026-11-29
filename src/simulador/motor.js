@@ -1176,13 +1176,99 @@ var Motor = (function () {
     };
   }
 
+  // ---------------------------------------------------------------- Tienda: buscador, stock en palabras y WhatsApp (Piezta)
+
+  // Texto para comparar: minúsculas, sin tildes ni signos («Bujía» → «bujia»; «REP-0022» → «rep 0022»).
+  function normalTxt(s) {
+    return String(s === null || s === undefined ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function distancia(a, b) {   // Levenshtein
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev.push(j);
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  var PALABRAS_VACIAS = ["de", "del", "la", "el", "los", "las", "y", "para", "con", "en", "a", "un", "una", "por", "mi"];
+  // Cuánto se aleja una palabra buscada de una palabra del repuesto: 0 si es igual o es el comienzo (desde 3 letras),
+  // la distancia de edición si es chica (1 error hasta 6 letras, 2 desde 7) y null si no se parece.
+  function parecido(t, d) {
+    if (t === d) return 0;
+    if (t.length >= 3 && d.indexOf(t) === 0) return 0;
+    if (d.length >= 4 && t.indexOf(d) === 0) return 0;
+    var tol = /\d/.test(t) || t.length < 4 ? 0 : t.length < 7 ? 1 : 2;   // los números, sin errores
+    if (!tol) return null;
+    var x = Math.min(distancia(t, d), t.length < d.length ? distancia(t, d.slice(0, t.length)) + 1 : Infinity);
+    return x <= tol ? x : null;
+  }
+  // Buscador de la tienda: por nombre, categoría y código, sin importar tildes, mayúsculas ni pequeños errores de tipeo.
+  // items: [{id, nombre, categoria}]. Devuelve los id que coinciden, del más parecido al menos (empate: el orden dado).
+  function buscarRepuestos(items, texto) {
+    var q = normalTxt(texto), todas = q ? q.split(" ") : [];
+    var toks = todas.filter(function (t) { return PALABRAS_VACIAS.indexOf(t) < 0; });
+    if (!toks.length) toks = todas;
+    if (!toks.length) return items.map(function (x) { return x.id; });
+    // Un código («REP-0022», «rep 22», «0022») busca solo ese repuesto.
+    var cod = q.replace(/ /g, "");
+    if (/^(rep)?\d+$/.test(cod)) {
+      var n = parseInt(cod.replace("rep", ""), 10);
+      return items.filter(function (x) { var m = /(\d+)$/.exec(normalTxt(x.id).replace(/ /g, "")); return m && parseInt(m[1], 10) === n; })
+        .map(function (x) { return x.id; });
+    }
+    var res = [];
+    items.forEach(function (x, i) {
+      var idn = normalTxt(x.id).replace(/ /g, "");
+      var pal = normalTxt(x.nombre + " " + x.categoria + " " + x.id).split(" ").concat([idn]);
+      var suma = 0;
+      for (var k = 0; k < toks.length; k++) {
+        var mejor = null;
+        for (var j = 0; j < pal.length; j++) { var v = parecido(toks[k], pal[j]); if (v !== null && (mejor === null || v < mejor)) mejor = v; }
+        if (mejor === null) return;
+        suma += mejor;
+      }
+      res.push({ id: x.id, p: suma, i: i });
+    });
+    res.sort(function (a, b) { return a.p - b.p || a.i - b.i; });
+    return res.map(function (x) { return x.id; });
+  }
+  // El stock de la tienda en palabras y su color: «Hay 10 en almacén» (si), «Queda 1 · llegan 5 hacia el 4 de
+  // diciembre» (poco), «Agotado · llega el …» (no). llega: la fecha estimada del pedido en camino más cercano, o null.
+  var STOCK_POCO = 3;
+  function stockTienda(stock, enCamino, llega, plazo, hoy) {
+    stock = datoValido(stock); enCamino = datoValido(enCamino) || 0; plazo = datoValido(plazo);
+    var f = function (iso) { return fechaTxt(String(iso).slice(0, 10), hoy); };
+    var viene = function (pre) {
+      return llega ? pre + (enCamino === 1 ? "llega 1" : "llegan " + milesTxt(enCamino)) + " hacia el " + f(llega)
+        : pre + (enCamino === 1 ? "viene 1" : "vienen " + milesTxt(enCamino)) + " en camino";
+    };
+    if (stock === null) return { txt: "Stock por confirmar", tono: "poco" };
+    if (stock > STOCK_POCO) return { txt: "Hay " + milesTxt(stock) + " en almacén", tono: "si" };
+    if (stock > 0) {
+      var q = stock === 1 ? "Queda 1" : "Quedan " + milesTxt(stock);
+      return { txt: enCamino > 0 ? viene(q + " · ") : q + " en almacén", tono: "poco" };
+    }
+    if (enCamino > 0) return { txt: llega ? "Agotado · llega el " + f(llega) : viene("Agotado · "), tono: "no" };
+    return { txt: plazo ? "Agotado · si lo pides hoy, llega hacia el " + f(fechaMas(hoy, plazo)) : "Agotado", tono: "no" };
+  }
+  // Enlace de WhatsApp con el mensaje ya escrito. numero: solo dígitos con el código de país; vacío = demostración (Piezta
+  // es ficticia: el enlace abre WhatsApp sin destinatario).
+  function enlaceWhatsapp(numero, repuesto, auto) {
+    var n = String(numero || "").replace(/\D+/g, "");
+    var m = "Hola Piezta, busco " + (repuesto ? repuesto : "un repuesto") + " para mi " + (auto ? auto : "auto") + ". ¿Lo tienen?";
+    return { mensaje: m, demo: !n, url: "https://wa.me/" + n + "?text=" + encodeURIComponent(m) };
+  }
+
   // ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 
   // Las cifras de cada técnica para la pantalla «Cómo funciona por dentro» (la única con términos técnicos: es para el
   // docente y la defensa). Todo sale de las funciones del motor y de datos_app.json; el ejemplo es un repuesto real.
   var ADI_CORTE = 1.32, CV2_CORTE = 0.49, ABC_PARETO = [80, 95], CF_EJEMPLO = "REP-0022", CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"];
   var CLASICA_EQUIV = { pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" };
-  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "almacen",
+  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "almacen",
     "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado", "temporadas", "cotizar",
     "tableroClientes", "dashboard", "rotacion"];
   function unicos(xs) { var o = []; xs.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
@@ -1712,7 +1798,7 @@ var Motor = (function () {
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
     sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, queComprar: queComprar, alcanzaPara: alcanzaPara,
-    pedidoPorProveedor: pedidoPorProveedor, vitrina: vitrina, panelCotizar: panelCotizar, resumenCotizaciones: resumenCotizaciones, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
+    pedidoPorProveedor: pedidoPorProveedor, vitrina: vitrina, panelCotizar: panelCotizar, resumenCotizaciones: resumenCotizaciones, buscarRepuestos: buscarRepuestos, stockTienda: stockTienda, enlaceWhatsapp: enlaceWhatsapp, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

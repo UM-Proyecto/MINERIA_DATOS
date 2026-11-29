@@ -167,8 +167,8 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 447 pruebas automáticas en 37 archivos, con
-  `python -m unittest discover -s tests`, y 14 pruebas en el navegador (`tests/e2e`). Entre otras cosas
+- **Las pruebas (`tests/`).** 465 pruebas automáticas en 38 archivos, con
+  `python -m unittest discover -s tests`, y 15 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
   las frases cambien con los datos y que esta guía no tenga números escritos a mano.
@@ -191,8 +191,26 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
   - **¿Qué estás buscando?:** el dibujo del auto aprobado por el equipo, con un punto de color por categoría que filtra
     el catálogo, y debajo las 8 categorías con su color, su ícono y cuántas opciones tienen. Cada categoría tiene su
     color en `src/estilo/piezta.css` (REGLAS.md).
-  - **Catálogo y cotizador:** el catálogo con foto, precio en bolivianos y stock; «Cotizar» suma el repuesto a «Mi
-    cotización» (una miniatura vuela hasta el botón) y lo deja en el cotizador con descuento por cantidad.
+  - **Catálogo:** cada tarjeta tiene la foto sobre el color de su categoría, el sello «Le sirve a tu …» (verde) o
+    «Confírmalo con nosotros» (ámbar) según el auto elegido y la tabla de aplicaciones, qué es en una línea, el stock en
+    palabras (`Motor.stockTienda`: «Hay 10 en almacén», «Queda 1 · llegan 5 hacia el …», «Agotado · llega el …», con
+    la fecha del pedido en camino más cercano que da `/api/stock`), el precio, WhatsApp y «Agregar». Los filtros son
+    botones: Todos, Hay en almacén y Menor precio. Con un auto elegido, el título dice «Para tu …».
+  - **Ficha del repuesto:** sale de la tarjeta, con qué es, cuándo cambiarlo, los autos compatibles (de demostración),
+    los descuentos por cantidad, la disponibilidad, «Agregar» y «Consultar por WhatsApp».
+  - **Buscador que perdona errores** (`Motor.buscarRepuestos`): por nombre, categoría y código, sin importar tildes,
+    mayúsculas ni pequeños errores de tipeo («bujia», «pastilla», «filtro aseite»). Si no encuentra nada: «No
+    encontramos ‘…’» con las tres salidas de la ayuda.
+  - **WhatsApp** (`Motor.enlaceWhatsapp`): «Hola Piezta, busco … para mi …. ¿Lo tienen?» en un enlace `wa.me`. El
+    número es un parámetro de `generar_tienda.py`; mientras no haya uno real, el botón muestra el mensaje y avisa que es
+    de demostración.
+  - **Cotizador:** «Agregar» suma el repuesto a «Mi cotización» (una miniatura vuela hasta el botón); desde ahí, «Cotizar
+    este» lo lleva al cotizador con descuento por cantidad.
+  - **¿No encuentras tu auto o el repuesto?:** «Mi auto no está en la lista», al final de marcas y modelos, muestra todo
+    el catálogo con un aviso; un auto sin repuestos registrados lo dice («Todavía no tenemos repuestos registrados para
+    tu …»), nunca una página vacía. Tres salidas: «Pídenos el repuesto» (formulario corto que valida en línea y se guarda
+    en el servidor como solicitud, `POST /api/solicitudes`: «Te escribimos en 24 horas»), «Escribir por WhatsApp» y «Ver
+    todos los repuestos».
   - **El resto:** «¿No encuentras tu auto o el repuesto?», quiénes somos y contacto, con marcadores entre corchetes
     (por ejemplo `[Dirección de la tienda]`), porque Piezta no existe; y el acceso al área de la empresa, en azul
     profundo como el pie. El negro va solo en texto.
@@ -363,7 +381,7 @@ y dónde se usa:
 6. **Regresión logística:** el cálculo de REP-0022 término por término (p = 58,3 %; el portal muestra 58,2 %
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
    (5.9).
-7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 28 funciones del motor.
+7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 31 funciones del motor.
 
 Un anexo trae los ingresos y gastos del servicio. Cada sección tiene «Ver la pantalla técnica completa», donde se
 abren las pantallas de antes:
@@ -748,7 +766,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 447 pruebas automáticas y 14 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 465 pruebas automáticas y 15 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

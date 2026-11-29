@@ -203,7 +203,7 @@ con el motivo) y el plan, pero no en las vistas que necesitan historial: simulad
 | `POST /api/entrar` | Todos | Devuelve un token de sesión de 8 horas, firmado con HMAC-SHA256 |
 | `GET /api/repuestos` | Todos | Repuestos cargados (para el catálogo), con el stock vigente |
 | `GET /api/ajustes` | Todos | Cambios del importador a los 30 del dataset, ya aplicados (nombre, categoría, descripción, costo, margen, costo puesto, precio y proveedor) |
-| `GET /api/stock` | Todos | Stock vigente y en camino de todos los repuestos: `{"base": "2026-11-10", "repuestos": [{"repuesto_id", "stock", "en_camino"}]}`. En camino = el del dataset más los pedidos en camino. Sin datos internos |
+| `GET /api/stock` | Todos | Stock vigente y en camino de todos los repuestos: `{"base": "2026-11-10", "repuestos": [{"repuesto_id", "stock", "en_camino", "llega"}]}`. «llega» es la fecha estimada del pedido en camino más cercano (null si no hay). En camino = el del dataset más los pedidos en camino. Sin datos internos |
 | `GET /api/movimientos` | Importador | Historial de movimientos de stock, del más nuevo al más viejo; filtro `repuesto` |
 | `POST /api/cotizaciones` | Todos | Emite y guarda una cotización |
 | `GET /api/cotizaciones` | Importador | Lista con filtros `cliente`, `repuesto` y `mes`; con `formato=csv`, exporta |
@@ -215,6 +215,8 @@ con el motivo) y el plan, pero no en las vistas que necesitan historial: simulad
 | `GET /api/repuestos/plantilla.csv` | Importador | Plantilla CSV con los repuestos actuales |
 | `POST /api/repuestos/csv` | Importador | Revisa un CSV fila por fila; con `?aplicar=1`, lo aplica entero o nada |
 | `GET /api/proveedor` | Proveedor | Sus repuestos con el estado de la regla «pide antes del…» y los pedidos que se le hicieron (solo los suyos) |
+| `POST /api/solicitudes` | Todos | «Pídenos el repuesto» de la tienda: `{"auto", "repuesto", "correo"}`, los tres obligatorios (auto hasta 80 caracteres, repuesto hasta 120, correo con forma válida). Se guarda en la tabla `solicitudes` (estado `nueva`, origen `tienda`). Responde 201 con `{"id", "fecha", "auto", "repuesto", "correo"}` |
+| `GET /api/solicitudes` | Importador | Las solicitudes de la tienda, de la más nueva a la más vieja |
 | `POST /api/pedidos` | Importador | Crea un pedido `en_camino`: `{"repuesto_id", "cantidad", "proveedor_id"?}`. Sin proveedor, va el asignado al repuesto. Costo y llegada estimada los calcula el servidor. 201 con el pedido |
 | `GET /api/pedidos` | Importador | Lista de pedidos, del más nuevo al más viejo; filtro `estado` (`en_camino`, `recibido` o `cancelado`) |
 | `POST /api/pedidos/{id}/recibir` | Importador | Registra la llegada: `{"cantidad_recibida"?}` (de 1 a la cantidad pedida; sin ella, todo lo pedido). Suma un movimiento `entrada` al stock y marca el pedido `recibido`, en una transacción. Si llegó menos, queda anotado (`incompleto: true`). 409 si ya estaba recibido o cancelado: recibir dos veces no suma dos veces |
