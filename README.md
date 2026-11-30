@@ -20,7 +20,7 @@ Adrian Zelaya, Samuel Castillo y Fiorella Sandoval. Docente: Ing. William Mauric
 
 ## Sitio y usuarios de demostración
 
-- **Sitio:** <https://multipartes-univalle.pages.dev> (la dirección conserva el nombre anterior del proyecto).
+- **Sitio:** <https://piezta-univalle.pages.dev/#inicio>.
 - **Tienda** (`/`): catálogo con precios en bolivianos, cotización por cantidad y envío de la cotización por correo
   (de demostración).
 - **Área de la empresa** (`/empresa`):
@@ -92,7 +92,7 @@ como historia. La pregunta enfocada, aprobada antes del cambio, se mantiene tal 
 ## Dónde está cada historia
 
 Índice para encontrar cada historia en el repositorio y en el portal publicado
-(<https://multipartes-univalle.pages.dev>). La tienda está en `/` y el área de la empresa en `/empresa`; ahí se entra
+(<https://piezta-univalle.pages.dev/#inicio>). La tienda está en `/` y el área de la empresa en `/empresa`; ahí se entra
 con `importador` / `demo-importador` o `proveedor` / `demo-proveedor`. La columna «Pantalla» dice qué se ve en el
 portal; «—» significa que la historia no tiene pantalla en el portal y se lee en su informe.
 

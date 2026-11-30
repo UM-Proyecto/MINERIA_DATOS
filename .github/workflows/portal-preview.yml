@@ -1,9 +1,9 @@
 # Vista previa del portal para revisar el PR del apartado «Minería de datos» sin tocar producción.
 #
 # Publica la versión COMPLETA del servidor (datos y app incluidos, armar_portal.py sin --liviano) en la rama de
-# vista previa «mineria» del proyecto multipartes-univalle: https://mineria.multipartes-univalle.pages.dev
+# vista previa «mineria» del proyecto piezta-univalle: https://mineria.piezta-univalle.pages.dev
 # Al llevar los datos adentro, no depende de la variable FUENTE_REF (que sigue en main) y no cambia nada de lo que
-# ve producción (https://multipartes-univalle.pages.dev, rama main).
+# ve producción (https://piezta-univalle.pages.dev, rama main).
 #
 # OJO: la vista previa usa la misma base D1 que producción. Una cotización guardada o un repuesto cargado desde la
 # vista previa aparece también en producción (Sam lo aceptó el 20-11-2026).
@@ -52,12 +52,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::Falta el secreto CLOUDFLARE_API_TOKEN."; exit 1; fi
-          npx --yes wrangler@3 pages deploy build/preview --project-name multipartes-univalle --branch "$RAMA_VISTA" \
+          npx --yes wrangler@3 pages deploy build/preview --project-name piezta-univalle --branch "$RAMA_VISTA" \
             --commit-hash "$GITHUB_SHA" --commit-message "Vista previa ${GITHUB_SHA::7}" --commit-dirty=true
 
       - name: Comprobar que responde
         run: |
-          URL="https://${RAMA_VISTA}.multipartes-univalle.pages.dev"
+          URL="https://${RAMA_VISTA}.piezta-univalle.pages.dev"
           for i in 1 2 3 4 5 6; do curl -fsS "$URL/api/salud" && break; sleep 15; done
           curl -fsS "$URL/api/salud"; echo
           curl -fsS "$URL/api/tc"; echo

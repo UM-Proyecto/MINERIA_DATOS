@@ -1,5 +1,5 @@
 """Piezta tienda: «Mi cotización» como carrito y la demanda no atendida, en el portal LOCAL (escribe cotizaciones, una
-venta y demanda: no correr nunca contra el sitio publicado). Se niega a correr contra multipartes-univalle.pages.dev.
+venta y demanda: no correr nunca contra el sitio publicado). Se niega a correr contra cualquier *.pages.dev (piezta-univalle y el viejo multipartes-univalle).
 
 - Carrito: dos repuestos, − y +, el aviso «Agrega N unidades más…», subtotales y total en vivo (iguales a la suma), la
   cotización sigue ahí al volver a cargar, en el celular la barra fija «Mi cotización · N · Bs …».
