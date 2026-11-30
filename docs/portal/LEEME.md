@@ -284,7 +284,7 @@ Necesita Node 22 o superior (usa `node:sqlite`).
 
 ## Publicarlo
 
-Dónde vive: Cloudflare Pages, plan gratuito, proyecto `multipartes-univalle` (https://multipartes-univalle.pages.dev),
+Dónde vive: Cloudflare Pages, plan gratuito, proyecto `piezta-univalle` (https://piezta-univalle.pages.dev/#inicio),
 con la base D1 `multipartes-portal-db` enlazada como `DB`. El proyecto tiene dos variables:
 - `SECRETO`: la clave de sesión, 64 caracteres al azar generados dentro de Cloudflare. Es secreta y no está en el
   repositorio;
@@ -307,5 +307,5 @@ Para publicar a mano desde una computadora con Wrangler:
 
 ```bash
 python3 src/portal/armar_portal.py --liviano
-npx wrangler pages deploy build/portal --project-name multipartes-univalle --branch main
+npx wrangler pages deploy build/portal --project-name piezta-univalle --branch main
 ```

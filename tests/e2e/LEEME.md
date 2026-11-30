@@ -43,7 +43,7 @@ python tests/e2e/cierre.py http://localhost:8790 /tmp/capturas
 ```
 
 Cada una termina con `FALLAS: ninguna` o con la lista de lo que falló, y deja capturas en la carpeta indicada. Con la
-dirección publicada (`https://multipartes-univalle.pages.dev`) prueban el sitio real. `cotizacion_por_correo.py`
+dirección publicada (`https://piezta-univalle.pages.dev/#inicio`) prueban el sitio real. `cotizacion_por_correo.py`
 guarda cotizaciones de prueba, así que contra el sitio real conviene no correrla.
 
 **Controles.** Una prueba que no puede fallar no prueba nada. Por eso cada una se comprobó con un caso que tiene que

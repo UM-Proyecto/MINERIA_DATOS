@@ -29,7 +29,7 @@ Contenido:
 integrador de Minería de Datos (Univalle). Su portal responde a una pregunta de negocio: **qué repuestos comprar,
 cuántos, a quién y cuándo**, con la demanda real, el dólar del día y el plazo de los proveedores.
 
-- **Sitio:** <https://multipartes-univalle.pages.dev>. La dirección conserva el nombre anterior del proyecto.
+- **Sitio:** <https://piezta-univalle.pages.dev/#inicio>.
 - **Tienda** (`/`): catálogo con precios en bolivianos y cotización sin cuenta.
 - **Área de la empresa** (`/empresa`), con dos usuarios de demostración:
   - `importador` / `demo-importador`: el personal de compras, con el menú de siete preguntas;
