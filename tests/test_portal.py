@@ -342,7 +342,7 @@ class Portal(unittest.TestCase):
         lineas = c["cuerpo"].strip().split("\n")
         self.assertTrue(lineas[0].startswith("numero,fecha,cliente_id"))
         self.assertEqual(len(lineas), 1 + 4)
-        self.assertTrue(lineas[0].endswith(",correo,correo_enviado"))
+        self.assertTrue(lineas[0].endswith(",correo,correo_enviado,lineas_txt"))   # Piezta tienda: las líneas de cada cotización
         self.assertTrue(any("compras@tallerelcruce.com" in l for l in lineas[1:]))
 
     def test_liviano_lee_datos_y_app_de_la_rama(self):
@@ -362,7 +362,7 @@ class PortalLiviano(unittest.TestCase):
         # Motor y API, sin los datos (la completa pesa ~1,5 MB). Con la edición y el CSV de D8 la API pasó de ~63 a ~89 KB;
         # con la regla nueva, los pedidos, el conteo y el historial de Piezta 3A y 3B, ~122 KB; con las frases de las pantallas
         # de las fases 5 a 9 y «¿Qué tengo que comprar?», ~170 KB.
-        self.assertLess(len(t), 190_000)
+        self.assertLess(len(t), 215_000)   # Piezta tienda (catálogo, carrito y demanda): ~200 KB
         self.assertIn("DATOS_INCLUIDOS =", ap.armar())
 
 

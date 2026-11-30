@@ -1262,13 +1262,80 @@ var Motor = (function () {
     return { mensaje: m, demo: !n, url: "https://wa.me/" + n + "?text=" + encodeURIComponent(m) };
   }
 
+  // ---------------------------------------------------------------- Tienda: «Mi cotización» y demanda no atendida (Piezta)
+
+  // «Mi cotización» como carrito: cada línea con cotizar (descuento por tramos, nunca bajo el costo), el total y el aviso
+  // «Agrega 7 unidades más y obtienes 5 % de descuento». lineas: [{repuesto_id, cantidad}].
+  function cotizarCarrito(datos, lineas, tc, tramos) {
+    var out = [], total = 0, sub = 0, uds = 0, errores = 0;
+    (lineas || []).forEach(function (l) {
+      var existe = datos.repuestos.some(function (r) { return r.repuesto_id === l.repuesto_id; });
+      if (!existe) { out.push({ id: l.repuesto_id, cantidad: l.cantidad, error: "Ese repuesto ya no está en el catálogo." }); errores += 1; return; }
+      var c;
+      try { c = cotizar(datos, l.repuesto_id, l.cantidad, tc, tramos); }
+      catch (e) { out.push({ id: l.repuesto_id, cantidad: l.cantidad, error: "Escribe una cantidad entera de 1 o más." }); errores += 1; return; }
+      var s = c.siguiente_tramo;
+      c.aviso_txt = s ? "Agrega " + milesTxt(s.faltan) + " " + plural(s.faltan, "unidad", "unidades") + " más y obtienes " + pctTxt(s.pct) + " de descuento" : null;
+      c.error = null;
+      out.push(c); total = redondear(total + c.total_bs, 2); sub = redondear(sub + c.subtotal_bs, 2); uds += c.cantidad;
+    });
+    var n = out.length;
+    return { lineas: out, n: n, unidades: uds, subtotal_bs: sub, descuento_bs: redondear(sub - total, 2), total_bs: total, total_txt: bsDos(total),
+      errores: errores, resumen_txt: n ? milesTxt(n) + " " + plural(n, "repuesto", "repuestos") + " · " + bsDos(total) : "Todavía no agregaste repuestos." };
+  }
+
+  // «Lo que te piden y no tienes» (¿Qué tengo que comprar?) y «Cotizaciones que no se cerraron» (¿Quién me compra?),
+  // con lo registrado en el mes de hoy. eventos: la tabla demanda (sin datos personales); solicitudes: «Pídenos el
+  // repuesto»; cotizaciones: [{numero, fecha, total_bs, convertida}]; nombres: {repuesto_id: nombre}.
+  var DEMANDA_TOP = 3;
+  function contar(xs, clave, rotulo) {
+    var o = {}, orden = [];
+    xs.forEach(function (x) { var k = clave(x); if (!k) return; if (!o[k]) { o[k] = { rotulo: rotulo(x), n: 0 }; orden.push(k); } o[k].n += 1; });
+    return orden.map(function (k) { return { clave: k, rotulo: o[k].rotulo, n: o[k].n }; })
+      .sort(function (a, b) { return b.n - a.n || porClave(a.clave, b.clave); });
+  }
+  function resumenDemanda(eventos, solicitudes, cotizaciones, hoy, nombres) {
+    hoy = String(hoy); nombres = nombres || {};
+    var mes = hoy.slice(0, 7);
+    // Del más viejo al más nuevo: el rótulo de cada grupo es el del primer registro, sin importar el orden en que lleguen.
+    var delMes = (eventos || []).filter(function (e) { return String(e.fecha).slice(0, 7) === mes; })
+      .sort(function (a, b) { return porClave(String(a.fecha), String(b.fecha)) || (num(a.id) || 0) - (num(b.id) || 0); });
+    var autoDe = function (e) { return e.marca ? [e.marca, e.modelo].filter(Boolean).join(" ") : (e.auto || ""); };
+    var autos = contar(delMes.filter(function (e) { return ["auto_sin_repuestos", "auto_no_esta", "solicitud"].indexOf(e.tipo) >= 0; }),
+      // el mismo auto con o sin el año («Mazda BT-50 2015» y «MAZDA BT-50») cuenta junto
+      function (e) { return normalTxt(autoDe(e)).replace(/\b(19|20)\d\d\b/g, " ").replace(/\s+/g, " ").trim(); }, autoDe);
+    var busq = contar(delMes.filter(function (e) { return e.tipo === "busqueda"; }), function (e) { return normalTxt(e.texto); }, function (e) { return String(e.texto); });
+    var agot = contar(delMes.filter(function (e) { return e.tipo === "agotado"; }), function (e) { return e.repuesto_id; },
+      function (e) { return nombres[e.repuesto_id] || e.repuesto_id; });
+    var sols = (solicitudes || []).slice().sort(function (a, b) { return b.id - a.id; }).map(function (s) {
+      return { id: s.id, fecha: s.fecha, fecha_txt: fechaTxt(String(s.fecha).slice(0, 10), hoy), auto: s.auto, repuesto: s.repuesto, correo: s.correo,
+        estado: s.estado === "respondida" ? "respondida" : "nueva", etiqueta: s.estado === "respondida" ? "Respondida" : "Nueva" };
+    });
+    var nuevas = sols.filter(function (s) { return s.estado === "nueva"; }).length;
+    var frases = [];
+    autos.slice(0, DEMANDA_TOP).forEach(function (a) { frases.push(milesTxt(a.n) + " " + plural(a.n, "cliente buscó", "clientes buscaron") + " repuestos para " + a.rotulo + " este mes."); });
+    busq.slice(0, DEMANDA_TOP).forEach(function (b) { frases.push("«" + b.rotulo + "»: " + milesTxt(b.n) + " " + plural(b.n, "búsqueda", "búsquedas") + " sin resultado este mes."); });
+    agot.slice(0, DEMANDA_TOP).forEach(function (a) { frases.push(milesTxt(a.n) + " " + plural(a.n, "consulta", "consultas") + " por " + a.rotulo + " mientras estaba agotado."); });
+    if (nuevas) frases.push(milesTxt(nuevas) + " " + plural(nuevas, "pedido de repuesto espera", "pedidos de repuestos esperan") + " respuesta.");
+    var cotMes = (cotizaciones || []).filter(function (c) { return String(c.fecha).slice(0, 7) === mes; });
+    var abiertas = cotMes.filter(function (c) { return num(c.convertida) !== 1; });
+    var monto = redondear(abiertas.reduce(function (s, c) { return s + num(c.total_bs); }, 0), 2), na = abiertas.length;
+    return {
+      mes: mes, n_total: (eventos || []).length, n_mes: delMes.length, frases: frases, vacio: frases.length ? null : "Este mes nadie buscó algo que no tengas.",
+      autos: autos, busquedas: busq, agotados: agot, solicitudes: sols, nuevas: nuevas,
+      no_cerradas: { n: na, monto_bs: monto, monto_txt: bsDos(monto), del_mes: cotMes.length,
+        frase: na ? "Este mes, " + milesTxt(na) + " " + plural(na, "cotización no se cerró", "cotizaciones no se cerraron") + ": " + bsDos(monto) + "."
+          : cotMes.length ? "Este mes se cerraron todas las cotizaciones." : "Todavía no hay cotizaciones este mes." }
+    };
+  }
+
   // ---------------------------------------------------------------- Cómo funciona por dentro (Piezta, fase 9)
 
   // Las cifras de cada técnica para la pantalla «Cómo funciona por dentro» (la única con términos técnicos: es para el
   // docente y la defensa). Todo sale de las funciones del motor y de datos_app.json; el ejemplo es un repuesto real.
   var ADI_CORTE = 1.32, CV2_CORTE = 0.49, ABC_PARETO = [80, 95], CF_EJEMPLO = "REP-0022", CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"];
   var CLASICA_EQUIV = { pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" };
-  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "almacen",
+  var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "cotizarCarrito", "resumenDemanda", "almacen",
     "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado", "temporadas", "cotizar",
     "tableroClientes", "dashboard", "rotacion"];
   function unicos(xs) { var o = []; xs.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
@@ -1798,7 +1865,7 @@ var Motor = (function () {
   return {
     costoPuesto: costoPuesto, pronostico: pronostico, simular: simular, quiebreDolar: quiebreDolar,
     sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, queComprar: queComprar, alcanzaPara: alcanzaPara,
-    pedidoPorProveedor: pedidoPorProveedor, vitrina: vitrina, panelCotizar: panelCotizar, resumenCotizaciones: resumenCotizaciones, buscarRepuestos: buscarRepuestos, stockTienda: stockTienda, enlaceWhatsapp: enlaceWhatsapp, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
+    pedidoPorProveedor: pedidoPorProveedor, vitrina: vitrina, panelCotizar: panelCotizar, resumenCotizaciones: resumenCotizaciones, buscarRepuestos: buscarRepuestos, stockTienda: stockTienda, enlaceWhatsapp: enlaceWhatsapp, cotizarCarrito: cotizarCarrito, resumenDemanda: resumenDemanda, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
     dashboard: dashboard, rotacion: rotacion,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,

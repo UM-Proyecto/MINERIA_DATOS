@@ -197,7 +197,7 @@ class Plantilla(unittest.TestCase):
             self.assertIn(b, self.h)
         # Cada «no hay» del catálogo lleva las tres salidas.
         i = self.h.index("if(!lista.length){\n    // Nunca una página vacía")
-        self.assertIn("${AYUDA()}", self.h[i:i + 600])
+        self.assertIn("${AYUDA()}", self.h[i:i + 1500])
 
     def test_ficha(self):
         for s in ("<h3>Qué es</h3>", "<h3>Cuándo cambiarlo</h3>", 'Autos compatibles <span class="demo-tag">de demostración</span>', "<h3>Descuentos por cantidad</h3>",

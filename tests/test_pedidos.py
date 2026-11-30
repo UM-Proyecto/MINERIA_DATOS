@@ -139,7 +139,7 @@ class Pedidos(unittest.TestCase):
         self.assertIn("pedido INTEGER", m["sql"])
         self.assertEqual(m["filas"][0], {"id": 1, "repuesto_id": "REP-0005", "cantidad": -2, "motivo": "ajuste", "pedido": None})
         self.assertEqual(m["filas"][1], {"id": 2, "repuesto_id": "REP-0005", "cantidad": 2, "motivo": "entrada", "pedido": 1})
-        for i in ("movimientos_por_repuesto", "una_venta_por_cotizacion", "una_entrada_por_pedido"):
+        for i in ("movimientos_por_repuesto", "una_venta_por_linea", "una_entrada_por_pedido"):
             self.assertIn(i, m["indices"])
         self.assertEqual(self.st("m_recibir"), 200)
         self.assertEqual(self.r["m_stock"]["stock"], int(self.rep["REP-0005"]["stock_al_2026_11_10"]))   # −2 + 2

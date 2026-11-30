@@ -18,10 +18,8 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.goto(B + "/", wait_until="networkidle"); pg.wait_for_timeout(700)
-        # Piezta tienda: «Agregar» en la tarjeta suma el repuesto a «Mi cotización»; «Cotizar este» lleva a la cantidad
-        pg.locator('#fichas button[data-cot="REP-0019"]').scroll_into_view_if_needed(); pg.click('#fichas button[data-cot="REP-0019"]'); pg.wait_for_timeout(900)
-        pg.click("#micot"); pg.wait_for_timeout(500); pg.click('#micot-l [data-cotizar="REP-0019"]'); pg.wait_for_timeout(1300)
-        chk(pg.evaluate("document.activeElement.id") == "co-q" and pg.input_value("#co-rep") == "REP-0019", f"{w}: «Cotizar este» lleva al cotizador con el repuesto")
+        # El cotizador de «Cómo cotizar» (un repuesto); el carrito de «Mi cotización» se prueba en tests/e2e/tienda_carrito.py.
+        pg.evaluate("document.getElementById('cotizar').scrollIntoView()"); pg.select_option("#co-rep", "REP-0019"); pg.wait_for_timeout(300)
         pg.fill("#co-q", "12"); pg.wait_for_timeout(200)
         chk(pg.input_value("#co-q") == "12" and pg.input_value("#co-rep") == "REP-0019", f"{w}: conserva repuesto y cantidad")
         # sin correo y con correo mal escrito: no envía y lo dice

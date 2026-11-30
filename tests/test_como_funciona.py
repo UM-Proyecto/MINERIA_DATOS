@@ -137,8 +137,9 @@ class Plantilla(unittest.TestCase):
 
     def test_siete_secciones_y_anexo(self):
         claves = re.findall(r'\{k:"(\w+)", t:"([^"]+)", n:"([^"]+)"', self.js)
-        self.assertEqual([c[0] for c in claves], ["datos", "clasif", "pron", "repo", "mc", "logit", "calidad", "ing"])
-        self.assertEqual([c[2] for c in claves], ["1", "2", "3", "4", "5", "6", "7", "+"])
+        # Piezta tienda: la sección 8, demanda no atendida (el registro propio de lo que piden y no hay).
+        self.assertEqual([c[0] for c in claves], ["datos", "clasif", "pron", "repo", "mc", "logit", "calidad", "demanda", "ing"])
+        self.assertEqual([c[2] for c in claves], ["1", "2", "3", "4", "5", "6", "7", "8", "+"])
         self.assertIn('{k:"mc", t:"Simulación de Monte Carlo", n:"5", nuevas:["cap"], prest:["simulador"]}', self.js)
         for t in ("Qué pregunta responde", "Fórmula", "Ejemplo con un repuesto real", "Dónde se usa en Piezta"):
             self.assertIn(t, self.js)

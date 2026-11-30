@@ -56,7 +56,8 @@ const ESQUEMA = [
      fecha TEXT NOT NULL, usuario TEXT NOT NULL, nota TEXT)`,
   `CREATE INDEX IF NOT EXISTS movimientos_por_repuesto ON movimientos_stock (repuesto_id)`,
   // Una cotización descuenta stock una sola vez, aunque dos pedidos de venta lleguen juntos.
-  `CREATE UNIQUE INDEX IF NOT EXISTS una_venta_por_cotizacion ON movimientos_stock (cotizacion) WHERE motivo = 'venta'`,
+  // Piezta tienda: una cotización puede tener varias líneas; la venta descuenta una vez cada repuesto de la cotización.
+  `CREATE UNIQUE INDEX IF NOT EXISTS una_venta_por_linea ON movimientos_stock (cotizacion, repuesto_id) WHERE motivo = 'venta'`,
   // D8 (decisión de Sam del 24-11-2026): ajustes del importador a los 30 repuestos del dataset. El dataset no se toca;
   // cada columna no nula de esta tabla se pone encima del valor del dataset. El stock no está aquí: un ajuste de stock
   // es un movimiento «ajuste» en movimientos_stock.
@@ -79,6 +80,19 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS solicitudes (
      id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, auto TEXT NOT NULL, repuesto TEXT NOT NULL, correo TEXT NOT NULL,
      origen TEXT NOT NULL DEFAULT 'tienda', estado TEXT NOT NULL DEFAULT 'nueva')`,
+  // Piezta tienda: las líneas de cada cotización (una o varias). Las cotizaciones de antes no tienen filas aquí: se
+  // leen como una sola línea con el repuesto y la cantidad de la tabla cotizaciones (lineasDe).
+  `CREATE TABLE IF NOT EXISTS cotizacion_lineas (
+     numero INTEGER NOT NULL, linea INTEGER NOT NULL, repuesto_id TEXT NOT NULL, cantidad INTEGER NOT NULL CHECK (cantidad >= 1),
+     precio_lista_bs REAL NOT NULL, pct_aplicado REAL NOT NULL, total_bs REAL NOT NULL, PRIMARY KEY (numero, linea))`,
+  // Piezta tienda: demanda no atendida, SIN datos personales (ni nombre ni correo): búsquedas sin resultado, autos sin
+  // repuestos, «mi auto no está», consultas de repuestos agotados y pedidos del formulario «Pídenos el repuesto». El
+  // correo de esos pedidos queda aparte, en solicitudes, solo para responder. Las cotizaciones que no se vendieron ya
+  // están en cotizaciones (convertida = 0).
+  `CREATE TABLE IF NOT EXISTS demanda (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL,
+     tipo TEXT NOT NULL CHECK (tipo IN ('busqueda', 'auto_sin_repuestos', 'auto_no_esta', 'agotado', 'solicitud')),
+     texto TEXT, auto TEXT, marca TEXT, modelo TEXT, anio TEXT, repuesto_id TEXT)`,
 ];
 
 // Piezta 3A: migración de movimientos_stock. La tabla publicada no admite el motivo «entrada» ni tiene la columna
@@ -94,7 +108,7 @@ const MOV_V2 = [
   `DROP TABLE movimientos_stock`,
   `ALTER TABLE movimientos_stock_v2 RENAME TO movimientos_stock`,
   `CREATE INDEX IF NOT EXISTS movimientos_por_repuesto ON movimientos_stock (repuesto_id)`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS una_venta_por_cotizacion ON movimientos_stock (cotizacion) WHERE motivo = 'venta'`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS una_venta_por_linea ON movimientos_stock (cotizacion, repuesto_id) WHERE motivo = 'venta'`,
 ];
 // Un pedido entra al stock una sola vez, aunque lleguen dos «recibir» juntos (igual que una_venta_por_cotizacion).
 const UNA_ENTRADA = `CREATE UNIQUE INDEX IF NOT EXISTS una_entrada_por_pedido ON movimientos_stock (pedido) WHERE motivo = 'entrada'`;
@@ -212,6 +226,8 @@ async function base(env) {
     const mov = await env.DB.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'movimientos_stock'").first();
     if (mov && !String(mov.sql).includes("'entrada'")) await env.DB.batch(MOV_V2.map(sql => env.DB.prepare(sql)));
     await env.DB.prepare(UNA_ENTRADA).run();
+    // Piezta tienda: el índice de antes (una venta por cotización) no deja vender una cotización de varias líneas.
+    await env.DB.prepare("DROP INDEX IF EXISTS una_venta_por_cotizacion").run();
     // Piezta 3B: el motivo de cada ajuste (conteo físico) y la hora en que se creó cada pedido, para el historial.
     for (const [tabla, nuevas] of [["movimientos_stock", ["nota"]], ["pedidos", ["creado"]]]) {
       const cols = (await env.DB.prepare(`PRAGMA table_info(${tabla})`).all()).results.map(c => c.name);
@@ -280,6 +296,24 @@ function enCaminoVigente(est, id) {
   const r = DATOS.repuestos.find(x => x.repuesto_id === id);
   return (r ? Number(r.en_transito_al_2026_11_10) || 0 : 0) + ((est.camino && est.camino[id]) || 0);
 }
+// Piezta tienda: las líneas de una o varias cotizaciones. Una cotización de antes (sin filas en cotizacion_lineas) es
+// una sola línea con el repuesto y la cantidad de su fila.
+async function lineasDe(db, cots) {
+  const out = {};
+  if (!cots.length) return out;
+  const nums = cots.map(c => Number(c.numero));
+  const filas = (await db.prepare(`SELECT * FROM cotizacion_lineas WHERE numero IN (${nums.map(() => "?").join(",")}) ORDER BY numero, linea`).bind(...nums).all()).results;
+  filas.forEach(l => { (out[l.numero] = out[l.numero] || []).push({ repuesto_id: l.repuesto_id, cantidad: l.cantidad, precio_lista_bs: l.precio_lista_bs,
+    pct_aplicado: l.pct_aplicado, total_bs: l.total_bs }); });
+  cots.forEach(c => { if (!out[c.numero]) out[c.numero] = [{ repuesto_id: c.repuesto_id, cantidad: c.cantidad, precio_lista_bs: c.precio_lista_bs,
+    pct_aplicado: c.pct_aplicado, total_bs: c.total_bs }]; });
+  return out;
+}
+// Demanda no atendida: un texto libre sin correos ni teléfonos (si los escriben, se tachan antes de guardar).
+function sinDatosPersonales(s) {
+  return s === null ? null : s.replace(/\S+@\S+/g, "[correo]").replace(/\+?\d[\d\s().-]{6,}\d/g, "[número]");
+}
+const TIPOS_DEMANDA = ["busqueda", "auto_sin_repuestos", "auto_no_esta", "agotado", "solicitud"];
 // Fecha de hoy en Bolivia (UTC−4), para «pide antes del…» y los pedidos.
 const hoyBolivia = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
 // Nombre que ve el cliente: el del catálogo (con el ajuste del importador) o el del repuesto cargado.
@@ -623,9 +657,50 @@ async function api(req, env, url) {
     const repuesto = texto(b.repuesto, "el repuesto que buscas", 120, true);
     const correo = texto(b.correo, "el correo", 120, true);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return error(400, "El correo no tiene una forma válida, por ejemplo nombre@empresa.com.");
-    const r = await (await base(env)).prepare("INSERT INTO solicitudes (fecha, auto, repuesto, correo) VALUES (?, ?, ?, ?) RETURNING id, fecha")
-      .bind(ahora(), auto, repuesto, correo).first();
+    // La solicitud (con el correo, solo para responder) y su registro de demanda (sin el correo) van juntos.
+    const db = await base(env), f = ahora();
+    const [s1] = await db.batch([
+      db.prepare("INSERT INTO solicitudes (fecha, auto, repuesto, correo) VALUES (?, ?, ?, ?) RETURNING id, fecha").bind(f, auto, repuesto, correo),
+      db.prepare("INSERT INTO demanda (fecha, tipo, texto, auto) VALUES (?, 'solicitud', ?, ?)").bind(f, sinDatosPersonales(repuesto), sinDatosPersonales(auto)),
+    ]);
+    const r = s1.results[0];
     return json({ id: r.id, fecha: r.fecha, auto: auto, repuesto: repuesto, correo: correo }, 201);
+  }
+  const respondida = ruta.match(/^\/api\/solicitudes\/(\d+)\/respondida$/);
+  if (respondida && m === "POST") {
+    await exigir(env, req, "importador");
+    const r = await (await base(env)).prepare("UPDATE solicitudes SET estado = 'respondida' WHERE id = ? RETURNING id, estado").bind(Number(respondida[1])).first();
+    return r ? json(r) : error(404, "No existe esa solicitud.");
+  }
+  // Piezta tienda: registro de demanda no atendida, sin datos personales. Público: la tienda lo manda sola.
+  if (ruta === "/api/demanda" && m === "POST") {
+    const b = await leerJson(req);
+    const tipo = String(b.tipo || "");
+    if (!TIPOS_DEMANDA.includes(tipo) || tipo === "solicitud") return error(400, "Tipo de demanda desconocido.");
+    const txt = sinDatosPersonales(texto(b.texto, "el texto", 80, false));
+    const auto = sinDatosPersonales(texto(b.auto, "el auto", 80, false));
+    const marca = texto(b.marca, "la marca", 40, false), modelo = texto(b.modelo, "el modelo", 40, false);
+    const anio = texto(b.anio, "el año", 4, false), rep = texto(b.repuesto_id, "el repuesto", 20, false);
+    if (anio && !/^\d{4}$/.test(anio)) return error(400, "El año va con cuatro cifras.");
+    if (tipo === "busqueda" && !txt) return error(400, "Falta el texto buscado.");
+    if (tipo === "agotado" && !rep) return error(400, "Falta el repuesto.");
+    if ((tipo === "auto_sin_repuestos" || tipo === "auto_no_esta") && !marca && !auto) return error(400, "Falta el auto.");
+    const db = await base(env);
+    if (rep && !datosCon(await leerEstado(db)).repuestos.some(r => r.repuesto_id === rep)) return error(400, "Ese repuesto no existe.");
+    await db.prepare("INSERT INTO demanda (fecha, tipo, texto, auto, marca, modelo, anio, repuesto_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(ahora(), tipo, txt, auto, marca, modelo, anio, rep).run();
+    return json({ ok: true }, 201);
+  }
+  // Lo que piden y no hay, para «¿Qué tengo que comprar?» y «¿Quién me compra?» (solo el importador).
+  if (ruta === "/api/demanda" && m === "GET") {
+    await exigir(env, req, "importador");
+    const db = await base(env);
+    const [e, s, c] = await db.batch([
+      db.prepare("SELECT id, fecha, tipo, texto, auto, marca, modelo, anio, repuesto_id FROM demanda ORDER BY id DESC LIMIT 5000"),
+      db.prepare("SELECT id, fecha, auto, repuesto, correo, estado FROM solicitudes ORDER BY id DESC LIMIT 1000"),
+      db.prepare("SELECT numero, fecha, total_bs, convertida FROM cotizaciones ORDER BY numero DESC LIMIT 5000"),
+    ]);
+    return json({ eventos: e.results, solicitudes: s.results, cotizaciones: c.results });
   }
   if (ruta === "/api/solicitudes" && m === "GET") {
     await exigir(env, req, "importador");
@@ -636,8 +711,14 @@ async function api(req, env, url) {
   if (ruta === "/api/cotizaciones" && m === "POST") {
     const b = await leerJson(req);
     const db = await base(env);
-    const repId = texto(b.repuesto_id, "el repuesto", 20, true);
-    const cantidad = numero(b.cantidad, "La cantidad", 1, 100000, true);
+    // Piezta tienda: «lineas» ([{repuesto_id, cantidad}], hasta 30) o, como antes, un solo repuesto_id y cantidad. Un
+    // repuesto repetido se suma en una línea.
+    const pedidas = Array.isArray(b.lineas) ? b.lineas : [{ repuesto_id: b.repuesto_id, cantidad: b.cantidad }];
+    if (!pedidas.length) return error(400, "La cotización no tiene repuestos.");
+    if (pedidas.length > 30) return error(400, "Una cotización lleva hasta 30 repuestos.");
+    const porRep = {}, orden = [];
+    pedidas.forEach(l => { const id = texto(l && l.repuesto_id, "el repuesto", 20, true), q = numero(l && l.cantidad, "La cantidad", 1, 100000, true);
+      if (!(id in porRep)) { porRep[id] = 0; orden.push(id); } porRep[id] += q; });
     const clienteId = texto(b.cliente_id, "el cliente", 20, false);
     const nombre = texto(b.cliente_nombre, "El nombre del cliente", 80, false);
     // SCRUM-83: el correo al que se «envía» la cotización. El envío es SIMULADO: se guarda la dirección y la hora,
@@ -646,13 +727,22 @@ async function api(req, env, url) {
     if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return error(400, "El correo no tiene una forma válida, por ejemplo nombre@empresa.com.");
     if (clienteId && !(await existeCliente(db, clienteId))) return error(400, "Ese cliente no existe.");
     const d = datosCon(await leerEstado(db));
-    if (!d.repuestos.some(r => r.repuesto_id === repId)) return error(400, "Ese repuesto no existe.");
+    for (const id of orden) if (!d.repuestos.some(r => r.repuesto_id === id)) return error(400, `Ese repuesto no existe: ${id}.`);
     const tc = await dolar();
-    const c = Motor.cotizar(d, repId, cantidad, tc.valor);
+    const car = Motor.cotizarCarrito(d, orden.map(id => ({ repuesto_id: id, cantidad: porRep[id] })), tc.valor);
+    const c = car.lineas[0], f = ahora();
+    // La fila de cotizaciones lleva el primer repuesto (y, si hay una sola línea, todo como antes); el total y las
+    // unidades son de la cotización entera. Las líneas van en cotizacion_lineas, en la misma db.batch.
     const r = await db.prepare(`INSERT INTO cotizaciones (fecha, cliente_id, cliente_nombre, repuesto_id, cantidad, tc, tc_fecha,
         precio_lista_bs, pct_aplicado, total_bs, correo, correo_enviado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING numero, fecha, correo_enviado`)
-      .bind(ahora(), clienteId, nombre, repId, cantidad, tc.valor, tc.fecha, c.precio_lista_bs, c.pct_aplicado, c.total_bs, correo, correo ? ahora() : null).first();
-    return json(Object.assign({ numero: r.numero, fecha: r.fecha, tc_fecha: tc.fecha, correo: correo, correo_enviado: r.correo_enviado, cliente_nombre: nombre }, c), 201);
+      .bind(f, clienteId, nombre, c.id, car.unidades, tc.valor, tc.fecha, c.precio_lista_bs, c.pct_aplicado, car.total_bs, correo, correo ? f : null).first();
+    await db.batch(car.lineas.map((l, i) => db.prepare(`INSERT INTO cotizacion_lineas (numero, linea, repuesto_id, cantidad, precio_lista_bs, pct_aplicado, total_bs)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(r.numero, i + 1, l.id, l.cantidad, l.precio_lista_bs, l.pct_aplicado, l.total_bs)));
+    const lineas = car.lineas.map(l => ({ repuesto_id: l.id, cantidad: l.cantidad, precio_lista_bs: l.precio_lista_bs, pct_aplicado: l.pct_aplicado,
+      precio_unitario_bs: l.precio_unitario_bs, subtotal_bs: l.subtotal_bs, descuento_bs: l.descuento_bs, total_bs: l.total_bs }));
+    const una = car.lineas.length === 1 ? c : { id: c.id, cantidad: car.unidades, tc: tc.valor, total_bs: car.total_bs, subtotal_bs: car.subtotal_bs, descuento_bs: car.descuento_bs };
+    return json(Object.assign({ numero: r.numero, fecha: r.fecha, tc_fecha: tc.fecha, correo: correo, correo_enviado: r.correo_enviado, cliente_nombre: nombre }, una,
+      { lineas: lineas, total_bs: car.total_bs }), 201);
   }
   if (ruta === "/api/cotizaciones" && m === "GET") {
     await exigir(env, req, "importador");
@@ -667,8 +757,11 @@ async function api(req, env, url) {
     }
     const sql = "SELECT * FROM cotizaciones" + (where.length ? " WHERE " + where.join(" AND ") : "") + " ORDER BY numero DESC LIMIT 5000";
     const filas = (await db.prepare(sql).bind(...args).all()).results;
+    // Piezta tienda: cada fila con sus líneas (una sola en las cotizaciones de antes).
+    const LIN = await lineasDe(db, filas);
+    filas.forEach(fl => { fl.lineas = LIN[fl.numero]; fl.lineas_txt = fl.lineas.map(l => l.repuesto_id + " x " + l.cantidad).join("; "); });
     if (url.searchParams.get("formato") === "csv") {
-      const cols = ["numero", "fecha", "cliente_id", "cliente_nombre", "repuesto_id", "cantidad", "tc", "tc_fecha", "precio_lista_bs", "pct_aplicado", "total_bs", "convertida", "fecha_venta", "correo", "correo_enviado"];
+      const cols = ["numero", "fecha", "cliente_id", "cliente_nombre", "repuesto_id", "cantidad", "tc", "tc_fecha", "precio_lista_bs", "pct_aplicado", "total_bs", "convertida", "fecha_venta", "correo", "correo_enviado", "lineas_txt"];
       const celda = v => { const s = v === null || v === undefined ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
       const csv = [cols.join(",")].concat(filas.map(f => cols.map(c => celda(f[c])).join(","))).join("\n") + "\n";
       return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="cotizaciones.csv"', "cache-control": "no-store" } });
@@ -684,41 +777,56 @@ async function api(req, env, url) {
     const forzar = b.forzar === true;
     const db = await base(env);
     const num = Number(venta[1]);
-    const cot = await db.prepare("SELECT numero, repuesto_id, cantidad, convertida FROM cotizaciones WHERE numero = ?").bind(num).first();
+    const cot = await db.prepare("SELECT * FROM cotizaciones WHERE numero = ?").bind(num).first();
     if (!cot || cot.convertida) return error(404, "No existe esa cotización o ya estaba marcada como venta.");
+    // Piezta tienda: una cotización puede tener varias líneas; cada una descuenta el stock de su repuesto.
+    const lineas = (await lineasDe(db, [cot]))[num];
     const est = await leerEstado(db);
-    const base0 = stockBase(est, cot.repuesto_id), antes = base0 + (est.mov[cot.repuesto_id] || 0), despues = antes - cot.cantidad;
-    // Piezta 3A: estado «pide antes del…» del repuesto antes de la venta, para avisar si la venta lo cambia.
+    const L = lineas.map(l => { const b0 = stockBase(est, l.repuesto_id), antes = b0 + (est.mov[l.repuesto_id] || 0);
+      return { repuesto_id: l.repuesto_id, cantidad: l.cantidad, base0: b0, stock_antes: antes, stock_despues: antes - l.cantidad }; });
+    // Piezta 3A: estado «pide antes del…» de cada repuesto antes de la venta, para avisar si la venta lo cambia.
     const tcV = await dolar(), hoyV = hoyBolivia();
-    const repoAntes = filaRepo(datosCon(est), tcV.valor, hoyV, cot.repuesto_id);
-    if (despues < 0 && !forzar) {
-      return json({ error: `No hay stock suficiente: ${cot.repuesto_id} tiene ${antes} unidades y la cotización es de ${cot.cantidad}. ` +
-        `Si las unidades sí salieron del almacén, confirme la venta de todos modos; el stock quedará en ${despues}.`,
-        stock: antes, cantidad: cot.cantidad, stock_despues: despues }, 409);
+    const repoAntes = L.map(l => filaRepo(datosCon(est), tcV.valor, hoyV, l.repuesto_id));
+    const faltan = L.filter(l => l.stock_despues < 0);
+    if (faltan.length && !forzar) {
+      const x = faltan[0];
+      return json({ error: `No hay stock suficiente: ${faltan.map(l => `${l.repuesto_id} tiene ${l.stock_antes} unidades y la cotización es de ${l.cantidad}`).join("; ")}. ` +
+        `Si las unidades sí salieron del almacén, confirme la venta de todos modos; el stock quedará en negativo.`,
+        stock: x.stock_antes, cantidad: x.cantidad, stock_despues: x.stock_despues, lineas: L.map(l => ({ repuesto_id: l.repuesto_id, cantidad: l.cantidad, stock: l.stock_antes, stock_despues: l.stock_despues })) }, 409);
     }
-    // El movimiento y la marca de venta van en una misma db.batch, que D1 ejecuta como una transacción. Las dos
-    // sentencias repiten las condiciones (cotización sin vender y stock suficiente, salvo que se fuerce): si otra
-    // venta se coló entre la lectura de arriba y esta escritura, no se escribe nada y se avisa.
+    // Los movimientos y la marca de venta van en una misma db.batch, que D1 ejecuta como una transacción. La primera
+    // línea solo se escribe si la cotización sigue sin vender y TODAS las líneas tienen stock (salvo que se fuerce); las
+    // demás, solo si la primera se escribió; la marca de venta, solo si están todas. Si otra venta se coló entre la
+    // lectura de arriba y esta escritura, no se escribe nada y se avisa.
     const f = ahora();
-    const [, u] = await db.batch([
-      db.prepare(`INSERT INTO movimientos_stock (repuesto_id, cantidad, motivo, cotizacion, fecha, usuario)
-          SELECT repuesto_id, -cantidad, 'venta', numero, ?, ? FROM cotizaciones c WHERE numero = ? AND convertida = 0
-          AND (? = 1 OR ? + COALESCE((SELECT SUM(cantidad) FROM movimientos_stock WHERE repuesto_id = c.repuesto_id), 0) - cantidad >= 0)`)
-        .bind(f, s.u, num, forzar ? 1 : 0, base0),
+    const stockOk = L.map(() => "? + COALESCE((SELECT SUM(cantidad) FROM movimientos_stock WHERE repuesto_id = ?), 0) - ? >= 0").join(" AND ");
+    const argsOk = [].concat(...L.map(l => [l.base0, l.repuesto_id, l.cantidad]));
+    const primera = L[0];
+    const sent = L.map((l, i) => i === 0
+      ? db.prepare(`INSERT INTO movimientos_stock (repuesto_id, cantidad, motivo, cotizacion, fecha, usuario)
+          SELECT ?, ?, 'venta', ?, ?, ? WHERE EXISTS (SELECT 1 FROM cotizaciones WHERE numero = ? AND convertida = 0) AND (? = 1 OR (${stockOk}))`)
+        .bind(l.repuesto_id, -l.cantidad, num, f, s.u, num, forzar ? 1 : 0, ...argsOk)
+      : db.prepare(`INSERT INTO movimientos_stock (repuesto_id, cantidad, motivo, cotizacion, fecha, usuario)
+          SELECT ?, ?, 'venta', ?, ?, ? WHERE EXISTS (SELECT 1 FROM movimientos_stock WHERE cotizacion = ? AND motivo = 'venta' AND repuesto_id = ? AND fecha = ?)`)
+        .bind(l.repuesto_id, -l.cantidad, num, f, s.u, num, primera.repuesto_id, f));
+    const res = await db.batch(sent.concat([
       db.prepare(`UPDATE cotizaciones SET convertida = 1, fecha_venta = ? WHERE numero = ? AND convertida = 0
-          AND EXISTS (SELECT 1 FROM movimientos_stock WHERE cotizacion = ? AND motivo = 'venta') RETURNING numero`).bind(f, num, num),
+          AND (SELECT COUNT(*) FROM movimientos_stock WHERE cotizacion = ? AND motivo = 'venta' AND fecha = ?) = ? RETURNING numero`).bind(f, num, num, f, L.length),
       marcarCambio(db, f, "EXISTS (SELECT 1 FROM movimientos_stock WHERE cotizacion = ? AND motivo = 'venta' AND fecha = ?)", [num, f]),
-    ]);
-    if (!u.results.length) return error(409, "El stock o la cotización cambiaron mientras se marcaba la venta. Vuelva a cargar la lista e intente de nuevo.");
-    // La venta ya está guardada (stock y venta registrada): se recalcula el estado. Si cambió, va en cambio_estado.
-    const repoDespues = filaRepo(datosCon(await leerEstado(db)), tcV.valor, hoyV, cot.repuesto_id);
-    const cambio = repoAntes && repoDespues && repoAntes.estado !== repoDespues.estado ? { repuesto_id: cot.repuesto_id,
-      estado_anterior: repoAntes.estado, estado_nuevo: repoDespues.estado, etiqueta_nueva: repoDespues.etiqueta,
-      fecha_limite: repoDespues.fecha_limite, texto: repoDespues.texto,
-      // Piezta 3B: el aviso que muestra la app, armado por el motor con la misma fila.
-      aviso: Motor.avisoVenta(cot.cantidad, nombreRepuesto(est, cot.repuesto_id), repoDespues, hoyV) } : null;
-    return json({ numero: num, convertida: 1, repuesto_id: cot.repuesto_id, cantidad: cot.cantidad, stock_antes: antes, stock_despues: despues, forzada: despues < 0,
-      reposicion: repoDespues ? { estado: repoDespues.estado, fecha_limite: repoDespues.fecha_limite, texto: repoDespues.texto } : null, cambio_estado: cambio });
+    ]));
+    if (!res[L.length].results.length) return error(409, "El stock o la cotización cambiaron mientras se marcaba la venta. Vuelva a cargar la lista e intente de nuevo.");
+    // La venta ya está guardada (stock y venta registrada): se recalcula el estado de cada repuesto. Los que cambiaron
+    // van en cambios_estado; el primero también en cambio_estado (como antes, para la app).
+    const dDespues = datosCon(await leerEstado(db));
+    const cambios = L.map((l, i) => { const a = repoAntes[i], dsp = filaRepo(dDespues, tcV.valor, hoyV, l.repuesto_id);
+      return a && dsp && a.estado !== dsp.estado ? { repuesto_id: l.repuesto_id, estado_anterior: a.estado, estado_nuevo: dsp.estado, etiqueta_nueva: dsp.etiqueta,
+        fecha_limite: dsp.fecha_limite, texto: dsp.texto,
+        // Piezta 3B: el aviso que muestra la app, armado por el motor con la misma fila.
+        aviso: Motor.avisoVenta(l.cantidad, nombreRepuesto(est, l.repuesto_id), dsp, hoyV) } : null; }).filter(Boolean);
+    const repo0 = filaRepo(dDespues, tcV.valor, hoyV, primera.repuesto_id);
+    return json({ numero: num, convertida: 1, repuesto_id: primera.repuesto_id, cantidad: primera.cantidad, stock_antes: primera.stock_antes, stock_despues: primera.stock_despues,
+      forzada: L.some(l => l.stock_despues < 0), lineas: L.map(l => ({ repuesto_id: l.repuesto_id, cantidad: l.cantidad, stock_antes: l.stock_antes, stock_despues: l.stock_despues })),
+      reposicion: repo0 ? { estado: repo0.estado, fecha_limite: repo0.fecha_limite, texto: repo0.texto } : null, cambio_estado: cambios[0] || null, cambios_estado: cambios });
   }
 
   // Ventas que salieron de cotizaciones, para el tablero de clientes (SCRUM-76).
@@ -727,7 +835,10 @@ async function api(req, env, url) {
     const db = await base(env);
     // Las cotizaciones de la tienda llegan sin cliente registrado: sus ventas se suman a un cliente aparte, «Tienda
     // web (sin cuenta)», en vez de perderse (auditoría del 24-11-2026, error E2).
-    const f = (await db.prepare("SELECT fecha_venta, repuesto_id, COALESCE(cliente_id, ?) AS cliente_id, cantidad FROM cotizaciones WHERE convertida = 1 ORDER BY numero").bind(CLIENTE_WEB).all()).results;
+    // Piezta tienda: una fila por línea (las cotizaciones de antes, sin líneas guardadas, son una sola).
+    const f = (await db.prepare(`SELECT c.fecha_venta, COALESCE(l.repuesto_id, c.repuesto_id) AS repuesto_id, COALESCE(c.cliente_id, ?) AS cliente_id,
+        COALESCE(l.cantidad, c.cantidad) AS cantidad FROM cotizaciones c LEFT JOIN cotizacion_lineas l ON l.numero = c.numero
+        WHERE c.convertida = 1 ORDER BY c.numero, l.linea`).bind(CLIENTE_WEB).all()).results;
     return json(f.map(x => [x.fecha_venta.slice(0, 7), x.repuesto_id, x.cliente_id, x.cantidad]));
   }
 

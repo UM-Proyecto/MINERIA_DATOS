@@ -167,8 +167,8 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 465 pruebas automáticas en 38 archivos, con
-  `python -m unittest discover -s tests`, y 15 pruebas en el navegador (`tests/e2e`). Entre otras cosas
+- **Las pruebas (`tests/`).** 480 pruebas automáticas en 39 archivos, con
+  `python -m unittest discover -s tests`, y 16 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
   las frases cambien con los datos y que esta guía no tenga números escritos a mano.
@@ -204,8 +204,16 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
   - **WhatsApp** (`Motor.enlaceWhatsapp`): «Hola Piezta, busco … para mi …. ¿Lo tienen?» en un enlace `wa.me`. El
     número es un parámetro de `generar_tienda.py`; mientras no haya uno real, el botón muestra el mensaje y avisa que es
     de demostración.
-  - **Cotizador:** «Agregar» suma el repuesto a «Mi cotización» (una miniatura vuela hasta el botón); desde ahí, «Cotizar
-    este» lo lleva al cotizador con descuento por cantidad.
+  - **«Mi cotización» como carrito** (`Motor.cotizarCarrito`): «Agregar» suma el repuesto (una miniatura vuela hasta el
+    botón). En el panel, cada repuesto tiene − y +, su subtotal y el aviso «Agrega 7 unidades más y obtienes 5 % de
+    descuento»; el total se actualiza al instante. Se pide solo el correo (el nombre es opcional) y al enviar llega la
+    confirmación con el número y el PDF de todos los repuestos juntos. Lo que se va armando queda en el navegador
+    (`localStorage`). En el celular, una barra fija abajo dice «Mi cotización · N · Bs total». El servidor guarda la
+    cotización con sus líneas (`cotizacion_lineas`) y «Marcar como venta» descuenta el stock de cada una.
+  - **Demanda no atendida, sin datos personales:** la tienda registra en D1 las búsquedas sin resultado, los autos sin
+    repuestos, «mi auto no está» (con el auto escrito), las consultas de repuestos agotados y los pedidos de «Pídenos el
+    repuesto» (su correo va aparte, solo para responder). Un correo o teléfono escrito en el texto se tacha. La tienda lo
+    avisa en la ayuda y en el pie.
   - **¿No encuentras tu auto o el repuesto?:** «Mi auto no está en la lista», al final de marcas y modelos, muestra todo
     el catálogo con un aviso; un auto sin repuestos registrados lo dice («Todavía no tenemos repuestos registrados para
     tu …»), nunca una página vacía. Tres salidas: «Pídenos el repuesto» (formulario corto que valida en línea y se guarda
@@ -266,6 +274,9 @@ Con los datos al 27 de noviembre de 2026, los 30 repuestos quedan en 1 «Pedir y
   con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: 1 proveedor, 4 unidades, Bs 835,20.
 - **Cada tarjeta** tiene «Ver en detalle cuánto y a quién →», que abre «¿Cuánto pido y a quién?» con ese repuesto.
 - **Ver detalle de los repuestos:** los 30 con su estado y qué hacer, por ejemplo «Pide ya: lo que tienes alcanza para 9 semanas y el proveedor tarda 60 días.».
+- **Lo que te piden y no tienes** (`Motor.resumenDemanda`): frases del mes armadas con la demanda no atendida de la
+  tienda («3 clientes buscaron repuestos para MAZDA BT-50 este mes», ««Filtro de aire»: 2 búsquedas sin resultado») y la
+  lista de pedidos de clientes con su estado (nueva o respondida) y «Marcar respondida». Solo en el portal.
 - **Las pantallas de antes** («Alertas de reposición» y «Plan de compra con presupuesto», `Motor.planPresupuesto`)
   quedan en «Cómo funciona por dentro». La regla clásica (punto de pedido y nivel máximo, 5.6, `Motor.alertas`) daría
   3 «Pedir ya», 4 en vigilancia y 23 cubiertos. Por qué se cambió: 7.2.
@@ -334,6 +345,8 @@ Todas sus cifras y frases las arma `Motor.quienMeCompra`.
   Cliente particular 1: «Llámale: no te compró nada en los últimos 6 meses.».
 - **Al tocar un cliente:** panel con sus compras de los 18 trimestres y sus 3 repuestos más comprados. Para el
   primero: Pastillas de freno delanteras, semimetálicas (18 unidades), Correa de distribución para motor 1.6 (13 unidades), Correa de distribución para motor diésel 2.5 (9 unidades).
+- **Cotizaciones que no se cerraron** (`Motor.resumenDemanda`): cuántas cotizaciones de este mes no se marcaron como
+  venta y su monto, con un enlace a la lista. Solo en el portal.
 
 ### 4.9 Cotizar y vender — SCRUM-72, 73, 74, 77 y 83
 
@@ -381,7 +394,10 @@ y dónde se usa:
 6. **Regresión logística:** el cálculo de REP-0022 término por término (p = 58,3 %; el portal muestra 58,2 %
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
    (5.9).
-7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 31 funciones del motor.
+7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 33 funciones del motor.
+8. **Demanda no atendida:** cómo se registra lo que piden y no hay (sin nombre ni correo) y por qué es un dato propio
+   para minería de datos: las ventas muestran lo que se vendió; este registro, lo que se pidió y no se pudo vender
+   (demanda censurada).
 
 Un anexo trae los ingresos y gastos del servicio. Cada sección tiene «Ver la pantalla técnica completa», donde se
 abren las pantallas de antes:
@@ -766,7 +782,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 465 pruebas automáticas y 15 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 480 pruebas automáticas y 16 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.
