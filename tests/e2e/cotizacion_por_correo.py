@@ -1,9 +1,12 @@
 """E2E de SCRUM-83: tienda -> correo validado -> «enviada» con vista del correo -> adjunto PDF; y en el área de la
 empresa, la cotización registrada con su correo y su PDF. Uso: python tests/e2e/cotizacion_por_correo.py <url base> <carpeta de capturas>."""
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import portal_local  # noqa: E402  (antes de Playwright: sin portal local no abre nada)
+B, out = portal_local()
 from playwright.sync_api import sync_playwright
 
-B, out = sys.argv[1].rstrip("/"), sys.argv[2]
 falla = []
 def chk(cond, que):
     print(("OK   " if cond else "FALLA"), que)

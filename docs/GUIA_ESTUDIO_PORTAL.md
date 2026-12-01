@@ -42,7 +42,7 @@ en chico, está «Cómo funciona por dentro», la única pantalla con términos 
 
 | Pregunta | Dirección | Qué responde | Historias |
 |---|---|---|---|
-| ¿Cómo vamos? | `#como-vamos` | Ventas del año contra el anterior, qué hay que comprar hoy, dinero parado, meses, clientes y tipos de repuesto | SCRUM-79, Piezta 5 |
+| ¿Cómo vamos? | `#como-vamos` | Ventas de los últimos 12 meses completos contra los 12 anteriores, qué hay que comprar hoy, dinero parado, meses, clientes y tipos de repuesto | SCRUM-79, Piezta 5 |
 | ¿Qué tengo que comprar? | `#comprar` | Qué pedir y hasta cuándo («pide antes del…») y el plan con presupuesto | SCRUM-66 (HU-09), SCRUM-67 a 70, Piezta 3A |
 | ¿Qué tengo en el almacén? | `#almacen` | Stock, próximos pedidos, cuánto dura cada repuesto, recibir y contar | Piezta 3B (HU-18) |
 | ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Proveedor más conveniente, cuánto pedir, qué pasa si cambia el dólar | SCRUM-53 a 64, 67 a 70, Piezta 6 |
@@ -167,7 +167,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 480 pruebas automáticas en 39 archivos, con
+- **Las pruebas (`tests/`).** 504 pruebas automáticas en 42 archivos, con
   `python -m unittest discover -s tests`, y 16 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
@@ -240,7 +240,7 @@ horas y va firmada con una clave secreta guardada en Cloudflare.
 
 Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 
-- **Arriba (datos al 1 de diciembre de 2026):** «Este año vendiste Bs 110.014, un 4 % más que el año pasado.» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras;
+- **Arriba (datos al 1 de diciembre de 2026):** «En los últimos 12 meses completos vendiste Bs 110.014, un 4 % más que en los 12 anteriores.» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras;
   con «Desde 2022» la frase es «Desde agosto de 2022 vendiste Bs 476.672 en 51 meses.».
 - **Tres tarjetas:** piezas vendidas, 159 (20 % menos que el año pasado); «Para comprar hoy», 1 repuesto
   (Bs 630, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», Bs 7.047
@@ -251,8 +251,10 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 - **¿Qué vendes más?:** barras por tipo de repuesto y «Ver los 8 tipos»: «Los kits de embrague son lo que más vendes».
 - **Ver detalle en tablas:** ventas de cada mes, por año y por repuesto.
 - **Cómo se calcula:** unidades de las compras por cliente (`data/processed/scrum-76/ventas_por_cliente.csv`) ×
-  precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Este
-  año» son los 12 meses que terminan en octubre de 2026. En total: Bs 476.672 (797 unidades de agosto de 2022
+  precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Los
+  últimos 12 meses completos» son los que terminan en octubre de 2026. El mes en curso no cuenta para la frase, el mejor
+  mes, el promedio ni la comparación: aparece al final del gráfico, en un tono más claro y con «(en curso)» (ver la
+  pregunta 35 del capítulo 7). En total: Bs 476.672 (797 unidades de agosto de 2022
   a octubre de 2026); los 5 mejores clientes suman el 51 %.
 
 ### 4.4 ¿Qué tengo que comprar? — SCRUM-66 (HU-09), SCRUM-67 a 70 y Piezta 3A
@@ -665,7 +667,7 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
   proveedor es el más barato y cuál el más rápido (4.6); «¿Qué se vende más?» da el repuesto con más unidades en 12
   meses; «¿Quién me compra?», el cliente con mayor parte de lo vendido (4.8); «Cotizar y vender», el dólar del día.
 - **Con los datos al 1 de diciembre de 2026:**
-  - ¿Cómo vamos? «Este año vendiste Bs 110.014, un 4 % más que el año pasado.»
+  - ¿Cómo vamos? «En los últimos 12 meses completos vendiste Bs 110.014, un 4 % más que en los 12 anteriores.»
   - ¿Qué tengo que comprar? «Hay que pedir ya 1 repuesto.»
   - ¿Qué tengo en el almacén? «Tienes 127 piezas guardadas y 23 en camino. Valen Bs 62.483.»
   - ¿Cuánto pido y a quién? «Para Bujía de encendido de iridio, el más barato es Proveedor Brasil Gama (Bs 210 por unidad) y el más rápido, Proveedor Brasil Alfa (30 días).»
@@ -782,7 +784,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 480 pruebas automáticas y 16 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 504 pruebas automáticas y 16 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.
@@ -800,7 +802,20 @@ para lo demás.
     cómo llegaría.
 33. **¿Qué tendría que darles una importadora real para usarlo de verdad?** Sus ventas, proveedores, costos, stock y
     clientes. Se reemplazan los archivos de datos y se regenera.
-34. **¿Qué limitaciones tiene?**
+35. **¿Por qué el mes en curso no cuenta?** Porque está sin terminar: compararlo con meses completos lo haría parecer
+    malo al principio del mes o, si entran ventas de prueba, el mejor de todos. Por eso `Motor.dashboard` y
+    `Motor.comoVamos` reciben la fecha de hoy y dejan aparte las ventas del mes de hoy: no cuentan para la frase de
+    arriba (que compara los últimos 12 meses **completos** con los 12 anteriores), ni para «tu mejor mes», ni para el
+    promedio, ni para la tendencia de cada cliente en «¿Quién me compra?». Se muestran igual, al final del gráfico, en
+    un tono más claro y con la etiqueta «Diciembre (en curso)». Ejemplo con los datos al 1 de diciembre de 2026: si en diciembre de 2026 se
+    registraran 34 unidades de REP-0001 (Bs 14.752), la frase, el mes más alto y el promedio no cambian. El
+    título dice «Diciembre de 2025 fue tu mejor mes» (con el año si se llama igual que el mes en curso) y debajo del gráfico se lee
+    «Diciembre va en curso (Bs 14.752 hasta hoy): no cuenta para el mejor mes, el promedio ni la comparación.» Cuando el mes termina, cuenta como cualquier otro: el título pasaría a ser «Diciembre fue tu mejor mes». Lo comprueba `tests/test_mes_en_curso.py`.
+36. **¿Y las ventas de prueba que quedaron en la base publicada?** No se borran: se anulan con
+    `src/portal/limpiar_pruebas.py`, que primero las lista y simula. Al anular una venta deja de contar y su stock
+    vuelve; queda quién, cuándo y por qué, y el historial del repuesto lo muestra como «Anulación». Las pruebas en el
+    navegador que escriben datos solo corren contra un portal local con una base temporal (ver `tests/e2e/LEEME.md`).
+37. **¿Qué limitaciones tiene?**
     - Las ventas no son de Santa Cruz ni de estos años.
     - La predicción ordena bien pero no asegura ventas (los repuestos se venden poco).
     - Precios, stock y clientes son de demostración.

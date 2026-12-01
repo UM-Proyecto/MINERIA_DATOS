@@ -3,6 +3,9 @@ Mide en el texto VISIBLE (innerText): marcas de dato simulado, la nota única, �
 y desborde horizontal. También busca etiquetas SCRUM o HU visibles fuera de las notas al pie. Uso: python tests/e2e/textos_y_ayuda.py <url base> <carpeta>."""
 import re, sys
 from playwright.sync_api import sync_playwright
+import os  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import sin_escrituras  # noqa: E402
 
 B, out = sys.argv[1].rstrip("/"), sys.argv[2]
 IMP = ["dashboard", "vende", "comprar", "cuanto", "compra",
@@ -39,6 +42,7 @@ def revisar(pg, nombre, w, errs, raiz_js):
 
 with sync_playwright() as p:
     br = p.chromium.launch()
+    sin_escrituras(br, B)   # contra el sitio publicado, la página no puede escribir nada
     for w in (1920, 390):
         movil = w < 500
         ctx = br.new_context(viewport={"width": w, "height": 1080 if not movil else 844}, has_touch=movil, is_mobile=movil)

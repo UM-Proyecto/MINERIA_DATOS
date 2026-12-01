@@ -225,7 +225,27 @@ con el motivo) y el plan, pero no en las vistas que necesitan historial: simulad
 | `POST /api/pedidos/{id}/recibir` | Importador | Registra la llegada: `{"cantidad_recibida"?}` (de 1 a la cantidad pedida; sin ella, todo lo pedido). Suma un movimiento `entrada` al stock y marca el pedido `recibido`, en una transacción. Si llegó menos, queda anotado (`incompleto: true`). 409 si ya estaba recibido o cancelado: recibir dos veces no suma dos veces |
 | `POST /api/pedidos/{id}/cancelar` | Importador | Marca el pedido `cancelado`; deja de contar como en camino. 409 si ya no estaba en camino |
 | `POST /api/conteo` | Importador | Conteo físico (Piezta 3B, como la HU-18): `{"conteos": [{"repuesto_id", "contado", "motivo"?, "detalle"?}]}`. Cada diferencia con el sistema necesita un motivo (`danado`, `perdido`, `error_registro` u `otro`); si falta alguno, 400 con `sin_motivo` y no se guarda nada. Cada diferencia queda como un movimiento `ajuste` con el motivo en `nota`, el usuario y la fecha, todo en una transacción |
-| `GET /api/historial/{repuesto}` | Importador | Historial del repuesto, del más nuevo al más viejo: ventas, pedidos, recepciones, cancelaciones y ajustes, con fecha, cantidad, usuario, motivo y referencia |
+| `GET /api/historial/{repuesto}` | Importador | Historial del repuesto, del más nuevo al más viejo: ventas, pedidos, recepciones, cancelaciones, ajustes y anulaciones, con fecha, cantidad, usuario, motivo y referencia |
+| `POST /api/anular` | Importador | Anula (nunca borra) una operación de prueba: `{"tipo", "id", "motivo"}`. Tipos: `cotizacion` (número; si estaba vendida deja de contar como venta y vuelve al stock lo que descontó cada línea), `pedido` (id; en camino pasa a cancelado, recibido quita del stock lo que entró), `movimiento` (id de un ajuste o conteo, que se revierte), `demanda` y `solicitud` (id; dejan de contar). Cada reversión es un movimiento `ajuste` con `anula` = el movimiento original y la nota «Anulación (motivo): …». La fila queda con `anulada` (fecha), `anulada_por` y `anulada_motivo`, todo en una transacción. 409 si ya estaba anulada; 400 para una venta o una reversión sueltas. Ver `src/portal/limpiar_pruebas.py` |
+| `GET /api/anulaciones` | Importador | Lo que se anuló: fecha, usuario, tipo, referencia, motivo y el detalle del stock revertido |
+
+**Lo anulado no cuenta.** Las ventas anuladas salen de `/api/ventas-clientes` y de las ventas registradas del motor;
+las cotizaciones, pedidos, solicitudes y demanda anulados salen de sus listas (`/api/cotizaciones`, `/api/pedidos` y
+`/api/solicitudes` las muestran con `?anuladas=1`). Una cotización anulada no se puede marcar como venta. Las columnas
+`anulada`, `anulada_por`, `anulada_motivo` (y `anula` en `movimientos_stock`) y la tabla `anulaciones` se crean solas
+la primera vez que arranca el servidor, sin tocar las filas.
+
+**Limpiar los datos de prueba (`src/portal/limpiar_pruebas.py`).** Tres pasos, de menos a más:
+
+```
+python src/portal/limpiar_pruebas.py --url https://piezta-univalle.pages.dev                       # lista, solo lee
+python src/portal/limpiar_pruebas.py --url … --anular cotizacion:10,11,14 --anular pedido:PED-001   # simula, solo lee
+python src/portal/limpiar_pruebas.py --url … --anular … --motivo "Venta de prueba" --confirmar       # anula
+```
+
+El listado agrupa por origen probable (prueba automática, prueba manual, real) y tapa los correos. Con `--confirmar`
+pide escribir el nombre del sitio antes de anular. `/api/anular` existe desde esta versión del servidor: hay que
+publicarla antes de anular en el sitio.
 
 **Aviso al vender (Piezta 3B).** `cambio_estado` trae también `aviso`, la frase que muestra la app («Vendiste 2 unidades de … Ahora hay que pedirlo antes del …»), armada por `Motor.avisoVenta`.
 

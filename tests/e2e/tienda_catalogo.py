@@ -14,9 +14,12 @@ Uso: python tests/e2e/tienda_catalogo.py <url base> [carpeta de capturas]."""
 import re
 import sys
 from urllib.parse import unquote
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import portal_local  # noqa: E402  (antes de Playwright: sin portal local no abre nada)
+B, out = portal_local()
 from playwright.sync_api import sync_playwright
 
-B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 malos = []
 
 

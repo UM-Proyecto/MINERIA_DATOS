@@ -665,7 +665,7 @@ var Motor = (function () {
     var nom = {};
     ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { nom[c.repuesto_id] = c.nombre; });
     var nombre = function (id) { return nom[id] || id; };
-    var T = dashboard(datos, tc), A = almacen(datos, tc, hoy), R = A.filas, umbral = parametroRepo(datos.parametros, "umbral_pronto_dias");
+    var T = dashboard(datos, tc, hoy), A = almacen(datos, tc, hoy), R = A.filas, umbral = parametroRepo(datos.parametros, "umbral_pronto_dias");
     var fraseCV = comoVamos(datos, tc, hoy, "12m").frase;   // la misma frase de arriba de la pantalla (fase 5)
     var k = A.resumen.pedir_ya, p = A.resumen.pronto;
     var comprar = k ? "Hay que pedir ya " + k + " " + plural(k, "repuesto", "repuestos") + (p ? " y pronto " + p + " más." : ".") :
@@ -745,9 +745,9 @@ var Motor = (function () {
   }
   function comoVamos(datos, tc, hoy, periodo, fechaDolar) {
     tc = num(tc); periodo = periodo === "todo" ? "todo" : "12m";
-    var T = dashboard(datos, tc);
-    var pie = pieTexto(T.ultimo_mes, tc, fechaDolar);
-    if (!T.meses.length) return { vacio: true, periodo: periodo, frase: "Todavía no hay ventas registradas.", pie: pie, periodos: [] };
+    var T = dashboard(datos, tc, hoy), C = T.en_curso;
+    var pie = pieTexto(C ? C.mes : T.ultimo_mes, tc, fechaDolar);
+    if (!T.meses.length) return { vacio: true, periodo: periodo, frase: C ? "Este mes va en curso: todavía no hay un mes completo para comparar." : "Todavía no hay ventas registradas.", pie: pie, periodos: [] };
     var ult = T.ultimo_mes, d12 = mesMenos(ult, 11), d24 = mesMenos(ult, 23), desde = periodo === "12m" ? d12 : T.meses[0];
     var meses = T.demanda_mes.filter(function (m) { return m.mes >= desde; });
     var bs = 0, u = 0, prevU = 0;
@@ -756,7 +756,9 @@ var Motor = (function () {
     var cmp = periodo === "12m" && T.prev12_bs > 0 ? (bs - T.prev12_bs) / T.prev12_bs * 100 : null;
     var cmpU = periodo === "12m" && prevU > 0 ? (u - prevU) / prevU * 100 : null;
     var masMenos = function (v) { return redondear(Math.abs(v), 0) === 0 ? "lo mismo que el año pasado" : milesTxt(Math.abs(v)) + " % " + (v > 0 ? "más" : "menos") + " que el año pasado"; };
-    var frase = periodo === "12m" ? "Este año vendiste Bs " + milesTxt(bs) + (cmp === null ? "." : redondear(Math.abs(cmp), 0) === 0 ? ", lo mismo que el año pasado." : ", un " + masMenos(cmp) + ".")
+    // La frase compara los últimos 12 meses COMPLETOS con los 12 anteriores: el mes en curso no cuenta.
+    var frase = periodo === "12m" ? "En los últimos 12 meses completos vendiste Bs " + milesTxt(bs) + (cmp === null ? "." : redondear(Math.abs(cmp), 0) === 0 ? ", lo mismo que en los 12 anteriores." :
+        ", un " + milesTxt(Math.abs(cmp)) + " % " + (cmp > 0 ? "más" : "menos") + " que en los 12 anteriores.")
       : "Desde " + mesLargo(T.meses[0]) + " vendiste Bs " + milesTxt(bs) + " en " + meses.length + " " + plural(meses.length, "mes", "meses") + ".";
     // Las tarjetas «Para comprar hoy» y «Dinero parado» son de hoy: no cambian con el período.
     var R = reposicion(datos, tc, hoy), ya = R.filter(function (a) { return a.estado === "pedir_ya"; });
@@ -768,8 +770,17 @@ var Motor = (function () {
     var prom = bs / meses.length, nomMes = function (m) { return periodo === "12m" ? MESES_TXT[num(m.slice(5, 7)) - 1] : mesLargo(m); };
     var barras = meses.map(function (m, i) {
       return { mes: m.mes, etiqueta: periodo === "12m" ? MESES_CORTOS[num(m.mes.slice(5, 7)) - 1] : (m.mes.slice(5) === "01" || i === 0 ? m.mes.slice(0, 4) : ""),
-        monto_bs: redondear(m.monto_bs, 2), alto_pct: redondear(meses[pico].monto_bs > 0 ? m.monto_bs / meses[pico].monto_bs * 100 : 0, 1), mayor: i === pico };
+        monto_bs: redondear(m.monto_bs, 2), alto_pct: redondear(meses[pico].monto_bs > 0 ? m.monto_bs / meses[pico].monto_bs * 100 : 0, 1), mayor: i === pico, en_curso: false };
     });
+    // El mes en curso va al final, con otro tono y «(en curso)»: no es el mejor mes ni entra en el promedio.
+    var curso = null;
+    if (C) {
+      var nomC = mayuscula(MESES_TXT[num(C.mes.slice(5, 7)) - 1]);
+      curso = { mes: C.mes, monto_bs: redondear(C.monto_bs, 2), unidades: C.unidades, etiqueta: nomC + " (en curso)",
+        texto: nomC + " va en curso (Bs " + milesTxt(C.monto_bs) + " hasta hoy): no cuenta para el mejor mes, el promedio ni la comparación." };
+      barras.push({ mes: C.mes, etiqueta: periodo === "12m" ? MESES_CORTOS[num(C.mes.slice(5, 7)) - 1] : "", monto_bs: curso.monto_bs,
+        alto_pct: redondear(meses[pico].monto_bs > 0 ? Math.min(100, C.monto_bs / meses[pico].monto_bs * 100) : 0, 1), mayor: false, en_curso: true });
+    }
     // Temporada: el mes que más se vende en un año normal (todas las ventas de carparts), si pasa del 10 % más.
     var ind = temporadas(datos).total.indice, mt = -1;
     ind.forEach(function (x, i) { if (x !== null && (mt < 0 || x > ind[mt])) mt = i; });
@@ -781,7 +792,7 @@ var Motor = (function () {
     ((datos.catalogo && datos.catalogo.repuestos) || []).forEach(function (c) { tipoRep[c.repuesto_id] = c.categoria || "Sin tipo"; });
     var porCli = {}, porRep = {};
     filasVenta(datos, tc).forEach(function (f) {
-      if (f.mes < desde) return;
+      if (f.mes < desde || f.mes > ult) return;
       var a = tipoCli[f.cli], b = tipoRep[f.rep] || "Sin tipo";
       porCli[a] = (porCli[a] || 0) + f.bs; porRep[b] = (porRep[b] || 0) + f.bs;
     });
@@ -803,11 +814,14 @@ var Motor = (function () {
       parado: { valor_bs: redondear(SV.valor_parado_bs, 2), valor_txt: "Bs " + milesTxt(SV.valor_parado_bs), n: nSV,
         texto: nSV ? "en " + nSV + " " + plural(nSV, "repuesto que no se vendió", "repuestos que no se vendieron") + " en todo el año" : "Ningún repuesto lleva un año sin venderse" },
       meses: {
-        titulo: mayuscula(nomMes(meses[pico].mes)) + " fue tu mejor mes",
+        // Si el mejor mes se llama igual que el mes en curso (dos «dic» en el gráfico), va con el año.
+        titulo: mayuscula(curso && curso.mes.slice(5) === meses[pico].mes.slice(5) ? mesLargo(meses[pico].mes) : nomMes(meses[pico].mes)) + " fue tu mejor mes",
         sub: "Ventas de cada mes en bolivianos. La línea es tu promedio: Bs " + milesTxt(prom) + " al mes.",
         promedio_bs: redondear(prom, 2), promedio_pct: redondear(meses[pico].monto_bs > 0 ? prom / meses[pico].monto_bs * 100 : 0, 1), barras: barras,
         aria: "Ventas de cada mes de " + mesLargo(meses[0].mes) + " a " + mesLargo(ult) + ". El más alto es " + mesLargo(meses[pico].mes) +
-          ", con Bs " + milesTxt(meses[pico].monto_bs) + "; el promedio es Bs " + milesTxt(prom) + " al mes."
+          ", con Bs " + milesTxt(meses[pico].monto_bs) + "; el promedio es Bs " + milesTxt(prom) + " al mes." +
+          (curso ? " " + mesLargo(curso.mes) + " va en curso, con Bs " + milesTxt(curso.monto_bs) + " hasta hoy." : ""),
+        en_curso: curso
       },
       temporada: temporada,
       clientes: { titulo: DC.titulo, sub: "Quién te compra, en bolivianos.", porciones: DC.porciones, centro_pct: DC.centro_pct, centro_txt: DC.centro_txt, aria: DC.aria },
@@ -895,9 +909,10 @@ var Motor = (function () {
   var BAJA_CLIENTE_PCT = 30, MEJORES_CLIENTES = 5;
   var CHIP_CLIENTE = { sube: ["mas", "Compra más"], baja: ["menos", "Compra menos"], estable: ["igual", "Igual"], nuevo: ["nuevo", "Cliente nuevo"], "sin compras": ["sin", "Sin compras"] };
   function trimestreTxt(t) { var q = num(t.slice(6)); return MESES_CORTOS[(q - 1) * 3] + "–" + MESES_CORTOS[q * 3 - 1] + " " + t.slice(0, 4); }
-  function quienMeCompra(datos, tc, fechaDolar) {
+  // hoy: el mes en curso no entra en la tendencia (últimos 6 meses completos contra los 6 anteriores) ni en lo vendido.
+  function quienMeCompra(datos, tc, fechaDolar, hoy) {
     tc = num(tc);
-    var T = dashboard(datos, tc), TC = tableroClientes(datos, tc), pie = pieTexto(T.ultimo_mes, tc, fechaDolar);
+    var T = dashboard(datos, tc, hoy), TC = tableroClientes(datos, tc, hoy), pie = pieTexto(T.ultimo_mes, tc, fechaDolar);
     var nota = "Los clientes son de demostración: sus nombres y compras se inventaron sobre las ventas reales de carparts.";
     if (!T.clientes.length) return { vacio: true, frase: "Todavía no hay compras de clientes.", nota: nota, pie: pie };
     var nom = {}, info = {};
@@ -1680,8 +1695,10 @@ var Motor = (function () {
 
   // Tablero de clientes SINTÉTICOS. Temporada = meses fuertes de los 30 repuestos juntos (temporadas().total).
   // Monto = unidades × precio de lista con el dólar que se le pasa (en la app, el oficial del día), igual que el cotizador.
-  function tableroClientes(datos, tc) {
+  // hoy (opcional): las compras del mes en curso, sin terminar, no se cuentan.
+  function tableroClientes(datos, tc, hoy) {
     tc = num(tc);
+    var mesHoy = hoy ? String(hoy).slice(0, 7) : null;
     var temporada = temporadas(datos).total.meses_fuertes, enTemp = {};
     temporada.forEach(function (m) { enTemp[m] = true; });
     var precio = {};
@@ -1695,7 +1712,7 @@ var Motor = (function () {
     var total = { unidades: 0, monto_bs: 0, monto_temp_bs: 0, monto_fuera_bs: 0 };
     datos.clientes.ventas.forEach(function (v) {
       var c = C[v[2]], u = datoValido(v[3]);
-      if (!c || u === null || !(v[1] in precio)) return;
+      if (!c || u === null || !(v[1] in precio) || (mesHoy !== null && String(v[0]) >= mesHoy)) return;
       var monto = u * precio[v[1]], t = enTemp[Number(String(v[0]).slice(5, 7))] === true;
       c.unidades += u; c.monto_bs += monto;
       if (t) { c.unid_temp += u; c.monto_temp_bs += monto; total.monto_temp_bs += monto; }
@@ -1748,14 +1765,23 @@ var Motor = (function () {
     });
     return filas;
   }
-  function dashboard(datos, tc) {
+  // Mes en curso: con hoy, las ventas del mes de hoy (sin terminar) quedan aparte, en en_curso ({mes, unidades,
+  // monto_bs}); todo lo demás (meses, mejor mes, promedios, los 12 meses contra los 12 anteriores, la tendencia de cada
+  // cliente) sale solo de los meses completos. Sin hoy, como antes: todas las ventas.
+  function dashboard(datos, tc, hoy) {
     tc = num(tc);
     var nombre = {};
     datos.clientes.lista.forEach(function (c) { nombre[c.cliente_id] = c.nombre; });
-    var filas = filasVenta(datos, tc);
+    var mesHoy = hoy ? String(hoy).slice(0, 7) : null, enCurso = null;
+    var filas = filasVenta(datos, tc).filter(function (f) {
+      if (mesHoy === null || f.mes < mesHoy) return true;
+      if (!enCurso) enCurso = { mes: mesHoy, unidades: 0, monto_bs: 0 };
+      enCurso.unidades += f.u; enCurso.monto_bs += f.bs;
+      return false;
+    });
     var total = { unidades: 0, monto_bs: 0 };
     if (!filas.length) return { meses: [], demanda_mes: [], por_anio: [], total: total, repuestos: [], clientes: [], trimestres: [],
-      ultimo_mes: null, ult12_bs: 0, prev12_bs: 0, top5_pct: null };
+      ultimo_mes: null, ult12_bs: 0, prev12_bs: 0, top5_pct: null, en_curso: enCurso };
     var meses = filas.map(function (f) { return f.mes; }).sort(porClave);
     var desde = meses[0], ultimo = meses[meses.length - 1];
     var lista = [];
@@ -1798,7 +1824,7 @@ var Motor = (function () {
     return {
       meses: lista, demanda_mes: lista.map(function (m) { return dm[m]; }), por_anio: porAnio, total: total,
       repuestos: repuestos, clientes: clientes, trimestres: trims, ultimo_mes: ultimo,
-      ult12_bs: ult12, prev12_bs: prev12, top5_pct: total.monto_bs > 0 ? top5 / total.monto_bs * 100 : null
+      ult12_bs: ult12, prev12_bs: prev12, top5_pct: total.monto_bs > 0 ? top5 / total.monto_bs * 100 : null, en_curso: enCurso
     };
   }
 

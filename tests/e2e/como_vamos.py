@@ -6,6 +6,9 @@ errores. Uso: python tests/e2e/como_vamos.py <url base> [carpeta de capturas].""
 import re
 import sys
 from playwright.sync_api import sync_playwright
+import os  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import sin_escrituras  # noqa: E402
 
 B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 malos = []
@@ -19,13 +22,16 @@ def ver(ok, msg):
 def estado(pg):
     return pg.evaluate("""() => ({frase: document.getElementById('h1-db').textContent,
       tarjetas: document.getElementById('cv-tarjetas').innerText, mes: document.getElementById('cv-mes-tit').firstChild.textContent, piezas: document.querySelector('#cv-tarjetas .cv-t-v').textContent,
-      barras: document.querySelectorAll('#cv-mes-graf rect').length, altos: document.querySelectorAll('#cv-mes-graf rect.alto').length,
+      barras: document.querySelectorAll('#cv-mes-graf rect:not(.curso)').length, altos: document.querySelectorAll('#cv-mes-graf rect.alto').length,
+    curso: document.querySelectorAll('#cv-mes-graf rect.curso').length, curso_txt: (document.querySelector('#cv-mes-graf text.curso') || {}).textContent || '',
+    curso_nota: document.getElementById('cv-curso').hidden ? '' : document.getElementById('cv-curso').textContent,
       dona: document.querySelector('#cv-cli svg').getAttribute('aria-label'), tipos: document.querySelector('#cv-tip ul').getAttribute('aria-label'),
       cabComun: !document.getElementById('preg-cab').hidden})""")
 
 
 with sync_playwright() as p:
     br = p.chromium.launch()
+    sin_escrituras(br, B)   # contra el sitio publicado, la página no puede escribir nada
     for w, h, mov in ((1440, 900, False), (390, 844, True)):
         ctx = br.new_context(viewport={"width": w, "height": h}, has_touch=mov, is_mobile=mov); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -33,9 +39,12 @@ with sync_playwright() as p:
         pg.fill("#ent-u", "importador"); pg.fill("#ent-c", "demo-importador"); pg.click("#ent-b"); pg.wait_for_timeout(1500)
         ver(pg.evaluate("location.hash") == "#como-vamos", f"{w}: al entrar abre «¿Cómo vamos?»")
         a = estado(pg)
-        ver(re.fullmatch(r"Este año vendiste Bs [\d.]+, un \d+ % (más|menos) que el año pasado\.", a["frase"]) is not None, f"{w}: frase de arriba «{a['frase']}»")
+        ver(re.fullmatch(r"En los últimos 12 meses completos vendiste Bs [\d.]+, un \d+ % (más|menos) que en los 12 anteriores\.", a["frase"]) is not None, f"{w}: frase de arriba «{a['frase']}»")
         ver(not a["cabComun"], f"{w}: la pregunta no repite la cabecera común")
-        ver(a["barras"] == 12 and a["altos"] == 1, f"{w}: 12 columnas y una sola destacada ({a['barras']}, {a['altos']})")
+        ver(a["barras"] == 12 and a["altos"] == 1, f"{w}: 12 columnas completas y una sola destacada ({a['barras']}, {a['altos']})")
+        # Mes en curso (si hay ventas este mes): una columna más, con otro tono, «(en curso)» y su nota; no es la destacada.
+        ver(a["curso"] == 0 and not a["curso_nota"] or a["curso"] == 1 and a["curso_txt"] == "(en curso)" and " va en curso (Bs " in a["curso_nota"],
+            f"{w}: mes en curso aparte ({a['curso']}, «{a['curso_txt']}», «{a['curso_nota']}»)")
         ver(a["mes"].endswith("fue tu mejor mes"), f"{w}: título de los meses «{a['mes']}»")
         ver("Piezas vendidas" in a["tarjetas"] and "Para comprar hoy" in a["tarjetas"] and "Dinero parado en el almacén" in a["tarjetas"], f"{w}: tres tarjetas")
         ver(pg.is_visible("#cv-temporada") and "más que en un mes normal" in pg.text_content("#cv-temporada"), f"{w}: aviso de temporada")

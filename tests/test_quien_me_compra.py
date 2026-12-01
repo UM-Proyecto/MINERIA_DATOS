@@ -135,7 +135,7 @@ class Plantilla(unittest.TestCase):
             self.assertIn(f'id="{id_}"', self.sec, id_)
         self.assertIn("Clientes que compran menos", self.sec)
         self.assertIn('class="alm-panel"', self.sec)
-        self.assertIn("Motor.quienMeCompra(DM(), tcHoy(), OF.fecha)", self.js)
+        self.assertIn("Motor.quienMeCompra(DM(), tcHoy(), OF.fecha, hoyBolivia())", self.js)
         for t in ("Sus compras por trimestre", "Sus 3 repuestos más comprados", "$(\"qm-nota\").textContent = V.nota"):
             self.assertIn(t, self.js)
 

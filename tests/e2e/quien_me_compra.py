@@ -12,6 +12,9 @@ Uso: python tests/e2e/quien_me_compra.py <url base> [carpeta de capturas]."""
 import re
 import sys
 from playwright.sync_api import sync_playwright
+import os  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import sin_escrituras  # noqa: E402
 
 B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 malos = []
@@ -24,6 +27,7 @@ def ver(ok, msg):
 
 with sync_playwright() as p:
     br = p.chromium.launch()
+    sin_escrituras(br, B)   # contra el sitio publicado, la página no puede escribir nada
     for w, h, mov in ((1440, 900, False), (390, 844, True)):
         ctx = br.new_context(viewport={"width": w, "height": h}, has_touch=mov, is_mobile=mov); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))

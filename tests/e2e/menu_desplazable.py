@@ -2,6 +2,9 @@
 celular), y si el último ítem queda visible y clicable sin que lo tape la nota. Uso: python tests/e2e/menu_desplazable.py <url base> [carpeta de capturas]."""
 import sys
 from playwright.sync_api import sync_playwright
+import os  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import sin_escrituras  # noqa: E402
 
 B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 TAM = [("1920x1080", 1920, 1080, False), ("1366x768", 1366, 768, False), ("1280x600", 1280, 600, False),
@@ -9,6 +12,7 @@ TAM = [("1920x1080", 1920, 1080, False), ("1366x768", 1366, 768, False), ("1280x
 malos = []
 with sync_playwright() as p:
     br = p.chromium.launch()
+    sin_escrituras(br, B)   # contra el sitio publicado, la página no puede escribir nada
     for nom, w, h, tactil in TAM:
         ctx = br.new_context(viewport={"width": w, "height": h}, has_touch=tactil, is_mobile=tactil and w < 900)
         pg = ctx.new_page(); errs = []
