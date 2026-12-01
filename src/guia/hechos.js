@@ -159,6 +159,18 @@ pon("cv_frase", CV.frase); pon("cv_frase_todo", CVT.frase); pon("cv_piezas", nf(
 pon("cv_comprar", CV.comprar.valor_txt); pon("cv_comprar_bs", CV.comprar.texto); pon("cv_parado", CV.parado.valor_txt); pon("cv_parado_txt", CV.parado.texto);
 pon("cv_mes_tit", CV.meses.titulo); pon("cv_mes_sub", CV.meses.sub); pon("cv_temporada", CV.temporada || "no hay mes de temporada alta");
 pon("cv_cli_tit", CV.clientes.titulo); pon("cv_cli", CV.clientes.aria); pon("cv_tip_tit", CV.tipos.titulo); pon("cv_tip_todo_tit", CVT.tipos.titulo);
+// Mes en curso: el mismo cálculo con 34 unidades de REP-0001 vendidas en el mes de corte (como las ventas de prueba que
+// inflaban noviembre de 2026). Con el mes sin terminar no cambian la frase ni el mejor mes; el mes siguiente, sí cuentan.
+{
+  const mc = d.corte.slice(0, 7), a = +mc.slice(0, 4), m = +mc.slice(5, 7);
+  const sig = m === 12 ? `${a + 1}-01-01` : `${a}-${String(m + 1).padStart(2, "0")}-01`;
+  const dx = JSON.parse(JSON.stringify(d)); dx.clientes.ventas.push([mc, "REP-0001", d.clientes.lista[0].cliente_id, 34]);
+  const A = M.comoVamos(dx, tc, d.corte, "12m", d.tc.oficial.fecha), B = M.comoVamos(dx, tc, sig, "12m", d.tc.oficial.fecha);
+  pon("ec_mes", mesL(mc)); pon("ec_bs", bs(A.meses.en_curso.monto_bs)); pon("ec_etiqueta", A.meses.en_curso.etiqueta);
+  const pico = X => X.meses.barras.find(b => b.mayor).mes;
+  pon("ec_igual", A.frase === CV.frase && pico(A) === pico(CV) && A.meses.promedio_bs === CV.meses.promedio_bs ? "no cambian" : "cambian");
+  pon("ec_tit", A.meses.titulo); pon("ec_tit_si", B.meses.titulo); pon("ec_texto", A.meses.en_curso.texto);
+}
 pon("cv_tipos_n", CV.tipos.lista.length); pon("cv_pie", CV.pie);
 // Frase bajo cada pregunta del menú (Motor.respuestasMenu, Piezta 4), con la misma fecha de corte.
 const RM = M.respuestasMenu(d, tc, d.corte);

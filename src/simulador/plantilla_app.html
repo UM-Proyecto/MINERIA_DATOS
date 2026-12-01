@@ -908,6 +908,10 @@ details.tecnico[open]>summary::before{transform:rotate(90deg)}
 .cv-col rect{fill:var(--pz-g3)}.cv-col rect.alto{fill:var(--pz-g1)}
 .cv-col text{font-size:12px;fill:var(--pz-texto-2)}.cv-col text.alto{fill:var(--pz-azul-hover);font-weight:700}
 .cv-col .prom{stroke:#9AA3C2;stroke-width:2;stroke-dasharray:6 5}
+/* Mes en curso: otro tono (sin terminar, no se compara). */
+.cv-col rect.curso{fill:var(--pz-g4);stroke:var(--pz-g2);stroke-width:1.5;stroke-dasharray:4 3}.cv-col text.curso{font-style:italic}
+.cv-curso{margin:8px 0 0;font-size:.8125rem;color:var(--pz-texto-2)}
+tr.en-curso td{color:var(--pz-texto-2);font-style:italic}
 .cv-aviso{margin-top:20px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--pz-info);color:var(--pz-info-texto);border-radius:14px;font-size:.9375rem;line-height:1.45}
 .cv-aviso svg{flex:none;margin-top:1px;color:var(--pz-azul)}
 .cv-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
@@ -1354,7 +1358,7 @@ __ESTILO__
     <div class="cv-tarjetas" id="cv-tarjetas"></div>
     <section class="cv-card cv-meses" aria-labelledby="cv-mes-tit">
       <h2 id="cv-mes-tit"></h2><p class="cv-sub" id="cv-mes-sub"></p>
-      <div id="cv-mes-graf"></div>
+      <div id="cv-mes-graf"></div><p class="cv-curso" id="cv-curso" hidden></p>
       <p class="cv-aviso" id="cv-temporada" hidden></p>
     </section>
     <div class="cv-dos">
@@ -2683,7 +2687,7 @@ $("t-tm-mapa").addEventListener("keydown", e => { const tr = e.target.closest("t
 if(S.cliPer === undefined) S.cliPer = "todo";
 const PER = {todo:["monto_bs","todo el año"], temp:["monto_temp_bs","los meses de temporada"], fuera:["monto_fuera_bs","los meses fuera de temporada"]};
 function pintarClientes(){
-  const T = seguro(() => Motor.tableroClientes(DM(), tcHoy()), $("t-cli")); if(!T) return;
+  const T = seguro(() => Motor.tableroClientes(DM(), tcHoy(), hoyBolivia()), $("t-cli")); if(!T) return;
   document.querySelectorAll("#cli-per .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.cliPer)));
   const [campo, txt] = PER[S.cliPer], tot = S.cliPer === "todo" ? T.total.monto_bs : S.cliPer === "temp" ? T.total.monto_temp_bs : T.total.monto_fuera_bs;
   const lista = T.clientes.slice().sort((a,b) => b[campo] - a[campo] || (a.id < b.id ? -1 : 1));
@@ -2691,7 +2695,7 @@ function pintarClientes(){
   const mesesT = T.temporada.map(m => MES[m-1]).join(", "), pTemp = T.total.monto_bs > 0 ? T.total.monto_temp_bs / T.total.monto_bs * 100 : 0;
   // Tendencia de cada cliente (últimos 6 meses frente a los 6 anteriores). Venía del tablero, del gráfico «Evolución de
   // las compras por cliente», que se quitó por repetir esta tabla (veredicto #6, decisión D2 del 24-11-2026).
-  const DB = seguro(() => Motor.dashboard(DM(), tcHoy())), TEN = {}, ultMes = DB ? DB.ultimo_mes : null;
+  const DB = seguro(() => Motor.dashboard(DM(), tcHoy(), hoyBolivia())), TEN = {}, ultMes = DB ? DB.ultimo_mes : null;
   if(DB) DB.clientes.forEach(c => TEN[c.id] = c);
   const tend = c => { const x = TEN[c.id]; if(!x) return "—";
     return `<span class="ten ${x.tendencia === "sin compras" ? "sin" : x.tendencia}">${capital(x.tendencia)}${x.variacion_pct === null ? "" : " " + (x.variacion_pct >= 0 ? "+" : "−") + nf(Math.abs(x.variacion_pct)) + " %"}</span><span class="ayuda">${bs(x.ult6_bs)}; antes ${bs(x.prev6_bs)}</span>`; };
@@ -2747,7 +2751,7 @@ const pct = (x, d = 0) => x === null || x === undefined ? "—" : nf(x, d) + " %
 let QM = null;
 const chipCli = c => `<span class="qm-chip ${c.k}">${esc(c.txt)}</span>${info(c.txt, c.info)}`;
 function pintarCompra(){
-  const V = seguro(() => Motor.quienMeCompra(DM(), tcHoy(), OF.fecha), $("qm-top")); if(!V) return;
+  const V = seguro(() => Motor.quienMeCompra(DM(), tcHoy(), OF.fecha, hoyBolivia()), $("qm-top")); if(!V) return;
   QM = V;
   $("h1-qm").textContent = V.frase; $("qm-nota").textContent = V.nota; $("qm-pie").textContent = V.pie;
   if(V.vacio){ ["qm-sub","qm-top","qm-baja","qm-dona"].forEach(id => $(id).innerHTML = ""); return; }
@@ -2965,13 +2969,15 @@ if(S.cvPer === undefined) S.cvPer = "12m";
 if(S.cvTipos === undefined) S.cvTipos = false;
 // Columnas de las ventas de cada mes: la más alta en azul fuerte, el resto en azul claro, y el promedio punteado.
 function cvColumnas(M){
-  const b = M.barras, W = Math.max(300, Math.round($("cv-mes-graf").clientWidth || 900)), H = 220, pb = 26, alto = H - pb - 8;
+  const b = M.barras, cur = b.some(x => x.en_curso), W = Math.max(300, Math.round($("cv-mes-graf").clientWidth || 900)), H = cur ? 236 : 220, pb = cur ? 42 : 26, alto = H - pb - 8;
   const paso = W / b.length, ancho = Math.max(2, paso * (b.length > 24 ? .7 : .62)), r = Math.min(8, ancho / 2);
   const y = pct => 8 + alto * (1 - pct / 100), yP = y(M.promedio_pct).toFixed(1);
   return `<svg class="cv-col" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(M.aria)}">` +
     b.map((x, i) => { const h = Math.max(1, alto * x.alto_pct / 100), cx = i * paso + (paso - ancho) / 2;
-      return `<rect x="${cx.toFixed(1)}" y="${(8 + alto - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" class="${x.mayor ? "alto" : ""}"><title>${esc(x.mes)}: Bs ${nf(x.monto_bs)}</title></rect>` +
-        (x.etiqueta ? `<text x="${(i === 0 && b.length > 24 ? 0 : i * paso + paso / 2).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 && b.length > 24 ? "start" : "middle"}" class="${x.mayor ? "alto" : ""}">${esc(x.etiqueta)}</text>` : ""); }).join("") +
+      const yT = cur ? H - 22 : H - 6;
+      return `<rect x="${cx.toFixed(1)}" y="${(8 + alto - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" class="${x.mayor ? "alto" : x.en_curso ? "curso" : ""}"><title>${esc(x.mes)}${x.en_curso ? " (en curso)" : ""}: Bs ${nf(x.monto_bs)}</title></rect>` +
+        (x.etiqueta ? `<text x="${(i === 0 && b.length > 24 ? 0 : i * paso + paso / 2).toFixed(1)}" y="${yT}" text-anchor="${i === 0 && b.length > 24 ? "start" : "middle"}" class="${x.mayor ? "alto" : ""}">${esc(x.etiqueta)}</text>` : "") +
+        (x.en_curso ? `<text x="${W}" y="${H - 4}" text-anchor="end" class="curso">(en curso)</text>` : ""); }).join("") +
     `<line x1="0" x2="${W}" y1="${yP}" y2="${yP}" class="prom"/></svg>`;
 }
 // Dona de 5 porciones como máximo, con el porcentaje mayor al centro.
@@ -2998,6 +3004,7 @@ function pintarDashboard(){
   const M = V.meses;
   $("cv-mes-tit").innerHTML = esc(M.titulo) + info("Ventas de cada mes", "Cada columna es lo vendido en el mes, a precio de lista con el dólar oficial de hoy.");
   $("cv-mes-sub").textContent = M.sub; $("cv-mes-graf").innerHTML = cvColumnas(M);
+  $("cv-curso").hidden = !M.en_curso; $("cv-curso").textContent = M.en_curso ? M.en_curso.texto : "";
   $("cv-temporada").hidden = !V.temporada;
   $("cv-temporada").innerHTML = V.temporada ? `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2.5"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/></svg><span>${esc(V.temporada)}</span>` : "";
   const C = V.clientes;
@@ -3017,11 +3024,12 @@ $("cv-per").addEventListener("click", e => { const b = e.target.closest("button[
 $("b-cv-tip").addEventListener("click", () => { S.cvTipos = !S.cvTipos; pintarDashboard(); });
 // «Ver detalle en tablas»: las tablas del tablero de antes (SCRUM-79), con las cifras de Motor.dashboard.
 function pintarTablasVentas(){
-  const T = seguro(() => Motor.dashboard(DM(), tcHoy())); if(!T || !T.meses.length) return;
+  const T = seguro(() => Motor.dashboard(DM(), tcHoy(), hoyBolivia())); if(!T || !T.meses.length) return;
   const dm = T.demanda_mes;
   $("db-dem-sub").textContent = `Unidades y dinero de cada mes, de ${mesL(dm[0].mes)} a ${mesL(T.ultimo_mes)}.`;
   $("t-db-mes").innerHTML = "<thead><tr><th>Mes</th><th>Unidades</th><th>Dinero</th></tr></thead><tbody>" +
-    dm.map(x => `<tr><td>${mesL(x.mes)}</td><td>${nf(x.unidades)}</td><td>${bs(x.monto_bs)}</td></tr>`).join("") + "</tbody>";
+    dm.map(x => `<tr><td>${mesL(x.mes)}</td><td>${nf(x.unidades)}</td><td>${bs(x.monto_bs)}</td></tr>`).join("") +
+    (T.en_curso ? `<tr class="en-curso"><td>${mesL(T.en_curso.mes)} (en curso)</td><td>${nf(T.en_curso.unidades)}</td><td>${bs(T.en_curso.monto_bs)}</td></tr>` : "") + "</tbody>";
   // Dinero por año
   const mxA = Math.max(...T.por_anio.map(a => a.monto_bs), 1);
   // Veredicto #4: sin la columna «Meses con datos»; los años sin los 12 meses se marcan como incompletos.

@@ -12,9 +12,12 @@
 Uso: python tests/e2e/cuanto.py <url base> [carpeta de capturas]. Crea un pedido de prueba: contra el sitio real, no."""
 import re
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import portal_local  # noqa: E402  (antes de Playwright: sin portal local no abre nada)
+B, out = portal_local()
 from playwright.sync_api import sync_playwright
 
-B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 OPC = ["Lo justo", "Para 1 mes más", "Para 2 meses más", "En dos partes"]
 malos = []
 

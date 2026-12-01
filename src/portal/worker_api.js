@@ -93,6 +93,12 @@ const ESQUEMA = [
      id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL,
      tipo TEXT NOT NULL CHECK (tipo IN ('busqueda', 'auto_sin_repuestos', 'auto_no_esta', 'agotado', 'solicitud')),
      texto TEXT, auto TEXT, marca TEXT, modelo TEXT, anio TEXT, repuesto_id TEXT)`,
+  // Datos de prueba: lo que se anuló (nunca se borra nada), quién, cuándo y por qué. Cada fila anulada lleva además
+  // anulada (fecha), anulada_por y anulada_motivo; el efecto en el stock se revierte con un movimiento «ajuste» que
+  // apunta al movimiento original (anula). Ver /api/anular y src/portal/limpiar_pruebas.py.
+  `CREATE TABLE IF NOT EXISTS anulaciones (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, usuario TEXT NOT NULL, tipo TEXT NOT NULL, referencia TEXT NOT NULL,
+     motivo TEXT NOT NULL, detalle TEXT)`,
 ];
 
 // Piezta 3A: migración de movimientos_stock. La tabla publicada no admite el motivo «entrada» ni tiene la columna
@@ -233,6 +239,13 @@ async function base(env) {
       const cols = (await env.DB.prepare(`PRAGMA table_info(${tabla})`).all()).results.map(c => c.name);
       for (const c of nuevas) if (!cols.includes(c)) await env.DB.prepare(`ALTER TABLE ${tabla} ADD COLUMN ${c} TEXT`).run();
     }
+    // Datos de prueba: quién, cuándo y por qué se anuló cada fila (y, en un movimiento de reversión, cuál revierte).
+    const ANULABLE = ["anulada", "anulada_por", "anulada_motivo"];
+    for (const [tabla, nuevas] of [["cotizaciones", ANULABLE], ["pedidos", ANULABLE], ["demanda", ANULABLE], ["solicitudes", ANULABLE],
+      ["movimientos_stock", ANULABLE.concat(["anula"])]]) {
+      const cols = (await env.DB.prepare(`PRAGMA table_info(${tabla})`).all()).results.map(c => c.name);
+      for (const c of nuevas) if (!cols.includes(c)) await env.DB.prepare(`ALTER TABLE ${tabla} ADD COLUMN ${c} TEXT`).run();
+    }
     esquemaListo = true;
   }
   return env.DB;
@@ -272,7 +285,7 @@ async function leerEstado(db) {
     db.prepare("SELECT repuesto_id, SUM(cantidad) AS s FROM movimientos_stock GROUP BY repuesto_id"),
     db.prepare("SELECT * FROM ajustes_repuestos"),
     db.prepare("SELECT repuesto_id, SUM(cantidad) AS s, MIN(fecha_llegada_estimada) AS llega FROM pedidos WHERE estado = 'en_camino' GROUP BY repuesto_id"),
-    db.prepare(`SELECT substr(fecha, 1, 7) AS mes, repuesto_id, -SUM(cantidad) AS u FROM movimientos_stock WHERE motivo = 'venta'
+    db.prepare(`SELECT substr(fecha, 1, 7) AS mes, repuesto_id, -SUM(cantidad) AS u FROM movimientos_stock WHERE motivo = 'venta' AND anulada IS NULL
         GROUP BY mes, repuesto_id ORDER BY mes, repuesto_id`),
   ]);
   const mov = {}, ajustes = {}, camino = {}, llega = {};
@@ -314,6 +327,9 @@ function sinDatosPersonales(s) {
   return s === null ? null : s.replace(/\S+@\S+/g, "[correo]").replace(/\+?\d[\d\s().-]{6,}\d/g, "[número]");
 }
 const TIPOS_DEMANDA = ["busqueda", "auto_sin_repuestos", "auto_no_esta", "agotado", "solicitud"];
+// Datos de prueba: lo que se puede anular, con su tabla y su clave.
+const ANULABLES = { cotizacion: ["cotizaciones", "numero"], pedido: ["pedidos", "id"], movimiento: ["movimientos_stock", "id"],
+  demanda: ["demanda", "id"], solicitud: ["solicitudes", "id"] };
 // Fecha de hoy en Bolivia (UTC−4), para «pide antes del…» y los pedidos.
 const hoyBolivia = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
 // Nombre que ve el cliente: el del catálogo (con el ajuste del importador) o el del repuesto cargado.
@@ -696,15 +712,16 @@ async function api(req, env, url) {
     await exigir(env, req, "importador");
     const db = await base(env);
     const [e, s, c] = await db.batch([
-      db.prepare("SELECT id, fecha, tipo, texto, auto, marca, modelo, anio, repuesto_id FROM demanda ORDER BY id DESC LIMIT 5000"),
-      db.prepare("SELECT id, fecha, auto, repuesto, correo, estado FROM solicitudes ORDER BY id DESC LIMIT 1000"),
-      db.prepare("SELECT numero, fecha, total_bs, convertida FROM cotizaciones ORDER BY numero DESC LIMIT 5000"),
+      db.prepare("SELECT id, fecha, tipo, texto, auto, marca, modelo, anio, repuesto_id FROM demanda WHERE anulada IS NULL ORDER BY id DESC LIMIT 5000"),
+      db.prepare("SELECT id, fecha, auto, repuesto, correo, estado FROM solicitudes WHERE anulada IS NULL ORDER BY id DESC LIMIT 1000"),
+      db.prepare("SELECT numero, fecha, total_bs, convertida FROM cotizaciones WHERE anulada IS NULL ORDER BY numero DESC LIMIT 5000"),
     ]);
     return json({ eventos: e.results, solicitudes: s.results, cotizaciones: c.results });
   }
   if (ruta === "/api/solicitudes" && m === "GET") {
     await exigir(env, req, "importador");
-    return json((await (await base(env)).prepare("SELECT * FROM solicitudes ORDER BY id DESC LIMIT 1000").all()).results);
+    const todas = url.searchParams.get("anuladas") === "1";   // las anuladas, solo si se piden (para revisar una limpieza)
+    return json((await (await base(env)).prepare("SELECT * FROM solicitudes" + (todas ? "" : " WHERE anulada IS NULL") + " ORDER BY id DESC LIMIT 1000").all()).results);
   }
 
   // SCRUM-73: cada cotización se guarda sola al emitirse. El cliente no necesita cuenta.
@@ -747,7 +764,7 @@ async function api(req, env, url) {
   if (ruta === "/api/cotizaciones" && m === "GET") {
     await exigir(env, req, "importador");
     const db = await base(env);
-    const where = [], args = [];
+    const where = url.searchParams.get("anuladas") === "1" ? [] : ["anulada IS NULL"], args = [];
     const cli = url.searchParams.get("cliente"), rep = url.searchParams.get("repuesto"), mes = url.searchParams.get("mes");
     if (cli) { where.push("cliente_id = ?"); args.push(cli); }
     if (rep) { where.push("repuesto_id = ?"); args.push(rep); }
@@ -766,7 +783,7 @@ async function api(req, env, url) {
       const csv = [cols.join(",")].concat(filas.map(f => cols.map(c => celda(f[c])).join(","))).join("\n") + "\n";
       return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="cotizaciones.csv"', "cache-control": "no-store" } });
     }
-    const tot = await db.prepare("SELECT COUNT(*) AS n, SUM(convertida) AS v FROM cotizaciones").first();
+    const tot = await db.prepare("SELECT COUNT(*) AS n, SUM(convertida) AS v FROM cotizaciones WHERE anulada IS NULL").first();
     return json({ filas: filas, total: tot.n || 0, convertidas: tot.v || 0, no_convertidas: (tot.n || 0) - (tot.v || 0) });
   }
   const venta = ruta.match(/^\/api\/cotizaciones\/(\d+)\/venta$/);
@@ -779,6 +796,7 @@ async function api(req, env, url) {
     const num = Number(venta[1]);
     const cot = await db.prepare("SELECT * FROM cotizaciones WHERE numero = ?").bind(num).first();
     if (!cot || cot.convertida) return error(404, "No existe esa cotización o ya estaba marcada como venta.");
+    if (cot.anulada) return error(409, "Esa cotización está anulada (era de prueba): no se puede vender.");
     // Piezta tienda: una cotización puede tener varias líneas; cada una descuenta el stock de su repuesto.
     const lineas = (await lineasDe(db, [cot]))[num];
     const est = await leerEstado(db);
@@ -838,7 +856,7 @@ async function api(req, env, url) {
     // Piezta tienda: una fila por línea (las cotizaciones de antes, sin líneas guardadas, son una sola).
     const f = (await db.prepare(`SELECT c.fecha_venta, COALESCE(l.repuesto_id, c.repuesto_id) AS repuesto_id, COALESCE(c.cliente_id, ?) AS cliente_id,
         COALESCE(l.cantidad, c.cantidad) AS cantidad FROM cotizaciones c LEFT JOIN cotizacion_lineas l ON l.numero = c.numero
-        WHERE c.convertida = 1 ORDER BY c.numero, l.linea`).bind(CLIENTE_WEB).all()).results;
+        WHERE c.convertida = 1 AND c.anulada IS NULL ORDER BY c.numero, l.linea`).bind(CLIENTE_WEB).all()).results;
     return json(f.map(x => [x.fecha_venta.slice(0, 7), x.repuesto_id, x.cliente_id, x.cantidad]));
   }
 
@@ -1008,13 +1026,17 @@ async function api(req, env, url) {
         motivo: null, referencia: "Cotización N° " + String(x.cotizacion).padStart(6, "0") });
       else if (x.motivo === "entrada") ev.push({ fecha: x.fecha, tipo: "recepcion", etiqueta: "Recepción", cantidad: x.cantidad, usuario: x.usuario,
         motivo: null, referencia: x.pedido_numero ? "Pedido " + x.pedido_numero : null });
+      else if (x.anula) ev.push({ fecha: x.fecha, tipo: "anulacion", etiqueta: "Anulación", cantidad: x.cantidad, usuario: x.usuario,
+        motivo: x.nota, referencia: null });
       else ev.push({ fecha: x.fecha, tipo: "ajuste", etiqueta: "Ajuste", cantidad: x.cantidad, usuario: x.usuario,
         motivo: x.nota || "Edición del repuesto", referencia: null });
     });
     pd.results.forEach(p => {
       ev.push({ fecha: p.creado || p.fecha_pedido, tipo: "pedido", etiqueta: "Pedido al proveedor", cantidad: p.cantidad, usuario: p.usuario,
         motivo: null, referencia: "Pedido " + p.numero, llegada: p.fecha_llegada_estimada });
-      if (p.estado === "cancelado") ev.push({ fecha: p.fecha_cancelado, tipo: "cancelacion", etiqueta: "Pedido cancelado", cantidad: p.cantidad,
+      if (p.anulada) ev.push({ fecha: p.anulada, tipo: "anulacion", etiqueta: "Pedido anulado", cantidad: p.cantidad,
+        usuario: p.anulada_por, motivo: p.anulada_motivo, referencia: "Pedido " + p.numero });
+      else if (p.estado === "cancelado") ev.push({ fecha: p.fecha_cancelado, tipo: "cancelacion", etiqueta: "Pedido cancelado", cantidad: p.cantidad,
         usuario: p.usuario, motivo: null, referencia: "Pedido " + p.numero });
     });
     ev.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
@@ -1050,7 +1072,9 @@ async function api(req, env, url) {
     await exigir(env, req, "importador");
     const db = await base(env), estado = url.searchParams.get("estado");
     if (estado && !ESTADOS_PEDIDO.includes(estado)) return error(400, "El estado va como " + ESTADOS_PEDIDO.join(", ") + ".");
-    const q = "SELECT * FROM pedidos" + (estado ? " WHERE estado = ?" : "") + " ORDER BY id DESC LIMIT 1000";
+    const todas = url.searchParams.get("anuladas") === "1";
+    const w = (estado ? ["estado = ?"] : []).concat(todas ? [] : ["anulada IS NULL"]);
+    const q = "SELECT * FROM pedidos" + (w.length ? " WHERE " + w.join(" AND ") : "") + " ORDER BY id DESC LIMIT 1000";
     return json((await (estado ? db.prepare(q).bind(estado) : db.prepare(q)).all()).results);
   }
   const pedido = ruta.match(/^\/api\/pedidos\/(\d+)\/(recibir|cancelar)$/);
@@ -1085,6 +1109,67 @@ async function api(req, env, url) {
     if (!u.results.length) return error(409, "El pedido cambió mientras se recibía. Vuelva a cargar la lista.");
     return json(Object.assign(await db.prepare("SELECT * FROM pedidos WHERE id = ?").bind(id).first(),
       { stock_antes: antes, stock_despues: antes + llego, incompleto: llego < p.cantidad }));
+  }
+
+  // Datos de prueba: anular una operación (nunca se borra). Solo el importador. Cuerpo: {tipo, id, motivo}.
+  // - cotizacion (numero): sale de las ventas y de las cotizaciones; si estaba vendida, se devuelve al stock lo que
+  //   descontó cada línea (un movimiento «ajuste» por línea que apunta a la venta, que queda marcada como anulada).
+  // - pedido (id): si estaba en camino, pasa a cancelado (deja de sumar en camino); si se recibió, se quita del stock
+  //   lo que entró.
+  // - movimiento (id): un ajuste o un conteo, que se revierte. Una venta se anula con su cotización y una recepción con
+  //   su pedido.
+  // - demanda, solicitud (id): dejan de contar.
+  // Todo en una db.batch (todo o nada): las reversiones solo se escriben si la fila sigue sin anular. Queda en la tabla
+  // anulaciones, y la fila, con quién, cuándo y por qué.
+  if (ruta === "/api/anular" && m === "POST") {
+    const s = await exigir(env, req, "importador");
+    const b = await leerJson(req);
+    const db = await base(env), f = ahora();
+    const tipo = String(b.tipo || "");
+    if (!ANULABLES[tipo]) return error(400, "El tipo va como " + Object.keys(ANULABLES).join(", ") + ".");
+    const id = numero(b.id, "El número", 1, 1e12, true);
+    const motivo = texto(b.motivo, "el motivo", 120, true);
+    const [tabla, clave] = ANULABLES[tipo];
+    const fila = await db.prepare(`SELECT * FROM ${tabla} WHERE ${clave} = ?`).bind(id).first();
+    if (!fila) return error(404, "No existe ese registro.");
+    if (fila.anulada) return error(409, `Ya estaba anulado (${fila.anulada}, ${fila.anulada_por}).`);
+    let rev = [], ref;
+    if (tipo === "cotizacion") {
+      rev = (await db.prepare("SELECT * FROM movimientos_stock WHERE cotizacion = ? AND motivo = 'venta' AND anulada IS NULL ORDER BY id").bind(id).all()).results;
+      ref = "Cotización N° " + String(id).padStart(6, "0") + (fila.convertida ? " (vendida)" : "");
+    } else if (tipo === "pedido") {
+      rev = (await db.prepare("SELECT * FROM movimientos_stock WHERE pedido = ? AND motivo = 'entrada' AND anulada IS NULL ORDER BY id").bind(id).all()).results;
+      ref = "Pedido " + fila.numero + " (" + fila.estado.replace("_", " ") + ")";
+    } else if (tipo === "movimiento") {
+      if (fila.motivo !== "ajuste" || fila.anula) return error(400, "Aquí se anulan ajustes y conteos. Una venta se anula con su cotización y una recepción con su pedido.");
+      rev = [fila];
+      ref = "Ajuste " + id + " de " + fila.repuesto_id;
+    } else ref = (tipo === "demanda" ? "Demanda " : "Solicitud ") + id;
+    const libre = `(SELECT anulada FROM ${tabla} WHERE ${clave} = ?) IS NULL`;
+    const nota = "Anulación (" + motivo + "): " + ref;
+    const sent = rev.map(x => db.prepare(`INSERT INTO movimientos_stock (repuesto_id, cantidad, motivo, fecha, usuario, nota, anula)
+        SELECT ?, ?, 'ajuste', ?, ?, ?, ? WHERE ${libre}`).bind(x.repuesto_id, -x.cantidad, f, s.u, nota, String(x.id), id));
+    if (tipo !== "movimiento") rev.forEach(x => sent.push(db.prepare(`UPDATE movimientos_stock SET anulada = ?, anulada_por = ?, anulada_motivo = ?
+        WHERE id = ? AND anulada IS NULL AND ${libre}`).bind(f, s.u, motivo, x.id, id)));
+    const detalle = JSON.stringify({ stock: rev.map(x => ({ repuesto_id: x.repuesto_id, cantidad: -x.cantidad, movimiento: x.id })) });
+    sent.push(db.prepare(`INSERT INTO anulaciones (fecha, usuario, tipo, referencia, motivo, detalle) SELECT ?, ?, ?, ?, ?, ? WHERE ${libre}`)
+      .bind(f, s.u, tipo, ref, motivo, detalle, id));
+    // Una solicitud dejó también su fila «solicitud» en demanda (misma fecha, repuesto y auto): se anula con ella.
+    if (tipo === "solicitud") sent.push(db.prepare(`UPDATE demanda SET anulada = ?, anulada_por = ?, anulada_motivo = ?
+        WHERE tipo = 'solicitud' AND fecha = ? AND texto = ? AND auto = ? AND anulada IS NULL AND ${libre}`)
+      .bind(f, s.u, motivo, fila.fecha, sinDatosPersonales(fila.repuesto), sinDatosPersonales(fila.auto), id));
+    const cancela = tipo === "pedido" && fila.estado === "en_camino";
+    sent.push(db.prepare(`UPDATE ${tabla} SET anulada = ?, anulada_por = ?, anulada_motivo = ?${cancela ? ", estado = 'cancelado', fecha_cancelado = ?" : ""}
+        WHERE ${clave} = ? AND anulada IS NULL RETURNING ${clave}`).bind(...[f, s.u, motivo].concat(cancela ? [f] : []), id));
+    sent.push(marcarCambio(db, f, `EXISTS (SELECT 1 FROM ${tabla} WHERE ${clave} = ? AND anulada = ?)`, [id, f]));
+    const res = await db.batch(sent);
+    if (!res[sent.length - 2].results.length) return error(409, "Ya estaba anulado.");
+    return json({ tipo: tipo, id: id, referencia: ref, fecha: f, usuario: s.u, motivo: motivo, pedido_cancelado: cancela,
+      stock: rev.map(x => ({ repuesto_id: x.repuesto_id, cantidad: -x.cantidad })) });
+  }
+  if (ruta === "/api/anulaciones" && m === "GET") {
+    await exigir(env, req, "importador");
+    return json((await (await base(env)).prepare("SELECT * FROM anulaciones ORDER BY id DESC LIMIT 1000").all()).results);
   }
 
   return error(404, "No existe esa dirección.");

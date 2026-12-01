@@ -76,7 +76,7 @@ class Motor(unittest.TestCase):
         cls.T = ref.dashboard(cls.d, TC)
 
     def test_frase_del_anio(self):
-        self.assertRegex(self.a["frase"], r"^Este año vendiste Bs [\d.]+, un \d+ % (más|menos) que el año pasado\.$")
+        self.assertRegex(self.a["frase"], r"^En los últimos 12 meses completos vendiste Bs [\d.]+, un \d+ % (más|menos) que en los 12 anteriores\.$")
         self.assertAlmostEqual(self.a["ventas_bs"], ref.redondear(self.T["ult12_bs"], 2), places=2)
         self.assertRegex(self.t["frase"], r"^Desde \w+ de \d{4} vendiste Bs [\d.]+ en \d+ meses\.$")
         self.assertAlmostEqual(self.t["ventas_bs"], ref.redondear(self.T["total"]["monto_bs"], 2), places=2)
@@ -151,7 +151,7 @@ class Motor(unittest.TestCase):
         self.assertTrue(v["vacio"])
         self.assertEqual(v["frase"], "Todavía no hay ventas registradas.")
         ig = ref.como_vamos(anio_igual(self.d), TC, HOY, "12m", FTC)
-        self.assertTrue(ig["frase"].endswith(", lo mismo que el año pasado."), ig["frase"])
+        self.assertTrue(ig["frase"].endswith(", lo mismo que en los 12 anteriores."), ig["frase"])
 
     def test_sin_terminos_tecnicos(self):
         for v in (self.a, self.t):

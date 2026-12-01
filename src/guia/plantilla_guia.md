@@ -42,7 +42,7 @@ en chico, está «Cómo funciona por dentro», la única pantalla con términos 
 
 | Pregunta | Dirección | Qué responde | Historias |
 |---|---|---|---|
-| ¿Cómo vamos? | `#como-vamos` | Ventas del año contra el anterior, qué hay que comprar hoy, dinero parado, meses, clientes y tipos de repuesto | SCRUM-79, Piezta 5 |
+| ¿Cómo vamos? | `#como-vamos` | Ventas de los últimos 12 meses completos contra los 12 anteriores, qué hay que comprar hoy, dinero parado, meses, clientes y tipos de repuesto | SCRUM-79, Piezta 5 |
 | ¿Qué tengo que comprar? | `#comprar` | Qué pedir y hasta cuándo («pide antes del…») y el plan con presupuesto | SCRUM-66 (HU-09), SCRUM-67 a 70, Piezta 3A |
 | ¿Qué tengo en el almacén? | `#almacen` | Stock, próximos pedidos, cuánto dura cada repuesto, recibir y contar | Piezta 3B (HU-18) |
 | ¿Cuánto pido y a quién? | `#cuanto-y-a-quien` | Proveedor más conveniente, cuánto pedir, qué pasa si cambia el dólar | SCRUM-53 a 64, 67 a 70, Piezta 6 |
@@ -251,8 +251,10 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 - **¿Qué vendes más?:** barras por tipo de repuesto y «Ver los {{cv_tipos_n}} tipos»: «{{cv_tip_tit}}».
 - **Ver detalle en tablas:** ventas de cada mes, por año y por repuesto.
 - **Cómo se calcula:** unidades de las compras por cliente (`data/processed/scrum-76/ventas_por_cliente.csv`) ×
-  precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Este
-  año» son los 12 meses que terminan en {{db_ult_mes}}. En total: {{db_total}} ({{db_unidades}} unidades de {{mes_ini}}
+  precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Los
+  últimos 12 meses completos» son los que terminan en {{db_ult_mes}}. El mes en curso no cuenta para la frase, el mejor
+  mes, el promedio ni la comparación: aparece al final del gráfico, en un tono más claro y con «(en curso)» (ver la
+  pregunta 35 del capítulo 7). En total: {{db_total}} ({{db_unidades}} unidades de {{mes_ini}}
   a {{mes_fin}}); los 5 mejores clientes suman el {{db_top5}}.
 
 ### 4.4 ¿Qué tengo que comprar? — SCRUM-66 (HU-09), SCRUM-67 a 70 y Piezta 3A
@@ -800,7 +802,20 @@ para lo demás.
     cómo llegaría.
 33. **¿Qué tendría que darles una importadora real para usarlo de verdad?** Sus ventas, proveedores, costos, stock y
     clientes. Se reemplazan los archivos de datos y se regenera.
-34. **¿Qué limitaciones tiene?**
+35. **¿Por qué el mes en curso no cuenta?** Porque está sin terminar: compararlo con meses completos lo haría parecer
+    malo al principio del mes o, si entran ventas de prueba, el mejor de todos. Por eso `Motor.dashboard` y
+    `Motor.comoVamos` reciben la fecha de hoy y dejan aparte las ventas del mes de hoy: no cuentan para la frase de
+    arriba (que compara los últimos 12 meses **completos** con los 12 anteriores), ni para «tu mejor mes», ni para el
+    promedio, ni para la tendencia de cada cliente en «¿Quién me compra?». Se muestran igual, al final del gráfico, en
+    un tono más claro y con la etiqueta «{{ec_etiqueta}}». Ejemplo con los datos al {{rp_hoy}}: si en {{ec_mes}} se
+    registraran 34 unidades de REP-0001 ({{ec_bs}}), la frase, el mes más alto y el promedio {{ec_igual}}. El
+    título dice «{{ec_tit}}» (con el año si se llama igual que el mes en curso) y debajo del gráfico se lee
+    «{{ec_texto}}» Cuando el mes termina, cuenta como cualquier otro: el título pasaría a ser «{{ec_tit_si}}». Lo comprueba `tests/test_mes_en_curso.py`.
+36. **¿Y las ventas de prueba que quedaron en la base publicada?** No se borran: se anulan con
+    `src/portal/limpiar_pruebas.py`, que primero las lista y simula. Al anular una venta deja de contar y su stock
+    vuelve; queda quién, cuándo y por qué, y el historial del repuesto lo muestra como «Anulación». Las pruebas en el
+    navegador que escriben datos solo corren contra un portal local con una base temporal (ver `tests/e2e/LEEME.md`).
+37. **¿Qué limitaciones tiene?**
     - Las ventas no son de Santa Cruz ni de estos años.
     - La predicción ordena bien pero no asegura ventas (los repuestos se venden poco).
     - Precios, stock y clientes son de demostración.

@@ -141,7 +141,7 @@ class Servidor(unittest.TestCase):
         self.assertEqual(c["status"], 201)
         L = c["cuerpo"]["lineas"]
         self.assertEqual([(l["repuesto_id"], l["cantidad"]) for l in L], [("REP-0001", 7), ("REP-0005", 2)])   # el repetido se suma
-        C = ref.cotizar_carrito(self.d, [{"repuesto_id": "REP-0001", "cantidad": 7}, {"repuesto_id": "REP-0005", "cantidad": 2}], 11.85)
+        C = ref.cotizar_carrito(self.d, [{"repuesto_id": "REP-0001", "cantidad": 7}, {"repuesto_id": "REP-0005", "cantidad": 2}], c["cuerpo"]["tc"])   # el dólar con que cotizó
         self.assertAlmostEqual(c["cuerpo"]["total_bs"], C["total_bs"], places=2)
         self.assertEqual(c["cuerpo"]["cantidad"], 9)
         una = self.r["cot_una"]["cuerpo"]

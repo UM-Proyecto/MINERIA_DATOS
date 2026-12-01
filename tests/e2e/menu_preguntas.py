@@ -5,6 +5,9 @@ motor. Para el proveedor, solo «Mis repuestos». En el celular, el menú va arr
 Uso: python tests/e2e/menu_preguntas.py <url base> [carpeta de capturas]."""
 import sys
 from playwright.sync_api import sync_playwright
+import os  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import sin_escrituras  # noqa: E402
 
 B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 PREGUNTAS = ["¿Cómo vamos?", "¿Qué tengo que comprar?", "¿Qué tengo en el almacén?", "¿Cuánto pido y a quién?",
@@ -27,6 +30,7 @@ def entrar(pg, u):
 
 with sync_playwright() as p:
     br = p.chromium.launch()
+    sin_escrituras(br, B)   # contra el sitio publicado, la página no puede escribir nada
     # --- Importador, escritorio
     ctx = br.new_context(viewport={"width": 1440, "height": 900}); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -50,7 +54,7 @@ with sync_playwright() as p:
                   tit: document.getElementById('preg-tit').textContent, frase: document.getElementById('preg-frase').textContent,
                   cab: !document.getElementById('preg-cab').hidden, hash: location.hash}; }""", sec)
         # «¿Cómo vamos?» (fase 5) lleva su propia cabecera: la frase es el título de la sección, sin la cabecera común.
-        propias = {"como-vamos": ("#h1-db", "Este año vendiste"), "cuanto-y-a-quien": ("#h1-cu", ""), "que-se-vende": ("#h1-vd", ""), "quien-me-compra": ("#h1-qm", "La mitad"), "como-funciona": ("#h1-mn", "Las técnicas"), "comprar": ("#h1-qc", ""), "cotizar": ("#h1-vv", "Tienes ")}   # cabecera propia (fases 5 a 9)
+        propias = {"como-vamos": ("#h1-db", "En los últimos 12 meses completos"), "cuanto-y-a-quien": ("#h1-cu", ""), "que-se-vende": ("#h1-vd", ""), "quien-me-compra": ("#h1-qm", "La mitad"), "como-funciona": ("#h1-mn", "Las técnicas"), "comprar": ("#h1-qc", ""), "cotizar": ("#h1-vv", "Tienes ")}   # cabecera propia (fases 5 a 9)
         if nueva == "cuanto-y-a-quien": pg.wait_for_function("document.getElementById('h1-cu').textContent.length > 0", timeout=15000)
         cab_ok = (not r["cab"] and pg.text_content(propias[nueva][0]).startswith(propias[nueva][1])) if nueva in propias else (r["cab"] and r["frase"])
         ok = not r["oculto"] and r["activa"] == nueva and -5 <= r["top"] < 300 and cab_ok

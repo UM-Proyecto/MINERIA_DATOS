@@ -6,7 +6,8 @@ import { pathToFileURL } from "node:url";
 
 const RUTA = process.argv[2];
 const AHORA = Date.parse("2026-11-27T16:00:00Z");
-Date.now = () => AHORA;
+// El reloj fijo: Date.now y también new Date() sin argumentos (el servidor usa los dos).
+{ const T0 = AHORA, _D = Date; globalThis.Date = class extends _D { constructor(...a) { super(...(a.length ? a : [T0])); } static now() { return T0; } }; }
 globalThis.fetch = async () => { throw new Error("sin red: el dólar queda el incrustado"); };
 
 const n = v => (v === undefined ? null : v);

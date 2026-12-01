@@ -12,9 +12,12 @@ Termina con «FALLAS: ninguna» o con la lista de lo que falló.
 """
 import re
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _seguro import portal_local  # noqa: E402  (antes de Playwright: sin portal local no abre nada)
+B, out = portal_local()
 from playwright.sync_api import sync_playwright
 
-B, out = sys.argv[1].rstrip("/"), sys.argv[2]
 falla = []
 
 

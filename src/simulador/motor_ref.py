@@ -714,7 +714,7 @@ def respuestas_menu(datos, tc, hoy):
     tc = num(tc)
     nom = {c["repuesto_id"]: c["nombre"] for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
     nombre = lambda i: nom.get(i) or i  # noqa: E731
-    t = dashboard(datos, tc)
+    t = dashboard(datos, tc, hoy)
     a = almacen(datos, tc, hoy)
     r = a["filas"]
     umbral = _parametro_repo(datos.get("parametros"), "umbral_pronto_dias")
@@ -1006,9 +1006,10 @@ def cotizar(datos, rep_id, cantidad, tc, tramos=None):
 
 # ------------------------------------------------------------------ clientes (SCRUM-76)
 
-def tablero_clientes(datos, tc):
-    """Tablero de clientes SINTÉTICOS (ver motor.js: tableroClientes)."""
+def tablero_clientes(datos, tc, hoy=None):
+    """Tablero de clientes SINTÉTICOS (ver motor.js: tableroClientes). Con hoy, sin las compras del mes en curso."""
     tc = num(tc)
+    mes_hoy = str(hoy)[:7] if hoy else None
     temporada = temporadas(datos)["total"]["meses_fuertes"]
     en_temp = set(temporada)
     precio = {r["repuesto_id"]: redondear(num(r["precio_venta_usd"]) * tc, 2) for r in datos["repuestos"]}
@@ -1021,7 +1022,7 @@ def tablero_clientes(datos, tc):
     total = {"unidades": 0, "monto_bs": 0, "monto_temp_bs": 0, "monto_fuera_bs": 0}
     for mes, rep, cli, u in datos["clientes"]["ventas"]:
         c, u = C.get(cli), dato_valido(u)
-        if c is None or u is None or rep not in precio:
+        if c is None or u is None or rep not in precio or (mes_hoy is not None and str(mes) >= mes_hoy):
             continue
         monto = u * precio[rep]
         try:
@@ -1089,15 +1090,25 @@ def filas_venta(datos, tc):
     return filas
 
 
-def dashboard(datos, tc):
-    """Dashboard de ventas (ver motor.js: dashboard). Todo sale de las compras por cliente."""
+def dashboard(datos, tc, hoy=None):
+    """Dashboard de ventas (ver motor.js: dashboard). Todo sale de las compras por cliente. Con hoy, las ventas del mes
+    en curso quedan aparte (en_curso) y todo lo demás sale de los meses completos."""
     tc = num(tc)
     nombre = {c["cliente_id"]: c["nombre"] for c in datos["clientes"]["lista"]}
-    filas = filas_venta(datos, tc)
+    mes_hoy = str(hoy)[:7] if hoy else None
+    en_curso, filas = None, []
+    for f in filas_venta(datos, tc):
+        if mes_hoy is None or f["mes"] < mes_hoy:
+            filas.append(f)
+            continue
+        if en_curso is None:
+            en_curso = {"mes": mes_hoy, "unidades": 0, "monto_bs": 0}
+        en_curso["unidades"] += f["u"]
+        en_curso["monto_bs"] += f["bs"]
     total = {"unidades": 0, "monto_bs": 0}
     if not filas:
         return {"meses": [], "demanda_mes": [], "por_anio": [], "total": total, "repuestos": [], "clientes": [],
-                "trimestres": [], "ultimo_mes": None, "ult12_bs": 0, "prev12_bs": 0, "top5_pct": None}
+                "trimestres": [], "ultimo_mes": None, "ult12_bs": 0, "prev12_bs": 0, "top5_pct": None, "en_curso": en_curso}
     meses = sorted(f["mes"] for f in filas)
     desde, ultimo = meses[0], meses[-1]
     lista, k = [], 0
@@ -1163,7 +1174,8 @@ def dashboard(datos, tc):
     top5 = sum(c["monto_bs"] for c in clientes[:5])
     return {"meses": lista, "demanda_mes": [dm[m] for m in lista], "por_anio": por_anio, "total": total,
             "repuestos": repuestos, "clientes": clientes, "trimestres": trims, "ultimo_mes": ultimo,
-            "ult12_bs": ult12, "prev12_bs": prev12, "top5_pct": top5 / total["monto_bs"] * 100 if total["monto_bs"] > 0 else None}
+            "ult12_bs": ult12, "prev12_bs": prev12, "top5_pct": top5 / total["monto_bs"] * 100 if total["monto_bs"] > 0 else None,
+            "en_curso": en_curso}
 
 
 # ------------------------------------------------------------------ rotación e importancia (SCRUM-81)
@@ -1328,10 +1340,12 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
     """Pantalla «¿Cómo vamos?» (ver motor.js: comoVamos)."""
     tc = num(tc)
     periodo = "todo" if periodo == "todo" else "12m"
-    T = dashboard(datos, tc)
-    pie = pie_texto(T["ultimo_mes"], tc, fecha_dolar)
+    T = dashboard(datos, tc, hoy)
+    C = T["en_curso"]
+    pie = pie_texto(C["mes"] if C else T["ultimo_mes"], tc, fecha_dolar)
     if not T["meses"]:
-        return {"vacio": True, "periodo": periodo, "frase": "Todavía no hay ventas registradas.", "pie": pie, "periodos": []}
+        return {"vacio": True, "periodo": periodo, "pie": pie, "periodos": [],
+                "frase": "Este mes va en curso: todavía no hay un mes completo para comparar." if C else "Todavía no hay ventas registradas."}
     ult = T["ultimo_mes"]
     d12, d24 = mes_menos(ult, 11), mes_menos(ult, 23)
     desde = d12 if periodo == "12m" else T["meses"][0]
@@ -1351,8 +1365,10 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
             return "lo mismo que el año pasado"
         return f"{miles_txt(abs(v))} % {'más' if v > 0 else 'menos'} que el año pasado"
     if periodo == "12m":
-        frase = f"Este año vendiste Bs {miles_txt(bs)}" + (
-            "." if cmp is None else ", lo mismo que el año pasado." if redondear(abs(cmp), 0) == 0 else ", un " + mas_menos(cmp) + ".")
+        # Compara los últimos 12 meses COMPLETOS con los 12 anteriores: el mes en curso no cuenta.
+        frase = f"En los últimos 12 meses completos vendiste Bs {miles_txt(bs)}" + (
+            "." if cmp is None else ", lo mismo que en los 12 anteriores." if redondear(abs(cmp), 0) == 0
+            else f", un {miles_txt(abs(cmp))} % {'más' if cmp > 0 else 'menos'} que en los 12 anteriores.")
     else:
         frase = f"Desde {_mes_largo(T['meses'][0])} vendiste Bs {miles_txt(bs)} en {len(meses)} " + _plural(len(meses), "mes", "meses") + "."
     # Las tarjetas «Para comprar hoy» y «Dinero parado» son de hoy: no cambian con el período.
@@ -1380,7 +1396,15 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
     barras = [{"mes": m["mes"],
                "etiqueta": MESES_CORTOS[int(m["mes"][5:7]) - 1] if periodo == "12m" else (m["mes"][:4] if m["mes"][5:] == "01" or i == 0 else ""),
                "monto_bs": redondear(m["monto_bs"], 2), "alto_pct": redondear(m["monto_bs"] / alto * 100 if alto > 0 else 0, 1),
-               "mayor": i == pico} for i, m in enumerate(meses)]
+               "mayor": i == pico, "en_curso": False} for i, m in enumerate(meses)]
+    # El mes en curso va al final, con otro tono y «(en curso)»: no es el mejor mes ni entra en el promedio.
+    curso = None
+    if C:
+        nom_c = _mayuscula(MESES_TXT[int(C["mes"][5:7]) - 1])
+        curso = {"mes": C["mes"], "monto_bs": redondear(C["monto_bs"], 2), "unidades": C["unidades"], "etiqueta": nom_c + " (en curso)",
+                 "texto": f"{nom_c} va en curso (Bs {miles_txt(C['monto_bs'])} hasta hoy): no cuenta para el mejor mes, el promedio ni la comparación."}
+        barras.append({"mes": C["mes"], "etiqueta": MESES_CORTOS[int(C["mes"][5:7]) - 1] if periodo == "12m" else "", "monto_bs": curso["monto_bs"],
+                       "alto_pct": redondear(min(100, C["monto_bs"] / alto * 100) if alto > 0 else 0, 1), "mayor": False, "en_curso": True})
     # Temporada: el mes que más se vende en un año normal, si pasa del 10 % más.
     ind = temporadas(datos)["total"]["indice"]
     mt = -1
@@ -1395,7 +1419,7 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
     tipo_rep = {c["repuesto_id"]: c.get("categoria") or "Sin tipo" for c in ((datos.get("catalogo") or {}).get("repuestos") or [])}
     por_cli, por_rep = {}, {}
     for f in filas_venta(datos, tc):
-        if f["mes"] < desde:
+        if f["mes"] < desde or f["mes"] > ult:
             continue
         a, b = tipo_cli[f["cli"]], tipo_rep.get(f["rep"]) or "Sin tipo"
         por_cli[a] = por_cli.get(a, 0) + f["bs"]
@@ -1422,11 +1446,14 @@ def como_vamos(datos, tc, hoy, periodo="12m", fecha_dolar=None):
                    "texto": (f"en {n_sv} " + _plural(n_sv, "repuesto que no se vendió", "repuestos que no se vendieron") + " en todo el año")
                    if n_sv else "Ningún repuesto lleva un año sin venderse"},
         "meses": {
-            "titulo": _mayuscula(nom_mes(meses[pico]["mes"])) + " fue tu mejor mes",
+            # Si el mejor mes se llama igual que el mes en curso (dos «dic» en el gráfico), va con el año.
+            "titulo": _mayuscula(_mes_largo(meses[pico]["mes"]) if curso and curso["mes"][5:] == meses[pico]["mes"][5:] else nom_mes(meses[pico]["mes"])) + " fue tu mejor mes",
             "sub": f"Ventas de cada mes en bolivianos. La línea es tu promedio: Bs {miles_txt(prom)} al mes.",
             "promedio_bs": redondear(prom, 2), "promedio_pct": redondear(prom / alto * 100 if alto > 0 else 0, 1), "barras": barras,
             "aria": (f"Ventas de cada mes de {_mes_largo(meses[0]['mes'])} a {_mes_largo(ult)}. El más alto es {_mes_largo(meses[pico]['mes'])}, "
-                     f"con Bs {miles_txt(alto)}; el promedio es Bs {miles_txt(prom)} al mes.")},
+                     f"con Bs {miles_txt(alto)}; el promedio es Bs {miles_txt(prom)} al mes." +
+                     (f" {_mes_largo(curso['mes'])} va en curso, con Bs {miles_txt(curso['monto_bs'])} hasta hoy." if curso else "")),
+            "en_curso": curso},
         "temporada": temporada,
         "clientes": {"titulo": DC["titulo"], "sub": "Quién te compra, en bolivianos.", "porciones": DC["porciones"],
                      "centro_pct": DC["centro_pct"], "centro_txt": DC["centro_txt"], "aria": DC["aria"]},
@@ -1548,11 +1575,11 @@ def _trimestre_txt(t):
     return MESES_CORTOS[(q - 1) * 3] + "–" + MESES_CORTOS[q * 3 - 1] + " " + t[:4]
 
 
-def quien_me_compra(datos, tc, fecha_dolar=None):
-    """Pantalla «¿Quién me compra?» (ver motor.js: quienMeCompra)."""
+def quien_me_compra(datos, tc, fecha_dolar=None, hoy=None):
+    """Pantalla «¿Quién me compra?» (ver motor.js: quienMeCompra). Con hoy, el mes en curso no cuenta."""
     tc = num(tc)
-    T = dashboard(datos, tc)
-    TC = tablero_clientes(datos, tc)
+    T = dashboard(datos, tc, hoy)
+    TC = tablero_clientes(datos, tc, hoy)
     pie = pie_texto(T["ultimo_mes"], tc, fecha_dolar)
     nota = "Los clientes son de demostración: sus nombres y compras se inventaron sobre las ventas reales de carparts."
     if not T["clientes"]:

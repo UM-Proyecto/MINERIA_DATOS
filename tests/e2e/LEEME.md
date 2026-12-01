@@ -12,6 +12,38 @@ python3 src/simulador/generar_app.py && python3 src/tienda/generar_tienda.py && 
 node src/portal/servir_local.mjs --puerto 8790      # portal local con una base D1 de prueba en memoria
 ```
 
+## La base publicada no se toca
+
+Las pruebas que **escriben datos** nunca corren contra el sitio publicado. Hasta el 1-12-2026 algunas se corrieron
+contra él, y sus ventas de prueba inflaron «¿Cómo vamos?» (ver `src/portal/limpiar_pruebas.py`).
+
+- **Las que escriben** (marcar venta, pedir, recibir, cancelar, contar, carrito, cotizaciones, solicitudes y demanda):
+  `almacen`, `cuanto`, `cotizacion_por_correo`, `cotizar_vender`, `tienda_catalogo`, `que_comprar` y
+  `tienda_carrito`.
+  - Lo primero que hacen, antes de abrir el navegador, es llamar a `portal_local()` de `tests/e2e/_seguro.py`.
+  - Con `https://piezta-univalle.pages.dev`, `https://multipartes-univalle.pages.dev` o cualquier dirección que no
+    sea `localhost` o `127.0.0.1`, terminan con «Esta prueba escribe datos: corre solo contra el portal local…».
+  - **Sin dirección (o con `local`)** arrancan `src/portal/servir_local.mjs` en un puerto libre, con una base
+    temporal en memoria, y lo apagan al terminar. Cada corrida empieza con la base vacía.
+- **Las que solo leen** (`tienda_portada`, `menu_preguntas`, `como_vamos`, `textos_y_ayuda`, `como_funciona`,
+  `que_se_vende`, `quien_me_compra`, `menu_desplazable` y `cierre`) se pueden correr contra el sitio publicado.
+  - Pasan el navegador por `sin_escrituras()`: contra un sitio que no es local, la página solo puede leer y entrar.
+    Hace falta porque la tienda anota demanda sola, por ejemplo al elegir un auto sin repuestos.
+  - Al final dicen cuántas escrituras se bloquearon.
+- **`tests/test_e2e_seguro.py`** lo comprueba en cada `unittest`:
+  - corre de verdad las siete pruebas que escriben con las dos direcciones publicadas y verifica que se niegan sin
+    abrir nada;
+  - busca en todas las pruebas los botones que escriben, para que una prueba nueva que escriba no quede sin
+    protección;
+  - revisa que las de solo lectura bloqueen las escrituras.
+
+```
+python tests/e2e/tienda_carrito.py                       # arranca su propio portal local con una base temporal
+python tests/e2e/almacen.py local /tmp/capturas          # lo mismo, con carpeta de capturas
+python tests/e2e/almacen.py http://localhost:8790 /tmp/capturas    # contra un portal local ya andando
+python tests/e2e/cierre.py https://piezta-univalle.pages.dev /tmp/capturas    # solo lee: se puede
+```
+
 ## Las pruebas
 
 | Archivo | Qué comprueba | Historia |
@@ -43,8 +75,8 @@ python tests/e2e/cierre.py http://localhost:8790 /tmp/capturas
 ```
 
 Cada una termina con `FALLAS: ninguna` o con la lista de lo que falló, y deja capturas en la carpeta indicada. Con la
-dirección publicada (`https://piezta-univalle.pages.dev/#inicio`) prueban el sitio real. `cotizacion_por_correo.py`
-guarda cotizaciones de prueba, así que contra el sitio real conviene no correrla.
+dirección publicada (`https://piezta-univalle.pages.dev/#inicio`) se pueden correr solo las de solo lectura; las que
+escriben se niegan (ver «La base publicada no se toca»).
 
 **Controles.** Una prueba que no puede fallar no prueba nada. Por eso cada una se comprobó con un caso que tiene que
 fallar:
