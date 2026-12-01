@@ -11,6 +11,7 @@
 import importlib.util
 import io
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -31,6 +32,11 @@ def modulo(nombre, ruta):
 LP = modulo("limpiar_pruebas", RAIZ / "src/portal/limpiar_pruebas.py")
 
 
+def node_con_sqlite():
+    return shutil.which("node") is not None and subprocess.run(["node", "-e", "require('node:sqlite')"], capture_output=True).returncode == 0
+
+
+@unittest.skipUnless(node_con_sqlite(), "hace falta Node 22 o superior (node:sqlite)")
 class Servidor(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
