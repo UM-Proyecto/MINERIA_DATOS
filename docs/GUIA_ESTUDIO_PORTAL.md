@@ -7,8 +7,8 @@ demostración.
 > **Cómo se armó esta guía.** Ninguna cifra está escrita a mano. El script `src/guia/hechos.js` calcula cada número
 > con el mismo motor y los mismos datos que usa el portal, y `src/guia/generar_guia.py` los pone en este texto. La
 > prueba `tests/test_guia.py` vuelve a generar la guía y la compara con esta versión: si alguien cambia un número a
-> mano, la prueba falla. Los datos usados son los del 30 de noviembre de 2026, con el dólar oficial de **11,85 Bs** del
-> 27 de noviembre de 2026; si el dólar cambia, las cifras en bolivianos de los ejemplos cambian con él.
+> mano, la prueba falla. Los datos usados son los del 1 de diciembre de 2026, con el dólar oficial de **11,91 Bs** del
+> 1 de diciembre de 2026; si el dólar cambia, las cifras en bolivianos de los ejemplos cambian con él.
 
 Contenido:
 
@@ -87,7 +87,7 @@ historia se ve en el README.
 ### 2.2 El dólar oficial: Banco Central de Bolivia (dato real)
 
 - **Qué es.** El tipo de cambio oficial: cuántos bolivianos cuesta un dólar según el Banco Central de Bolivia (BCB).
-  Hoy: **11,85 Bs** por dólar, vigente el 27 de noviembre de 2026.
+  Hoy: **11,91 Bs** por dólar, vigente el 1 de diciembre de 2026.
 - **Cómo se trae (SCRUM-54).** El script `src/scrum-54/obtener_tco_bcb.py`:
   1. lee la página pública <https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php>;
   2. quita el HTML, lee la tabla «Tipo de cambio oficial, diario» y comprueba que no falten días;
@@ -96,7 +96,7 @@ historia se ve en el README.
 - **Se actualiza solo (SCRUM-71).** GitHub Actions corre ese script dos veces al día (09:30 y 18:00 de Bolivia), con
   `.github/workflows/tco-diario.yml`. Si hay un valor nuevo, regenera los datos, la empresa, la tienda y esta guía,
   corre las pruebas y lo guarda en el repositorio.
-- **Serie:** 154 días, desde el 27 de junio de 2026 (9,73 Bs). Antes de esa fecha el dólar
+- **Serie:** 158 días, desde el 27 de junio de 2026 (9,73 Bs). Antes de esa fecha el dólar
   oficial fue fijo, de 6,96 Bs.
 
 ### 2.3 Otros datos públicos
@@ -104,7 +104,7 @@ historia se ve en el README.
 - **Flete desde China (INE, dato real, HU-31).** El Instituto Nacional de Estadística publica el valor CIF y FOB de
   las importaciones. La diferencia entre los dos es el flete y el seguro: desde China da **7,8 %** del
   valor FOB. Está en `data/processed/hu-30-31/hu31_costos_importacion.csv`.
-- **Dólar paralelo (fuente privada, solo referencia).** 12,01 Bs al 29 de noviembre de 2026: promedio de
+- **Dólar paralelo (fuente privada, solo referencia).** 12,00 Bs al 1 de diciembre de 2026: promedio de
   venta en plataformas de compraventa entre personas (P2P), leído una vez al día de dolarbolivia.net o, si no
   responde, de Binance P2P (`src/scrum-54/obtener_paralelo.py`). **No entra en ningún cálculo.**
 
@@ -225,7 +225,7 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
 - **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de demanda,
   aunque el cliente no compre.
 - **Datos:** catálogo (`data/processed/scrum-74/catalogo.csv`), precio de lista por el dólar del día y stock.
-- **Ejemplo:** Correa de distribución para motor diésel 2.5 (REP-0019), 12 unidades → Bs 6.978,72. El cálculo está en 5.8.
+- **Ejemplo:** Correa de distribución para motor diésel 2.5 (REP-0019), 12 unidades → Bs 7.014,12. El cálculo está en 5.8.
 - **Cotización por correo (SCRUM-83):** al cotizar se pide un correo y se valida su forma. Al «enviar», la pantalla
   muestra cómo llegaría el correo, con la cotización en PDF adjunta. **El envío es de demostración:** no sale ningún
   correo; el servidor guarda la dirección y la hora junto a la cotización. La cotización imprimible la arma
@@ -240,10 +240,10 @@ horas y va firmada con una clave secreta guardada en Cloudflare.
 
 Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 
-- **Arriba (datos al 27 de noviembre de 2026):** «Este año vendiste Bs 109.460, un 4 % más que el año pasado.» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras;
-  con «Desde 2022» la frase es «Desde agosto de 2022 vendiste Bs 474.272 en 51 meses.».
+- **Arriba (datos al 1 de diciembre de 2026):** «Este año vendiste Bs 110.014, un 4 % más que el año pasado.» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras;
+  con «Desde 2022» la frase es «Desde agosto de 2022 vendiste Bs 476.672 en 51 meses.».
 - **Tres tarjetas:** piezas vendidas, 159 (20 % menos que el año pasado); «Para comprar hoy», 1 repuesto
-  (Bs 835, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», Bs 7.012
+  (Bs 630, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», Bs 7.047
   en 4 repuestos que no se vendieron en todo el año. Estas dos son de hoy y no cambian con el período.
 - **Ventas de cada mes:** columnas en bolivianos, el mes más alto en azul fuerte y una línea punteada con el promedio.
   El título es la conclusión: «Diciembre fue tu mejor mes». Debajo, el aviso de temporada: «En diciembre se vende 40 % más que en un mes normal. Haz tus pedidos con tiempo: los proveedores tardan hasta 60 días.».
@@ -252,28 +252,28 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 - **Ver detalle en tablas:** ventas de cada mes, por año y por repuesto.
 - **Cómo se calcula:** unidades de las compras por cliente (`data/processed/scrum-76/ventas_por_cliente.csv`) ×
   precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Este
-  año» son los 12 meses que terminan en octubre de 2026. En total: Bs 474.272 (797 unidades de agosto de 2022
+  año» son los 12 meses que terminan en octubre de 2026. En total: Bs 476.672 (797 unidades de agosto de 2022
   a octubre de 2026); los 5 mejores clientes suman el 51 %.
 
 ### 4.4 ¿Qué tengo que comprar? — SCRUM-66 (HU-09), SCRUM-67 a 70 y Piezta 3A
 
 Todas sus cifras y frases las arma `Motor.queComprar`, sobre la regla «pide antes del…» (5.13, `Motor.reposicion`).
-Con los datos al 27 de noviembre de 2026, los 30 repuestos quedan en 1 «Pedir ya», 1 «Pronto»,
-24 «Bien» y 4 «Sin ventas».
+Con los datos al 1 de diciembre de 2026, los 30 repuestos quedan en 1 «Pedir ya», 0 «Pronto»,
+25 «Bien» y 4 «Sin ventas».
 
-- **Arriba:** «Hoy hay que pedir 1 repuesto. Cuesta Bs 835.» Debajo, en gris: «Si no lo pides ahora, se acaba antes de que llegue el pedido.» La insignia roja del menú cuenta lo mismo.
+- **Arriba:** «Hoy hay que pedir 1 repuesto. Cuesta Bs 630.» Debajo, en gris: «Si no lo pides ahora, se acaba antes de que llegue el pedido.» La insignia roja del menú cuenta lo mismo.
 - **¿Cuánto tienes para comprar?** (`Motor.alcanzaPara`): se escribe un monto y responde al instante, del más urgente
-  al menos urgente. Con Bs 418: «No te alcanza ni para el primero: cuesta Bs 835.» Con todo lo necesario y Bs 1.000 más: «Te alcanza para el repuesto y te sobran Bs 1.000.»
+  al menos urgente. Con Bs 315: «No te alcanza ni para el primero: cuesta Bs 630.» Con todo lo necesario y Bs 1.000 más: «Te alcanza para el repuesto y te sobran Bs 1.000.»
   Una barra muestra lo que cuesta cada repuesto y hasta dónde llega el dinero; las tarjetas que no entran dicen «No
   alcanza».
-- **Pedir hoy** (punto rojo): una tarjeta por repuesto. Bujía de encendido de iridio: «Quedan 1 y vienen 5», «Proveedor China Beta · Llega en unos 60 días», «Pide 4 · Bs 835»; la barra dice «Te alcanza para 68 días» y «El pedido tarda 60 días, más 15 de reserva». «Pedir» crea el pedido con la API de pedidos
+- **Pedir hoy** (punto rojo): una tarjeta por repuesto. Bujía de encendido de iridio: «Quedan 1 y vienen 5», «Proveedor China Beta · Llega en unos 60 días», «Pide 3 · Bs 630»; la barra dice «Te alcanza para 70 días» y «El pedido tarda 60 días, más 15 de reserva». «Pedir» crea el pedido con la API de pedidos
   (`POST /api/pedidos`) y la tarjeta pasa a «Pedido el … · llega el …».
-- **Próximos 30 días** (punto ámbar): los «Pronto», con su fecha límite, el repuesto y el costo. Hoy: 1.
-- **Abajo:** «Los otros 28 repuestos están bien» (En 24 lo que tienes alcanza más allá de los próximos 30 días, y 4 no se vendieron en todo el año: no hace falta pedirlos.) y «¿Cómo lo sabe Piezta?»: «Mira cuánto vendiste por día en el último año, cuánto tienes y cuánto tarda el proveedor: si lo que tienes no alcanza para esperar el pedido más 15 días de reserva, te avisa que lo pidas.»
+- **Próximos 30 días** (punto ámbar): los «Pronto», con su fecha límite, el repuesto y el costo. Hoy: 0.
+- **Abajo:** «Los otros 29 repuestos están bien» (En 25 lo que tienes alcanza más allá de los próximos 30 días, y 4 no se vendieron en todo el año: no hace falta pedirlos.) y «¿Cómo lo sabe Piezta?»: «Mira cuánto vendiste por día en el último año, cuánto tienes y cuánto tarda el proveedor: si lo que tienes no alcanza para esperar el pedido más 15 días de reserva, te avisa que lo pidas.»
 - **Descargar pedido** (`Motor.pedidoPorProveedor`): lo marcado, agrupado por proveedor, en CSV para Excel (separado
-  con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: 1 proveedor, 4 unidades, Bs 835,20.
+  con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: 1 proveedor, 3 unidades, Bs 629,55.
 - **Cada tarjeta** tiene «Ver en detalle cuánto y a quién →», que abre «¿Cuánto pido y a quién?» con ese repuesto.
-- **Ver detalle de los repuestos:** los 30 con su estado y qué hacer, por ejemplo «Pide ya: lo que tienes alcanza para 9 semanas y el proveedor tarda 60 días.».
+- **Ver detalle de los repuestos:** los 30 con su estado y qué hacer, por ejemplo «Pide ya: lo que tienes alcanza para 10 semanas y el proveedor tarda 60 días.».
 - **Lo que te piden y no tienes** (`Motor.resumenDemanda`): frases del mes armadas con la demanda no atendida de la
   tienda («3 clientes buscaron repuestos para MAZDA BT-50 este mes», ««Filtro de aire»: 2 búsquedas sin resultado») y la
   lista de pedidos de clientes con su estado (nueva o respondida) y «Marcar respondida». Solo en el portal.
@@ -283,14 +283,14 @@ Con los datos al 27 de noviembre de 2026, los 30 repuestos quedan en 1 «Pedir y
 
 ### 4.5 ¿Qué tengo en el almacén? — Piezta 3B
 
-- **Arriba:** «Tienes 127 piezas guardadas y 23 en camino.», «Valen Bs 62.168.» y «1 repuesto hay que pedirlo ya.», con los botones «Recibir mercadería» y «Contar el
+- **Arriba:** «Tienes 127 piezas guardadas y 23 en camino.», «Valen Bs 62.483.» y «1 repuesto hay que pedirlo ya.», con los botones «Recibir mercadería» y «Contar el
   almacén».
 - **Tus próximos pedidos:** los 26 repuestos con fecha límite, del más cercano al más lejano. El primero:
   «Bujía de encendido de iridio: hoy · el proveedor tarda 60 días». Los urgentes tienen «Pedir ahora», que crea el pedido con la cantidad sugerida. Debajo, el aviso de
-  temporada: «Se viene temporada alta: en diciembre se vende un 40 % más que un mes normal. Revisa tus pedidos antes de que empiece.».
+  temporada: ningún aviso: el mes que viene no es de temporada alta.
 - **¿Cuánto te dura cada repuesto?:** barras en semanas, roja si hay que pedir ya, ámbar si es pronto y verde si
-  alcanza. El primero: «Bujía de encendido de iridio: 9 semanas, hay 1, vienen 5».
-- **4 repuestos no se vendieron en todo el año:** «Hay Bs 7.012 parados en ellos.» No vuelvas a pedirlos hasta que un cliente los busque.
+  alcanza. El primero: «Bujía de encendido de iridio: 10 semanas, hay 1, vienen 5».
+- **4 repuestos no se vendieron en todo el año:** «Hay Bs 7.047 parados en ellos.» No vuelvas a pedirlos hasta que un cliente los busque.
 - **Recibir mercadería:** cada pedido en camino se marca «Recibido completo» o «Llegó menos»; sube el stock y las
   fechas se recalculan sin recargar.
 - **Contar el almacén** (como la HU-18): elegir los repuestos, escribir lo contado sin ver lo que dice el sistema y
@@ -307,9 +307,9 @@ Junta la comparación de proveedores y el simulador de compra. Usa `Motor.compar
 `quiebreDolar` y `sensibilidad`. `#cuanto-y-a-quien/REP-0022` abre ese repuesto.
 
 - **Ejemplo:** REP-0022 (Bujía de encendido de iridio), con los supuestos de base.
-- **Arriba:** «Te conviene pedir 1 unidad a Proveedor Brasil Gama.» y qué hacer si cambia el dólar: si el dólar pasa de 12,05 Bs, pide 2 unidades («Para 1 mes más»).
+- **Arriba:** «Te conviene pedir 1 unidad a Proveedor Brasil Gama.» y qué hacer si cambia el dólar: si el dólar pasa de 12,10 Bs, pide 2 unidades («Para 1 mes más»).
 - **Paso 1, «¿A quién?»:** los 10 proveedores con el costo final de una unidad en Santa Cruz (con flete y
-  aduana). El más conveniente es Proveedor Brasil Gama: Bs 209, llega en 35 días y cumple a tiempo
+  aduana). El más conveniente es Proveedor Brasil Gama: Bs 210, llega en 35 días y cumple a tiempo
   9 de cada 10 veces. Elegir otro recalcula todo.
 - **Paso 2, «¿Cuánto?»:** «Lo justo», «Para 1 mes más», «Para 2 meses más» y «En dos partes», cada una con cantidad,
   costo final, «X de cada 10 veces te quedarías sin stock» y ganancia esperada. La recomendada es «Lo justo»: gana
@@ -324,9 +324,9 @@ Junta la comparación de proveedores y el simulador de compra. Usa `Motor.compar
 
 Todas sus cifras y frases las arma `Motor.queSeVende`.
 
-- **Arriba (datos al 27 de noviembre de 2026):** «13 repuestos no pueden faltar: dejan el 81 % de tus ventas.»
+- **Arriba (datos al 1 de diciembre de 2026):** «13 repuestos no pueden faltar: dejan el 81 % de tus ventas.»
 - **Imprescindibles, importantes y ocasionales** (la clase ABC con nombres simples, 5.1): Imprescindibles: 13 repuestos · 81 % de tus ventas; Importantes: 8 repuestos · 14 % de tus ventas; Ocasionales: 9 repuestos · 4 % de tus ventas. Al lado:
-  «8 repuestos se están acumulando: hay Bs 16.031 parados en ellos.», con enlace al almacén.
+  «8 repuestos se están acumulando: hay Bs 16.112 parados en ellos.», con enlace al almacén.
 - **¿En qué meses se vende más?** (índice estacional, 5.11): temporada alta en febrero, marzo, octubre, noviembre, diciembre. «Diciembre se vende 40 % más que un mes normal.» El
   calendario viene de carparts.
 - **¿Qué se venderá el próximo mes?** (regresión logística, 5.9): «Para noviembre de 2026: 2 muy probables, 6 posibles y 22 poco probables.» Cada repuesto lleva «Muy
@@ -340,7 +340,7 @@ Todas sus cifras y frases las arma `Motor.quienMeCompra`.
 - **Arriba:** «La mitad de tus ventas viene de 5 clientes.» Debajo: «Tus 5 mejores clientes dejan el 51 % de lo vendido desde agosto de 2022.» Nota fija: «Los clientes son de demostración: sus nombres y compras se inventaron sobre las ventas reales de carparts.»
 - **Dona por tipo de cliente:** «Los talleres mecánicos son más de la mitad de tus ventas» (Talleres mecánicos 55,7 %, Flotas de empresa 21,5 %, Repuesteras 16,9 %, Particulares 5,9 %).
 - **Tus 5 mejores clientes:** barras en bolivianos con un chip «Compra más», «Compra menos» o «Igual» (últimos 6
-  meses contra los 6 anteriores) y su última compra. El primero: Taller El Cruce, Bs 76.136, «Compra menos» (Últimos 6 meses: Bs 3.170; los 6 anteriores: Bs 6.093).
+  meses contra los 6 anteriores) y su última compra. El primero: Taller El Cruce, Bs 76.521, «Compra menos» (Últimos 6 meses: Bs 3.186; los 6 anteriores: Bs 6.124).
 - **Clientes que compran menos:** 9 clientes bajaron sus compras un 30 % o más, cada uno con «Llámale: compró X % menos que antes». El que más bajó:
   Cliente particular 1: «Llámale: no te compró nada en los últimos 6 meses.».
 - **Al tocar un cliente:** panel con sus compras de los 18 trimestres y sus 3 repuestos más comprados. Para el
@@ -354,18 +354,18 @@ Una sola pantalla que junta el catálogo, el cotizador, las cotizaciones guardad
 clientes. Sus cifras y frases salen de `Motor.vitrina`, `Motor.panelCotizar` (sobre `cotizar`, 5.8) y
 `Motor.resumenCotizaciones`; lo guardado, de la API del portal.
 
-- **Arriba:** «Tienes 30 repuestos para vender: 30 tienen stock hoy.» Debajo: «Precios con el dólar oficial de hoy, Bs 11,85. Desde 10 unidades, 5 % menos; desde 50 unidades, 10 % menos.»
+- **Arriba:** «Tienes 30 repuestos para vender: 30 tienen stock hoy.» Debajo: «Precios con el dólar oficial de hoy, Bs 11,91. Desde 10 unidades, 5 % menos; desde 50 unidades, 10 % menos.»
 - **¿Qué repuesto buscas?:** buscador grande y 8 tipos para filtrar (y, plegado, el filtro por vehículo).
-  Cada resultado es una tarjeta con foto, precio en Bs del día, si hay y «Cotizar». Por ejemplo, Correa de distribución para motor diésel 2.5: «Bs 612,17 por unidad», «Hay 12». Las fotos
+  Cada resultado es una tarjeta con foto, precio en Bs del día, si hay y «Cotizar». Por ejemplo, Correa de distribución para motor diésel 2.5: «Bs 615,27 por unidad», «Hay 12». Las fotos
   tienen licencia libre; sus créditos están al pie del buscador.
 - **Cotizar** se abre como panel desde la tarjeta: cantidad (con − y +), los tramos de descuento con el que
-  corresponde marcado, el total y el stock. Con 12 unidades de Correa de distribución para motor diésel 2.5: total Bs 6.978,72; «Por llevar 12 unidades, 5 % menos por unidad.»
-  «Ahorras Bs 367,32.» «Si llevas 38 unidades más, pagas 10 % menos por unidad.» «Hay stock para entregar las 12 unidades.»
+  corresponde marcado, el total y el stock. Con 12 unidades de Correa de distribución para motor diésel 2.5: total Bs 7.014,12; «Por llevar 12 unidades, 5 % menos por unidad.»
+  «Ahorras Bs 369,12.» «Si llevas 38 unidades más, pagas 10 % menos por unidad.» «Hay stock para entregar las 12 unidades.»
 - **Cliente:** se busca por nombre o se registra ahí mismo. «Guardar cotización» la guarda con su número y «Enviar por
   correo» además muestra el correo de demostración, como la tienda (no sale ningún correo).
 - **Cotizaciones:** la lista con «Todas», «Sin vender» y «Vendidas», «Ver PDF», «Marcar como venta» (descuenta el
   stock, pide confirmación y, si el repuesto cambia de estado, muestra el aviso de 4.5) y «Descargar en Excel». La
-  frase de arriba de la lista, por ejemplo: «2 cotizaciones: 1 se vendió (Bs 6.978,72) y 1 sigue sin vender.»
+  frase de arriba de la lista, por ejemplo: «2 cotizaciones: 1 se vendió (Bs 7.014,12) y 1 sigue sin vender.»
 - **Agregar repuesto** (uno por uno o varios con un archivo CSV) y **Agregar cliente:** formularios con validación en
   línea; el servidor vuelve a validar y guarda en D1. Lo nuevo aparece enseguida en el buscador.
 - **Editar** (en cada tarjeta, solo el importador): cambia nombre, tipo, proveedor, costo, margen o stock.
@@ -387,9 +387,9 @@ y dónde se usa:
 2. **Clasificación de la demanda:** 13 repuestos de clase A suman el 81,5 %; tipo de demanda con ADI y
    CV² (5.1 y 5.2).
 3. **Pronóstico:** el SBA da 0,45 por mes para REP-0022, el promedio de 12 meses 2,25 y la regla
-   nueva 2,62 (5.4 y 5.13).
+   nueva 2,55 (5.4 y 5.13).
 4. **Regla de reposición:** la clásica y la nueva, con la tabla de REP-0022, REP-0023, REP-0029 y REP-0030
-   (9 de los 30 cambian de estado).
+   (8 de los 30 cambian de estado).
 5. **Simulación de Monte Carlo:** puntaje, dólar de quiebre y sensibilidad (5.7).
 6. **Regresión logística:** el cálculo de REP-0022 término por término (p = 58,3 %; el portal muestra 58,2 %
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
@@ -410,12 +410,12 @@ Cuatro alternativas (A: lo justo; B: 30 días más; C: 60 días más; D: la cant
 | Alternativa | Cantidad | Puntaje (de 100) | Riesgo de quedarse sin stock | Ganancia media | Escenario desfavorable |
 |---|---|---|---|---|---|
 | A | 1 | 56 | 44 de 100 | Bs 522 | Bs −131 |
-| B | 2 | 44 | 42 de 100 | Bs 522 | Bs −178 |
-| C | 2 | 0 | 42 de 100 | Bs 522 | Bs −178 |
-| D | 2 | 0 | 44 de 100 | Bs 169 | Bs −512 |
+| B | 2 | 44 | 42 de 100 | Bs 522 | Bs −177 |
+| C | 2 | 0 | 42 de 100 | Bs 522 | Bs −177 |
+| D | 2 | 0 | 44 de 100 | Bs 168 | Bs −511 |
 
-Gana la alternativa A. Si el dólar pasa de **12,20 Bs** en 90 días, la mejor deja de ser
-A y pasa a ser B. El supuesto que más pesa es el dólar (Bs 340); el
+Gana la alternativa A. Si el dólar pasa de **12,25 Bs** en 90 días, la mejor deja de ser
+A y pasa a ser B. El supuesto que más pesa es el dólar (Bs 338); el
 que menos, Bs 17.
 
 #### Predicción de ventas — SCRUM-80
@@ -428,8 +428,8 @@ contra 0,189. Resultado en `data/processed/scrum-80/prediccion.json`, calculado 
 
 #### Importancia y rotación (ABC) — SCRUM-81
 
-13 repuestos de clase A concentran el 81 % de Bs 109.460. Acumulación en 8 repuestos
-(Bs 16.031 parados) y baja rotación en 16. 4 son A de rotación alta («no pueden faltar») y
+13 repuestos de clase A concentran el 81 % de Bs 110.014. Acumulación en 8 repuestos
+(Bs 16.112 parados) y baja rotación en 16. 4 son A de rotación alta («no pueden faltar») y
 9 C de rotación baja («no reponer»). Función `Motor.rotacion`.
 
 #### Temporadas de venta — SCRUM-75
@@ -460,8 +460,8 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
   1. Se ordenan los repuestos de mayor a menor valor vendido.
   2. Se suma el porcentaje acumulado.
   3. Los que llegan hasta el 80 % son clase A, hasta el 95 % clase B y el resto clase C.
-- **Ejemplo (12 meses):** el primero es REP-0028, con Bs 13.766, que es el 12,6 % del total; con el
-  segundo, REP-0013 (Bs 9.322), el acumulado llega a 21,1 %. Siguiendo así, 13 repuestos llegan al
+- **Ejemplo (12 meses):** el primero es REP-0028, con Bs 13.836, que es el 12,6 % del total; con el
+  segundo, REP-0013 (Bs 9.369), el acumulado llega a 21,1 %. Siguiendo así, 13 repuestos llegan al
   81 %: esos son los de clase A.
 - **Ojo, hay dos clases ABC:**
   - la de la pantalla de rotación es por dinero de los últimos 12 meses;
@@ -515,9 +515,9 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
   - **FOB:** puesto en el barco de origen, se suma el flete;
   - **CIF:** incluye flete y seguro hasta destino, no se suma flete.
 - **Ejemplo:** REP-0022 cuesta 16,70 USD en fábrica.
-  - Con Proveedor China Beta (CIF): fábrica Bs 197,90 + gastos Bs 10,90 = **Bs 208,80**.
-  - Con Proveedor China Alfa (FOB): fábrica Bs 197,90 + flete Bs 15,44 (7,8 %) + gastos Bs 11,69
-    = **Bs 225,03**.
+  - Con Proveedor China Beta (CIF): fábrica Bs 198,90 + gastos Bs 10,95 = **Bs 209,85**.
+  - Con Proveedor China Alfa (FOB): fábrica Bs 198,90 + flete Bs 15,51 (7,8 %) + gastos Bs 11,76
+    = **Bs 226,17**.
 - **Función:** `Motor.costoPuesto`.
 
 ### 5.6 Política de reposición (s, S) y stock de seguridad
@@ -544,7 +544,7 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
 - **Puntaje:** de cada 100 escenarios, en cuántos esa alternativa dejó más ganancia que las otras tres.
 - **Semilla fija (20261112):** el resultado se puede repetir exactamente.
 - **Dólar de quiebre:** se repite la simulación con dólares de 9 a 15 Bs (cada 5 centavos) y se busca dónde cambia
-  la alternativa ganadora: 12,20 Bs en el ejemplo.
+  la alternativa ganadora: 12,25 Bs en el ejemplo.
 - **Sensibilidad:** se lleva cada supuesto de un extremo al otro, sin tocar los demás, y se mide cuánto cambia la
   ganancia.
 - **Funciones:** `Motor.simular`, `Motor.quiebreDolar` y `Motor.sensibilidad`.
@@ -554,9 +554,9 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
 - **Regla:** precio por unidad = precio de lista × (1 − descuento del tramo). El descuento nunca deja el precio por
   debajo del costo puesto.
 - **Ejemplo:** Correa de distribución para motor diésel 2.5, 12 unidades:
-  - precio de lista Bs 612,17; 12 unidades están en el tramo de 10 a 50−1, con 5 %;
-  - precio por unidad Bs 581,56;
-  - subtotal Bs 7.346,04 − descuento Bs 367,32 = **Bs 6.978,72**.
+  - precio de lista Bs 615,27; 12 unidades están en el tramo de 10 a 50−1, con 5 %;
+  - precio por unidad Bs 584,51;
+  - subtotal Bs 7.383,24 − descuento Bs 369,12 = **Bs 7.014,12**.
 - **El servidor recalcula este precio con el motor** antes de guardarlo.
 - **Función:** `Motor.cotizar`.
 
@@ -625,7 +625,7 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
 
 ### 5.12 El dólar en los cálculos
 
-- **Dólar oficial (11,85 Bs):** con él se convierte a bolivianos todo costo y precio del día.
+- **Dólar oficial (11,91 Bs):** con él se convierte a bolivianos todo costo y precio del día.
 - **Dólar a 90 días:** es un supuesto que mueve quien decide.
 - **Dólar paralelo:** se muestra, pero no se usa en los cálculos.
 - **Pedidos de demostración del pasado:** se convirtieron con el dólar oficial del día de la orden.
@@ -646,14 +646,14 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
     hacia arriba.
 - **Las ventas del portal cuentan:** las cotizaciones marcadas como venta se suman a las del mes en que se vendieron,
   sin tocar el histórico de carparts. Los pedidos a proveedores todavía en camino se suman a lo que viene en camino.
-- **Por qué reemplaza a la clásica (datos al 27 de noviembre de 2026):**
+- **Por qué reemplaza a la clásica (datos al 1 de diciembre de 2026):**
   - REP-0030 vendió 1 unidad en 12 meses: la clásica lo daba «Pedir ya», la nueva «Bien».
   - REP-0023 y REP-0029 no vendieron nada en 12 meses (0 y 0 unidades): la clásica los daba
     «Vigilar» y «Vigilar»; la nueva, «Sin ventas».
   - REP-0022 vendió 27 unidades, pero el pronóstico de la clásica estimaba 0,45 por mes. La nueva
-    usa la venta real y la temporada (índice 1,18 en su plazo): sale «Pedir ya», con
-    −6,2 días para pedir. Sin temporada serían 6,1 días: la temporada adelanta la fecha.
-  - En total, 9 de los 30 repuestos cambian de estado de una regla a la otra.
+    usa la venta real y la temporada (índice 1,15 en su plazo): sale «Pedir ya», con
+    −4,5 días para pedir. Sin temporada serían 6,1 días: la temporada adelanta la fecha.
+  - En total, 8 de los 30 repuestos cambian de estado de una regla a la otra.
 
 ### 5.14 La frase bajo cada pregunta del menú (Piezta 4)
 
@@ -664,14 +664,14 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
   almacén?» repite el resumen del almacén (4.5); «¿Cuánto pido y a quién?» toma el repuesto más urgente y dice qué
   proveedor es el más barato y cuál el más rápido (4.6); «¿Qué se vende más?» da el repuesto con más unidades en 12
   meses; «¿Quién me compra?», el cliente con mayor parte de lo vendido (4.8); «Cotizar y vender», el dólar del día.
-- **Con los datos al 27 de noviembre de 2026:**
-  - ¿Cómo vamos? «Este año vendiste Bs 109.460, un 4 % más que el año pasado.»
-  - ¿Qué tengo que comprar? «Hay que pedir ya 1 repuesto y pronto 1 más.»
-  - ¿Qué tengo en el almacén? «Tienes 127 piezas guardadas y 23 en camino. Valen Bs 62.168.»
-  - ¿Cuánto pido y a quién? «Para Bujía de encendido de iridio, el más barato es Proveedor Brasil Gama (Bs 209 por unidad) y el más rápido, Proveedor Brasil Alfa (30 días).»
+- **Con los datos al 1 de diciembre de 2026:**
+  - ¿Cómo vamos? «Este año vendiste Bs 110.014, un 4 % más que el año pasado.»
+  - ¿Qué tengo que comprar? «Hay que pedir ya 1 repuesto.»
+  - ¿Qué tengo en el almacén? «Tienes 127 piezas guardadas y 23 en camino. Valen Bs 62.483.»
+  - ¿Cuánto pido y a quién? «Para Bujía de encendido de iridio, el más barato es Proveedor Brasil Gama (Bs 210 por unidad) y el más rápido, Proveedor Brasil Alfa (30 días).»
   - ¿Qué se vende más? «Lo que más se vendió en los últimos 12 meses: Bujía de encendido de iridio, 27 unidades.»
   - ¿Quién me compra? «Tu mejor cliente es Taller El Cruce: 16 % de todo lo vendido.»
-  - Cotizar y vender: «Cotiza con el dólar oficial de hoy, Bs 11,85, y registra cada venta.»
+  - Cotizar y vender: «Cotiza con el dólar oficial de hoy, Bs 11,91, y registra cada venta.»
 
 ---
 
@@ -714,7 +714,7 @@ para lo demás.
 4. **¿Cómo se actualiza el dólar?** Un script lee la página del BCB dos veces al día con GitHub Actions, valida la
    serie y regenera el portal.
 5. **¿Por qué el dólar oficial y no el paralelo?** El oficial tiene fuente pública y fecha. El paralelo
-   (12,01 Bs) es de fuente privada y solo se muestra como referencia.
+   (12,00 Bs) es de fuente privada y solo se muestra como referencia.
 6. **¿Por qué se llama Piezta y antes MULTIPARTES?** Hasta el 28 de noviembre de 2026 el proyecto usaba la marca y el
    sitio de una importadora real. Para no hacerse pasar por una empresa real, el equipo creó Piezta, una marca
    ficticia, y quitó todo lo tomado de su sitio. La dirección del sitio conserva el nombre anterior.
@@ -722,18 +722,18 @@ para lo demás.
 ### 7.2 La regla de reposición
 
 7. **¿Por qué cambiaron la regla de reposición?** Porque la clásica (punto de pedido y nivel máximo con el pronóstico
-   SBA) daba resultados que una persona no entiende, con los datos al 27 de noviembre de 2026:
+   SBA) daba resultados que una persona no entiende, con los datos al 1 de diciembre de 2026:
    - REP-0030 vendió 1 unidad en 12 meses y la clásica lo daba «Pedir ya»; la nueva, «Bien»;
    - REP-0023 y REP-0029 no vendieron nada en 12 meses y la clásica los daba «Vigilar»; la nueva, «Sin ventas»;
    - REP-0022 vendió 27 unidades, pero el SBA estimaba 0,45 por mes: reacciona lento cuando la venta
      sube.
 
    La regla nueva, «pide antes del…», usa la venta real de los últimos 12 meses ajustada por la temporada, y responde
-   con una fecha. 9 de los 30 repuestos cambian de estado. La clásica sigue en el «Detalle
+   con una fecha. 8 de los 30 repuestos cambian de estado. La clásica sigue en el «Detalle
    técnico» y en «Cómo funciona por dentro», para compararlas.
 8. **¿Cómo se anticipa un pedido?** Con la fecha límite: días que alcanza lo que hay y lo que viene en camino, menos el
-   plazo del proveedor y la reserva. Para REP-0022 quedan −6,2 días: «Pide ya: lo que tienes alcanza para 9 semanas y el proveedor tarda 60 días.». La temporada (índice
-   1,18 en su plazo) adelanta la fecha: sin ella serían 6,1 días. El portal lo avisa de
+   plazo del proveedor y la reserva. Para REP-0022 quedan −4,5 días: «Pide ya: lo que tienes alcanza para 10 semanas y el proveedor tarda 60 días.». La temporada (índice
+   1,15 en su plazo) adelanta la fecha: sin ella serían 6,1 días. El portal lo avisa de
    cuatro formas: la insignia roja del menú, «Tus próximos pedidos» en el almacén (26 con fecha, el primero
    «Bujía de encendido de iridio: hoy · el proveedor tarda 60 días»), el aviso de temporada y el aviso al vender, si una venta cambia el estado de un repuesto.
 9. **¿Qué es (s, S)?** Pedir cuando el stock y lo que viene en camino bajan a s, hasta llegar a S. Para REP-0022,
@@ -768,9 +768,9 @@ para lo demás.
 20. **¿Por qué el puntaje no es una probabilidad de acierto?** Porque compara las opciones entre sí: dice en cuántos
     futuros de cada 100 una dejó más ganancia que las otras.
 21. **¿Qué es el dólar de quiebre?** El dólar a 90 días desde el que conviene comprar más hoy. Para REP-0022,
-    12,20 Bs.
+    12,25 Bs.
 22. **¿Qué es el costo final en Santa Cruz?** Fábrica + flete + aduana, en bolivianos. Para REP-0022 con CIF,
-    Bs 208,80. Con FOB se suma el flete (7,8 % desde China); con CIF ya viene en el precio.
+    Bs 209,85. Con FOB se suma el flete (7,8 % desde China); con CIF ya viene en el precio.
 23. **¿Qué es el índice estacional?** La venta de cada mes ÷ el promedio. El más alto es diciembre, con
     1,4.
 
