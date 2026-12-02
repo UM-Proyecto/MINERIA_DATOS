@@ -1,6 +1,6 @@
 # HU-09 y SCRUM-66: alertas de reposición
 
-Generado por `src/hu-09/generar_alertas.py` con la lógica única del motor del simulador (`motor_ref.alertas`). Dólar: 11,91 Bs por dólar (2026-12-01).
+Generado por `src/hu-09/generar_alertas.py` con la lógica única del motor del simulador (`motor_ref.alertas`). Dólar: 11,96 Bs por dólar (2026-12-02).
 
 ## Resultado
 
@@ -26,14 +26,14 @@ Que la venta promedio no supere lo disponible no quiere decir que no haya riesgo
 
 | # | Repuesto | Estado | Faltante (HU-09) | Stock | En camino | Punto de pedido | Plazo | Venta en el plazo | Cantidad sugerida | Costo Bs |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | REP-0022 | Pedir ya | SIN_ALERTA | 1 | 5 | 8 | 60 | 0.91 | 3 | 629.55 |
-| 2 | REP-0020 | Pedir ya | SIN_ALERTA | 6 | 10 | 16 | 60 | 1.01 | 2 | 404.94 |
-| 3 | REP-0030 | Pedir ya | SIN_ALERTA | 2 | 0 | 2 | 40 | 0.22 | 1 | 838.23 |
-| 4 | REP-0019 | Vigilar | SIN_ALERTA | 12 | 0 | 11 | 35 | 1.89 | 1 | 455.44 |
-| 5 | REP-0029 | Vigilar | SIN_ALERTA | 4 | 0 | 3 | 55 | 2.14 | 1 | 870.14 |
-| 6 | REP-0023 | Vigilar | SIN_ALERTA | 7 | 0 | 6 | 45 | 1.74 | 1 | 81.58 |
-| 7 | REP-0003 | Vigilar | SIN_ALERTA | 6 | 0 | 5 | 50 | 1.15 | 1 | 296.68 |
-| 8 | REP-0002 | Cubierto | SIN_ALERTA | 7 | 0 | 6 | 30 | 0.72 | 1 | 439.96 |
+| 1 | REP-0022 | Pedir ya | SIN_ALERTA | 1 | 5 | 8 | 60 | 0.91 | 3 | 632.22 |
+| 2 | REP-0020 | Pedir ya | SIN_ALERTA | 6 | 10 | 16 | 60 | 1.01 | 2 | 406.64 |
+| 3 | REP-0030 | Pedir ya | SIN_ALERTA | 2 | 0 | 2 | 40 | 0.22 | 1 | 841.74 |
+| 4 | REP-0019 | Vigilar | SIN_ALERTA | 12 | 0 | 11 | 35 | 1.89 | 1 | 457.35 |
+| 5 | REP-0029 | Vigilar | SIN_ALERTA | 4 | 0 | 3 | 55 | 2.14 | 1 | 873.80 |
+| 6 | REP-0023 | Vigilar | SIN_ALERTA | 7 | 0 | 6 | 45 | 1.74 | 1 | 81.93 |
+| 7 | REP-0003 | Vigilar | SIN_ALERTA | 6 | 0 | 5 | 50 | 1.15 | 1 | 297.92 |
+| 8 | REP-0002 | Cubierto | SIN_ALERTA | 7 | 0 | 6 | 30 | 0.72 | 1 | 441.80 |
 | 9 | REP-0026 | Cubierto | SIN_ALERTA | 4 | 0 | 3 | 42 | 0.99 | 0 | 0.00 |
 | 10 | REP-0004 | Cubierto | SIN_ALERTA | 5 | 1 | 5 | 45 | 0.94 | 0 | 0.00 |
 | 11 | REP-0008 | Cubierto | SIN_ALERTA | 4 | 0 | 3 | 30 | 0.62 | 0 | 0.00 |
