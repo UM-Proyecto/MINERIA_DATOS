@@ -566,7 +566,8 @@ def reposicion(datos, tc, hoy):
         dp = dq - (plazo + reserva)
         estado = "pedir_ya" if dp <= EPS else "pronto" if dp <= umbral + EPS else "bien"
         fecha = fecha_mas(hoy, max(0, math.floor(dp + EPS)))
-        cantidad = max(techo(vd * (plazo + reserva + cobertura) - pos), 0)
+        # Se pide el día de la fecha límite: para entonces se habrá vendido vd · dp de lo que hay hoy.
+        cantidad = max(techo(vd * (plazo + reserva + cobertura + max(dp, 0)) - pos), 0)
         cantidad = 0 if estado == "bien" else max(cantidad, 1)
         cp = costo_puesto(rep, prov, tc)["total_bs"]
         texto = (("Pide ya: " if estado == "pedir_ya" else f"Pide antes del {_fecha_txt(fecha, hoy)}: ") +

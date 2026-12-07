@@ -644,7 +644,8 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
     más esos días;
   - estado: «Pedir ya» si los días para pedir son 0 o menos; «Pronto» si son {{rp_umbral}} o menos; «Bien» si son
     más; «Sin ventas» si no vendió nada en 12 meses (nunca se sugiere pedirlo);
-  - cantidad: lo que cubre el plazo, la reserva y {{rp_cobertura}} días más de venta, menos lo que hay, redondeado
+  - cantidad: lo que cubre el plazo, la reserva y {{rp_cobertura}} días más de venta (unos 6 meses), menos lo que
+    quede el día en que se hace el pedido, redondeado
     hacia arriba.
 - **Las ventas del portal cuentan:** las cotizaciones marcadas como venta se suman a las del mes en que se vendieron,
   sin tocar el histórico de carparts. Los pedidos a proveedores todavía en camino se suman a lo que viene en camino.
