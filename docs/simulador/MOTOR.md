@@ -95,7 +95,7 @@ La regla que usan las pantallas de negocio (alertas, plan con presupuesto, insig
   - `bien`: el resto;
   - `sin_ventas`: no vendió nada en 12 meses (**nunca** se sugiere pedirlo);
   - `sin_datos`: falta el stock o el plazo.
-- **cantidad sugerida** = lo que cubre plazo + reserva + cobertura, menos la posición, redondeado hacia arriba. Al menos 1 en `pedir_ya` y `pronto`; 0 en los demás estados. Su costo sale de `costoPuesto`.
+- **cantidad sugerida** = lo que cubre plazo + reserva + cobertura, menos la posición que quedará el día de la fecha límite (posición − venta diaria × días para pedir), redondeado hacia arriba. Al menos 1 en `pedir_ya` y `pronto`; 0 en los demás estados. Su costo sale de `costoPuesto`.
 - **texto**, armado con las mismas cifras: «Pide antes del 25 de diciembre: lo que tienes alcanza para 12 semanas y el proveedor tarda 42 días.», «Pide ya: …» o «No se vendió en los últimos 12 meses: no hace falta pedir.».
 
 Las filas salen ordenadas por estado y, dentro de cada estado, por los días para pedir. Los parámetros están en `datos.parametros` (los pone `preparar_datos.py`); si falta alguno, la función avisa en vez de suponerlo:
@@ -103,7 +103,7 @@ Las filas salen ordenadas por estado y, dentro de cada estado, por los días par
 | Parámetro | Valor | Qué es |
 |---|---|---|
 | `reserva_dias` | 15 | días de venta de reserva, además del plazo del proveedor |
-| `cobertura_dias` | 30 | días de venta que cubre cada pedido, además del plazo y la reserva |
+| `cobertura_dias` | 180 | días de venta que cubre cada pedido, además del plazo y la reserva. Con 30, cada importación traía 1 o 2 unidades; el lote económico con los costos del set (Bs 350 por pedido, 1,5 % al mes) da 212 días o más en todos los repuestos que se venden |
 | `umbral_pronto_dias` | 30 | con esa cantidad de días para pedir o menos, el repuesto está «pronto» |
 
 Las fechas se calculan con un calendario de enteros propio (`fechaMas`), igual en JavaScript y en Python, sin `Date` ni husos horarios.
@@ -296,7 +296,7 @@ Estos valores no salen de MULTIPARTES ni de una fuente pública. Son supuestos d
 | Costo por pedido (trámites y despacho) | 350 Bs por pedido | `parametros.costo_pedido_bs` |
 | Costo del capital | 1,5 % al mes | `parametros.costo_capital_mensual` |
 | Atraso extra cuando el proveedor no cumple | uniforme de 5 a 20 días | constante en `motor.js` |
-| Reserva, cobertura y umbral de la regla «pide antes del…» | 15, 30 y 30 días | `parametros.reserva_dias`, `parametros.cobertura_dias`, `parametros.umbral_pronto_dias` |
+| Reserva, cobertura y umbral de la regla «pide antes del…» | 15, 180 y 30 días | `parametros.reserva_dias`, `parametros.cobertura_dias`, `parametros.umbral_pronto_dias` |
 | Llegada de lo que ya está en camino | a la mitad del plazo normal del proveedor asignado | constante en `motor.js` |
 | Proveedores, plazos, costos en USD, precios, stock, punto de pedido y nivel máximo | ver `docs/scrum-55/LEEME.md` | `repuestos.csv`, `proveedores.csv` |
 

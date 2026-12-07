@@ -1184,7 +1184,8 @@ var Motor = (function () {
       var dq = pos / vd, dp = dq - (plazo + reserva);
       var estado = dp <= EPS ? "pedir_ya" : dp <= umbral + EPS ? "pronto" : "bien";
       var fecha = fechaMas(hoy, Math.max(0, Math.floor(dp + EPS)));
-      var cantidad = Math.max(techo(vd * (plazo + reserva + cobertura) - pos), 0);
+      // Se pide el día de la fecha límite: para entonces se habrá vendido vd · dp de lo que hay hoy.
+      var cantidad = Math.max(techo(vd * (plazo + reserva + cobertura + Math.max(dp, 0)) - pos), 0);
       cantidad = estado === "bien" ? 0 : Math.max(cantidad, 1);
       var cp = costoPuesto(rep, prov, tc).total_bs;
       return Object.assign(base, {

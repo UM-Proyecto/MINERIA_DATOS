@@ -47,7 +47,10 @@ PARAMETROS = {
     "semilla": 20261112,
     # Regla «pide antes del…» (Motor.reposicion, fase 3A de Piezta). Supuestos del equipo, no datos de la empresa.
     "reserva_dias": 15,          # días de venta que se guardan de reserva además del plazo del proveedor
-    "cobertura_dias": 30,        # días de venta que cubre cada pedido, además del plazo y la reserva
+    # Días de venta que cubre cada pedido, además del plazo y la reserva. Con 30, cada importación (Bs 350 de trámite)
+    # traía un mes de venta: 1 o 2 unidades. El lote económico con los costos de este set da 212 días o más en todos
+    # los repuestos que se venden; 180 (6 meses) queda por debajo de todos.
+    "cobertura_dias": 180,
     "umbral_pronto_dias": 30,    # si faltan 30 días o menos para la fecha límite, el repuesto está «pronto»
 }
 

@@ -128,10 +128,26 @@ class Regla(unittest.TestCase):
             if estado == "bien":
                 self.assertEqual((f["cantidad_sugerida"], f["costo_bs"]), (0, 0))
             else:
-                q = max(math.ceil(vd * (plazo + P["reserva_dias"] + P["cobertura_dias"]) - pos - 1e-9), 1)
+                q = max(math.ceil(vd * (plazo + P["reserva_dias"] + P["cobertura_dias"] + max(dp, 0)) - pos - 1e-9), 1)
                 self.assertEqual(f["cantidad_sugerida"], q)
                 cp = ref.costo_puesto(r, prov[r["proveedor_id"]], TC)["total_bs"]
                 self.assertAlmostEqual(f["costo_bs"], round(q * cp, 2), places=2)
+
+    def test_pedido_cubre_la_cobertura_el_dia_que_se_hace(self):
+        """Regresión (7-dic): un repuesto «pronto» con 80 a 105 días de stock pedía 1 unidad, porque la cantidad se
+        calculaba con el stock de hoy y no con el del día del pedido, y cada pedido cubría sólo 30 días de venta."""
+        self.assertGreaterEqual(self.d["parametros"]["cobertura_dias"], 180)
+        from test_que_comprar import pronto
+        filas = [f for f in ref.reposicion(pronto(self.d), TC, HOY) if f["estado"] in ("pedir_ya", "pronto")]
+        self.assertGreaterEqual(len([f for f in filas if f["estado"] == "pronto"]), 5)
+        cob = self.d["parametros"]["cobertura_dias"]
+        for f in filas:
+            vd = f["venta_diaria"]
+            # El día de la fecha límite: lo que quede más lo que se pide alcanza para plazo + reserva + cobertura.
+            queda = f["posicion"] - vd * max(f["dias_para_pedir"], 0)
+            self.assertGreaterEqual(queda + f["cantidad_sugerida"], vd * (f["plazo"] + self.d["parametros"]["reserva_dias"] + cob) - 1e-6, f["id"])
+            self.assertGreaterEqual(f["cantidad_sugerida"], math.ceil(vd * cob - 1e-9), f["id"])
+            self.assertLessEqual(f["cantidad_sugerida"], math.ceil(vd * 365) + 1, f["id"])  # nunca más de un año de venta
 
     def test_sin_ventas_nunca_se_pide(self):
         for d in (self.d, casos(self.d)[2][0]):

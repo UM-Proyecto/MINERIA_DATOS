@@ -167,7 +167,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 504 pruebas automáticas en 42 archivos, con
+- **Las pruebas (`tests/`).** 505 pruebas automáticas en 42 archivos, con
   `python -m unittest discover -s tests`, y 16 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
@@ -243,7 +243,7 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 - **Arriba (datos al 4 de diciembre de 2026):** «En los últimos 12 meses completos vendiste Bs 111.492, un 4 % más que en los 12 anteriores.» El control «Últimos 12 meses / Desde 2022» cambia todas las cifras;
   con «Desde 2022» la frase es «Desde agosto de 2022 vendiste Bs 483.076 en 51 meses.».
 - **Tres tarjetas:** piezas vendidas, 159 (20 % menos que el año pasado); «Para comprar hoy», 1 repuesto
-  (Bs 638, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», Bs 7.142
+  (Bs 3.403, con enlace a «¿Qué tengo que comprar?»); «Dinero parado en el almacén», Bs 7.142
   en 4 repuestos que no se vendieron en todo el año. Estas dos son de hoy y no cambian con el período.
 - **Ventas de cada mes:** columnas en bolivianos, el mes más alto en azul fuerte y una línea punteada con el promedio.
   El título es la conclusión: «Diciembre fue tu mejor mes». Debajo, el aviso de temporada: «En diciembre se vende 40 % más que en un mes normal. Haz tus pedidos con tiempo: los proveedores tardan hasta 60 días.».
@@ -263,17 +263,17 @@ Todas sus cifras y frases las arma `Motor.queComprar`, sobre la regla «pide ant
 Con los datos al 4 de diciembre de 2026, los 30 repuestos quedan en 1 «Pedir ya», 0 «Pronto»,
 25 «Bien» y 4 «Sin ventas».
 
-- **Arriba:** «Hoy hay que pedir 1 repuesto. Cuesta Bs 638.» Debajo, en gris: «Si no lo pides ahora, se acaba antes de que llegue el pedido.» La insignia roja del menú cuenta lo mismo.
+- **Arriba:** «Hoy hay que pedir 1 repuesto. Cuesta Bs 3.403.» Debajo, en gris: «Si no lo pides ahora, se acaba antes de que llegue el pedido.» La insignia roja del menú cuenta lo mismo.
 - **¿Cuánto tienes para comprar?** (`Motor.alcanzaPara`): se escribe un monto y responde al instante, del más urgente
-  al menos urgente. Con Bs 319: «No te alcanza ni para el primero: cuesta Bs 638.» Con todo lo necesario y Bs 1.000 más: «Te alcanza para el repuesto y te sobran Bs 1.000.»
+  al menos urgente. Con Bs 1.701: «No te alcanza ni para el primero: cuesta Bs 3.403.» Con todo lo necesario y Bs 1.000 más: «Te alcanza para el repuesto y te sobran Bs 1.000.»
   Una barra muestra lo que cuesta cada repuesto y hasta dónde llega el dinero; las tarjetas que no entran dicen «No
   alcanza».
-- **Pedir hoy** (punto rojo): una tarjeta por repuesto. Bujía de encendido de iridio: «Quedan 1 y vienen 5», «Proveedor China Beta · Llega en unos 60 días», «Pide 3 · Bs 638»; la barra dice «Te alcanza para 71 días» y «El pedido tarda 60 días, más 15 de reserva». «Pedir» crea el pedido con la API de pedidos
+- **Pedir hoy** (punto rojo): una tarjeta por repuesto. Bujía de encendido de iridio: «Quedan 1 y vienen 5», «Proveedor China Beta · Llega en unos 60 días», «Pide 16 · Bs 3.403»; la barra dice «Te alcanza para 71 días» y «El pedido tarda 60 días, más 15 de reserva». «Pedir» crea el pedido con la API de pedidos
   (`POST /api/pedidos`) y la tarjeta pasa a «Pedido el … · llega el …».
 - **Próximos 30 días** (punto ámbar): los «Pronto», con su fecha límite, el repuesto y el costo. Hoy: 0.
 - **Abajo:** «Los otros 29 repuestos están bien» (En 25 lo que tienes alcanza más allá de los próximos 30 días, y 4 no se vendieron en todo el año: no hace falta pedirlos.) y «¿Cómo lo sabe Piezta?»: «Mira cuánto vendiste por día en el último año, cuánto tienes y cuánto tarda el proveedor: si lo que tienes no alcanza para esperar el pedido más 15 días de reserva, te avisa que lo pidas.»
 - **Descargar pedido** (`Motor.pedidoPorProveedor`): lo marcado, agrupado por proveedor, en CSV para Excel (separado
-  con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: 1 proveedor, 3 unidades, Bs 638,01.
+  con «;» y coma decimal) o en una página para imprimir o guardar como PDF. Con lo de hoy: 1 proveedor, 16 unidades, Bs 3.402,72.
 - **Cada tarjeta** tiene «Ver en detalle cuánto y a quién →», que abre «¿Cuánto pido y a quién?» con ese repuesto.
 - **Ver detalle de los repuestos:** los 30 con su estado y qué hacer, por ejemplo «Pide ya: lo que tienes alcanza para 10 semanas y el proveedor tarda 60 días.».
 - **Lo que te piden y no tienes** (`Motor.resumenDemanda`): frases del mes armadas con la demanda no atendida de la
@@ -644,7 +644,8 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
     más esos días;
   - estado: «Pedir ya» si los días para pedir son 0 o menos; «Pronto» si son 30 o menos; «Bien» si son
     más; «Sin ventas» si no vendió nada en 12 meses (nunca se sugiere pedirlo);
-  - cantidad: lo que cubre el plazo, la reserva y 30 días más de venta, menos lo que hay, redondeado
+  - cantidad: lo que cubre el plazo, la reserva y 180 días más de venta (unos 6 meses), menos lo que
+    quede el día en que se hace el pedido, redondeado
     hacia arriba.
 - **Las ventas del portal cuentan:** las cotizaciones marcadas como venta se suman a las del mes en que se vendieron,
   sin tocar el histórico de carparts. Los pedidos a proveedores todavía en camino se suman a lo que viene en camino.
@@ -784,7 +785,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 504 pruebas automáticas y 16 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 505 pruebas automáticas y 16 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.
