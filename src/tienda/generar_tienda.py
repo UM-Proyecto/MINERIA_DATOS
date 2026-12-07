@@ -25,6 +25,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[2]
 PLANTILLA = BASE / "src/tienda/plantilla_tienda.html"
 ESTILO = BASE / "src/estilo/piezta.css"
+ICONOS = BASE / "src/estilo/iconos.html"  # favicon e ícono táctil, sacados de logo.svg (va en el <head>)
 LOGO = BASE / "src/estilo/logo.svg"
 IMG_CATALOGO = BASE / "data/raw/scrum-74/imagenes"
 DATOS = BASE / "data/processed/simulador/datos_app.json"
@@ -33,7 +34,7 @@ COTDOC = BASE / "src/portal/cotizacion_doc.js"  # cotización imprimible y corre
 FILTRO = BASE / "src/portal/filtro_vehiculo.js"  # filtro marca → modelo → año (D9), va después de COTDOC
 SALIDA = BASE / "reports/tienda/MULTIPARTES_Tienda.html"
 
-MARCAS = ("__TIENDA__", "__MOTOR__", "__ESTILO__")  # una vez cada una
+MARCAS = ("__TIENDA__", "__MOTOR__", "__ESTILO__", "__ICONOS__")  # una vez cada una
 MARCA_LOGO = "__LOGO_PIEZTA__"  # una o más veces (barra de arriba y pie)
 # WhatsApp de Piezta: solo dígitos, con el código de país (por ejemplo "59170000000"). Piezta es ficticia: mientras
 # esté vacío, la tienda muestra el marcador [Número de WhatsApp] y los botones avisan que son de demostración.
@@ -79,6 +80,7 @@ def generar(salida=SALIDA):
         raise SystemExit("motor.js no tiene la forma esperada")
     t = seguro_en_script(json.dumps(datos_tienda(), ensure_ascii=False, separators=(",", ":")))
     html = plantilla.replace("__ESTILO__", ESTILO.read_text(encoding="utf-8")).replace(MARCA_LOGO, LOGO.read_text(encoding="utf-8").strip())
+    html = html.replace("__ICONOS__", ICONOS.read_text(encoding="utf-8").strip())
     html = html.replace("__WHATSAPP__", "".join(ch for ch in WHATSAPP if ch.isdigit()))
     html = html.replace("__TIENDA__", t).replace("__MOTOR__", seguro_en_script(motor + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
     salida.parent.mkdir(parents=True, exist_ok=True)
