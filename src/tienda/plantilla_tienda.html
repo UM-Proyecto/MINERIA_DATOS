@@ -304,6 +304,59 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
   .fi-acc{flex-direction:column-reverse}.ca-vista{display:flex}.ca-vista button{flex:1;padding:0 8px;font-size:.8125rem}
   .cot{padding:18px}
 }
+/* Movimiento de la portada (7-12-2026): entrada del título y del anillo del logo, cinta de marcas, entradas al bajar. */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.pz-orbita{position:absolute;z-index:-1;pointer-events:none;left:calc(50% + 278px);top:50%;width:560px;aspect-ratio:1;transform:translate(-50%,-50%)}
+.hero .w{position:relative}
+.pz-orbita circle.r1{fill:none;stroke:#3451C7;stroke-opacity:.16;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:pz-traza 1.6s cubic-bezier(.22,1,.36,1) .15s forwards}
+.pz-orbita circle.r2{fill:none;stroke:#3451C7;stroke-opacity:.08;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;animation:pz-traza 2s cubic-bezier(.22,1,.36,1) .35s forwards}
+.pz-orbita g.gira{transform-origin:50% 50%;animation:pz-gira 2.2s cubic-bezier(.22,1,.36,1) .2s both}
+.pz-orbita circle.dot{fill:#FFB547;filter:drop-shadow(0 4px 10px rgba(245,165,36,.45))}
+@keyframes pz-traza{to{stroke-dashoffset:0}}
+@keyframes pz-gira{from{transform:rotate(-140deg)}to{transform:rotate(0)}}
+#inicio h1{font-size:clamp(2.25rem,4.2vw,3.6rem);letter-spacing:-.035em;text-wrap:balance}
+.hero h1 .ya{position:relative;white-space:nowrap;color:#24399A}
+.hero h1 .ya::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.16em;border-radius:99px;background:#FFB547;z-index:-1;
+  transform:scaleX(0);transform-origin:left;animation:pz-subraya .9s cubic-bezier(.22,1,.36,1) .55s forwards}
+@keyframes pz-subraya{to{transform:scaleX(1)}}
+.hero .h-dolar .dot{position:relative}
+.hero .h-dolar .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:currentColor;opacity:.35;animation:pz-late 2.4s ease-out infinite}
+@keyframes pz-late{0%{transform:scale(.4);opacity:.45}70%,100%{transform:scale(1.8);opacity:0}}
+.hg>div:first-child>*{animation:pz-sube .8s cubic-bezier(.22,1,.36,1) both}
+.hg>div:first-child>*:nth-child(2){animation-delay:.06s}.hg>div:first-child>*:nth-child(3){animation-delay:.12s}.hg>div:first-child>*:nth-child(4){animation-delay:.18s}
+.hero .qc.auto{box-shadow:0 2px 6px rgba(16,24,64,.06),0 30px 70px -20px rgba(36,57,154,.35);border:1px solid rgba(52,81,199,.12);
+  animation:pz-tarjeta 1s cubic-bezier(.22,1,.36,1) .25s both}
+@keyframes pz-sube{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pz-tarjeta{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+/* Marcas: cinta continua que se detiene al pasar el puntero. */
+.marcas .ml{flex-wrap:nowrap;width:max-content;animation:pz-cinta 38s linear infinite}
+.pz-cinta{overflow:hidden;padding:6px 0 10px;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marcas .ml:hover{animation-play-state:paused}
+@keyframes pz-cinta{to{transform:translateX(-50%)}}
+/* Al bajar: cada bloque entra una sola vez (desenfoque y subida). */
+.pz-revela{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),filter .7s cubic-bezier(.22,1,.36,1);transition-delay:var(--pz-d,0ms)}
+.pz-revela.pz-visto{opacity:1;transform:none;filter:none}
+/* Tarjetas del catálogo: se levantan y la foto se acerca. */
+.fi{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1)}
+.fi .fi-foto img{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover) and (pointer:fine){.fi:hover{transform:translateY(-4px);box-shadow:0 2px 6px rgba(16,24,64,.08),0 22px 44px -12px rgba(16,24,64,.22)}.fi:hover .fi-foto img{transform:scale(1.05)}}
+/* Tres pasos: la línea que los une se dibuja al llegar. */
+.pasos{position:relative}
+.pasos::before{content:"";position:absolute;left:38px;right:38px;top:38px;height:2px;background:linear-gradient(90deg,#3451C7,#7B93F0);transform:scaleX(0);transform-origin:left;
+  transition:transform 1.1s cubic-bezier(.22,1,.36,1) .2s;z-index:0}
+.pasos.pz-visto::before{transform:scaleX(1)}
+.pasos .pa{position:relative;z-index:1}
+.pa b{box-shadow:0 0 0 6px #fff}
+/* Total de la cotización: el número cambia con un leve salto. */
+.pz-salta{animation:pz-salto .45s cubic-bezier(.22,1,.36,1)}
+@keyframes pz-salto{0%{transform:translateY(6px);opacity:.3}100%{transform:none;opacity:1}}
+@media (max-width:760px){.pz-orbita{width:150vw;left:100%;top:30%}.pasos::before{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .pz-orbita circle.r1,.pz-orbita circle.r2{stroke-dashoffset:0}.pz-orbita g.gira{animation:none}
+  .hero h1 .ya::after{transform:none}.hero .h-dolar .dot::after{display:none}
+  .marcas .ml{animation:none;flex-wrap:wrap;width:auto}.pz-cinta{-webkit-mask:none;mask:none}
+  .pz-revela{transform:none;filter:none}.pasos::before{transform:scaleX(1)}
+}
 </style>
 <style>
 __ESTILO__
@@ -327,9 +380,10 @@ __ESTILO__
 
 <main>
 <div class="hero" id="inicio"><div class="w hg">
+  <svg class="pz-orbita" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle class="r2" cx="100" cy="100" r="97" pathLength="1"/><circle class="r1" cx="100" cy="100" r="88" pathLength="1"/><g class="gira"><circle class="dot" cx="12" cy="100" r="4"/></g></svg>
   <div>
     <p class="h-dolar"><span class="dot" aria-hidden="true"></span><span id="h-dolar"></span></p>
-    <h1>El repuesto de tu auto, con su precio al instante.</h1>
+    <h1>El repuesto de tu auto, con su precio <span class="ya">al instante</span>.</h1>
     <p>Elige tu auto o la pieza que buscas: ves el precio en bolivianos, cuánto hay en el almacén y te enviamos la cotización por correo.</p>
     <ul class="h-tags" id="h-tags">
       <li class="c-discos"><i aria-hidden="true"></i>Precio en bolivianos</li><li class="c-cubos"><i aria-hidden="true"></i>Stock a la vista</li>
@@ -344,7 +398,7 @@ __ESTILO__
   </div>
 </div></div>
 
-<div class="marcas" aria-labelledby="marcas-t"><div class="w"><p class="t" id="marcas-t">Repuestos para vehículos de estas marcas</p><ul class="ml" id="marcas"></ul></div></div>
+<div class="marcas" aria-labelledby="marcas-t"><div class="w"><p class="t" id="marcas-t">Repuestos para vehículos de estas marcas</p><div class="pz-cinta"><ul class="ml" id="marcas"></ul></div></div></div>
 
 <section class="blanco" id="por-que"><div class="w"><div class="ti"><h2>¿Por qué Piezta?</h2></div>
   <div class="por">
@@ -530,7 +584,9 @@ const FV = FiltroVehiculo, APL = T.aplicaciones.filas, APL_DE = FV.indice(APL);
 const V = {marca: "", modelo: "", anio: ""};
 const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
 // Las marcas de la portada son las de la tabla de compatibilidades, no una lista escrita a mano.
-$("marcas").innerHTML = FV.marcas(APL).map(m => `<li>${esc(m)}</li>`).join("");
+$("marcas").innerHTML = FV.marcas(APL).map(m => `<li>${esc(m)}</li>`).join("") +
+  // La cinta pasa la lista dos veces para que el ciclo no tenga salto; la copia no se lee en voz alta.
+  (matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : FV.marcas(APL).map(m => `<li aria-hidden="true">${esc(m)}</li>`).join(""));
 function pintarVehiculo(){
   $("ca-ma").innerHTML = opt("", "Todas") + FV.marcas(APL).map(m => opt(m, m)).join("") + opt(NO_ESTA, "Mi auto no está en la lista");
   $("ca-ma").value = V.marca;
@@ -987,6 +1043,15 @@ if(PORTAL){
     pedir("/api/version", null).then(v => { if(!v || v.v !== VIVO.version) cargarPortal(); else { VIVO.t = Date.now(); pintarActualizado(); } }); });
   setInterval(pintarActualizado, 10000);
 }
+// Entradas al bajar: cada bloque que todavía no se ve aparece una sola vez. Lo que ya está en pantalla no se esconde.
+if(!reducir() && "IntersectionObserver" in window){
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("pz-visto"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -10% 0px"});
+  document.querySelectorAll("main section .ti, .por > *, .pasos, .pasos .pa, .cot, #no-encuentras .ne, .nos > *").forEach((el, i) => {
+    if(el.getBoundingClientRect().top < innerHeight) { el.classList.add("pz-visto"); return; }
+    if(!el.classList.contains("pasos")){ el.classList.add("pz-revela"); el.style.setProperty("--pz-d", (i % 4) * 70 + "ms"); }
+    io.observe(el);
+  });
+} else document.querySelector(".pasos")?.classList.add("pz-visto");
 })();
 </script>
 </body>
