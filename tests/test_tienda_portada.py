@@ -94,7 +94,7 @@ class Portada(unittest.TestCase):
         self.assertIn(".menu .emp{background:none;color:var(--pz-texto-2)", self.h)   # discreto: no es un botón azul
 
     def test_portada(self):
-        self.assertIn("<h1>El repuesto de tu auto, con su precio al instante.</h1>", self.h)
+        self.assertIn('<h1>El repuesto de tu auto, con su precio <span class="ya">al instante</span>.</h1>', self.h)
         self.assertIn('$("h-dolar").textContent = `Dólar oficial de hoy: Bs ${nf(TC.valor)}`', self.h)
         self.assertIn('$("h-desc").textContent = `Descuento desde ${T1.desde} unidades`', self.h)   # del motor, no escrito a mano
         for s in ("Precio en bolivianos", "Stock a la vista", "Cotización por correo"):

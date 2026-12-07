@@ -958,6 +958,36 @@ body.una-seccion .preg-cab:not([hidden]) ~ .vista > .hero h1,body.una-seccion .p
   .side nav#menu a .pz-num{position:static;margin:0 0 0 auto;min-width:1.25rem;height:1.25rem;font-size:.6875rem}
   .preg-cab h1{font-size:1.75rem}
 }
+/* ¿Cómo vamos? con movimiento (7-12-2026): cifras que cuentan, columnas que crecen y «Para comprar hoy» al frente. */
+#h1-db .cifra{color:#3451C7;white-space:nowrap}
+#h1-db .sube{color:#1B5E2E;white-space:nowrap}
+#h1-db .baja{color:#8A1C12;white-space:nowrap}
+#cv-tarjetas .cv-t{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1);animation:pz-sube .7s cubic-bezier(.22,1,.36,1) both}
+#cv-tarjetas .cv-t:nth-child(2){animation-delay:.07s}#cv-tarjetas .cv-t:nth-child(3){animation-delay:.14s}
+@media (hover:hover) and (pointer:fine){#cv-tarjetas .cv-t:hover{transform:translateY(-3px);box-shadow:0 2px 6px rgba(16,24,64,.08),0 18px 40px -14px rgba(16,24,64,.25)}}
+#cv-tarjetas .cv-t-v{font-size:2.25rem;font-variant-numeric:tabular-nums}
+/* «Para comprar hoy» manda: fondo rojo con su punto que late y un botón de verdad. */
+#cv-tarjetas .cv-t.rojo{background:linear-gradient(160deg,#FFE4E1 0%,#FFF1F0 60%);box-shadow:0 1px 2px rgba(138,28,18,.08),0 16px 36px -16px rgba(217,45,32,.45)}
+#cv-tarjetas .cv-t.rojo .cv-t-r::before{content:"";width:9px;height:9px;border-radius:50%;background:#D92D20;margin-right:4px;flex:none;
+  box-shadow:0 0 0 0 rgba(217,45,32,.5);animation:pz-pulso 2s ease-out infinite}
+@keyframes pz-pulso{0%{box-shadow:0 0 0 0 rgba(217,45,32,.5)}70%,100%{box-shadow:0 0 0 10px rgba(217,45,32,0)}}
+#cv-tarjetas .cv-t.rojo a{margin-top:12px;min-height:44px;padding:0 16px;border-radius:12px;background:#D92D20;color:#fff !important;
+  transition:background .2s,transform .15s}
+@media (hover:hover) and (pointer:fine){#cv-tarjetas .cv-t.rojo a:hover{background:#B42318}}#cv-tarjetas .cv-t.rojo a:active{transform:scale(.97)}
+/* Columnas: crecen desde la base, una tras otra; el mejor mes lleva su monto arriba. */
+.cv-col rect{transform-box:fill-box;transform-origin:50% 100%;animation:pz-crece .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 45ms + .15s)}
+.cv-col rect.alto{fill:#3451C7;filter:drop-shadow(0 8px 14px rgba(52,81,199,.35))}
+.cv-col .prom{animation:pz-fundido .6s ease-out .8s both}
+.cv-col .monto{font-size:13px;font-weight:700;fill:#24399A;animation:pz-sube .6s cubic-bezier(.22,1,.36,1) .9s both}
+@keyframes pz-crece{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pz-sube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pz-fundido{from{opacity:0}to{opacity:1}}
+.cv-barras li>i>i{transform-origin:left;animation:pz-ancho 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 60ms + .3s)}
+@keyframes pz-ancho{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+  .cv-col rect,.cv-barras li>i>i,#cv-tarjetas .cv-t,.cv-col .monto{animation:none}
+  #cv-tarjetas .cv-t.rojo .cv-t-r::before{animation:none}
+}
 </style>
 <style>
 __ESTILO__
@@ -2968,14 +2998,29 @@ if(S.dbRep === undefined) S.dbRep = false;
 if(S.cvPer === undefined) S.cvPer = "12m";
 if(S.cvTipos === undefined) S.cvTipos = false;
 // Columnas de las ventas de cada mes: la más alta en azul fuerte, el resto en azul claro, y el promedio punteado.
+// El monto y la variación del titular de «¿Cómo vamos?» en color, armados con nodos de texto (nunca HTML).
+function resaltarCifras(el){
+  const t = el.textContent, rx = /Bs [\d.]+|un \d+(?:,\d+)? % (?:más|menos)/g; let m, i = 0; const f = document.createDocumentFragment();
+  while((m = rx.exec(t))){ f.append(t.slice(i, m.index)); const s = document.createElement("span");
+    s.className = m[0].startsWith("Bs") ? "cifra" : m[0].endsWith("más") ? "sube" : "baja"; s.textContent = m[0]; f.append(s); i = m.index + m[0].length; }
+  if(i){ f.append(t.slice(i)); el.replaceChildren(f); }
+}
+// Las cifras de las tarjetas cuentan desde cero hasta su valor (0,9 s); con «reducir movimiento» se ven quietas.
+function contarHasta(el){
+  const m = el.textContent.match(/^(\D*)([\d.]+)(.*)$/); if(!m || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fin = Number(m[2].replace(/\./g, "")), t0 = performance.now();
+  const paso = t => { const k = Math.min(1, (t - t0) / 900); el.textContent = m[1] + nf(Math.round(fin * (1 - Math.pow(1 - k, 4)))) + m[3]; if(k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
 function cvColumnas(M){
-  const b = M.barras, cur = b.some(x => x.en_curso), W = Math.max(300, Math.round($("cv-mes-graf").clientWidth || 900)), H = cur ? 236 : 220, pb = cur ? 42 : 26, alto = H - pb - 8;
+  const b = M.barras, cur = b.some(x => x.en_curso), W = Math.max(300, Math.round($("cv-mes-graf").clientWidth || 900)), H = cur ? 254 : 238, pb = cur ? 42 : 26, alto = H - pb - 26;
   const paso = W / b.length, ancho = Math.max(2, paso * (b.length > 24 ? .7 : .62)), r = Math.min(8, ancho / 2);
-  const y = pct => 8 + alto * (1 - pct / 100), yP = y(M.promedio_pct).toFixed(1);
+  const y = pct => 26 + alto * (1 - pct / 100), yP = y(M.promedio_pct).toFixed(1);
   return `<svg class="cv-col" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(M.aria)}">` +
     b.map((x, i) => { const h = Math.max(1, alto * x.alto_pct / 100), cx = i * paso + (paso - ancho) / 2;
       const yT = cur ? H - 22 : H - 6;
-      return `<rect x="${cx.toFixed(1)}" y="${(8 + alto - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" class="${x.mayor ? "alto" : x.en_curso ? "curso" : ""}"><title>${esc(x.mes)}${x.en_curso ? " (en curso)" : ""}: Bs ${nf(x.monto_bs)}</title></rect>` +
+      return `<rect x="${cx.toFixed(1)}" y="${(26 + alto - h).toFixed(1)}" width="${ancho.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" style="--i:${i}" class="${x.mayor ? "alto" : x.en_curso ? "curso" : ""}"><title>${esc(x.mes)}${x.en_curso ? " (en curso)" : ""}: Bs ${nf(x.monto_bs)}</title></rect>` +
+        (x.mayor && b.length <= 24 ? `<text x="${(cx + ancho / 2).toFixed(1)}" y="${(26 + alto - h - 8).toFixed(1)}" text-anchor="middle" class="monto">Bs ${nf(x.monto_bs)}</text>` : "") + `` +
         (x.etiqueta ? `<text x="${(i === 0 && b.length > 24 ? 0 : i * paso + paso / 2).toFixed(1)}" y="${yT}" text-anchor="${i === 0 && b.length > 24 ? "start" : "middle"}" class="${x.mayor ? "alto" : ""}">${esc(x.etiqueta)}</text>` : "") +
         (x.en_curso ? `<text x="${W}" y="${H - 4}" text-anchor="end" class="curso">(en curso)</text>` : ""); }).join("") +
     `<line x1="0" x2="${W}" y1="${yP}" y2="${yP}" class="prom"/></svg>`;
@@ -2990,7 +3035,7 @@ function cvDona(C){
 }
 function pintarDashboard(){
   const V = seguro(() => Motor.comoVamos(Object.assign({}, DM(), {ventas_registradas: VENTAS_REG}), tcHoy(), hoyBolivia(), S.cvPer, OF.fecha), $("cv-tarjetas")); if(!V) return;
-  $("h1-db").textContent = V.frase; $("cv-pie").textContent = V.pie;
+  $("h1-db").textContent = V.frase; resaltarCifras($("h1-db")); $("cv-pie").textContent = V.pie;
   $("cv-per").innerHTML = V.periodos.map(p => `<button type="button" data-per="${p.k}" aria-pressed="${p.k === V.periodo}">${esc(p.t)}</button>`).join("");
   if(V.vacio){ $("cv-tarjetas").innerHTML = ""; return; }
   const P = V.piezas, Cm = V.comprar, Pa = V.parado;
@@ -2998,9 +3043,10 @@ function pintarDashboard(){
     <div class="cv-t"><p class="cv-t-r">Piezas vendidas${info("Piezas vendidas", "Unidades vendidas a clientes en el período elegido; en los últimos 12 meses, comparadas con los 12 anteriores.")}</p>
       <p class="cv-t-v">${nf(P.valor)}</p><p class="cv-t-d${P.baja ? " baja" : ""}">${esc(P.texto)}</p></div>
     <div class="cv-t rojo"><p class="cv-t-r">Para comprar hoy${info("Para comprar hoy", "Repuestos que hay que pedir hoy para no quedarte sin piezas, y lo que cuesta reponerlos.")}</p>
-      <p class="cv-t-v">${esc(Cm.valor_txt)}</p><p class="cv-t-d">${esc(Cm.texto)} · <a href="#comprar">Ver cuáles →</a></p></div>
+      <p class="cv-t-v">${esc(Cm.valor_txt)}</p><p class="cv-t-d">${esc(Cm.texto)}</p><a href="#comprar">Ver cuáles →</a></div>
     <div class="cv-t ambar"><p class="cv-t-r">Dinero parado en el almacén${info("Dinero parado en el almacén", "Lo que costaron los repuestos guardados que no se vendieron en los últimos 12 meses.")}</p>
       <p class="cv-t-v">${esc(Pa.valor_txt)}</p><p class="cv-t-d">${esc(Pa.texto)}</p></div>`;
+  $("cv-tarjetas").querySelectorAll(".cv-t-v").forEach(contarHasta);
   const M = V.meses;
   $("cv-mes-tit").innerHTML = esc(M.titulo) + info("Ventas de cada mes", "Cada columna es lo vendido en el mes, a precio de lista con el dólar oficial de hoy.");
   $("cv-mes-sub").textContent = M.sub; $("cv-mes-graf").innerHTML = cvColumnas(M);
@@ -3013,7 +3059,7 @@ function pintarDashboard(){
   const Ti = V.tipos, ver = S.cvTipos ? Ti.lista : Ti.lista.slice(0, Ti.primeros);
   $("cv-tip-tit").innerHTML = esc(Ti.titulo) + info("Qué vendes más", "Ventas en bolivianos de cada tipo de repuesto en el período elegido.");
   $("cv-tip-sub").textContent = Ti.sub;
-  $("cv-tip").innerHTML = `<ul class="cv-barras" role="img" aria-label="${esc(Ti.aria)}">${ver.map((x, i) => `<li><span>${esc(x.tipo)}</span><b>${esc(x.monto_txt)}</b><i><i class="${i ? "" : "alto"}" style="width:${x.ancho_pct}%"></i></i></li>`).join("")}</ul>`;
+  $("cv-tip").innerHTML = `<ul class="cv-barras" role="img" aria-label="${esc(Ti.aria)}">${ver.map((x, i) => `<li style="--i:${i}"><span>${esc(x.tipo)}</span><b>${esc(x.monto_txt)}</b><i><i class="${i ? "" : "alto"}" style="width:${x.ancho_pct}%"></i></i></li>`).join("")}</ul>`;
   $("b-cv-tip").hidden = !Ti.ver_todos;
   $("b-cv-tip").textContent = S.cvTipos ? `Ver solo los ${Ti.primeros} primeros` : (Ti.ver_todos || "") + " →";
   $("b-cv-tip").setAttribute("aria-expanded", String(S.cvTipos));
