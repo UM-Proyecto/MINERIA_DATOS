@@ -406,7 +406,8 @@ abren las pantallas de antes:
 
 #### Simulador de compra — SCRUM-53 a SCRUM-64
 
-Cuatro alternativas (A: lo justo; B: 30 días más; C: 60 días más; D: la cantidad de C en dos pedidos) evaluadas en
+Cuatro alternativas (A: lo justo, la misma cantidad que «¿Qué tengo que comprar?», que cubre el plazo, la reserva y
+{{rp_cobertura}} días de venta; B: 30 días más; C: 60 días más; D: la cantidad de C en dos pedidos) evaluadas en
 {{simulaciones}} escenarios de 90 días. Para {{ej_id}} con {{ej_prov}}, sin mover los supuestos:
 
 | Alternativa | Cantidad | Puntaje (de 100) | Riesgo de quedarse sin stock | Ganancia media | Escenario desfavorable |

@@ -35,9 +35,9 @@ Responde: «si pido hoy, ¿cuánto me conviene pedir?». Compara cuatro alternat
 
 | Alternativa | Cantidad |
 |---|---|
-| A, «lo justo» | La venta esperada mientras llega el pedido (plazo del proveedor más el atraso supuesto), más una reserva, menos lo que hay en stock y en camino. Al menos 1 unidad. |
-| B | A más 30 días de venta. |
-| C | A más 60 días de venta. |
+| A, «lo justo» | La misma cantidad que «¿Qué tengo que comprar?» (`reposicion`, función `cantidadRepo`): la venta diaria de los últimos 12 meses con la temporada, por el plazo del proveedor elegido más el atraso supuesto, la reserva y los días de cobertura (180), contada desde el día del pedido, menos lo que hay en stock y en camino. Si todavía no hace falta pedir (estado «bien») o el repuesto no se vendió en 12 meses, es 0. La opción `hoy` fija la fecha (por omisión, `datos.corte`). |
+| B | A más 30 días de esa venta diaria. |
+| C | A más 60 días de esa venta diaria. |
 | D | La misma cantidad que C, pero en dos pedidos: la mitad hoy y la otra mitad a los 30 días. Paga el costo de pedido dos veces. |
 
 La reserva es el stock de seguridad de SCRUM-55: z por el desvío de la venta mensual de los últimos 24 meses, ajustado al plazo (z = 1,65 para clase A, 1,28 para B y 0,84 para C). Todas las cantidades se redondean hacia arriba a unidades enteras.

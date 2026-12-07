@@ -906,10 +906,12 @@ var Motor = (function () {
     var stock = num(rep.stock_al_2026_11_10), camino = num(rep.en_transito_al_2026_11_10);
     var pos = stock + camino;
     var nec = necesidad(tasa, sigma, rep.clase_abc, plazoEsp, pos);
-    // El simulador evalúa un pedido que se hace hoy: «lo justo» es al menos 1 unidad (ver MOTOR.md, decisiones).
-    var qA = Math.max(1, nec.cantidad);
-    var qB = qA + techo(30 * tasa);
-    var qC = qA + techo(60 * tasa);
+    // A es la cantidad de «¿Qué tengo que comprar?» (reposicion): la misma venta diaria, el día del pedido y los
+    // días de cobertura, con el plazo de este proveedor más el atraso supuesto. B y C suman 30 y 60 días de esa venta.
+    var vdR = ventaDiariaRepo(datos, repId, opc.hoy !== undefined ? opc.hoy : datos.corte) * f;
+    var qA = cantidadRepo(datos.parametros, vdR, plazoEsp, pos);
+    var qB = qA + techo(30 * vdR);
+    var qC = qA + techo(60 * vdR);
     var cant = { A: [qA, 0], B: [qB, 0], C: [qC, 0], D: [Math.floor((qC + 1) / 2), qC - Math.floor((qC + 1) / 2)] };
     var cp = costoPuesto(rep, prov, tcb);
     var cu = cp.total_usd;
@@ -1032,7 +1034,7 @@ var Motor = (function () {
 
   function opcAnalisis(opc) {
     opc = opc || {};
-    return { n: opc.n !== undefined ? opc.n : N_ANALISIS, semilla: opc.semilla, horizonte_dias: opc.horizonte_dias };
+    return { n: opc.n !== undefined ? opc.n : N_ANALISIS, semilla: opc.semilla, horizonte_dias: opc.horizonte_dias, hoy: opc.hoy };
   }
 
   // ---------------------------------------------------------------- dólar de quiebre y sensibilidad
@@ -1188,6 +1190,19 @@ var Motor = (function () {
     return "lo que tienes alcanza para " + (s < 1 ? "menos de una semana" : s === 1 ? "1 semana" : s + " semanas");
   }
 
+  // Lo que reposicion pediría con este plazo: 0 si todavía no hace falta (estado «bien»), si no al menos 1.
+  function cantidadRepo(P, vd, plazo, pos) {
+    if (!(vd > 0)) return 0;
+    var reserva = parametroRepo(P, "reserva_dias"), dp = pos / vd - (plazo + reserva);
+    if (dp > parametroRepo(P, "umbral_pronto_dias") + EPS) return 0;
+    return Math.max(techo(vd * (plazo + reserva + parametroRepo(P, "cobertura_dias") + Math.max(dp, 0)) - pos), 1);
+  }
+  function ventaDiariaRepo(datos, repId, hoy) {
+    var R = reposicion(datos, 1, hoy);
+    for (var i = 0; i < R.length; i++) if (R[i].id === repId) return R[i].venta_diaria || 0;
+    return 0;
+  }
+
   function reposicion(datos, tc, hoy) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(hoy))) throw new Error("La fecha de hoy va como AAAA-MM-DD");
     hoy = String(hoy);
@@ -1239,8 +1254,7 @@ var Motor = (function () {
       var estado = dp <= EPS ? "pedir_ya" : dp <= umbral + EPS ? "pronto" : "bien";
       var fecha = fechaMas(hoy, Math.max(0, Math.floor(dp + EPS)));
       // Se pide el día de la fecha límite: para entonces se habrá vendido vd · dp de lo que hay hoy.
-      var cantidad = Math.max(techo(vd * (plazo + reserva + cobertura + Math.max(dp, 0)) - pos), 0);
-      cantidad = estado === "bien" ? 0 : Math.max(cantidad, 1);
+      var cantidad = cantidadRepo(P, vd, plazo, pos);
       var cp = costoPuesto(rep, prov, tc).total_bs;
       return Object.assign(base, {
         estado: estado, motivos: [], venta_diaria: vd, indice_temporada: factor, dias_que_alcanza: dq, semanas_que_alcanza: dq / 7,
@@ -2140,7 +2154,7 @@ var Motor = (function () {
     // 5. Monte Carlo con el proveedor asignado y los supuestos de base (lo más pesado: se puede pedir aparte).
     var secMC = { n: num(P.simulaciones), semilla: num(P.semilla), horizonte: 90 };
     if (conSimulacion !== false) {
-      var sup = { tc_base: tc, tc_90: tc, venta_pct: 0, atraso_dias: 0, precio_sigue_dolar: true }, o = { n: num(P.simulaciones), semilla: num(P.semilla), horizonte_dias: 90 };
+      var sup = { tc_base: tc, tc_90: tc, venta_pct: 0, atraso_dias: 0, precio_sigue_dolar: true }, o = { n: num(P.simulaciones), semilla: num(P.semilla), horizonte_dias: 90, hoy: hoy };
       var S = simular(datos, id, rep.proveedor_id, sup, o), Q = quiebreDolar(datos, id, rep.proveedor_id, sup, o), SE = sensibilidad(datos, id, rep.proveedor_id, sup, o);
       secMC.proveedor = rep.proveedor_id;
       secMC.alternativas = ["A", "B", "C", "D"].map(function (k) {
@@ -2194,6 +2208,8 @@ var Motor = (function () {
     });
     filas.sort(function (x, y) {
       if (x.total_bs !== y.total_bs) return x.total_bs - y.total_bs;
+      // A igual costo, primero el asignado: así «¿Cuánto pido?» abre con el de «¿Qué tengo que comprar?».
+      if (x.asignado !== y.asignado) return x.asignado ? -1 : 1;
       return x.proveedor_id < y.proveedor_id ? -1 : 1;
     });
     return filas;

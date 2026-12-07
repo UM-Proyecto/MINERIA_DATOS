@@ -49,9 +49,9 @@ CASOS = [
     {"f": "simular", "rep": "REP-0009", "prov": None, "sup": sup(tc_90=12.2, atraso_dias=25, precio_sigue_dolar=True),
      "opc": {"n": 300, "semilla": 7}},
     {"f": "simular", "rep": "REP-0013", "prov": "PROV-US-03", "sup": sup(venta_pct=30), "opc": {"n": 300, "semilla": 2}},
-    {"f": "simular", "rep": "REP-0029", "prov": "PROV-CN-04", "sup": sup(tc_base=14, tc_90=14.5, atraso_dias=30),
+    {"f": "simular", "rep": "REP-0019", "prov": "PROV-CN-04", "sup": sup(tc_base=14, tc_90=14.5, atraso_dias=30),
      "opc": {"n": 300, "semilla": 3}},
-    {"f": "simular", "rep": "REP-0023", "prov": None, "sup": sup(venta_pct=-30, precio_sigue_dolar=True),
+    {"f": "simular", "rep": "REP-0021", "prov": None, "sup": sup(venta_pct=-30, precio_sigue_dolar=True),
      "opc": {"n": 300, "semilla": 4}},
     {"f": "simular", "rep": "REP-0005", "prov": "PROV-US-01", "sup": sup(tc_90=12.8),
      "opc": {"n": 250, "semilla": 4294967295, "horizonte_dias": 120}},
@@ -282,7 +282,7 @@ class SimulacionTreintaRepuestos(_ConDatos):
             self.assertLessEqual(s["A"]["cantidad"], s["B"]["cantidad"])
             self.assertLessEqual(s["B"]["cantidad"], s["C"]["cantidad"])
             self.assertEqual(s["C"]["cantidad"], s["D"]["cantidad"])
-            self.assertEqual(s["D"]["pedidos"], 2 if s["D"]["cantidad"] > 1 else 1)
+            self.assertEqual(s["D"]["pedidos"], min(s["D"]["cantidad"], 2))  # sin pedido no hay pedidos
         tiempos = sorted(f["ms"] for f in filas)
         print("\n[motor] simular n=1500: mediana %.1f ms, máximo %.1f ms por repuesto" % (tiempos[15], tiempos[-1]))
         self.assertLess(tiempos[-1], 300)
@@ -302,7 +302,9 @@ class QuiebreDolar(_ConDatos):
         for f in filas:
             if f["q"] is None:
                 self.assertEqual(f["en9"], f["en15"], f["id"])
-        self.assertGreaterEqual(len(con), 10)
+        # Con la cantidad de «¿Qué tengo que comprar?», la mayoría no necesita pedido y comprar de más sólo paga si el
+        # dólar salta: hay quiebre en menos repuestos que antes (eran 10 o más).
+        self.assertGreaterEqual(len(con), 3)
         pares = {}
         for f in con:
             k = "%s→%s" % (f["q"]["antes"], f["q"]["despues"])

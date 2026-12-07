@@ -133,6 +133,35 @@ class Regla(unittest.TestCase):
                 cp = ref.costo_puesto(r, prov[r["proveedor_id"]], TC)["total_bs"]
                 self.assertAlmostEqual(f["costo_bs"], round(q * cp, 2), places=2)
 
+    def test_simulacion_pide_lo_mismo_que_que_comprar(self):
+        """Regresión (7-dic): Simulación armaba «lo justo» con la venta del plazo menos el stock (mínimo 1), y daba 1
+        unidad donde «¿Qué tengo que comprar?» pedía 9 o 17. Ahora A es la misma cantidad, en JavaScript y en Python."""
+        from test_que_comprar import pronto
+        sup = {"tc_base": TC, "tc_90": TC, "venta_pct": 0, "atraso_dias": 0, "precio_sigue_dolar": True}
+        js = ("const M=require(process.argv[1]),d=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(d.repuestos.map(r=>M.simular(d,r.repuesto_id,null,"
+              + json.dumps(sup) + ",{n:5,hoy:'" + HOY + "'}).A.cantidad)))")
+        pedidos = 0
+        for d in (self.d, pronto(self.d)):
+            esperado = {f["id"]: f["cantidad_sugerida"] for f in ref.reposicion(d, TC, HOY)}
+            py = [ref.simular(d, r["repuesto_id"], None, sup, {"n": 5, "hoy": HOY})["A"]["cantidad"] for r in d["repuestos"]]
+            out = subprocess.run(["node", "-e", js, MOTOR], input=json.dumps(d), capture_output=True, text=True, check=True).stdout
+            for r, q_py, q_js in zip(d["repuestos"], py, json.loads(out)):
+                self.assertEqual(q_py, esperado[r["repuesto_id"]], r["repuesto_id"])
+                self.assertEqual(q_js, esperado[r["repuesto_id"]], r["repuesto_id"])
+            pedidos += sum(1 for q in esperado.values() if q > 1)
+        self.assertGreaterEqual(pedidos, 5)  # que la prueba compare pedidos de verdad, no sólo ceros
+
+    def test_a_igual_costo_cuanto_pido_abre_con_el_proveedor_asignado(self):
+        """Regresión (7-dic): REP-0022 cuesta lo mismo con Brasil Gama (35 días) y con China Beta, su proveedor (60 días).
+        «¿Cuánto pido?» abría con Brasil Gama y pedía 15, mientras «¿Qué tengo que comprar?» pedía 16."""
+        filas = ref.comparar_proveedores(self.d, "REP-0022", TC)
+        self.assertEqual(filas[0]["total_bs"], filas[1]["total_bs"])  # el empate que hace falta para la prueba
+        self.assertTrue(filas[0]["asignado"])
+        js = "const M=require(process.argv[1]),d=require(process.argv[2]);process.stdout.write(M.compararProveedores(d,'REP-0022'," + str(TC) + ")[0].proveedor_id)"
+        self.assertEqual(subprocess.run(["node", "-e", js, MOTOR, DATOS], capture_output=True, text=True, check=True).stdout,
+                         filas[0]["proveedor_id"])
+
     def test_pedido_cubre_la_cobertura_el_dia_que_se_hace(self):
         """Regresión (7-dic): un repuesto «pronto» con 80 a 105 días de stock pedía 1 unidad, porque la cantidad se
         calculaba con el stock de hoy y no con el del día del pedido, y cada pedido cubría sólo 30 días de venta."""

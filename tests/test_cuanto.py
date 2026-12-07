@@ -52,8 +52,8 @@ class Plantilla(unittest.TestCase):
         self.assertRegex(self.html, r'\{k:"mc",[^\n]*prest:\["simulador"\]')
 
     def test_usa_el_motor_tal_cual(self):
-        for f in ("Motor.compararProveedores(D, S.cuRep, tcHoy())", "Motor.simular(D, rep, prov, s, OPC)",
-                  "Motor.quiebreDolar(D, rep, prov, s, OPC)", "Motor.sensibilidad(D, rep, prov, s, OPC)"):
+        for f in ("Motor.compararProveedores(D, S.cuRep, tcHoy())", "Motor.simular(datosComprar(), rep, prov, s, opcHoy())",
+                  "Motor.quiebreDolar(datosComprar(), rep, prov, s, opcHoy())", "Motor.sensibilidad(datosComprar(), rep, prov, s, opcHoy())"):
             self.assertIn(f, self.js)
         self.assertIn('api("/api/pedidos", {method:"POST", body:PEDIR_CU})', self.js)
         self.assertIn("PEDIR_CU = {repuesto_id: S.cuRep, cantidad: o.cantidad_hoy, proveedor_id: S.cuProv};", self.js)
@@ -64,7 +64,7 @@ class Plantilla(unittest.TestCase):
         for t in ("Paso 1", "¿A quién?", "Paso 2", "¿Cuánto?", "¿Y si cambia algo?", "<summary>Cómo lo calculamos</summary>", "Pedir esta opción"):
             self.assertIn(t, self.sec)
         self.assertIn('const OPCIONES = {A:"Lo justo", B:"Para 1 mes más", C:"Para 2 meses más", D:"En dos partes"};', self.js)
-        for f in ("Te conviene pedir ${unid(o.cantidad)} a ${nombreProv(prov)}", 'Si el dólar ${sube ? "pasa de" : "baja de"} ${nf(Q.valor, 2)} Bs, pide',
+        for f in ("Te conviene pedir ${unid(o.cantidad)} a ${nombreProv(prov)}", 'Si el dólar ${sube ? "pasa de" : "baja de"} ${nf(Q.valor, 2)} Bs, ${x.cantidad ? `pide',
                   "Lo que más cambia tu ganancia es", "cumple a tiempo ${deCada10(x.pct_entregas_a_tiempo)} de cada 10 veces",
                   "${deCada10(o.riesgo_quiebre)} de cada 10 veces te quedarías sin stock", "Gana en ${nf(o.puntaje)} de cada 100 futuros",
                   "Probamos ${nf(OPC.n)} futuros posibles con las ventas reales, el plazo del proveedor y el dólar.", 'href="#como-funciona" id="cu-ir-mc"'):

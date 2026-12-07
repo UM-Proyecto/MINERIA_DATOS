@@ -34,8 +34,12 @@ process.stdout.write(JSON.stringify(D.repuestos.map(r => {
 
 
 def opciones(p, llamada):
-    """Expresión de opciones que la plantilla le pasa a Motor.<llamada>(D, S.rep, S.prov, s, X)."""
-    nombre = re.search(r"Motor\." + llamada + r"\(D, S\.rep, S\.prov, s, (\w+)\)", p).group(1)
+    """Expresión de opciones que la plantilla le pasa a Motor.<llamada>(datos, S.rep, S.prov, s, X). Si X es opcHoy(),
+    que agrega el día de hoy a OPC, se evalúa OPC: la prueba usa el día por omisión del motor (datos.corte)."""
+    nombre = re.search(r"Motor\." + llamada + r"\(\w+(?:\(\))?, S\.rep, S\.prov, s, (\w+)(?:\(\))?\)", p).group(1)
+    envuelve = re.search(r"const " + nombre + r" = \(\) => Object\.assign\(\{[^}]*\}, (\w+)\);", p)
+    if envuelve:
+        nombre = envuelve.group(1)
     return re.search(r"const " + nombre + r" = (\{[^;]*\});", p).group(1)
 
 
