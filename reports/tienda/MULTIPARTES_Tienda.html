@@ -311,16 +311,20 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 .pz-orbita{position:absolute;z-index:-1;pointer-events:none;left:calc(50% + 278px);top:50%;width:560px;aspect-ratio:1;transform:translate(-50%,-50%)}
 .hero .w{position:relative}
 .pz-orbita circle.r1{fill:none;stroke:#3451C7;stroke-opacity:.16;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:pz-traza 1.6s cubic-bezier(.22,1,.36,1) .15s forwards}
-.pz-orbita circle.r2{fill:none;stroke:#3451C7;stroke-opacity:.08;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;animation:pz-traza 2s cubic-bezier(.22,1,.36,1) .35s forwards}
-.pz-orbita g.gira{transform-origin:50% 50%;animation:pz-gira 2.2s cubic-bezier(.22,1,.36,1) .2s both}
+.pz-orbita circle.r2{fill:none;stroke:#3451C7;stroke-opacity:.08;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;animation:pz-traza 2s cubic-bezier(.22,1,.36,1) .35s forwards,pz-respira 7s ease-in-out 2.4s infinite alternate}
+.pz-orbita g.gira{transform-origin:50% 50%;animation:pz-gira 2.2s cubic-bezier(.22,1,.36,1) .2s both,pz-vuelta 48s linear 2.4s infinite}
 .pz-orbita circle.dot{fill:#FFB547;filter:drop-shadow(0 4px 10px rgba(245,165,36,.45))}
 @keyframes pz-traza{to{stroke-dashoffset:0}}
 @keyframes pz-gira{from{transform:rotate(-140deg)}to{transform:rotate(0)}}
+@keyframes pz-vuelta{to{transform:rotate(360deg)}}
+@keyframes pz-respira{to{stroke-opacity:.2}}
 #inicio h1{font-size:clamp(2.25rem,4.2vw,3.6rem);letter-spacing:-.035em;text-wrap:balance}
 .hero h1 .ya{position:relative;white-space:nowrap;color:#24399A}
 .hero h1 .ya::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.16em;border-radius:99px;background:#FFB547;z-index:-1;
-  transform:scaleX(0);transform-origin:left;animation:pz-subraya .9s cubic-bezier(.22,1,.36,1) .55s forwards}
+  transform:scaleX(0);transform-origin:left;animation:pz-subraya .9s cubic-bezier(.22,1,.36,1) .55s forwards,pz-repasa 10s cubic-bezier(.65,0,.35,1) 1.5s infinite}
 @keyframes pz-subraya{to{transform:scaleX(1)}}
+/* Cada 10 s el subrayado sale por la derecha y vuelve a dibujarse desde la izquierda. */
+@keyframes pz-repasa{0%,84%{transform:scaleX(1);transform-origin:right}90%{transform:scaleX(0);transform-origin:right}90.1%{transform:scaleX(0);transform-origin:left}100%{transform:scaleX(1);transform-origin:left}}
 .hero .h-dolar .dot{position:relative}
 .hero .h-dolar .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:currentColor;opacity:.35;animation:pz-late 2.4s ease-out infinite}
 @keyframes pz-late{0%{transform:scale(.4);opacity:.45}70%,100%{transform:scale(1.8);opacity:0}}
@@ -352,10 +356,10 @@ footer a{color:#fff}footer .leg{border-top-color:rgba(255,255,255,.18)}
 /* Total de la cotización: el número cambia con un leve salto. */
 .pz-salta{animation:pz-salto .45s cubic-bezier(.22,1,.36,1)}
 @keyframes pz-salto{0%{transform:translateY(6px);opacity:.3}100%{transform:none;opacity:1}}
-@media (max-width:760px){.pz-orbita{width:150vw;left:100%;top:30%}.pasos::before{display:none}}
+@media (max-width:760px){.pz-orbita{width:150vw;left:100%;top:30%}.pz-orbita g.gira{animation:pz-gira 2.2s cubic-bezier(.22,1,.36,1) .2s both}.pasos::before{display:none}}
 @media (prefers-reduced-motion:reduce){
-  .pz-orbita circle.r1,.pz-orbita circle.r2{stroke-dashoffset:0}.pz-orbita g.gira{animation:none}
-  .hero h1 .ya::after{transform:none}.hero .h-dolar .dot::after{display:none}
+  .pz-orbita circle.r1,.pz-orbita circle.r2{stroke-dashoffset:0;animation:none}.pz-orbita g.gira{animation:none}
+  .hero h1 .ya::after{transform:none;animation:none}.hero .h-dolar .dot::after{display:none}
   .marcas .ml{animation:none;flex-wrap:wrap;width:auto}.pz-cinta{-webkit-mask:none;mask:none}
   .pz-revela{transform:none;filter:none}.pasos::before{transform:scaleX(1)}
 }
@@ -590,7 +594,7 @@ svg.chart rect{rx:4px}
   <div>
     <p class="h-dolar"><span class="dot" aria-hidden="true"></span><span id="h-dolar"></span></p>
     <h1>El repuesto de tu auto, con su precio <span class="ya">al instante</span>.</h1>
-    <p>Elige tu auto o la pieza que buscas: ves el precio en bolivianos, cuánto hay en el almacén y te enviamos la cotización por correo.</p>
+    <p>Elige tu auto o busca la pieza que necesitas. Verás el precio en bolivianos y cuántas unidades hay en el almacén, y te enviamos la cotización por correo.</p>
     <ul class="h-tags" id="h-tags">
       <li class="c-discos"><i aria-hidden="true"></i>Precio en bolivianos</li><li class="c-cubos"><i aria-hidden="true"></i>Stock a la vista</li>
       <li class="c-correas"><i aria-hidden="true"></i>Cotización por correo</li><li class="c-pastillas"><i aria-hidden="true"></i><span id="h-desc"></span></li></ul>
