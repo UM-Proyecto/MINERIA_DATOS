@@ -29,10 +29,11 @@ COTDOC = BASE / "src/portal/cotizacion_doc.js"  # cotización imprimible y corre
 FILTRO = BASE / "src/portal/filtro_vehiculo.js"  # filtro del catálogo por marca → modelo → año (D9), va después de COTDOC
 IMAGENES = BASE / "data/raw/scrum-74/imagenes"  # fotos del catálogo (SCRUM-74), con licencia libre
 ESTILO = BASE / "src/estilo/piezta.css"  # sistema visual de Piezta, compartido con la tienda (docs/piezta/REGLAS.md)
+ICONOS = BASE / "src/estilo/iconos.html"  # favicon e ícono táctil, sacados de logo.svg (va en el <head>)
 LOGO = BASE / "src/estilo/logo.svg"  # logotipo de Piezta, SVG en línea
 SALIDA = BASE / "reports/simulador/MULTIPARTES_Simulador_Compras.html"
 
-MARCAS = ("__ESTILO__", "__DATA__", "__MOTOR__")
+MARCAS = ("__ESTILO__", "__DATA__", "__MOTOR__", "__ICONOS__")
 MARCA_LOGO = "__LOGO_PIEZTA__"  # puede aparecer varias veces (menú y pantalla de entrada)
 
 
@@ -85,6 +86,7 @@ def generar(motor, salida):
     texto = seguro_en_script(json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
     # Estilo y logotipo primero; el motor va al final: si se reemplazara antes, un '__DATA__' dentro de su código se tocaría.
     html = plantilla.replace("__ESTILO__", ESTILO.read_text(encoding="utf-8")).replace(MARCA_LOGO, LOGO.read_text(encoding="utf-8").strip())
+    html = html.replace("__ICONOS__", ICONOS.read_text(encoding="utf-8").strip())
     html = html.replace("__DATA__", texto).replace("__MOTOR__", seguro_en_script(codigo + "\n" + COTDOC.read_text(encoding="utf-8") + "\n" + FILTRO.read_text(encoding="utf-8")))
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(html, encoding="utf-8")
