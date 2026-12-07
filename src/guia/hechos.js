@@ -186,6 +186,7 @@ for (const L of ["A", "B", "C", "D"]) {
 }
 pon("mc_mejor", S.mejor);
 const Q = M.quiebreDolar(d, ID, r.proveedor_id, sup, {n: d.parametros.simulaciones, semilla: d.parametros.semilla, horizonte_dias: 90});
+if (!Q) throw new Error("El ejemplo de la guía no tiene dólar de quiebre: elija otro repuesto en hechos.js");
 pon("mc_quiebre", nf(Q.valor, 2)); pon("mc_quiebre_antes", Q.antes); pon("mc_quiebre_despues", Q.despues);
 const SE = M.sensibilidad(d, ID, r.proveedor_id, sup, {n: d.parametros.simulaciones, semilla: d.parametros.semilla, horizonte_dias: 90});
 pon("sens_1", {dolar: "el dólar", venta: "la venta", atraso: "el atraso del proveedor"}[SE[0].supuesto]); pon("sens_1_bs", bs(SE[0].rango_bs));

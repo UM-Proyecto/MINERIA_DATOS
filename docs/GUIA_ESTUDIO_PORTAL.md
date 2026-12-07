@@ -167,7 +167,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 505 pruebas automáticas en 42 archivos, con
+- **Las pruebas (`tests/`).** 507 pruebas automáticas en 42 archivos, con
   `python -m unittest discover -s tests`, y 16 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
@@ -309,14 +309,14 @@ Junta la comparación de proveedores y el simulador de compra. Usa `Motor.compar
 `quiebreDolar` y `sensibilidad`. `#cuanto-y-a-quien/REP-0022` abre ese repuesto.
 
 - **Ejemplo:** REP-0022 (Bujía de encendido de iridio), con los supuestos de base.
-- **Arriba:** «Te conviene pedir 1 unidad a Proveedor Brasil Gama.» y qué hacer si cambia el dólar: si el dólar pasa de 12,25 Bs, pide 2 unidades («Para 1 mes más»).
+- **Arriba:** «Te conviene pedir 16 unidades a Proveedor China Beta.» y qué hacer si cambia el dólar: si el dólar pasa de 12,70 Bs, pide 22 unidades («Para 2 meses más»).
 - **Paso 1, «¿A quién?»:** los 10 proveedores con el costo final de una unidad en Santa Cruz (con flete y
-  aduana). El más conveniente es Proveedor Brasil Gama: Bs 213, llega en 35 días y cumple a tiempo
-  9 de cada 10 veces. Elegir otro recalcula todo.
+  aduana). El más conveniente es Proveedor China Beta: Bs 213, llega en 60 días y cumple a tiempo
+  8 de cada 10 veces. Elegir otro recalcula todo.
 - **Paso 2, «¿Cuánto?»:** «Lo justo», «Para 1 mes más», «Para 2 meses más» y «En dos partes», cada una con cantidad,
   costo final, «X de cada 10 veces te quedarías sin stock» y ganancia esperada. La recomendada es «Lo justo»: gana
-  en 53 de cada 100 futuros, te quedarías sin stock 4 de cada 10 veces y deja
-  Bs 524 en promedio.
+  en 63 de cada 100 futuros, te quedarías sin stock 4 de cada 10 veces y deja
+  Bs 410 en promedio.
 - **«¿Y si cambia algo?»:** el dólar en 90 días, las ventas y el atraso del proveedor recalculan al instante. «Lo que
   más cambia tu ganancia es el precio del dólar».
 - **«Pedir esta opción»** crea el pedido; **«Cómo lo calculamos»** explica los 1.500 futuros posibles y
@@ -406,19 +406,20 @@ abren las pantallas de antes:
 
 #### Simulador de compra — SCRUM-53 a SCRUM-64
 
-Cuatro alternativas (A: lo justo; B: 30 días más; C: 60 días más; D: la cantidad de C en dos pedidos) evaluadas en
+Cuatro alternativas (A: lo justo, la misma cantidad que «¿Qué tengo que comprar?», que cubre el plazo, la reserva y
+180 días de venta; B: 30 días más; C: 60 días más; D: la cantidad de C en dos pedidos) evaluadas en
 1.500 escenarios de 90 días. Para REP-0022 con Proveedor China Beta, sin mover los supuestos:
 
 | Alternativa | Cantidad | Puntaje (de 100) | Riesgo de quedarse sin stock | Ganancia media | Escenario desfavorable |
 |---|---|---|---|---|---|
-| A | 1 | 56 | 44 de 100 | Bs 521 | Bs −131 |
-| B | 2 | 44 | 42 de 100 | Bs 521 | Bs −178 |
-| C | 2 | 0 | 42 de 100 | Bs 521 | Bs −178 |
-| D | 2 | 0 | 44 de 100 | Bs 168 | Bs −512 |
+| A | 16 | 63 | 39 de 100 | Bs 410 | Bs −576 |
+| B | 19 | 0 | 39 de 100 | Bs 384 | Bs −684 |
+| C | 22 | 37 | 39 de 100 | Bs 359 | Bs −802 |
+| D | 22 | 0 | 39 de 100 | Bs 40 | Bs −1.010 |
 
-Gana la alternativa A. Si el dólar pasa de **12,40 Bs** en 90 días, la mejor deja de ser
-A y pasa a ser B. El supuesto que más pesa es el dólar (Bs 335); el
-que menos, Bs 17.
+Gana la alternativa A. Si el dólar pasa de **12,70 Bs** en 90 días, la mejor deja de ser
+A y pasa a ser C. El supuesto que más pesa es el dólar (Bs 1.933); el
+que menos, Bs 43.
 
 #### Predicción de ventas — SCRUM-80
 
@@ -546,7 +547,7 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
 - **Puntaje:** de cada 100 escenarios, en cuántos esa alternativa dejó más ganancia que las otras tres.
 - **Semilla fija (20261112):** el resultado se puede repetir exactamente.
 - **Dólar de quiebre:** se repite la simulación con dólares de 9 a 15 Bs (cada 5 centavos) y se busca dónde cambia
-  la alternativa ganadora: 12,40 Bs en el ejemplo.
+  la alternativa ganadora: 12,70 Bs en el ejemplo.
 - **Sensibilidad:** se lleva cada supuesto de un extremo al otro, sin tocar los demás, y se mide cuánto cambia la
   ganancia.
 - **Funciones:** `Motor.simular`, `Motor.quiebreDolar` y `Motor.sensibilidad`.
@@ -671,7 +672,7 @@ comprar?» de 4.4. Las «Alertas de reposición» y el plan siguen completos en 
   - ¿Cómo vamos? «En los últimos 12 meses completos vendiste Bs 111.492, un 4 % más que en los 12 anteriores.»
   - ¿Qué tengo que comprar? «Hay que pedir ya 1 repuesto.»
   - ¿Qué tengo en el almacén? «Tienes 127 piezas guardadas y 23 en camino. Valen Bs 63.322.»
-  - ¿Cuánto pido y a quién? «Para Bujía de encendido de iridio, el más barato es Proveedor Brasil Gama (Bs 213 por unidad) y el más rápido, Proveedor Brasil Alfa (30 días).»
+  - ¿Cuánto pido y a quién? «Para Bujía de encendido de iridio, el más barato es Proveedor China Beta (Bs 213 por unidad) y el más rápido, Proveedor Brasil Alfa (30 días).»
   - ¿Qué se vende más? «Lo que más se vendió en los últimos 12 meses: Bujía de encendido de iridio, 27 unidades.»
   - ¿Quién me compra? «Tu mejor cliente es Taller El Cruce: 16 % de todo lo vendido.»
   - Cotizar y vender: «Cotiza con el dólar oficial de hoy, Bs 12,07, y registra cada venta.»
@@ -771,7 +772,7 @@ para lo demás.
 20. **¿Por qué el puntaje no es una probabilidad de acierto?** Porque compara las opciones entre sí: dice en cuántos
     futuros de cada 100 una dejó más ganancia que las otras.
 21. **¿Qué es el dólar de quiebre?** El dólar a 90 días desde el que conviene comprar más hoy. Para REP-0022,
-    12,40 Bs.
+    12,70 Bs.
 22. **¿Qué es el costo final en Santa Cruz?** Fábrica + flete + aduana, en bolivianos. Para REP-0022 con CIF,
     Bs 212,67. Con FOB se suma el flete (7,8 % desde China); con CIF ya viene en el precio.
 23. **¿Qué es el índice estacional?** La venta de cada mes ÷ el promedio. El más alto es diciembre, con
@@ -785,7 +786,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 505 pruebas automáticas y 16 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 507 pruebas automáticas y 16 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

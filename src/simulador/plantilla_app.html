@@ -1734,6 +1734,8 @@ const D = JSON.parse(document.getElementById("datos").textContent);
 const $ = id => document.getElementById(id);
 const OF = D.tc.oficial, PA = D.tc.paralelo, PAR = D.parametros;
 const OPC = {n: PAR.simulaciones, semilla: PAR.semilla, horizonte_dias: 90};
+// Simulación usa el mismo día y los mismos datos que «¿Qué tengo que comprar?», así A es su misma cantidad.
+const opcHoy = () => Object.assign({hoy: hoyBolivia()}, OPC);
 const REP = {}; D.repuestos.forEach(r => REP[r.repuesto_id] = r);
 const PRV = {}; D.proveedores.forEach(p => PRV[p.proveedor_id] = p);
 // El stock de SCRUM-55 es al 10-11-2026 (columna stock_al_2026_11_10); el dólar puede ser de un día posterior.
@@ -2329,12 +2331,12 @@ $("aviso-venta-ir").addEventListener("click", cerrarAviso);
 
 /* ==================== SIMULADOR ==================== */
 const ALT = {
-  A:{t:"Reponer lo justo", que:"Pedir solo lo que cubre la venta mientras llega el pedido, con el atraso supuesto. Al menos una unidad.",
-     por:"Compra lo mínimo para no quedarse sin stock mientras llega el pedido. Deja menos dinero parado en stock, pero poco margen si las ventas suben o el proveedor se atrasa.", t2:["a","b"]},
-  B:{t:"Cubrir 30 días más", que:"Sumar un mes de ventas pronosticadas después de que llegue el pedido.",
-     por:"Suma un mes de ventas pronosticadas. Un solo pedido, con un mes de margen después de la entrega.", t2:["a","b"]},
-  C:{t:"Cubrir 60 días más", que:"Comprar para dos meses: menos pedidos y menos exposición a un dólar más caro después.",
-     por:"Compra para dos meses hoy. Conviene si se espera que el dólar suba, porque fija el costo con el dólar de hoy; a cambio, deja más dinero parado en stock.", t2:["tc","a"]},
+  A:{t:"Reponer lo justo", que:`La misma cantidad que «¿Qué tengo que comprar?»: cubre lo que tarda el proveedor (con el atraso supuesto), ${PAR.reserva_dias} días de reserva y ${PAR.cobertura_dias} días de venta, menos lo que ya hay. Si todavía no hace falta pedir, es cero.`,
+     por:"Compra lo que recomienda «¿Qué tengo que comprar?». Es la alternativa con menos dinero parado en stock; las otras suman uno o dos meses de venta encima.", t2:["a","b"]},
+  B:{t:"Cubrir 30 días más", que:"Lo justo más un mes de venta.",
+     por:"Suma un mes de venta a lo justo. Un solo pedido, con un mes más de margen.", t2:["a","b"]},
+  C:{t:"Cubrir 60 días más", que:"Lo justo más dos meses de venta: menos exposición a un dólar más caro después.",
+     por:"Suma dos meses de venta a lo justo. Conviene si se espera que el dólar suba, porque fija el costo con el dólar de hoy; a cambio, deja más dinero parado en stock.", t2:["tc","a"]},
   D:{t:"Dividir en dos pedidos", que:"Misma cantidad que cubrir 60 días, pero la mitad hoy y la mitad dentro de 30 días.",
      por:"La misma cantidad que la alternativa C (cubrir 60 días más), pero la mitad hoy y la mitad en 30 días. Reparte el desembolso y el riesgo del dólar en dos momentos.", t2:["tc","b"]}
 };
@@ -2468,18 +2470,18 @@ function recalcular(){
   ["c-alts","c-quiebre","c-sens"].forEach(id => $(id).setAttribute("aria-busy","true"));
   setTimeout(() => {
     if(g !== gen) return;
-    const R = seguro(() => Motor.simular(D, S.rep, S.prov, s, OPC), $("alts"));
+    const R = seguro(() => Motor.simular(datosComprar(), S.rep, S.prov, s, opcHoy()), $("alts"));
     $("c-alts").removeAttribute("aria-busy");
     if(!R) return;
     ultimo = R; pintarAlternativas(R);
     setTimeout(() => {
       if(g !== gen) return;
-      const Q = seguro(() => Motor.quiebreDolar(D, S.rep, S.prov, s, OPC), $("q-cuerpo"));
+      const Q = seguro(() => Motor.quiebreDolar(datosComprar(), S.rep, S.prov, s, opcHoy()), $("q-cuerpo"));
       $("c-quiebre").removeAttribute("aria-busy");
       if(Q !== undefined) pintarQuiebre(Q, s);
       setTimeout(() => {
         if(g !== gen) return;
-        const T = seguro(() => Motor.sensibilidad(D, S.rep, S.prov, s, OPC), $("t-cuerpo"));
+        const T = seguro(() => Motor.sensibilidad(datosComprar(), S.rep, S.prov, s, opcHoy()), $("t-cuerpo"));
         $("c-sens").removeAttribute("aria-busy");
         if(T) pintarSens(T);
       }, 0);
@@ -2514,7 +2516,7 @@ function pintarAlternativas(R){
       <div class="score"><div class="big">${o.puntaje}<small>de 100</small></div>
         <div class="lbl">de cada 100 casos es la que más gana${info("Puntaje", "En cuántos de cada 100 futuros posibles esta alternativa dejó más ganancia que las otras. Compara las alternativas entre sí; no es la probabilidad de acertar.")}</div>
         <div class="meter" aria-hidden="true"><span style="width:${Math.max(2, o.puntaje)}%"></span></div></div>
-      <dl class="dato"><dt>Cantidad a pedir${info("Cantidad a pedir", "Unidades que entran en este pedido." + (k === "A" ? " Pide al menos una, aunque el stock alcance." : ""))}</dt><dd>${o.cantidad === 0 ? "Nada por ahora" : nf(o.cantidad) + (o.cantidad === 1 ? " unidad" : " unidades")}${o.cantidad_30_dias > 0 ? `<small>${nf(o.cantidad_hoy)} hoy y ${nf(o.cantidad_30_dias)} en 30 días</small>` : ""}</dd></dl>
+      <dl class="dato"><dt>Cantidad a pedir${info("Cantidad a pedir", "Unidades que entran en este pedido." + (k === "A" ? " Es la misma cantidad que «¿Qué tengo que comprar?»." : ""))}</dt><dd>${o.cantidad === 0 ? "Nada por ahora" : nf(o.cantidad) + (o.cantidad === 1 ? " unidad" : " unidades")}${o.cantidad_30_dias > 0 ? `<small>${nf(o.cantidad_hoy)} hoy y ${nf(o.cantidad_30_dias)} en 30 días</small>` : ""}</dd></dl>
       <dl class="dato"><dt>Costo final en Santa Cruz${info("Costo final en Santa Cruz", "Lo que se paga hasta tener el pedido en el almacén: precio de fábrica, flete, aduana y el trámite de cada envío.")}</dt><dd>${bs(c.total_bs)}<small>${o.cantidad ? desg : "sin pedido"}</small></dd></dl>
       <dl class="dato"><dt>Margen después de la entrega${info("Margen después de la entrega", "Días de venta que todavía cubre el stock cuando llega el pedido. Si es negativo, falta mercadería antes de que llegue.")}</dt><dd class="${mc}">${md < 0 ? "Falta stock" : nf(md) + " días"}<small>${md < 0 ? "se pierden " + nf(-md) + " días de venta" : "de venta cubiertos"}</small></dd></dl>
       <dl class="dato"><dt>Riesgo de quedarse sin stock${info("Riesgo de quedarse sin stock", "En cuántos de cada 100 escenarios se pierde al menos una venta por falta de stock, y cuántas unidades se pierden en promedio.")}</dt><dd><span class="${rc}">${r} de 100</span><small>escenarios · ${nf(o.unidades_perdidas,1)} ${pal(o.unidades_perdidas, "unidad", "unidades", 1)} perdidas en promedio</small></dd></dl>
@@ -2592,7 +2594,7 @@ function lecturaQuiebre(Q, s){
   if(!m){ el.hidden = true; return; }
   const t = k => "«" + ALT[k].t.toLowerCase() + "»";
   let txt = `<strong>Con estos supuestos conviene ${t(m)}.</strong> `;
-  if(m === "A") txt += "El stock y lo que viene en camino alcanzan; comprar de más solo conviene si el dólar sube lo suficiente para pagar lo que cuesta tener dinero parado en stock. ";
+  if(m === "A") txt += (ultimo.A.cantidad ? "Pedir lo justo alcanza" : "El stock y lo que viene en camino alcanzan") + "; comprar de más solo conviene si el dólar sube lo suficiente para pagar lo que cuesta tener dinero parado en stock. ";
   if(Q === null) txt += "Con cualquier dólar a 90 días entre 9 y 15 Bs conviene la misma alternativa.";
   else if(s.tc_90 < Q.valor) txt += `Si espera que el dólar llegue a <strong>${nf(Q.valor,2)} Bs</strong> en 90 días, pasa a convenir ${t(Q.despues)}: cambie el primer supuesto para verlo.`;
   else txt += `Su supuesto (${nf(s.tc_90,2)} Bs) está por encima del dólar desde el que conviene comprar más (${nf(Q.valor,2)} Bs); por debajo de ese valor convendría ${t(Q.antes)}.`;
@@ -2918,14 +2920,14 @@ function calcularCu(){
   const g = ++CU.gen, s = cuSup(), rep = S.cuRep, prov = S.cuProv;
   $("cu-ops").setAttribute("aria-busy", "true"); CU.Q = undefined; CU.T = null; $("cu-sens").textContent = "";
   setTimeout(() => { if(g !== CU.gen) return;
-    CU.R = seguro(() => Motor.simular(D, rep, prov, s, OPC), $("cu-ops")); $("cu-ops").setAttribute("aria-busy", "false");
+    CU.R = seguro(() => Motor.simular(datosComprar(), rep, prov, s, opcHoy()), $("cu-ops")); $("cu-ops").setAttribute("aria-busy", "false");
     if(!CU.R) return;
     if(!S.cuOp) S.cuOp = CU.R.mejor;
     pintarOpsCu(); fraseCu();
     setTimeout(() => { if(g !== CU.gen) return;
-      CU.Q = seguro(() => Motor.quiebreDolar(D, rep, prov, s, OPC)); fraseCu();
+      CU.Q = seguro(() => Motor.quiebreDolar(datosComprar(), rep, prov, s, opcHoy())); fraseCu();
       setTimeout(() => { if(g !== CU.gen) return;
-        CU.T = seguro(() => Motor.sensibilidad(D, rep, prov, s, OPC));
+        CU.T = seguro(() => Motor.sensibilidad(datosComprar(), rep, prov, s, opcHoy()));
         $("cu-sens").textContent = CU.T && CU.T.length ? `Lo que más cambia tu ganancia es ${SUPUESTO[CU.T[0].supuesto] || CU.T[0].supuesto}.` : "";
       }, 0); }, 0); }, 0);
 }
@@ -2933,10 +2935,11 @@ const cuTodasCero = R => ["A","B","C","D"].every(k => R[k].cantidad === 0);
 function fraseCu(){
   const R = CU.R, m = R.mejor, o = R[m], prov = CU.lista.find(x => x.proveedor_id === S.cuProv), Q = CU.Q;
   if(cuTodasCero(R)){ $("h1-cu").textContent = `Hoy no hace falta pedir ${nombreRep(S.cuRep)}: lo que tienes y lo que viene en camino alcanza.`; return; }
-  let f = `Te conviene pedir ${unid(o.cantidad)} a ${nombreProv(prov)}` + (m === "D" ? `, en dos partes: ${nf(o.cantidad_hoy)} hoy y ${nf(o.cantidad_30_dias)} en 30 días.` : ".");
+  let f = !o.cantidad ? `Hoy no hace falta pedir ${nombreRep(S.cuRep)}: lo que tienes y lo que viene en camino alcanza.`
+    : `Te conviene pedir ${unid(o.cantidad)} a ${nombreProv(prov)}` + (m === "D" ? `, en dos partes: ${nf(o.cantidad_hoy)} hoy y ${nf(o.cantidad_30_dias)} en 30 días.` : ".");
   if(Q && Q.valor){
     const sube = S.cuTc < Q.valor, k = sube ? Q.despues : Q.antes, x = R[k];
-    f += ` Si el dólar ${sube ? "pasa de" : "baja de"} ${nf(Q.valor, 2)} Bs, pide ${unid(x.cantidad)}${k === "D" ? " en dos partes" : x.cantidad === o.cantidad ? " de una vez" : ""}.`;
+    f += ` Si el dólar ${sube ? "pasa de" : "baja de"} ${nf(Q.valor, 2)} Bs, ${x.cantidad ? `pide ${unid(x.cantidad)}${k === "D" ? " en dos partes" : x.cantidad === o.cantidad ? " de una vez" : ""}` : "no hace falta pedir"}.`;
   } else if(Q === null) f += " Aunque el dólar suba o baje, esta sigue siendo la mejor opción.";
   $("h1-cu").textContent = f;
 }
@@ -4003,7 +4006,7 @@ const capMemo = {};
 function capCorrer(id){
   const clave = id + "|" + tcHoy(); if(capMemo[clave]) return capMemo[clave];
   const base = {tc_base:tcHoy(), tc_90:tcHoy(), venta_pct:0, atraso_dias:0, precio_sigue_dolar:true};
-  const res = capDolares().map(([, tc]) => CAP_VENTA.map(v => Motor.simular(D, id, REP[id].proveedor_id, Object.assign({}, base, {tc_base:tc, tc_90:tc, venta_pct:v}), OPC)));
+  const res = capDolares().map(([, tc]) => CAP_VENTA.map(v => Motor.simular(datosComprar(), id, REP[id].proveedor_id, Object.assign({}, base, {tc_base:tc, tc_90:tc, venta_pct:v}), opcHoy())));
   return capMemo[clave] = res;
 }
 function pintarCap(){

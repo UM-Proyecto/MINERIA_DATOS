@@ -208,9 +208,11 @@ def simular(datos, rep_id, prov_id, sup, opc=None):
     stock, camino = num(rep["stock_al_2026_11_10"]), num(rep["en_transito_al_2026_11_10"])
     pos = stock + camino
     nec = necesidad(tasa, sigma, rep["clase_abc"], plazo_esp, pos)
-    q_a = max(1, nec["cantidad"])
-    q_b = q_a + techo(30 * tasa)
-    q_c = q_a + techo(60 * tasa)
+    # A es la cantidad de «¿Qué tengo que comprar?» (reposicion) con el plazo de este proveedor más el atraso.
+    vd_r = venta_diaria_repo(datos, rep_id, opc["hoy"] if opc.get("hoy") is not None else datos["corte"]) * f
+    q_a = cantidad_repo(par, vd_r, plazo_esp, pos)
+    q_b = q_a + techo(30 * vd_r)
+    q_c = q_a + techo(60 * vd_r)
     mitad = (q_c + 1) // 2
     cant = {"A": [q_a, 0], "B": [q_b, 0], "C": [q_c, 0], "D": [mitad, q_c - mitad]}
     cp = costo_puesto(rep, prov, tcb)
@@ -323,7 +325,7 @@ def repartir_cien(cuentas, n):
 
 def _opc_analisis(opc):
     opc = opc or {}
-    return {"n": opc.get("n", N_ANALISIS), "semilla": opc.get("semilla"), "horizonte_dias": opc.get("horizonte_dias")}
+    return {"n": opc.get("n", N_ANALISIS), "semilla": opc.get("semilla"), "horizonte_dias": opc.get("horizonte_dias"), "hoy": opc.get("hoy")}
 
 
 # ------------------------------------------------------------------ dólar de quiebre y sensibilidad
@@ -499,6 +501,24 @@ def _alcanza_txt(posicion, dias):
     return "lo que tienes alcanza para " + ("menos de una semana" if s < 1 else "1 semana" if s == 1 else f"{s} semanas")
 
 
+def cantidad_repo(p, vd, plazo, pos):
+    """Lo que reposicion pediría con este plazo: 0 si todavía no hace falta, si no al menos 1 (ver motor.js)."""
+    if not vd > 0:
+        return 0
+    reserva = _parametro_repo(p, "reserva_dias")
+    dp = pos / vd - (plazo + reserva)
+    if dp > _parametro_repo(p, "umbral_pronto_dias") + EPS:
+        return 0
+    return max(techo(vd * (plazo + reserva + _parametro_repo(p, "cobertura_dias") + max(dp, 0)) - pos), 1)
+
+
+def venta_diaria_repo(datos, rep_id, hoy):
+    for x in reposicion(datos, 1, hoy):
+        if x["id"] == rep_id:
+            return x["venta_diaria"] or 0
+    return 0
+
+
 def reposicion(datos, tc, hoy):
     """Regla «pide antes del…» por repuesto (ver motor.js: reposicion)."""
     hoy = str(hoy)
@@ -567,8 +587,7 @@ def reposicion(datos, tc, hoy):
         estado = "pedir_ya" if dp <= EPS else "pronto" if dp <= umbral + EPS else "bien"
         fecha = fecha_mas(hoy, max(0, math.floor(dp + EPS)))
         # Se pide el día de la fecha límite: para entonces se habrá vendido vd · dp de lo que hay hoy.
-        cantidad = max(techo(vd * (plazo + reserva + cobertura + max(dp, 0)) - pos), 0)
-        cantidad = 0 if estado == "bien" else max(cantidad, 1)
+        cantidad = cantidad_repo(p, vd, plazo, pos)
         cp = costo_puesto(rep, prov, tc)["total_bs"]
         texto = (("Pide ya: " if estado == "pedir_ya" else f"Pide antes del {_fecha_txt(fecha, hoy)}: ") +
                  _alcanza_txt(pos, dq) + f" y el proveedor tarda {_num_txt(plazo)} días.")
@@ -778,7 +797,7 @@ def comparar_proveedores(datos, rep_id, tc):
             "pct_entregas_a_tiempo": num(p["pct_entregas_a_tiempo"]), "asignado": p["proveedor_id"] == rep["proveedor_id"],
             "fabrica_bs": c["fabrica_bs"], "flete_bs": c["flete_bs"], "gastos_bs": c["gastos_bs"],
             "total_bs": c["total_bs"], "total_usd": c["total_usd"], "flete_incluido": c["flete_incluido"]})
-    filas.sort(key=lambda x: (x["total_bs"], x["proveedor_id"]))
+    filas.sort(key=lambda x: (x["total_bs"], not x["asignado"], x["proveedor_id"]))  # a igual costo, el asignado
     return filas
 
 
@@ -2251,7 +2270,7 @@ def como_funciona(datos, tc, hoy, fecha_dolar=None, con_simulacion=True):
     sec_mc = {"n": num(P["simulaciones"]), "semilla": num(P["semilla"]), "horizonte": 90}
     if con_simulacion is not False:
         sup = {"tc_base": tc, "tc_90": tc, "venta_pct": 0, "atraso_dias": 0, "precio_sigue_dolar": True}
-        o = {"n": num(P["simulaciones"]), "semilla": num(P["semilla"]), "horizonte_dias": 90}
+        o = {"n": num(P["simulaciones"]), "semilla": num(P["semilla"]), "horizonte_dias": 90, "hoy": hoy}
         S = simular(datos, rid, rep["proveedor_id"], sup, o)
         Q = quiebre_dolar(datos, rid, rep["proveedor_id"], sup, o)
         SE = sensibilidad(datos, rid, rep["proveedor_id"], sup, o)

@@ -112,8 +112,8 @@ class OcultarAlternativasEnCero(unittest.TestCase):
 
     def test_con_el_motor_se_ocultan_y_reaparecen(self):
         # Con los supuestos de base, B y D sacan 0 en REP-0001 (el ejemplo de simulador.md, S3) y en REP-0019: se ocultan.
-        # En REP-0019, si se supone que se venderá 30 % más, B gana en algún escenario y vuelve a mostrarse (medido el
-        # 24-11-2026 con el dólar oficial de 11,78 Bs). D se sigue ocultando porque sigue en 0.
+        # En REP-0013, B gana en algunos escenarios y se muestra; si se supone que se venderá 30 % más, gana en más. D
+        # sigue oculto porque sigue en 0. Medido el 7-12-2026, con A igual a «¿Qué tengo que comprar?».
         out = self.node("""
           const Motor = require(process.argv[1]), D = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
           const tc = D.tc.oficial.valor, P = D.parametros;
@@ -121,7 +121,7 @@ class OcultarAlternativasEnCero(unittest.TestCase):
             const R = Motor.simular(D, id, r.proveedor_id, {tc_base:tc, tc_90:tc, venta_pct:v, atraso_dias:0, precio_sigue_dolar:true},
               {n:P.simulaciones, semilla:P.semilla, horizonte_dias:90});
             return [altsVisibles(R, false), R.B.puntaje, R.D.puntaje]; };
-          process.stdout.write(JSON.stringify([corre('REP-0001', 0), corre('REP-0019', 0), corre('REP-0019', 30)]));""")
+          process.stdout.write(JSON.stringify([corre('REP-0001', 0), corre('REP-0019', 0), corre('REP-0013', 30)]));""")
         (v1, b1, d1), (v19, b19, d19), (v19b, b19b, d19b) = out
         self.assertEqual((b1, d1, v1), (0, 0, ["A", "C"]))
         self.assertEqual((b19, d19, v19), (0, 0, ["A", "C"]))
