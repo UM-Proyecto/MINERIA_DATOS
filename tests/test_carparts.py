@@ -16,8 +16,8 @@ sys.path.insert(0, str(SRC))
 import adaptar_carparts as ac
 
 ARCHIVOS_CSV = ["repuestos.csv", "ventas_mensuales.csv", "proveedores.csv", "compras_historicas.csv",
-                "resumen_clasificacion.csv", "clasificacion_2674.csv"]
-ARCHIVOS = ARCHIVOS_CSV + ["fuente.json"]
+                "resumen_clasificacion.csv", "clasificacion_abc.csv"]
+ARCHIVOS = ARCHIVOS_CSV + ["fuente_carparts.json"]
 
 
 def leer(ruta):
@@ -26,7 +26,7 @@ def leer(ruta):
 
 
 def huellas(carpeta):
-    return {nombre: hashlib.sha256((Path(carpeta) / nombre).read_bytes()).hexdigest() for nombre in ARCHIVOS}
+    return {nombre: hashlib.sha256((Path(carpeta) / ac.DESTINOS[nombre]).read_bytes()).hexdigest() for nombre in ARCHIVOS}
 
 
 def filas_sin_marca(filas):
@@ -53,13 +53,13 @@ class Scrum55Test(unittest.TestCase):
         cls._tmp = tempfile.TemporaryDirectory()
         cls.salida = Path(cls._tmp.name) / "a"
         ac.ejecutar(salida=cls.salida)
-        cls.repuestos = leer(cls.salida / "repuestos.csv")
-        cls.ventas = leer(cls.salida / "ventas_mensuales.csv")
-        cls.compras = leer(cls.salida / "compras_historicas.csv")
-        cls.proveedores = leer(cls.salida / "proveedores.csv")
-        cls.resumen = leer(cls.salida / "resumen_clasificacion.csv")
-        cls.detalle = leer(cls.salida / "clasificacion_2674.csv")
-        cls.fuente = json.loads((cls.salida / "fuente.json").read_text(encoding="utf-8"))
+        cls.repuestos = leer(cls.salida / ac.DESTINOS["repuestos.csv"])
+        cls.ventas = leer(cls.salida / ac.DESTINOS["ventas_mensuales.csv"])
+        cls.compras = leer(cls.salida / ac.DESTINOS["compras_historicas.csv"])
+        cls.proveedores = leer(cls.salida / ac.DESTINOS["proveedores.csv"])
+        cls.resumen = leer(cls.salida / ac.DESTINOS["resumen_clasificacion.csv"])
+        cls.detalle = leer(cls.salida / ac.DESTINOS["clasificacion_abc.csv"])
+        cls.fuente = json.loads((cls.salida / ac.DESTINOS["fuente_carparts.json"]).read_text(encoding="utf-8"))
         cls.tco, _ = ac.leer_tco()
 
     @classmethod
@@ -125,7 +125,7 @@ class Scrum55Test(unittest.TestCase):
 
     def test_criterio3_marca_en_todas_las_filas(self):
         for nombre in ARCHIVOS_CSV:
-            filas = leer(self.salida / nombre)
+            filas = leer(self.salida / ac.DESTINOS[nombre])
             self.assertTrue(filas, nombre)
             self.assertEqual(filas_sin_marca(filas), [], nombre)
         self.assertEqual(self.fuente["marca"], ac.MARCA)
@@ -176,7 +176,7 @@ class Scrum55Test(unittest.TestCase):
         self.assertEqual(huellas(self.salida)["ventas_mensuales.csv"], huellas(otra)["ventas_mensuales.csv"])
 
     def test_salida_del_repositorio_esta_al_dia(self):
-        self.assertEqual(huellas(RAIZ / "data" / "processed" / "datos" / "carparts"), huellas(self.salida))
+        self.assertEqual(huellas(RAIZ / "data/processed"), huellas(self.salida))
 
     def test_corre_desde_otra_carpeta(self):
         destino = Path(self._tmp.name) / "d"

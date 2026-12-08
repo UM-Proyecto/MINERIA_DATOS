@@ -6,8 +6,8 @@ import random, csv, zipfile, math
 # 2. Configurar la simulación: carpeta de salida, semilla reproducible, período,
 # 30 repuestos, categorías, costos base y un tipo de cambio ficticio por día.
 RAIZ = Path(__file__).resolve().parents[3]
-P = RAIZ / 'data' / 'raw' / 'datos' / 'limpieza'
-DOCUMENTACION = RAIZ / 'docs' / 'datos' / 'limpieza'
+P = RAIZ / 'data/raw/simulados'
+DOCUMENTACION = RAIZ / 'docs/datos'
 r=random.Random(34)
 inicio=date(2025,1,1); fin=date(2026,10,24)
 dias=[inicio+timedelta(days=i) for i in range((fin-inicio).days+1)]
@@ -97,7 +97,7 @@ for nombre,filas in datos.items():
     for c in filas[0]: assert sum(x[c]=='' for x in rec)==sum(x[c] is None for x in filas)
 # 10. Guardar el informe MD y reunir los archivos en un ZIP.
 # El ZIP incluye todos los archivos de la carpeta del script; usar una carpeta exclusiva.
-(DOCUMENTACION/'Descripcion_Datos_MULTIPARTE.md').write_text('\n'.join(lineas),encoding='utf-8')
+(DOCUMENTACION/'limpieza_descripcion_datos.md').write_text('\n'.join(lineas),encoding='utf-8')
 with zipfile.ZipFile(DOCUMENTACION/'datos_simulados_MULTIPARTE.zip','w',zipfile.ZIP_DEFLATED) as z:
     for f in sorted(P.iterdir()):
         if f.is_file(): z.write(f,arcname=f'datos_simulados_MULTIPARTE/{f.name}')

@@ -18,14 +18,14 @@ from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[3]
-COMPRAS = BASE / "data/processed/datos/limpieza/compras_limpias.csv"
-VENTAS = BASE / "data/processed/datos/limpieza/ventas_limpias.csv"
-INVENTARIO = BASE / "data/processed/datos/limpieza/inventario_limpio.csv"
-TC = BASE / "data/processed/tipo_cambio/series/tc_series_diaria.csv"
-ANALISIS = BASE / "data/processed/paneles/decision_compra/analisis_tc.json"  # lo genera analisis_tc.py
+COMPRAS = BASE / "data/processed/compras/compras_limpias.csv"
+VENTAS = BASE / "data/processed/ventas/ventas_limpias.csv"
+INVENTARIO = BASE / "data/processed/inventario/inventario_limpio.csv"
+TC = BASE / "data/processed/tipo_cambio/tc_series_diaria.csv"
+ANALISIS = BASE / "data/processed/analisis/analisis_tc.json"  # lo genera analisis_tc.py
 PLANTILLA = BASE / "src/paneles/decision_compra/plantilla_panel.html"
 LOGO = BASE / "src/paneles/decision_compra/logo_multipartes.jpg"  # logotipo publicado en multipartes.com.bo
-SALIDA = BASE / "reports/paneles/decision_compra/MULTIPARTES_Decision_Compra.html"
+SALIDA = BASE / "reports/paneles/MULTIPARTES_Decision_Compra.html"
 
 MESES_PRUEBA = 6  # meses reservados para medir el error (MAE) de cada método
 

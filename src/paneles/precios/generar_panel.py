@@ -14,9 +14,9 @@ from datetime import date
 # desde la que se ejecute. No necesitas editar rutas de tu computadora.
 BASE = Path(__file__).resolve().parent
 RAIZ = BASE.parents[2]
-DATOS = RAIZ / 'data' / 'processed' / 'datos' / 'limpieza'
+DATOS = RAIZ / 'data/processed'
 PLANTILLA = BASE / 'plantilla_panel.html'
-SALIDA = RAIZ / 'reports' / 'paneles' / 'precios' / 'MULTIPARTE_Precios_Interactivo.html'
+SALIDA = RAIZ / 'reports/paneles/MULTIPARTE_Precios_Interactivo.html'
 TIPO_CAMBIO_BOB_USD = 11.0
 
 
@@ -50,10 +50,10 @@ def booleano(valor):
 def crear_panel():
     # 2. Reutilizar los archivos limpios. No se simulan nuevas observaciones
     # ni se vuelven a imputar precios o fletes.
-    ventas = leer_csv('ventas_limpias.csv', [
+    ventas = leer_csv('ventas/ventas_limpias.csv', [
         'fecha', 'sku', 'categoria', 'precio_unitario_bs',
         'precio_estimado', 'unidades_vendidas'])
-    compras = leer_csv('compras_limpias.csv', [
+    compras = leer_csv('compras/compras_limpias.csv', [
         'fecha_pedido', 'sku', 'costo_unitario_usd', 'tipo_cambio_bs_usd',
         'cantidad', 'id_compra', 'proveedor'])
 

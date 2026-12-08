@@ -10,8 +10,8 @@ spec = importlib.util.spec_from_file_location(
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
-FIXTURE = RAIZ / "data/raw/tipo_cambio/diario/tco_bcb_2026-11-10.html"
-CSV_ACTUAL = RAIZ / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
+FIXTURE = RAIZ / "data/raw/bcb/capturas/tco_bcb_2026-11-10.html"
+CSV_ACTUAL = RAIZ / "data/processed/tipo_cambio/tco_bcb_diario.csv"
 
 
 def leer(ruta):

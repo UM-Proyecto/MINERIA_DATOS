@@ -18,7 +18,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 PLANTILLA = RAIZ / "src" / "simulador" / "plantilla_app.html"
 MOTOR = RAIZ / "src" / "simulador" / "motor.js"
-DATOS = RAIZ / "data" / "processed" / "simulador" / "datos_app.json"
+DATOS = RAIZ / "data/processed/simulador/datos_app.json"
 HECHOS = RAIZ / "src" / "guia" / "hechos.js"
 
 JS = r"""

@@ -28,7 +28,7 @@ const MAX_CSV = 256 * 1024;
 const MAX_FILAS_CSV = 500;
 const REPO = "https://raw.githubusercontent.com/UM-Proyecto/MINERIA_DATOS/";
 const SIN_CACHE = { cf: { cacheTtl: 30 } };   // raw.githubusercontent pide 5 min de caché; 30 s alcanza
-const TC_URL = REPO + "main/data/processed/tipo_cambio/diario/tco_bcb_diario.csv";
+const TC_URL = REPO + "main/data/processed/tipo_cambio/tco_bcb_diario.csv";
 const TIPOS_CLIENTE = ["Taller mecánico", "Flota de empresa", "Repuestera", "Particular"];
 const CLIENTE_WEB = "CLI-WEB";   // ventas de cotizaciones de la tienda, que no tienen cliente registrado
 

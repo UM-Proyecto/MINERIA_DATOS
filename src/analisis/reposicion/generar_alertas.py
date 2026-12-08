@@ -4,9 +4,9 @@ La lógica es una sola y vive en el motor del simulador (src/simulador/motor.js,
 src/simulador/motor_ref.py). Este script no calcula nada por su cuenta: llama a motor_ref.alertas con los datos de
 data/processed/simulador/datos_app.json y deja tres salidas para revisar sin abrir la app:
 
-- data/processed/analisis/reposicion/alertas_faltantes.csv: una fila por repuesto, en orden de prioridad;
-- reports/analisis/reposicion/REPORTE_reposicion.md: conteos, criterios y la tabla;
-- reports/analisis/reposicion/prioridades.svg: los repuestos que hay que pedir o vigilar, con su venta en el plazo y su stock.
+- data/processed/analisis/alertas_faltantes.csv: una fila por repuesto, en orden de prioridad;
+- reports/analisis/REPORTE_reposicion.md: conteos, criterios y la tabla;
+- reports/analisis/prioridades.svg: los repuestos que hay que pedir o vigilar, con su venta en el plazo y su stock.
 
 Criterios que vienen de la primera versión de HU-09 (Sabrina Adrian Zelaya): un dato que falta no se reemplaza por
 cero, sino que deja el repuesto en NO_CALCULABLE con su motivo y con las cifras calculadas vacías; la igualdad entre
@@ -29,9 +29,9 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 sys.path.insert(0, os.path.join(RAIZ, "src", "simulador"))
 import motor_ref  # noqa: E402
 
-DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
-SALIDA = os.path.join(RAIZ, "data", "processed", "analisis", "reposicion")
-REPORTE = os.path.join(RAIZ, "reports", "analisis", "reposicion", "REPORTE_reposicion.md")
+DATOS = os.path.join(RAIZ, "data/processed/simulador/datos_app.json")
+SALIDA = os.path.join(RAIZ, "data/processed/analisis")
+REPORTE = os.path.join(RAIZ, "reports/analisis/REPORTE_reposicion.md")
 
 COLUMNAS = ["prioridad", "repuesto_id", "estado", "alerta_faltante", "motivos", "stock", "en_camino",
             "punto_pedido", "nivel_maximo", "plazo_dias", "venta_mes_pronosticada", "venta_durante_entrega",

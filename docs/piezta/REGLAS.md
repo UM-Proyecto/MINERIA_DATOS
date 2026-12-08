@@ -22,7 +22,7 @@ Todas las fases del cambio a Piezta leen este documento antes de empezar. Lo dec
   - Dentro del anillo, un punto ámbar `#FFB547` de radio 2,4.
   - Al lado, «Piezta» en negrita, con `letter-spacing: -0.02em`.
   - El SVG está en `src/estilo/logo.svg`; las páginas lo incrustan con la marca `__LOGO_PIEZTA__`.
-- **Se quedan:** las fotos del catálogo (licencia libre, `data/raw/datos/catalogo/fuentes_imagenes.csv`) y los nombres
+- **Se quedan:** las fotos del catálogo (licencia libre, `data/raw/imagenes/fuentes_imagenes.csv`) y los nombres
   de proveedores ficticios.
 - **No se cambian** los nombres de archivos de datos, las rutas, los IDs, el dominio ni los workflows de
   `.github` (el dominio va en otra fase). Por eso los archivos generados siguen llamándose

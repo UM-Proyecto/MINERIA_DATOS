@@ -2,7 +2,7 @@
 
 Mide, con los CSV del repositorio, qué se puede y qué no se puede concluir sobre el efecto del
 dólar en las decisiones de compra. Imprime los resultados y los guarda en
-data/processed/paneles/decision_compra/analisis_tc.json para que la pantalla y el informe usen los mismos números.
+data/processed/analisis/analisis_tc.json para que la pantalla y el informe usen los mismos números.
 
 Uso, desde la raíz del repositorio:
     python src/paneles/decision_compra/analisis_tc.py
@@ -19,10 +19,10 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[3]
-COMPRAS = BASE / "data/processed/datos/limpieza/compras_limpias.csv"
-VENTAS = BASE / "data/processed/datos/limpieza/ventas_limpias.csv"
-TC = BASE / "data/processed/tipo_cambio/series/tc_series_diaria.csv"
-SALIDA = BASE / "data/processed/paneles/decision_compra/analisis_tc.json"
+COMPRAS = BASE / "data/processed/compras/compras_limpias.csv"
+VENTAS = BASE / "data/processed/ventas/ventas_limpias.csv"
+TC = BASE / "data/processed/tipo_cambio/tc_series_diaria.csv"
+SALIDA = BASE / "data/processed/analisis/analisis_tc.json"
 
 
 def leer(ruta):

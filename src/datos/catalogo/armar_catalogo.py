@@ -7,8 +7,8 @@ catálogo, cada repuesto recibe un nombre, una categoría y una descripción ILU
 - dentro de cada categoría, la variante sigue el mismo orden de costo.
 Así una bujía no queda más cara que un kit de embrague. La regla no dice nada sobre las ventas reales.
 
-Cada categoría tiene una foto con licencia libre, recomprimida en data/raw/datos/catalogo/imagenes/. Su título, autor,
-licencia y página de origen están en data/raw/datos/catalogo/fuentes_imagenes.csv.
+Cada categoría tiene una foto con licencia libre, recomprimida en data/raw/imagenes/. Su título, autor,
+licencia y página de origen están en data/raw/imagenes/fuentes_imagenes.csv.
 
 Uso, desde cualquier carpeta:
     python3 src/datos/catalogo/armar_catalogo.py
@@ -19,9 +19,9 @@ import csv
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[3]
-REPUESTOS = BASE / "data/processed/datos/carparts/repuestos.csv"
-FUENTES = BASE / "data/raw/datos/catalogo/fuentes_imagenes.csv"
-SALIDA = BASE / "data/processed/datos/catalogo/catalogo.csv"
+REPUESTOS = BASE / "data/processed/repuestos/repuestos.csv"
+FUENTES = BASE / "data/raw/imagenes/fuentes_imagenes.csv"
+SALIDA = BASE / "data/processed/repuestos/catalogo.csv"
 
 # (categoría, imagen, cuántos repuestos, descripción, variantes). De la más barata a la más cara.
 CATEGORIAS = [

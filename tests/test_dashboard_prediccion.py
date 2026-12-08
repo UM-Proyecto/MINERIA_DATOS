@@ -20,8 +20,8 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(RAIZ, "src", "simulador"))
 import motor_ref as ref  # noqa: E402
 
-DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
-PRED = os.path.join(RAIZ, "data", "processed", "analisis", "prediccion_venta", "prediccion.json")
+DATOS = os.path.join(RAIZ, "data/processed/simulador/datos_app.json")
+PRED = os.path.join(RAIZ, "data/processed/analisis/prediccion.json")
 MOTOR = os.path.join(RAIZ, "src", "simulador", "motor.js")
 TC = 11.67
 

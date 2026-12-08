@@ -11,7 +11,7 @@ Fuentes, en este orden (las dos públicas y sin credenciales, alcanzables desde 
   2. Binance P2P, USDT/BOB: promedio de los 10 primeros avisos de quien vende dólares (lo que paga quien compra),
      es decir, el precio de venta.
 
-Salida: data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv, una fila por día (fecha de Bolivia), con fuente, momento
+Salida: data/processed/tipo_cambio/dolar_paralelo_diario.csv, una fila por día (fecha de Bolivia), con fuente, momento
 de lectura y marca PRIVADO. Si el día ya tiene fila, se reemplaza por la lectura más nueva.
 
 Uso:
@@ -31,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-SALIDA = RAIZ / "data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv"
+SALIDA = RAIZ / "data/processed/tipo_cambio/dolar_paralelo_diario.csv"
 URL_PRINCIPAL = "https://dolarbolivia.net/"
 URL_RESPALDO = "https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search"
 COLUMNAS = ["fecha", "paralelo_bs_por_usd", "fuente", "fecha_lectura", "marca"]

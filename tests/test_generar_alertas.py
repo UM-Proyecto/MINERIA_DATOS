@@ -21,7 +21,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(RAIZ, "src", "simulador"))
 import motor_ref  # noqa: E402
 
-DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
+DATOS = os.path.join(RAIZ, "data/processed/simulador/datos_app.json")
 SCRIPT = os.path.join(RAIZ, "src", "analisis", "reposicion", "generar_alertas.py")
 
 _spec = importlib.util.spec_from_file_location("generar_alertas", SCRIPT)
@@ -197,7 +197,7 @@ class Exportador(unittest.TestCase):
             self.assertEqual(set(primero), {"alertas_faltantes.csv", "REPORTE_reposicion.md", "prioridades.svg"})
 
     def test_csv_versionado_coincide_con_la_logica(self):
-        versionado = leer(os.path.join(RAIZ, "data", "processed", "analisis", "reposicion", "alertas_faltantes.csv"))
+        versionado = leer(os.path.join(RAIZ, "data/processed/analisis/alertas_faltantes.csv"))
         d = cargar()
         _, filas = GA.construir(d, float(d["tc"]["oficial"]["valor"]), d["tc"]["oficial"]["fecha"])
         self.assertEqual(versionado, GA.csv_texto(filas))
