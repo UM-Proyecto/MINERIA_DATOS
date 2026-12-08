@@ -7,7 +7,7 @@ demostración.
 > **Cómo se armó esta guía.** Ninguna cifra está escrita a mano. El script `src/guia/hechos.js` calcula cada número
 > con el mismo motor y los mismos datos que usa el portal, y `src/guia/generar_guia.py` los pone en este texto. La
 > prueba `tests/test_guia.py` vuelve a generar la guía y la compara con esta versión: si alguien cambia un número a
-> mano, la prueba falla. Los datos usados son los del 7 de diciembre de 2026, con el dólar oficial de **12,07 Bs** del
+> mano, la prueba falla. Los datos usados son los del 8 de diciembre de 2026, con el dólar oficial de **12,07 Bs** del
 > 4 de diciembre de 2026; si el dólar cambia, las cifras en bolivianos de los ejemplos cambian con él.
 
 Contenido:
@@ -104,7 +104,7 @@ historia se ve en el README.
 - **Flete desde China (INE, dato real, HU-31).** El Instituto Nacional de Estadística publica el valor CIF y FOB de
   las importaciones. La diferencia entre los dos es el flete y el seguro: desde China da **7,8 %** del
   valor FOB. Está en `data/processed/hu-30-31/hu31_costos_importacion.csv`.
-- **Dólar paralelo (fuente privada, solo referencia).** 12,08 Bs al 6 de diciembre de 2026: promedio de
+- **Dólar paralelo (fuente privada, solo referencia).** 12,01 Bs al 7 de diciembre de 2026: promedio de
   venta en plataformas de compraventa entre personas (P2P), leído una vez al día de dolarbolivia.net o, si no
   responde, de Binance P2P (`src/scrum-54/obtener_paralelo.py`). **No entra en ningún cálculo.**
 
@@ -718,7 +718,7 @@ para lo demás.
 4. **¿Cómo se actualiza el dólar?** Un script lee la página del BCB dos veces al día con GitHub Actions, valida la
    serie y regenera el portal.
 5. **¿Por qué el dólar oficial y no el paralelo?** El oficial tiene fuente pública y fecha. El paralelo
-   (12,08 Bs) es de fuente privada y solo se muestra como referencia.
+   (12,01 Bs) es de fuente privada y solo se muestra como referencia.
 6. **¿Por qué se llama Piezta y antes MULTIPARTES?** Hasta el 28 de noviembre de 2026 el proyecto usaba la marca y el
    sitio de una importadora real. Para no hacerse pasar por una empresa real, el equipo creó Piezta, una marca
    ficticia, y quitó todo lo tomado de su sitio. La dirección del sitio conserva el nombre anterior.
