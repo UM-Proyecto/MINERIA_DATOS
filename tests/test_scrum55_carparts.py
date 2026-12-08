@@ -11,7 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-SRC = RAIZ / "src" / "scrum-55"
+SRC = RAIZ / "src" / "datos" / "carparts"
 sys.path.insert(0, str(SRC))
 import adaptar_carparts as ac
 
@@ -176,7 +176,7 @@ class Scrum55Test(unittest.TestCase):
         self.assertEqual(huellas(self.salida)["ventas_mensuales.csv"], huellas(otra)["ventas_mensuales.csv"])
 
     def test_salida_del_repositorio_esta_al_dia(self):
-        self.assertEqual(huellas(RAIZ / "data" / "processed" / "scrum-55"), huellas(self.salida))
+        self.assertEqual(huellas(RAIZ / "data" / "processed" / "datos" / "carparts"), huellas(self.salida))
 
     def test_corre_desde_otra_carpeta(self):
         destino = Path(self._tmp.name) / "d"

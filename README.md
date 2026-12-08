@@ -43,8 +43,8 @@ lo dice en una nota fija.
 | ¿Qué tengo en el almacén? | Stock, próximos pedidos, cuánto dura cada repuesto; recibir mercadería, contar el almacén, historial y aviso al vender | HU-18, Piezta 3B | `Motor.almacen`, `avisoVenta`; vista `almacen`; API `/api/pedidos`, `/api/conteo` |
 | ¿Cuánto pido y a quién? | Proveedor más conveniente, cuánto pedir y qué pasa si cambia el dólar; «Pedir esta opción» | SCRUM-53 a 64, 67 a 70, Piezta 6 | `Motor.compararProveedores`, `simular`, `quiebreDolar`, `sensibilidad`; vista `cuanto` |
 | ¿Qué se vende más? | Imprescindibles, importantes y ocasionales; temporadas; qué se venderá el próximo mes | SCRUM-75, 80 y 81, Piezta 7 | `Motor.queSeVende`, `src/scrum-80`; vista `vende` |
-| ¿Quién me compra? | De quién dependen las ventas y quién compra menos | SCRUM-76 y 79, Piezta 8 | `Motor.quienMeCompra`, `src/scrum-76`; vista `compra` |
-| Cotizar y vender | Buscar un repuesto, cotizarlo en un panel (cantidad, cliente, descuento, total), guardar o enviar por correo, la lista de cotizaciones con «Marcar como venta» y «Ver PDF», y agregar repuestos y clientes | SCRUM-72, 73, 74, 77 y 83, Piezta | `Motor.vitrina`, `panelCotizar`, `resumenCotizaciones` (sobre `cotizar`), `src/scrum-74`, `src/portal`; vista `vender` |
+| ¿Quién me compra? | De quién dependen las ventas y quién compra menos | SCRUM-76 y 79, Piezta 8 | `Motor.quienMeCompra`, `src/datos/clientes`; vista `compra` |
+| Cotizar y vender | Buscar un repuesto, cotizarlo en un panel (cantidad, cliente, descuento, total), guardar o enviar por correo, la lista de cotizaciones con «Marcar como venta» y «Ver PDF», y agregar repuestos y clientes | SCRUM-72, 73, 74, 77 y 83, Piezta | `Motor.vitrina`, `panelCotizar`, `resumenCotizaciones` (sobre `cotizar`), `src/datos/catalogo`, `src/portal`; vista `vender` |
 | Cómo funciona por dentro (al pie) | Las técnicas, con fórmula y un ejemplo calculado por el motor (la única pantalla con términos técnicos) | Proyecto integrador, Piezta 9 | `Motor.comoFunciona`, vista `mineria` |
 
 Además: la **tienda** (SCRUM-72, 74, 78 y 83), la **vista del proveedor** (SCRUM-78), el **dólar diario** (SCRUM-54 y
@@ -105,18 +105,18 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | Historia | Jira | Dónde está | Pantalla |
 |---|---|---|---|
 | HU-29 | SCRUM-5 | `docs/hu-29` | — |
-| HU-02 | SCRUM-12 | `src/hu-02`, `reports/hu-02` | — |
+| HU-02 | SCRUM-12 | `src/datos/fuentes`, `reports/datos/fuentes` | — |
 | HU-03 | SCRUM-16, SCRUM-51 | `src/hu-03`, `reports/hu-03`, `docs/hu-03` | — (panel aparte: `reports/hu-03`) |
 | HU-06 | — | `src/hu-06`, `docs/hu-06` | — |
 | HU-07 | SCRUM-20 | `src/hu-07`, `reports/hu-07` | — |
 | HU-09 | SCRUM-66 | `src/hu-09`, `docs/hu-09`; en el portal, `src/simulador` (`Motor.alertas`) | Empresa › ¿Qué tengo que comprar? |
 | HU-12 | — | `src/hu-12`, `reports/hu-12`, `docs/hu-12` | — (antecesora del Simulador de compra) |
-| HU-17 | SCRUM-9 | `src/hu-17` | — |
-| HU-18 | SCRUM-10 | `src/hu-18` | — |
-| HU-30 y HU-31 | SCRUM-6, SCRUM-7 | `src/hu-30-31`, `docs/hu-30-31` | — (los fletes y gastos de aduana de HU-31 entran en el costo puesto del simulador) |
+| HU-17 | SCRUM-9 | `src/datos/depuracion` | — |
+| HU-18 | SCRUM-10 | `src/datos/conciliacion` | — |
+| HU-30 y HU-31 | SCRUM-6, SCRUM-7 | `src/datos/historico`, `docs/datos/historico` | — (los fletes y gastos de aduana de HU-31 entran en el costo puesto del simulador) |
 | HU-32 | SCRUM-8 | `src/hu-32`, `docs/hu-32` | — |
 | HU-33 | SCRUM-44 | `docs/hu-33` | — |
-| HU-34 | SCRUM-45, SCRUM-50 | `src/hu-34`, `reports/hu-34` | — |
+| HU-34 | SCRUM-45, SCRUM-50 | `src/datos/limpieza`, `reports/datos/limpieza` | — |
 | HU-36 | SCRUM-47 | Pendiente de subir (resultado comentado en Jira) | — |
 
 ### Simulador y portal (SCRUM-53 en adelante)
@@ -124,7 +124,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | Historia | Dónde está | Pantalla |
 |---|---|---|
 | SCRUM-54 y SCRUM-71 | `src/scrum-54` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › ¿Cuánto pido y a quién? (el dólar de hoy y el control «Dólar en 90 días»); el dólar de todas las pantallas |
-| SCRUM-55 | `src/scrum-55` (ventas de carparts adaptadas, proveedores y stock), `docs/scrum-55` | Los datos de todas las pantallas |
+| SCRUM-55 | `src/datos/carparts` (ventas de carparts adaptadas, proveedores y stock), `docs/datos/carparts` | Los datos de todas las pantallas |
 | SCRUM-53, SCRUM-56 a SCRUM-63 | `src/simulador/motor.js` (sin carpeta propia), `docs/simulador/MOTOR.md` | Empresa › ¿Cuánto pido y a quién? (paso 2 y «¿Y si cambia algo?»); el simulador completo, en Cómo funciona por dentro › Simulación de Monte Carlo |
 | SCRUM-64 | `src/simulador` (`preparar_datos.py`, `generar_app.py`, `plantilla_app.html`), `docs/simulador/LEEME.md` | Toda el área de la empresa |
 | SCRUM-65 | `docs/scrum-65/GUIA_simulador.md` | — (guía) |
@@ -132,9 +132,9 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | SCRUM-67 a SCRUM-70 | `src/simulador/plantilla_app.html` (vista `cuanto`, paso 1, y vista `plan`), sin carpeta propia | Empresa › ¿Cuánto pido y a quién? (paso 1, «¿A quién?»); ¿Qué tengo que comprar? (plan con presupuesto) |
 | SCRUM-72 | `src/simulador/motor.js` (`cotizar`), sin carpeta propia | Tienda › Cotizar; Empresa › Cotizar y vender |
 | SCRUM-73, SCRUM-77, SCRUM-78 | `src/portal` (`worker_api.js`, `armar_portal.py`), `docs/portal/LEEME.md` | Empresa › Cotizar y vender (cotizaciones guardadas; registrar repuestos y clientes); Mis repuestos (proveedor) |
-| SCRUM-74 | `src/scrum-74` (catálogo), fotos en `data/raw/scrum-74` | Tienda › Catálogo; Empresa › Cotizar y vender (catálogo) |
+| SCRUM-74 | `src/datos/catalogo` (catálogo), fotos en `data/raw/datos/catalogo` | Tienda › Catálogo; Empresa › Cotizar y vender (catálogo) |
 | SCRUM-75 | `src/simulador/motor.js` (`temporadas`), sin carpeta propia | Empresa › ¿Qué se vende más? («¿En qué meses se vende más?»); la pantalla técnica, en Cómo funciona por dentro |
-| SCRUM-76 | `src/scrum-76` (clientes), cálculo en `src/simulador/motor.js` | Empresa › ¿Quién me compra?; la pantalla técnica, en Cómo funciona por dentro |
+| SCRUM-76 | `src/datos/clientes` (clientes), cálculo en `src/simulador/motor.js` | Empresa › ¿Quién me compra?; la pantalla técnica, en Cómo funciona por dentro |
 | SCRUM-78 (mejora v2) | `src/tienda` (`plantilla_tienda.html`, `generar_tienda.py`) | Tienda (la raíz del sitio) |
 | SCRUM-79 | `src/simulador/motor.js` (`dashboard`) y la vista `dashboard` de `plantilla_app.html`, sin carpeta propia | Empresa › ¿Cómo vamos? (tablas en «Ver detalle en tablas») |
 | SCRUM-80 | `src/scrum-80/predecir_venta.py` (modelo), vista `predicciones` de `plantilla_app.html` | Empresa › ¿Qué se vende más? («¿Qué se venderá el próximo mes?»); la pantalla técnica, en Cómo funciona por dentro |
@@ -174,7 +174,7 @@ Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`
 - **MIXTOS:** los costos de importación de HU-31 y la comparación del tipo de cambio de HU-32 combinan las fuentes
   públicas con datos FICTICIOS de la empresa.
 - El registro de cada conjunto, con su origen, su fecha de corte y su fecha de actualización, está en
-  [`data/processed/hu-02/registro_actualizaciones.csv`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-02/registro_actualizaciones.csv).
+  [`data/processed/datos/fuentes/registro_actualizaciones.csv`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/fuentes/registro_actualizaciones.csv).
 
 ## Criterios de éxito (HU-33)
 
@@ -188,7 +188,7 @@ Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`
 
 - Pregunta enfocada y objetivo: [`docs/pregunta-enfocada/`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/pregunta-enfocada)
 - HU-29, fuentes y permisos de acceso: [`docs/hu-29/`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-29)
-- Los `.zip` de `docs/hu-18` y `docs/hu-32` son las entregas originales tal como se subieron. Los archivos que valen son
+- Los `.zip` de `docs/datos/conciliacion` y `docs/hu-32` son las entregas originales tal como se subieron. Los archivos que valen son
   los de `data/` y `src/`.
 
 ## Historias de usuario terminadas
@@ -197,18 +197,18 @@ Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`
 |---|---|---|---|---|---|---|---|
 | Pregunta enfocada | [SCRUM-37](https://fsandoval09.atlassian.net/browse/SCRUM-37) | Fiorella | Pregunta y objetivo de investigación | No usa datos | — | — | [`docs/pregunta-enfocada`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/pregunta-enfocada) |
 | HU-29 | [SCRUM-5](https://fsandoval09.atlassian.net/browse/SCRUM-5) | Sabrina | Fuentes de datos y permisos de acceso | No usa datos | — | — | [`docs/hu-29`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-29) |
-| HU-02 | [SCRUM-12](https://fsandoval09.atlassian.net/browse/SCRUM-12) | Samuel | Registro de origen y fecha de actualización de cada conjunto de datos | FICTICIO y público, según el conjunto (lo dice el propio registro) | [`src/hu-02`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-02) | [`data/processed/hu-02`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-02) | [`reports/hu-02`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/hu-02) |
+| HU-02 | [SCRUM-12](https://fsandoval09.atlassian.net/browse/SCRUM-12) | Samuel | Registro de origen y fecha de actualización de cada conjunto de datos | FICTICIO y público, según el conjunto (lo dice el propio registro) | [`src/datos/fuentes`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/fuentes) | [`data/processed/datos/fuentes`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/fuentes) | [`reports/datos/fuentes`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/datos/fuentes) |
 | HU-03 | [SCRUM-16](https://fsandoval09.atlassian.net/browse/SCRUM-16) · [SCRUM-51](https://fsandoval09.atlassian.net/browse/SCRUM-51) | Fiorella | Panel interactivo de evolución de precios (con la referencia de 11 BOB/USD) | FICTICIO (precios), convertidos con 11 BOB/USD, una referencia fija elegida por el equipo | [`src/hu-03`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-03) | [`reports/hu-03`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/hu-03) | [`docs/hu-03`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-03) |
 | HU-06 | — | Equipo | Comparación de escenarios cambiarios y logísticos con una canasta fija | MIXTO SIMULADO: compras ficticias, referencias de HU-31/HU-32 y supuestos explícitos | [`src/hu-06`](src/hu-06) | [`data/processed/hu-06`](data/processed/hu-06) · [`informe`](reports/hu-06/REPORTE_HU06.md) | [`docs/hu-06`](docs/hu-06/LEEME.md) |
 | HU-07 | [SCRUM-20](https://fsandoval09.atlassian.net/browse/SCRUM-20) | Fiorella | Comparación de tres técnicas de pronóstico (MAE) | FICTICIO (movimientos de HU-17) | [`src/hu-07`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-07) | [`data/processed/hu-07`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-07) | [`reports/hu-07`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/hu-07) |
 | HU-09 | [SCRUM-66](https://fsandoval09.atlassian.net/browse/SCRUM-66) | Sabrina y Samuel | Alertas de reposición y de faltantes, unidas con las del simulador | Ventas REALES de carparts; stock, plazo y costo SINTÉTICOS (SCRUM-55) | [`src/hu-09`](src/hu-09) | [`resultados`](data/processed/hu-09) · [`informe`](reports/hu-09/REPORTE_HU09.md) | [`docs/hu-09`](docs/hu-09/LEEME.md) |
-| HU-17 | [SCRUM-9](https://fsandoval09.atlassian.net/browse/SCRUM-9) | Sabrina | Normalización de códigos y depuración de duplicados | FICTICIO | [`src/hu-17`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-17) | [`data/raw/hu-17`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/hu-17) | [`data/processed/hu-17`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-17) |
-| HU-18 | [SCRUM-10](https://fsandoval09.atlassian.net/browse/SCRUM-10) | Sabrina | Conciliación del inventario con conteos físicos | FICTICIO | [`src/hu-18`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-18) | [`data/raw/hu-18`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/hu-18) | [`data/processed/hu-18`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-18) |
-| HU-30 | [SCRUM-6](https://fsandoval09.atlassian.net/browse/SCRUM-6) | Samuel | Histórico de movimientos de inventario | FICTICIO | [`src/hu-30-31`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-30-31) | [`data/processed/hu-30-31`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-30-31) | [`docs/hu-30-31`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-30-31) |
-| HU-31 | [SCRUM-7](https://fsandoval09.atlassian.net/browse/SCRUM-7) | Samuel | Cotizaciones y costos de importación | MIXTO: fletes públicos (INE, agente de carga, SCFI) y cotizaciones de proveedor FICTICIAS | [`src/hu-30-31`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-30-31) | [`data/processed/hu-30-31`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-30-31) | [`docs/hu-30-31`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-30-31) |
+| HU-17 | [SCRUM-9](https://fsandoval09.atlassian.net/browse/SCRUM-9) | Sabrina | Normalización de códigos y depuración de duplicados | FICTICIO | [`src/datos/depuracion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/depuracion) | [`data/raw/datos/depuracion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/datos/depuracion) | [`data/processed/datos/depuracion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/depuracion) |
+| HU-18 | [SCRUM-10](https://fsandoval09.atlassian.net/browse/SCRUM-10) | Sabrina | Conciliación del inventario con conteos físicos | FICTICIO | [`src/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/conciliacion) | [`data/raw/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/datos/conciliacion) | [`data/processed/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/conciliacion) |
+| HU-30 | [SCRUM-6](https://fsandoval09.atlassian.net/browse/SCRUM-6) | Samuel | Histórico de movimientos de inventario | FICTICIO | [`src/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/historico) | [`data/processed/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/historico) | [`docs/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/datos/historico) |
+| HU-31 | [SCRUM-7](https://fsandoval09.atlassian.net/browse/SCRUM-7) | Samuel | Cotizaciones y costos de importación | MIXTO: fletes públicos (INE, agente de carga, SCFI) y cotizaciones de proveedor FICTICIAS | [`src/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/historico) | [`data/processed/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/historico) | [`docs/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/datos/historico) |
 | HU-32 | [SCRUM-8](https://fsandoval09.atlassian.net/browse/SCRUM-8) | Sabrina | Series históricas del tipo de cambio | MIXTO: tipo de cambio oficial del BCB (público) y tipo de cambio pagado por la empresa (FICTICIO) | [`src/hu-32`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-32) | [`data/processed/hu-32`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-32) | [`docs/hu-32`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-32) |
 | HU-33 | [SCRUM-44](https://fsandoval09.atlassian.net/browse/SCRUM-44) | Samuel | Criterios de éxito del proyecto (3 indicadores) | Se calculan sobre HU-02, HU-07, HU-30 y HU-31 | [`docs/hu-33`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-33) | [`docs/hu-33/CRITERIOS_APROBADOS.md`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-33/CRITERIOS_APROBADOS.md) | [`docs/hu-33`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-33) |
-| HU-34 | [SCRUM-45](https://fsandoval09.atlassian.net/browse/SCRUM-45) · [SCRUM-50](https://fsandoval09.atlassian.net/browse/SCRUM-50) | Fiorella | Descripción y limpieza de los conjuntos de datos | FICTICIO (simulados) | [`src/hu-34`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-34) | [`data/processed/hu-34`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-34) | [`reports/hu-34`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/hu-34) |
+| HU-34 | [SCRUM-45](https://fsandoval09.atlassian.net/browse/SCRUM-45) · [SCRUM-50](https://fsandoval09.atlassian.net/browse/SCRUM-50) | Fiorella | Descripción y limpieza de los conjuntos de datos | FICTICIO (simulados) | [`src/datos/limpieza`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/limpieza) | [`data/processed/datos/limpieza`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/limpieza) | [`reports/datos/limpieza`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/datos/limpieza) |
 | HU-36 | [SCRUM-47](https://fsandoval09.atlassian.net/browse/SCRUM-47) | Fiorella | Repetición de los pronósticos con 284 días de historial | FICTICIO | Pendiente de subir | Pendiente de subir | Resultado comentado en Jira |
 
 ## Simulador de compras (SCRUM-53 a SCRUM-70)
@@ -218,7 +218,7 @@ Todas las historias son de Samuel. Cada una tiene sus criterios de aceptación e
 | Jira | Qué hace | Código | Documento |
 |---|---|---|---|
 | [SCRUM-54](https://fsandoval09.atlassian.net/browse/SCRUM-54) | Lee el tipo de cambio oficial diario del BCB, guarda la página con su sha256 y valida la serie | [`src/scrum-54`](src/scrum-54) | [`docs/scrum-54`](docs/scrum-54/LEEME.md) |
-| [SCRUM-55](https://fsandoval09.atlassian.net/browse/SCRUM-55) | Adapta las ventas reales de carparts a 30 repuestos de Piezta, con proveedores y stock SINTÉTICOS | [`src/scrum-55`](src/scrum-55) | [`docs/scrum-55`](docs/scrum-55/LEEME.md) |
+| [SCRUM-55](https://fsandoval09.atlassian.net/browse/SCRUM-55) | Adapta las ventas reales de carparts a 30 repuestos de Piezta, con proveedores y stock SINTÉTICOS | [`src/datos/carparts`](src/datos/carparts) | [`docs/datos/carparts`](docs/datos/carparts/LEEME.md) |
 | [SCRUM-53](https://fsandoval09.atlassian.net/browse/SCRUM-53), [SCRUM-56](https://fsandoval09.atlassian.net/browse/SCRUM-56) a [SCRUM-63](https://fsandoval09.atlassian.net/browse/SCRUM-63) | Motor: costo puesto con Incoterm y flete, dólar a 90 días, venta, atraso del proveedor, riesgo de quedarse sin stock, capital inmovilizado, cuatro alternativas con puntaje, dólar de quiebre y qué supuesto pesa más | [`src/simulador/motor.js`](src/simulador/motor.js) y su referencia [`motor_ref.py`](src/simulador/motor_ref.py) | [`docs/simulador/MOTOR.md`](docs/simulador/MOTOR.md) |
 | [SCRUM-64](https://fsandoval09.atlassian.net/browse/SCRUM-64) | La app, con la explicación de cada campo | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-66](https://fsandoval09.atlassian.net/browse/SCRUM-66) a [SCRUM-70](https://fsandoval09.atlassian.net/browse/SCRUM-70) | Alertas de reposición, comparar proveedores y plan con presupuesto (las vistas de clasificación y «¿qué hubiera pasado?» se quitaron el 16-11-2026) | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
@@ -228,7 +228,7 @@ Para regenerar todo desde los datos:
 
 ```bash
 python3 src/scrum-54/obtener_tco_bcb.py          # vuelve a leer el BCB (--desde-archivo para trabajar sin red)
-python3 src/scrum-55/adaptar_carparts.py
+python3 src/datos/carparts/adaptar_carparts.py
 python3 src/simulador/preparar_datos.py
 python3 src/simulador/generar_app.py
 python3 -m unittest discover -s tests
@@ -248,8 +248,8 @@ aunque no haya comprado.
 | [SCRUM-71](https://fsandoval09.atlassian.net/browse/SCRUM-71) | El dólar oficial del BCB se actualiza solo cada día (GitHub Actions) | [`.github/workflows/tco-diario.yml`](.github/workflows/tco-diario.yml) | [`docs/scrum-54`](docs/scrum-54/LEEME.md) |
 | [SCRUM-72](https://fsandoval09.atlassian.net/browse/SCRUM-72) | Cotizar por cantidad con descuento por volumen (tramos de EJEMPLO) | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-75](https://fsandoval09.atlassian.net/browse/SCRUM-75) | Temporadas: venta promedio por mes del año, con las ventas reales | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
-| [SCRUM-74](https://fsandoval09.atlassian.net/browse/SCRUM-74) | Catálogo con foto, nombres ILUSTRATIVOS y fotos con licencia libre | [`src/scrum-74`](src/scrum-74) | [`data/raw/scrum-74/fuentes_imagenes.csv`](data/raw/scrum-74/fuentes_imagenes.csv) |
-| [SCRUM-76](https://fsandoval09.atlassian.net/browse/SCRUM-76) | Clientes que más compran, en temporada y fuera de ella (clientes SINTÉTICOS) | [`src/scrum-76`](src/scrum-76) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
+| [SCRUM-74](https://fsandoval09.atlassian.net/browse/SCRUM-74) | Catálogo con foto, nombres ILUSTRATIVOS y fotos con licencia libre | [`src/datos/catalogo`](src/datos/catalogo) | [`data/raw/datos/catalogo/fuentes_imagenes.csv`](data/raw/datos/catalogo/fuentes_imagenes.csv) |
+| [SCRUM-76](https://fsandoval09.atlassian.net/browse/SCRUM-76) | Clientes que más compran, en temporada y fuera de ella (clientes SINTÉTICOS) | [`src/datos/clientes`](src/datos/clientes) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-73](https://fsandoval09.atlassian.net/browse/SCRUM-73), [SCRUM-77](https://fsandoval09.atlassian.net/browse/SCRUM-77) y [SCRUM-78](https://fsandoval09.atlassian.net/browse/SCRUM-78) | Portal con roles: cotizaciones guardadas, carga de repuestos y clientes, vista del proveedor | [`src/portal`](src/portal) | [`docs/portal/LEEME.md`](docs/portal/LEEME.md) |
 | Mejora v2 (14-11-2026) | Tienda pública en `/` (desde el 28-11-2026, de la marca ficticia Piezta) y área de la empresa aparte en `/empresa` | [`src/tienda`](src/tienda) | [`docs/portal/LEEME.md`](docs/portal/LEEME.md) |
 
@@ -277,11 +277,11 @@ python src/hu-07/comparar_pronosticos.py
 python src/hu-09/generar_alertas.py
 python src/hu-09/verificar_datos.py
 python src/hu-32/obtener_series_tc.py
-python src/hu-34/generar_datos.py
-python src/hu-34/limpieza_multiparte.py
+python src/datos/limpieza/generar_datos.py
+python src/datos/limpieza/limpieza_multiparte.py
 python src/hu-03/generar_panel.py
-python src/hu-30-31/ejecutar_todo.py
-python src/hu-02/registro_fuentes.py actualizar --todos
+python src/datos/historico/ejecutar_todo.py
+python src/datos/fuentes/registro_fuentes.py actualizar --todos
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 

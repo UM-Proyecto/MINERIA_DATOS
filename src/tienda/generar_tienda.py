@@ -27,7 +27,7 @@ PLANTILLA = BASE / "src/tienda/plantilla_tienda.html"
 ESTILO = BASE / "src/estilo/piezta.css"
 ICONOS = BASE / "src/estilo/iconos.html"  # favicon e ícono táctil, sacados de logo.svg (va en el <head>)
 LOGO = BASE / "src/estilo/logo.svg"
-IMG_CATALOGO = BASE / "data/raw/scrum-74/imagenes"
+IMG_CATALOGO = BASE / "data/raw/datos/catalogo/imagenes"
 DATOS = BASE / "data/processed/simulador/datos_app.json"
 MOTOR = BASE / "src/simulador/motor.js"
 COTDOC = BASE / "src/portal/cotizacion_doc.js"  # cotización imprimible y correo simulado (SCRUM-83), va después del motor
@@ -54,7 +54,7 @@ def seguro_en_script(texto):
 def datos_tienda():
     d = json.loads(DATOS.read_text(encoding="utf-8"))
     catalogo = sorted(d["catalogo"]["repuestos"], key=lambda c: c["repuesto_id"])
-    # Solo las fotos del catálogo, con licencia libre (data/raw/scrum-74/fuentes_imagenes.csv).
+    # Solo las fotos del catálogo, con licencia libre (data/raw/datos/catalogo/fuentes_imagenes.csv).
     imagenes = {}
     for f in sorted({c["imagen"] for c in catalogo}):
         imagenes[f] = uri(IMG_CATALOGO / f)

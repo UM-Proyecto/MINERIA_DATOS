@@ -38,7 +38,7 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
-VENTAS = BASE / "data/processed/scrum-55/ventas_mensuales.csv"
+VENTAS = BASE / "data/processed/datos/carparts/ventas_mensuales.csv"
 SALIDA = BASE / "data/processed/scrum-80/prediccion.json"
 
 VARIABLES = ["vendio_mes_anterior", "unidades_3m", "frecuencia_12m", "vendio_hace_12m", "meses_sin_venta"]

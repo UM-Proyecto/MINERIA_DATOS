@@ -40,13 +40,13 @@ Repuestos verificados: **0 de 10**. Un repuesto queda verificado solo si su stoc
 
 | Entrada | Archivo | SHA-256 |
 |---|---|---|
-| ajustes | `data/processed/hu-18/ajustes_inventario.csv` | `01df4a1190f0a38b52e406aeb66a6b3ca1f5e416572ca3f28cff240fd4f4f853` |
-| conciliacion | `data/processed/hu-18/conciliacion_inventario.csv` | `71376a13ba3bf5a07f5dd5cabc04eb26c712646194173e52c06e134db5b1dd7c` |
+| ajustes | `data/processed/datos/conciliacion/ajustes_inventario.csv` | `01df4a1190f0a38b52e406aeb66a6b3ca1f5e416572ca3f28cff240fd4f4f853` |
+| conciliacion | `data/processed/datos/conciliacion/conciliacion_inventario.csv` | `71376a13ba3bf5a07f5dd5cabc04eb26c712646194173e52c06e134db5b1dd7c` |
 | configuracion | `data/raw/hu-09/configuracion.json` | `163a2ea4e8bd5eaab725f11a6dccd31cebd54325c8d35dd04509dae35df7c7f6` |
-| cotizaciones | `data/processed/hu-30-31/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` | `5f986985645b7049c75025d1485cf97497754c916e358b3d9842095a0b73be71` |
+| cotizaciones | `data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` | `5f986985645b7049c75025d1485cf97497754c916e358b3d9842095a0b73be71` |
 | demanda | `data/raw/hu-09/demanda_prevista.csv` | `a5304a028fb8dff3b951a334576bb017deb7628dedeadb5334330d12e1d97918` |
-| depuracion | `data/processed/hu-17/reporte_depuracion_final.csv` | `2c1e0df2ce0ff6a7d93958390412e46d9ffac799fe2b2a7d7c16defa25ad3ef1` |
-| historial | `data/processed/hu-18/historial_ajustes.csv` | `352fda01aaa5bc64cc6b3909db590c2447a73eef8e4652e650d4f5f80f1321e2` |
-| stock_inicial | `data/raw/hu-18/stock_inicial.csv` | `ea12d0f051b2c6213af52ad32bf566f08836fa15e76ee02254117b4d07c21717` |
+| depuracion | `data/processed/datos/depuracion/reporte_depuracion_final.csv` | `2c1e0df2ce0ff6a7d93958390412e46d9ffac799fe2b2a7d7c16defa25ad3ef1` |
+| historial | `data/processed/datos/conciliacion/historial_ajustes.csv` | `352fda01aaa5bc64cc6b3909db590c2447a73eef8e4652e650d4f5f80f1321e2` |
+| stock_inicial | `data/raw/datos/conciliacion/stock_inicial.csv` | `ea12d0f051b2c6213af52ad32bf566f08836fa15e76ee02254117b4d07c21717` |
 
 Las fuentes de HU-17, HU-18 y HU-31 son FICTICIAS o SINTÉTICAS. Las alertas de reposición no usan esta verificación: salen de la lógica única del simulador (ver `docs/hu-09/LEEME.md`).

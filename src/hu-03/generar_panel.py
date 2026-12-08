@@ -14,7 +14,7 @@ from datetime import date
 # desde la que se ejecute. No necesitas editar rutas de tu computadora.
 BASE = Path(__file__).resolve().parent
 RAIZ = BASE.parents[1]
-DATOS = RAIZ / 'data' / 'processed' / 'hu-34'
+DATOS = RAIZ / 'data' / 'processed' / 'datos' / 'limpieza'
 PLANTILLA = BASE / 'plantilla_panel.html'
 SALIDA = RAIZ / 'reports' / 'hu-03' / 'MULTIPARTE_Precios_Interactivo.html'
 TIPO_CAMBIO_BOB_USD = 11.0

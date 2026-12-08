@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 RAIZ = Path(__file__).resolve().parents[2]
-FUENTE = RAIZ / "data" / "processed" / "hu-17" / "reporte_depuracion_final.csv"
+FUENTE = RAIZ / "data" / "processed" / "datos" / "depuracion" / "reporte_depuracion_final.csv"
 METODOS = ("ultimo_periodo", "promedio_movil_3", "mismo_dia_semana")
 
 

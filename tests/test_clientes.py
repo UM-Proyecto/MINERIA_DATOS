@@ -15,7 +15,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src" / "simulador"))
 import motor_ref as ref  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("generar_clientes", RAIZ / "src/scrum-76/generar_clientes.py")
+spec = importlib.util.spec_from_file_location("generar_clientes", RAIZ / "src/datos/clientes/generar_clientes.py")
 gc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gc)
 DATOS = RAIZ / "data/processed/simulador/datos_app.json"

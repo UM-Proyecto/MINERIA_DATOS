@@ -14,8 +14,8 @@
 | `reports/hu-03/MULTIPARTE_Precios_Interactivo.html` | Panel completo y funcional. Su código incluye comentarios por secciones. |
 | `src/hu-03/generar_panel.py` | Código explicado que lee los CSV e incorpora sus datos en el HTML. No genera datos nuevos. |
 | `src/hu-03/plantilla_panel.html` | Diseño HTML, estilos CSS y lógica JavaScript comentados. Contiene una marca que Python reemplaza por los datos. |
-| `data/processed/hu-34/compras_limpias.csv` | Los mismos 3.600 pedidos de la entrega final de limpieza. |
-| `data/processed/hu-34/ventas_limpias.csv` | Los mismos 19.860 registros diarios de venta de la entrega final de limpieza. |
+| `data/processed/datos/limpieza/compras_limpias.csv` | Los mismos 3.600 pedidos de la entrega final de limpieza. |
+| `data/processed/datos/limpieza/ventas_limpias.csv` | Los mismos 19.860 registros diarios de venta de la entrega final de limpieza. |
 | `docs/hu-03/Validacion_Entrega.md` | Comprobaciones realizadas sobre esta entrega. |
 
 **Los datos son ficticios para fines académicos.** Se reutilizaron los archivos finales sin modificar sus valores. El inventario no interviene en esta historia porque se analiza el historial de precios.
@@ -34,7 +34,7 @@
 
 ### 1. Ubicar las carpetas
 
-`BASE` utiliza la ubicación del propio script. A partir de ella localiza los CSV en `data/processed/hu-34/` y la plantilla en `src/hu-03/plantilla_panel.html`. No depende de una ruta fija como `C:\Usuarios\...`.
+`BASE` utiliza la ubicación del propio script. A partir de ella localiza los CSV en `data/processed/datos/limpieza/` y la plantilla en `src/hu-03/plantilla_panel.html`. No depende de una ruta fija como `C:\Usuarios\...`.
 
 ### 2. Leer los datos limpios
 
@@ -53,7 +53,7 @@ Se mantienen todos los registros, pero se incorporan al HTML los campos necesari
 | Compras | fecha de pedido, SKU, costo unitario USD, tipo de cambio BOB/USD, cantidad, ID del pedido, proveedor |
 | Ventas | fecha, SKU, precio unitario BOB, indicador de precio estimado, unidades vendidas |
 
-Los archivos CSV completos también se conservan en `data/processed/hu-34/`. El formato compacto reduce el tamaño del HTML; el catálogo se almacena una sola vez.
+Los archivos CSV completos también se conservan en `data/processed/datos/limpieza/`. El formato compacto reduce el tamaño del HTML; el catálogo se almacena una sola vez.
 
 ### 5. Incorporar la información
 

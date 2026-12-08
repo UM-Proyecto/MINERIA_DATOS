@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "hu-02"
+SRC = Path(__file__).resolve().parents[1] / "src" / "datos" / "fuentes"
 sys.path.insert(0, str(SRC))
 from registro_fuentes import actualizar, consultar, leer_csv
 CAMPOS_CATALOGO = ["conjunto", "descripcion", "archivo", "fuente", "tipo_dato", "responsable",

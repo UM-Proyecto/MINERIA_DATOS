@@ -8,7 +8,7 @@ Para reproducir el CSV desde la raíz del repositorio:
 python src/hu-07/comparar_pronosticos.py
 ```
 
-La fuente predeterminada es `data/processed/hu-17/reporte_depuracion_final.csv`. Se agrupan las salidas `ORIGINAL` por `codigo_unico` y día; se excluyen duplicados y movimientos pendientes de revisión. Cada día sin salidas registradas se trata como cero **ventas observadas**, que pueden ser menores que la demanda real si hubo faltantes de stock.
+La fuente predeterminada es `data/processed/datos/depuracion/reporte_depuracion_final.csv`. Se agrupan las salidas `ORIGINAL` por `codigo_unico` y día; se excluyen duplicados y movimientos pendientes de revisión. Cada día sin salidas registradas se trata como cero **ventas observadas**, que pueden ser menores que la demanda real si hubo faltantes de stock.
 
 Se reservan los últimos cinco días para evaluación. Cada método pronostica esos cinco días usando únicamente los días anteriores al corte y sus propias predicciones: último periodo, promedio móvil de tres días y mismo día de la semana anterior. Se calcula MAE en unidades por día sobre exactamente las mismas fechas para cada repuesto. `--dias-prueba N` cambia el horizonte; `--entrada RUTA` y `--salida RUTA` permiten usar otro reporte con las mismas columnas y guardar el CSV en otra ubicación.
 

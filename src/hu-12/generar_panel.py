@@ -18,9 +18,9 @@ from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
-COMPRAS = BASE / "data/processed/hu-34/compras_limpias.csv"
-VENTAS = BASE / "data/processed/hu-34/ventas_limpias.csv"
-INVENTARIO = BASE / "data/processed/hu-34/inventario_limpio.csv"
+COMPRAS = BASE / "data/processed/datos/limpieza/compras_limpias.csv"
+VENTAS = BASE / "data/processed/datos/limpieza/ventas_limpias.csv"
+INVENTARIO = BASE / "data/processed/datos/limpieza/inventario_limpio.csv"
 TC = BASE / "data/processed/hu-32/tc_series_diaria.csv"
 ANALISIS = BASE / "data/processed/hu-12/analisis_tc.json"  # lo genera analisis_tc.py
 PLANTILLA = BASE / "src/hu-12/plantilla_panel.html"

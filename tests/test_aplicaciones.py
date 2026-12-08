@@ -1,6 +1,6 @@
 """Decisión D9: tabla ILUSTRATIVA repuesto ↔ vehículo y filtro del catálogo por marca, modelo y año.
 
-Comprueba la tabla (data/processed/scrum-74/aplicaciones.csv), que sale igual del script, que llega a la tienda y al
+Comprueba la tabla (data/processed/datos/catalogo/aplicaciones.csv), que sale igual del script, que llega a la tienda y al
 área de la empresa, y el filtro encadenado de src/portal/filtro_vehiculo.js. Cada comprobación de la tabla tiene su
 control negativo: la misma validación sobre una copia estropeada a propósito tiene que fallar.
 """
@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("armar_aplicaciones", RAIZ / "src/scrum-74/armar_aplicaciones.py")
+spec = importlib.util.spec_from_file_location("armar_aplicaciones", RAIZ / "src/datos/catalogo/armar_aplicaciones.py")
 aa = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(aa)
 TIENDA = RAIZ / "reports/tienda/MULTIPARTES_Tienda.html"

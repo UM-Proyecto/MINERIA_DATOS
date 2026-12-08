@@ -29,12 +29,12 @@ CAMPOS_DEMANDA = ["sistema_codigos", "codigo_repuesto", "proveedor", "metodo", "
                   "inicio_horizonte", "fin_horizonte", "tipo_pronostico", "fecha_objetivo", "demanda",
                   "unidad_temporal", "distribucion", "tipo_dato", "fuente"]
 FUENTES = {
-    "depuracion": ("data/processed/hu-17/reporte_depuracion_final.csv", "id_movimiento fecha codigo_repuesto codigo_unico tipo_movimiento cantidad documento estado"),
-    "conciliacion": ("data/processed/hu-18/conciliacion_inventario.csv", "fecha_conteo codigo_unico descripcion stock_inicial entradas salidas ajustes_previos stock_registrado conteo_fisico diferencia estado_ajuste movimientos_pendientes_en_calculo"),
-    "stock_inicial": ("data/raw/hu-18/stock_inicial.csv", "codigo_unico fecha_corte stock_inicial"),
-    "ajustes": ("data/processed/hu-18/ajustes_inventario.csv", "id_ajuste fecha_conteo codigo_unico cantidad_ajuste motivo fecha_hora"),
-    "historial": ("data/processed/hu-18/historial_ajustes.csv", "codigo_unico fecha_conteo accion cantidad_ajuste stock_antes stock_despues fecha_hora"),
-    "cotizaciones": ("data/processed/hu-30-31/sintetico/hu31_cotizaciones_proveedor_sintetico.csv", "codigo_unico proveedor fecha vigencia plazo_entrega_dias tipo_dato fuente fecha_actualizacion"),
+    "depuracion": ("data/processed/datos/depuracion/reporte_depuracion_final.csv", "id_movimiento fecha codigo_repuesto codigo_unico tipo_movimiento cantidad documento estado"),
+    "conciliacion": ("data/processed/datos/conciliacion/conciliacion_inventario.csv", "fecha_conteo codigo_unico descripcion stock_inicial entradas salidas ajustes_previos stock_registrado conteo_fisico diferencia estado_ajuste movimientos_pendientes_en_calculo"),
+    "stock_inicial": ("data/raw/datos/conciliacion/stock_inicial.csv", "codigo_unico fecha_corte stock_inicial"),
+    "ajustes": ("data/processed/datos/conciliacion/ajustes_inventario.csv", "id_ajuste fecha_conteo codigo_unico cantidad_ajuste motivo fecha_hora"),
+    "historial": ("data/processed/datos/conciliacion/historial_ajustes.csv", "codigo_unico fecha_conteo accion cantidad_ajuste stock_antes stock_despues fecha_hora"),
+    "cotizaciones": ("data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv", "codigo_unico proveedor fecha vigencia plazo_entrega_dias tipo_dato fuente fecha_actualizacion"),
 }
 
 

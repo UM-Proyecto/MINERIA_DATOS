@@ -32,7 +32,7 @@ def leer(nombre, carpeta="insumos_publicos"):
     if not p.is_file():
         p = AQUI / carpeta / nombre
     if not p.is_file() and carpeta == "insumos_equipo":
-        p = RAIZ / "data" / "processed" / "hu-30-31" / "sintetico" / nombre
+        p = RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / nombre
     with open(p, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 

@@ -98,13 +98,13 @@ Diferencia BOB = total del escenario − total base (positiva: mayor costo; nega
 
 ## Fuentes utilizadas
 
-- `data/processed/hu-30-31/hu31_costos_importacion.csv`; dato: 2025-09 a 2026-08; INE importaciones, ine_repuestos_flete_implicito_mensual.csv
-- `data/processed/hu-30-31/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-04; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
-- `data/processed/hu-30-31/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-07; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
-- `data/processed/hu-30-31/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-10; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
-- `data/processed/hu-30-31/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-12; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
-- `data/processed/hu-30-31/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-13; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
-- `data/processed/hu-30-31/sintetico/hu31_costos_complementarios_sintetico.csv`; dato: 2026-09; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes); ninguno: valor pseudoaleatorio de prueba, pendiente de factura real
+- `data/processed/datos/historico/hu31_costos_importacion.csv`; dato: 2025-09 a 2026-08; INE importaciones, ine_repuestos_flete_implicito_mensual.csv
+- `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-04; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
+- `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-07; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
+- `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-10; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
+- `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-12; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
+- `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-13; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
+- `data/processed/datos/historico/sintetico/hu31_costos_complementarios_sintetico.csv`; dato: 2026-09; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes); ninguno: valor pseudoaleatorio de prueba, pendiente de factura real
 - `data/processed/hu-32/tc_series_diaria.csv`; dato: 2026-10-23; Banco Central de Bolivia (BCB); https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php
 - `data/processed/hu-32/tc_series_diaria.csv`; dato: 2026-10-23; dolarbolivia.net; https://dolarbolivia.net/
 
@@ -113,9 +113,9 @@ Diferencia BOB = total del escenario − total base (positiva: mayor costo; nega
 El SHA-256 de configuración corresponde a su JSON normalizado (claves ordenadas, UTF-8, sin espacios); las demás huellas corresponden a los bytes originales.
 
 - configuracion: `data/raw/hu-06/escenarios.json` — `2b473aba13396aa003de374b5d16540d572c01529dcc450338a8b68cd923dfd1`
-- costos_complementarios: `data/processed/hu-30-31/sintetico/hu31_costos_complementarios_sintetico.csv` — `39b812b7cf8179bfd0bbe99def495074304b06d29f5b43456665f212de8e5be4`
-- costos_importacion: `data/processed/hu-30-31/hu31_costos_importacion.csv` — `1e586ff92005b1ab6a7321b267a6b8ef1855bf278990a016077fe704b1f0b08b`
-- cotizaciones: `data/processed/hu-30-31/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` — `5f986985645b7049c75025d1485cf97497754c916e358b3d9842095a0b73be71`
-- depuracion: `data/processed/hu-17/reporte_depuracion_final.csv` — `5aa3b2db7bfbcc6c88109c5bb7b3f41727ae0430554258774695c5780a048a96`
-- movimientos: `data/processed/hu-30-31/sintetico/hu30/movimientos_importados.csv` — `1602ede6f44696347eeedfb0ebc60cdd6ff57fec14baa329e13cf669362b905c`
+- costos_complementarios: `data/processed/datos/historico/sintetico/hu31_costos_complementarios_sintetico.csv` — `39b812b7cf8179bfd0bbe99def495074304b06d29f5b43456665f212de8e5be4`
+- costos_importacion: `data/processed/datos/historico/hu31_costos_importacion.csv` — `1e586ff92005b1ab6a7321b267a6b8ef1855bf278990a016077fe704b1f0b08b`
+- cotizaciones: `data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` — `5f986985645b7049c75025d1485cf97497754c916e358b3d9842095a0b73be71`
+- depuracion: `data/processed/datos/depuracion/reporte_depuracion_final.csv` — `5aa3b2db7bfbcc6c88109c5bb7b3f41727ae0430554258774695c5780a048a96`
+- movimientos: `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv` — `1602ede6f44696347eeedfb0ebc60cdd6ff57fec14baa329e13cf669362b905c`
 - tipos_cambio: `data/processed/hu-32/tc_series_diaria.csv` — `3a87f268cb119da4fb01263904b44e570a05696fefe1ca884732f75e15e1f2f0`
