@@ -801,6 +801,35 @@ def comparar_proveedores(datos, rep_id, tc):
     return filas
 
 
+PARECIDO_PCT = 1
+
+
+def proveedores_parecidos(datos, rep_id, tc):
+    """Asistente: los que cuestan menos de PARECIDO_PCT % más que el más barato (ahí deciden plazo y puntualidad)."""
+    lista = comparar_proveedores(datos, rep_id, tc)
+    mn = lista[0]["total_bs"] if lista else None
+    filas = []
+    for p in lista:
+        d = (p["total_bs"] - mn) / mn * 100 if mn is not None and mn > 0 else None
+        filas.append(dict(p, diferencia_pct=None if d is None else redondear(d, 2), casi_igual=d is not None and d < PARECIDO_PCT - EPS))
+    par = [p for p in filas if p["casi_igual"]]
+    return {"umbral_pct": PARECIDO_PCT, "proveedores": filas, "n_parecidos": len(par),
+            "parecidos": [p["proveedor_id"] for p in par], "decide_costo": len(par) <= 1}
+
+
+def cobertura_repuesto(datos, tc, hoy, rep_id):
+    """Asistente: cuánto alcanza un repuesto con y sin lo que viene en camino (fila de reposicion). None si no está."""
+    f = next((x for x in reposicion(datos, tc, hoy) if x["id"] == rep_id), None)
+    if f is None:
+        return None
+    vd = f["venta_diaria"]
+    sin = f["stock"] / vd if vd is not None and vd > 0 and f["stock"] is not None else None
+    return {"id": f["id"], "estado": f["estado"], "etiqueta": f["etiqueta"], "stock": f["stock"], "en_camino": f["en_camino"],
+            "posicion": f["posicion"], "venta_diaria": vd, "plazo": f["plazo"], "dias_con_camino": f["dias_que_alcanza"],
+            "dias_sin_camino": sin, "semanas_con_camino": f["semanas_que_alcanza"], "semanas_sin_camino": None if sin is None else sin / 7,
+            "fecha_limite": f["fecha_limite"], "cantidad_sugerida": f["cantidad_sugerida"], "costo_bs": f["costo_bs"], "texto": f["texto"]}
+
+
 # ------------------------------------------------------------------ ¿qué hubiera pasado?
 
 def dias_del_mes(anio, mes):
@@ -2156,7 +2185,7 @@ CF_COMPARA = ["REP-0022", "REP-0023", "REP-0029", "REP-0030"]
 CLASICA_EQUIV = {"pedir_ya": "Pedir ya", "pronto": "Vigilar", "bien": "Cubierto"}
 FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "cotizarCarrito", "resumenDemanda", "almacen",
                    "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado",
-                   "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion"]
+                   "temporadas", "cotizar", "tableroClientes", "dashboard", "rotacion", "proveedoresParecidos", "coberturaRepuesto"]
 
 
 def _unicos(xs):

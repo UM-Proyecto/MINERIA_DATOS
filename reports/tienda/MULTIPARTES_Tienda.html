@@ -2085,7 +2085,7 @@ var Motor = (function () {
   var CLASICA_EQUIV = { pedir_ya: "Pedir ya", pronto: "Vigilar", bien: "Cubierto" };
   var FUNCIONES_MOTOR = ["costoPuesto", "pronostico", "simular", "quiebreDolar", "sensibilidad", "alertas", "reposicion", "planPresupuesto", "queComprar", "alcanzaPara", "pedidoPorProveedor", "vitrina", "panelCotizar", "resumenCotizaciones", "buscarRepuestos", "stockTienda", "enlaceWhatsapp", "cotizarCarrito", "resumenDemanda", "almacen",
     "avisoVenta", "respuestasMenu", "comoVamos", "queSeVende", "quienMeCompra", "comoFunciona", "compararProveedores", "pasado", "temporadas", "cotizar",
-    "tableroClientes", "dashboard", "rotacion"];
+    "tableroClientes", "dashboard", "rotacion", "proveedoresParecidos", "coberturaRepuesto"];
   function unicos(xs) { var o = []; xs.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
   function comoFunciona(datos, tc, hoy, fechaDolar, conSimulacion) {
     tc = num(tc);
@@ -2219,6 +2219,34 @@ var Motor = (function () {
       return x.proveedor_id < y.proveedor_id ? -1 : 1;
     });
     return filas;
+  }
+
+  // Asistente «Pregúntale a Piezta»: los proveedores que cuestan casi lo mismo que el más barato (menos de
+  // PARECIDO_PCT % más caros). Entre ellos el costo no decide: se comparan plazo y puntualidad. Las filas son las de
+  // compararProveedores, en su orden, con la diferencia contra el más barato (en %, con 2 decimales).
+  var PARECIDO_PCT = 1;
+  function proveedoresParecidos(datos, repId, tc) {
+    var lista = compararProveedores(datos, repId, tc), min = lista.length ? lista[0].total_bs : null;
+    var filas = lista.map(function (p) {
+      var d = min > 0 ? (p.total_bs - min) / min * 100 : null;
+      return Object.assign({}, p, { diferencia_pct: d === null ? null : redondear(d, 2), casi_igual: d !== null && d < PARECIDO_PCT - EPS });
+    });
+    var parecidos = filas.filter(function (p) { return p.casi_igual; });
+    return { umbral_pct: PARECIDO_PCT, proveedores: filas, n_parecidos: parecidos.length,
+      parecidos: parecidos.map(function (p) { return p.proveedor_id; }), decide_costo: parecidos.length <= 1 };
+  }
+
+  // Asistente: cuánto alcanza un repuesto, con y sin lo que viene en camino, sobre la fila de reposicion (la misma
+  // venta diaria con temporada). null si el repuesto no está.
+  function coberturaRepuesto(datos, tc, hoy, repId) {
+    var f = null, R = reposicion(datos, tc, hoy);
+    for (var i = 0; i < R.length; i++) if (R[i].id === repId) { f = R[i]; break; }
+    if (!f) return null;
+    var vd = f.venta_diaria, sin = vd > 0 && f.stock !== null ? f.stock / vd : null;
+    return { id: f.id, estado: f.estado, etiqueta: f.etiqueta, stock: f.stock, en_camino: f.en_camino, posicion: f.posicion,
+      venta_diaria: vd, plazo: f.plazo, dias_con_camino: f.dias_que_alcanza, dias_sin_camino: sin,
+      semanas_con_camino: f.semanas_que_alcanza, semanas_sin_camino: sin === null ? null : sin / 7,
+      fecha_limite: f.fecha_limite, cantidad_sugerida: f.cantidad_sugerida, costo_bs: f.costo_bs, texto: f.texto };
   }
 
   // ---------------------------------------------------------------- ¿qué hubiera pasado?
@@ -2628,7 +2656,7 @@ var Motor = (function () {
     sensibilidad: sensibilidad, alertas: alertas, reposicion: reposicion, planPresupuesto: planPresupuesto, queComprar: queComprar, alcanzaPara: alcanzaPara,
     pedidoPorProveedor: pedidoPorProveedor, vitrina: vitrina, panelCotizar: panelCotizar, resumenCotizaciones: resumenCotizaciones, buscarRepuestos: buscarRepuestos, stockTienda: stockTienda, enlaceWhatsapp: enlaceWhatsapp, cotizarCarrito: cotizarCarrito, resumenDemanda: resumenDemanda, almacen: almacen, avisoVenta: avisoVenta, respuestasMenu: respuestasMenu, comoVamos: comoVamos, queSeVende: queSeVende, quienMeCompra: quienMeCompra, comoFunciona: comoFunciona,
     compararProveedores: compararProveedores, pasado: pasado, temporadas: temporadas, cotizar: cotizar, tableroClientes: tableroClientes,
-    dashboard: dashboard, rotacion: rotacion,
+    dashboard: dashboard, rotacion: rotacion, proveedoresParecidos: proveedoresParecidos, coberturaRepuesto: coberturaRepuesto,
     TRAMOS_EJEMPLO: TRAMOS_EJEMPLO,
     _interno: { mulberry32: mulberry32, normalIH: normalIH, expSerie: expSerie, redondear: redondear, volatilidadDiaria: volatilidadDiaria, fechaMas: fechaMas }
   };

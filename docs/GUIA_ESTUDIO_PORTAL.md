@@ -167,8 +167,8 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 514 pruebas automáticas en 45 archivos, con
-  `python -m unittest discover -s tests`, y 16 pruebas en el navegador (`tests/e2e`). Entre otras cosas
+- **Las pruebas (`tests/`).** 543 pruebas automáticas en 47 archivos, con
+  `python -m unittest discover -s tests`, y 17 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
   las frases cambien con los datos y que esta guía no tenga números escritos a mano.
@@ -396,7 +396,7 @@ y dónde se usa:
 6. **Regresión logística:** el cálculo de REP-0022 término por término (p = 58,3 %; el portal muestra 58,2 %
    porque los coeficientes publicados están redondeados), la validación, las matrices de confusión y la calibración
    (5.9).
-7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 33 funciones del motor.
+7. **Calidad:** las pruebas y la equivalencia JavaScript/Python de las 35 funciones del motor.
 8. **Demanda no atendida:** cómo se registra lo que piden y no hay (sin nombre ni correo) y por qué es un dato propio
    para minería de datos: las ventas muestran lo que se vendió; este registro, lo que se pidió y no se pudo vender
    (demanda censurada).
@@ -786,7 +786,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 514 pruebas automáticas y 16 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 543 pruebas automáticas y 17 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

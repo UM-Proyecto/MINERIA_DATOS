@@ -1,4 +1,5 @@
-"""Menú de preguntas (Piezta fase 4). Para el importador: el menú tiene exactamente las 7 preguntas y, al pie,
+"""Menú de preguntas (Piezta fase 4). Para el importador: el menú tiene exactamente las 7 preguntas más «Pregúntale a
+Piezta» (el asistente, solo en el portal) y, al pie,
 «Cómo funciona por dentro»; cada dirección vieja (#alertas, #plan, …) abre su pregunta y deja a la vista su sección;
 la pregunta activa lleva aria-current="page" y el tinte #E6EBFF; el título es la pregunta y debajo va la frase del
 motor. Para el proveedor, solo «Mis repuestos». En el celular, el menú va arriba, contraído, y se abre con «Menú».
@@ -12,6 +13,7 @@ from _seguro import sin_escrituras  # noqa: E402
 B = sys.argv[1].rstrip("/"); out = sys.argv[2] if len(sys.argv) > 2 else None
 PREGUNTAS = ["¿Cómo vamos?", "¿Qué tengo que comprar?", "¿Qué tengo en el almacén?", "¿Cuánto pido y a quién?",
              "¿Qué se vende más?", "¿Quién me compra?", "Cotizar y vender"]
+MENU = PREGUNTAS + ["Pregúntale a Piezta"]   # el asistente va al final, solo en el portal
 VIEJAS = {"dashboard": "como-vamos", "predicciones": "que-se-vende", "alertas": "comprar", "simulador": "cuanto-y-a-quien",
           "proveedores": "cuanto-y-a-quien", "plan": "comprar", "rotacion": "que-se-vende", "temporadas": "que-se-vende",
           "clientes": "quien-me-compra", "catalogo": "cotizar", "cotizar": "cotizar", "cotizaciones": "cotizar",
@@ -37,7 +39,7 @@ with sync_playwright() as p:
     entrar(pg, "importador")
     menu = pg.eval_on_selector_all("#menu a", "as => as.map(a => a.querySelector('span').textContent)")
     pie = pg.eval_on_selector_all("#menu-pie a", "as => as.map(a => a.textContent)")
-    if menu != PREGUNTAS: falla(f"menú del importador: {menu}")
+    if menu != MENU: falla(f"menú del importador: {menu}")
     if pie != ["Cómo funciona por dentro"]: falla(f"pie del menú: {pie}")
     if pg.locator(".navt").count(): falla("quedó un título de grupo en el menú")
     if pg.evaluate("location.hash") != "#como-vamos": falla("al entrar no abre «¿Cómo vamos?»: " + pg.evaluate("location.hash"))
@@ -98,7 +100,7 @@ with sync_playwright() as p:
     pg.click("#menu-tog"); pg.wait_for_timeout(300)
     vistos = pg.eval_on_selector_all("#menu a", "as => as.filter(a => a.offsetParent).map(a => a.querySelector('span').textContent)")
     alto = pg.eval_on_selector_all("#menu a, #menu-pie a, #menu-tog", "as => Math.min(...as.map(a => a.getBoundingClientRect().height))")
-    if vistos != PREGUNTAS: falla(f"menú abierto en el celular: {vistos}")
+    if vistos != MENU: falla(f"menú abierto en el celular: {vistos}")
     if alto < 44: falla(f"en el celular hay un ítem del menú de {alto} px")
     ancho = pg.evaluate("document.documentElement.scrollWidth")
     if ancho > 390: falla(f"desborde horizontal en el celular: {ancho}")

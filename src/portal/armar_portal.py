@@ -1,7 +1,8 @@
 """Arma el servidor del portal (SCRUM-73, 77 y 78) en un solo archivo _worker.js para Cloudflare Pages.
 
 Junta, en este orden:
-  1. el motor del simulador (src/simulador/motor.js), el mismo que usa la app;
+  1. el motor del simulador (src/simulador/motor.js), el mismo que usa la app, y el asistente «Pregúntale a Piezta»
+     (src/asistente: cliente del modelo, agentes, herramientas sobre el motor y orquestador);
   2. DATOS_INCLUIDOS (datos_app.json), APP_INCLUIDA (la app de la empresa) y TIENDA_INCLUIDA (la tienda pública);
   3. src/portal/worker_api.js, con las rutas de la API.
 Así el servidor recalcula cada cotización con el mismo motor y los mismos datos que ve el cliente.
@@ -22,6 +23,8 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[2]
 MOTOR = BASE / "src/simulador/motor.js"
 API = BASE / "src/portal/worker_api.js"
+# En este orden: cada archivo usa los de antes (el orquestador, a los otros tres; las herramientas, al motor).
+ASISTENTE = [BASE / "src/asistente" / f for f in ("cliente_llm.js", "agentes.js", "herramientas.js", "orquestador.js")]
 DATOS = BASE / "data/processed/simulador/datos_app.json"
 APP = BASE / "reports/simulador/MULTIPARTES_Simulador_Compras.html"
 TIENDA = BASE / "reports/tienda/MULTIPARTES_Tienda.html"
@@ -31,7 +34,7 @@ SALIDA = BASE / "build/portal"
 
 
 def armar(liviano=False):
-    for f in (MOTOR, API, DATOS, APP, TIENDA):
+    for f in (MOTOR, API, DATOS, APP, TIENDA, *ASISTENTE):
         if not f.is_file():
             raise SystemExit(f"Falta {f.relative_to(BASE)}")
     motor = MOTOR.read_text(encoding="utf-8")
@@ -41,7 +44,7 @@ def armar(liviano=False):
     if "module.exports = Motor" not in motor or "export default" not in api or "</head>" not in html:
         raise SystemExit("Alguna de las piezas no tiene la forma esperada (motor, API o app).")
     datos = json.loads(DATOS.read_text(encoding="utf-8"))
-    partes = ["// Generado por src/portal/armar_portal.py. No editar a mano.", motor]
+    partes = ["// Generado por src/portal/armar_portal.py. No editar a mano.", motor] + [f.read_text(encoding="utf-8") for f in ASISTENTE]
     if not liviano:
         partes += ["const DATOS_INCLUIDOS = " + json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + ";",
                    "const APP_INCLUIDA = " + json.dumps(html, ensure_ascii=False) + ";",

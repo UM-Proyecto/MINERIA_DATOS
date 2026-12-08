@@ -121,7 +121,8 @@ class Rutas(unittest.TestCase):
 
     def test_menu_del_importador(self):
         imp = self.r["portal-importador"]
-        self.assertEqual(imp["menu"], [[k, t] for k, t in zip(CLAVES, PREGUNTAS)])
+        # «Pregúntale a Piezta» (asistente con agentes) va al final y solo en el portal: el modelo corre en el servidor.
+        self.assertEqual(imp["menu"], [[k, t] for k, t in zip(CLAVES, PREGUNTAS)] + [["preguntale", "Pregúntale a Piezta"]])
         self.assertEqual(imp["pie"], [["como-funciona", "Cómo funciona por dentro"]])
 
     def test_menu_del_proveedor_y_sin_sesion(self):
@@ -134,6 +135,7 @@ class Rutas(unittest.TestCase):
         # Fuera del portal se ven las preguntas del importador, sin las pantallas que necesitan el servidor.
         a = self.r["archivo-anon"]
         self.assertEqual([k for k, _ in a["menu"]], CLAVES)
+        self.assertNotIn("asistente", a["alcanzables"])
         self.assertNotIn("cotizaciones", a["alcanzables"])
 
     def test_cada_direccion_vieja_lleva_a_su_pregunta_y_seccion(self):
@@ -159,7 +161,7 @@ class Rutas(unittest.TestCase):
             self.assertEqual(sorted(r["puede"]), sorted(set(r["puede"]) & llega), clave)
             self.assertEqual(sorted(set(r["puede"]) - set(r["alcanzables"])), sorted(set(r["puede"]) & prestadas - set(r["alcanzables"])), clave)
         self.assertIn("simulador", prestadas)
-        self.assertEqual(len(self.r["portal-importador"]["puede"]), 15)   # fases 7 y 8: «vende» y «compra»; después, «comprar» y «vender» (junta 4)
+        self.assertEqual(len(self.r["portal-importador"]["puede"]), 16)   # fases 7 y 8: «vende» y «compra»; después, «comprar» y «vender» (junta 4); el asistente
 
 
 class Plantilla(unittest.TestCase):

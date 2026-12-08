@@ -99,6 +99,9 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS anulaciones (
      id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, usuario TEXT NOT NULL, tipo TEXT NOT NULL, referencia TEXT NOT NULL,
      motivo TEXT NOT NULL, detalle TEXT)`,
+  // Asistente «Pregúntale a Piezta»: cuántas preguntas se hicieron cada día (fecha de Bolivia), para el tope diario.
+  // No se guarda el texto de las preguntas.
+  `CREATE TABLE IF NOT EXISTS asistente_uso (fecha TEXT PRIMARY KEY, preguntas INTEGER NOT NULL DEFAULT 0)`,
 ];
 
 // Piezta 3A: migración de movimientos_stock. La tabla publicada no admite el motivo «entrada» ni tiene la columna
@@ -330,6 +333,8 @@ const TIPOS_DEMANDA = ["busqueda", "auto_sin_repuestos", "auto_no_esta", "agotad
 // Datos de prueba: lo que se puede anular, con su tabla y su clave.
 const ANULABLES = { cotizacion: ["cotizaciones", "numero"], pedido: ["pedidos", "id"], movimiento: ["movimientos_stock", "id"],
   demanda: ["demanda", "id"], solicitud: ["solicitudes", "id"] };
+// Asistente: tope de preguntas por día (se puede cambiar con la variable ASISTENTE_LIMITE) y largo de cada pregunta.
+const LIMITE_ASISTENTE = 15, MAX_PREGUNTA = 500;
 // Fecha de hoy en Bolivia (UTC−4), para «pide antes del…» y los pedidos.
 const hoyBolivia = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
 // Nombre que ve el cliente: el del catálogo (con el ajuste del importador) o el del repuesto cargado.
@@ -1170,6 +1175,39 @@ async function api(req, env, url) {
   if (ruta === "/api/anulaciones" && m === "GET") {
     await exigir(env, req, "importador");
     return json((await (await base(env)).prepare("SELECT * FROM anulaciones ORDER BY id DESC LIMIT 1000").all()).results);
+  }
+
+  // Asistente «Pregúntale a Piezta» (src/asistente): agentes con un modelo de Workers AI que usan el motor como
+  // herramientas. Solo el importador; de 1 a 500 caracteres; un tope de preguntas por día. Sin el binding AI o con la
+  // cuota del día agotada responde 503. Solo lee: el asistente no crea pedidos ni cotizaciones.
+  if (ruta === "/api/asistente" && m === "POST") {
+    await exigir(env, req, "importador");
+    const b = await leerJson(req);
+    const pregunta = typeof b.texto === "string" ? b.texto.trim() : "";
+    if (pregunta.length < 1 || pregunta.length > MAX_PREGUNTA) throw new ErrorPedido(400, `La pregunta debe tener entre 1 y ${MAX_PREGUNTA} caracteres.`);
+    if (!env.AI || typeof env.AI.run !== "function") {
+      throw new ErrorPedido(503, "El asistente no está activado: falta conectar Workers AI (binding «AI») en Cloudflare. Los pasos están en docs/asistente/LEEME.md.");
+    }
+    const db = await base(env), hoy = hoyBolivia(), limite = Number(env.ASISTENTE_LIMITE) > 0 ? Number(env.ASISTENTE_LIMITE) : LIMITE_ASISTENTE;
+    const usadas = Number(((await db.prepare("SELECT preguntas FROM asistente_uso WHERE fecha = ?").bind(hoy).first()) || {}).preguntas) || 0;
+    if (usadas >= limite) throw new ErrorPedido(503, `Ya se hicieron las ${limite} preguntas de hoy. El asistente vuelve mañana.`);
+    await db.prepare("INSERT INTO asistente_uso (fecha, preguntas) VALUES (?, 1) ON CONFLICT (fecha) DO UPDATE SET preguntas = preguntas + 1").bind(hoy).run();
+    const tc = await dolar(), d = datosCon(await leerEstado(db));
+    let r;
+    try {
+      r = await Asistente.responder(pregunta, { datos: d, tc: tc.valor, fecha_dolar: tc.fecha, fuente_dolar: tc.fuente, hoy: hoy },
+        { cliente: AsistenteLLM.crearClienteWorkersAI(env.AI) });
+    } catch (e) {
+      if (e.codigo === "tiempo") throw new ErrorPedido(504, e.message);
+      if (AsistenteLLM.esCuotaAgotada(e)) throw new ErrorPedido(503, "Se acabó por hoy la cuota gratuita del modelo (Workers AI). El asistente vuelve mañana.");
+      throw new ErrorPedido(502, "El modelo de lenguaje no respondió bien. Intenta de nuevo en un momento.");
+    }
+    const quedan = Math.max(0, limite - usadas - 1);
+    return json({ respuesta: r.respuesta, traza: r.traza, verificada: r.verificada, quedan: quedan,
+      aviso: "Respuesta redactada por un modelo de lenguaje (" + AsistenteLLM.MODELO.split("/").pop() + "); las cifras salen del motor de Piezta" +
+        (r.verificada ? " y el verificador las revisó" : ", pero el verificador no pudo revisarlas todas") +
+        ". Proveedores, precios y stock son de demostración; dólar oficial del " + tc.fecha + ": Bs " + Number(tc.valor).toFixed(2).replace(".", ",") +
+        ". " + (quedan === 1 ? "Queda 1 pregunta" : "Quedan " + quedan + " preguntas") + " hoy." });
   }
 
   return error(404, "No existe esa dirección.");

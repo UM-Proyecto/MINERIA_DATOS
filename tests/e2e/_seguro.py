@@ -4,11 +4,14 @@
   a portal_local() ANTES de importar Playwright: con una dirección publicada (piezta-univalle o multipartes-univalle
   .pages.dev), o con cualquiera que no sea localhost, terminan sin abrir el navegador. Sin dirección (o con «local»)
   arrancan src/portal/servir_local.mjs en un puerto libre, con una base temporal en memoria, y lo apagan al terminar.
+  Con la variable PIEZTA_E2E_IA_FALSA=1 (la fija tests/e2e/asistente.py) lo arrancan con --ia-falsa: «Pregúntale a
+  Piezta» responde con el modelo falso de las pruebas, sin Workers AI.
 - Las pruebas que solo LEEN pueden ir contra el sitio publicado; ahí llaman a sin_escrituras(navegador, url), que
   hace que la página no pueda mandar nada que escriba (la tienda anota demanda sola, por ejemplo al elegir un auto sin
   repuestos). Entrar (/api/entrar) sí se permite.
 """
 import atexit
+import os
 import re
 import socket
 import subprocess
@@ -53,7 +56,8 @@ def arrancar():
     s.bind(("127.0.0.1", 0))
     puerto = s.getsockname()[1]
     s.close()
-    proc = subprocess.Popen(["node", "src/portal/servir_local.mjs", "--puerto", str(puerto)], cwd=RAIZ,
+    extra = ["--ia-falsa"] if os.environ.get("PIEZTA_E2E_IA_FALSA") == "1" else []
+    proc = subprocess.Popen(["node", "src/portal/servir_local.mjs", "--puerto", str(puerto), *extra], cwd=RAIZ,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     atexit.register(proc.terminate)
     url = f"http://localhost:{puerto}"

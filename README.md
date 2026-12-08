@@ -50,6 +50,8 @@ Las siete preguntas del menú son:
 
 Al pie del menú, «Cómo funciona por dentro» explica cada técnica con su fórmula y un ejemplo calculado por el motor.
 
+En el portal, el importador también tiene «Pregúntale a Piezta»: un asistente con agentes y un modelo de lenguaje de Workers AI que responde preguntas de compras con las cifras del motor ([`docs/asistente/LEEME.md`](docs/asistente/LEEME.md)).
+
 ## Estructura del repositorio
 
 ```text
@@ -166,6 +168,7 @@ Los criterios aprobados están en [`docs/proyecto/CRITERIOS_APROBADOS.md`](docs/
 - Guía de estudio, para explicar cada parte y preparar la defensa: [`docs/GUIA_ESTUDIO_PORTAL.md`](docs/GUIA_ESTUDIO_PORTAL.md)
 - Motor de cálculo: [`docs/simulador/MOTOR.md`](docs/simulador/MOTOR.md)
 - Portal y servidor: [`docs/portal/LEEME.md`](docs/portal/LEEME.md)
+- Asistente con LLM y agentes («Pregúntale a Piezta»): [`docs/asistente/LEEME.md`](docs/asistente/LEEME.md)
 - Reglas de marca y estilo: [`docs/piezta/REGLAS.md`](docs/piezta/REGLAS.md)
 - Pregunta enfocada, fuentes y permisos de acceso, y criterios de éxito: [`docs/proyecto`](docs/proyecto)
 - Historias de usuario y dónde quedó cada una: [`docs/HISTORIAS_DE_USUARIO.md`](docs/HISTORIAS_DE_USUARIO.md)

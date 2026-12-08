@@ -14,6 +14,7 @@ on:
     paths:
       - "src/portal/**"
       - "src/simulador/motor.js"
+      - "src/asistente/**"
       - ".github/workflows/portal-deploy.yml"
   workflow_dispatch:
 
