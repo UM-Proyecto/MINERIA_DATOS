@@ -236,5 +236,55 @@ class Ruta(unittest.TestCase):
         self.assertEqual((self.r["cotizaciones"], self.r["pedidos"]), (0, 0))
 
 
+PLANTILLA = RAIZ / "src/simulador/plantilla_app.html"
+GUION = ["¿Qué repuestos debo pedir hoy y cuánto cuesta?", "¿A qué proveedor le compro la bujía de iridio y por qué?",
+         "¿Se va a vender la bujía de iridio el próximo mes?"]
+
+
+class Pantalla(unittest.TestCase):
+    """«Pregúntale a Piezta» en la app de la empresa (src/simulador/plantilla_app.html)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.h = PLANTILLA.read_text(encoding="utf-8")
+        i = cls.h.index('<section class="vista" id="v-asistente"')
+        cls.sec = cls.h[i:cls.h.index('<section class="vista vv" id="v-vender"', i)]
+        j = cls.h.index("/* ==================== PREGÚNTALE A PIEZTA")
+        cls.js = cls.h[j:cls.h.index("/* ==================== PORTAL: sesión y servidor", j)]
+
+    def test_en_el_menu_solo_del_importador_en_el_portal(self):
+        self.assertIn('{k:"preguntale", t:"Pregúntale a Piezta", ic:"ia", vistas:["asistente"], propia:true}', self.h)
+        self.assertIn('asistente:"imp-portal"', self.h)
+        self.assertIn("asistente:pintarAsistente", self.h)
+
+    def test_caja_ejemplos_respuesta_y_traza(self):
+        s = self.sec
+        self.assertIn('<label for="as-texto">Tu pregunta</label>', s)
+        self.assertIn('maxlength="500"', s)
+        self.assertEqual(re.findall(r'<button class="btn2 as-ej" type="button">([^<]+)</button>', s), GUION)
+        self.assertIn('<details class="as-como" id="as-como"><summary>Cómo respondió</summary>', s)
+        self.assertIn('id="as-respuesta" aria-live="polite"', s)
+        self.assertIn('id="as-msg" aria-live="polite"', s)
+        self.assertIn('api("/api/asistente", {method:"POST", body:{texto}})', self.js)
+
+    def test_a_390_px(self):
+        self.assertIn("@media (max-width:760px){.as-ejemplos .btn2{width:100%}.as-pie .btn1{width:100%}}", self.h)
+        self.assertIn(".as-traza li{position:relative;padding:10px 0 10px 34px;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}", self.h)
+
+    @unittest.skipIf(shutil.which("node") is None, "node no está instalado")
+    def test_el_texto_del_modelo_se_escapa(self):
+        f = self.js[self.js.index("function textoAsistente"):self.js.index("const AS_HERR")]
+        p = self.js[self.js.index("function pasoAsistente"):self.js.index("async function preguntarAsistente")]
+        js = ("const esc = s => String(s).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c]);"
+              "const AS_HERR = {delegar_demanda:'pide ayuda al agente de demanda'};" + f + p +
+              "process.stdout.write(JSON.stringify([textoAsistente('Hola <img src=x onerror=alert(1)> **Bs 12**\\n\\n- uno\\n- dos'),"
+              "pasoAsistente({nombre:'<b>x</b>', herramienta:'delegar_demanda', argumentos:{consulta:'<script>'}, resumen:'ok'})]))")
+        a, b = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+        self.assertEqual(a, "<p>Hola &lt;img src=x onerror=alert(1)&gt; <strong>Bs 12</strong></p><ul><li>uno</li><li>dos</li></ul>")
+        self.assertNotIn("<script>", b)
+        self.assertNotIn("<b>x</b>", b)
+        self.assertIn("pide ayuda al agente de demanda (<code>delegar_demanda</code>)", b)
+
+
 if __name__ == "__main__":
     unittest.main()

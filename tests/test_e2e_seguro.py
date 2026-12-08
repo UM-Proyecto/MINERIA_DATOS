@@ -18,11 +18,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 E2E = RAIZ / "tests/e2e"
 PUBLICADOS = ["https://piezta-univalle.pages.dev", "https://multipartes-univalle.pages.dev/", "https://piezta-univalle.pages.dev/#inicio"]
-ESCRIBEN = {"almacen", "cuanto", "cotizacion_por_correo", "cotizar_vender", "tienda_catalogo", "que_comprar", "tienda_carrito"}
+ESCRIBEN = {"almacen", "cuanto", "cotizacion_por_correo", "cotizar_vender", "tienda_catalogo", "que_comprar", "tienda_carrito", "asistente"}
 # Botones y formularios que escriben en la base: vender, pedir, recibir, contar, emitir cotización, enviar el carrito,
-# «Pídenos el repuesto», «mi auto no está», marcar respondida.
+# «Pídenos el repuesto», «mi auto no está», marcar respondida, preguntar al asistente (suma al tope del día).
 ACCIONES = re.compile(r"data-venta|#vt-ok|data-pedir|data-qc-pedir|#b-cu-pedir|#cu-ped-ok|#alm-ped-ok|#alm-contar|#alm-recibir|#co-emitir|"
-                      r"#car-enviar|#sol-enviar|#ne-auto|data-resp|\"POST\"")
+                      r"#car-enviar|#sol-enviar|#ne-auto|data-resp|#as-enviar|\.as-ej|\"POST\"")
 
 
 def cargar_seguro():

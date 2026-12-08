@@ -1206,7 +1206,7 @@ async function api(req, env, url) {
     return json({ respuesta: r.respuesta, traza: r.traza, verificada: r.verificada, quedan: quedan,
       aviso: "Respuesta redactada por un modelo de lenguaje (" + AsistenteLLM.MODELO.split("/").pop() + "); las cifras salen del motor de Piezta" +
         (r.verificada ? " y el verificador las revisó" : ", pero el verificador no pudo revisarlas todas") +
-        ". Proveedores, precios y stock son de demostración; dólar oficial del " + tc.fecha + ": Bs " + String(tc.valor).replace(".", ",") +
+        ". Proveedores, precios y stock son de demostración; dólar oficial del " + tc.fecha + ": Bs " + Number(tc.valor).toFixed(2).replace(".", ",") +
         ". " + (quedan === 1 ? "Queda 1 pregunta" : "Quedan " + quedan + " preguntas") + " hoy." });
   }
 
