@@ -17,21 +17,22 @@ node src/portal/servir_local.mjs --puerto 8790      # portal local con una base 
 Las pruebas que **escriben datos** nunca corren contra el sitio publicado. Hasta el 1-12-2026 algunas se corrieron
 contra él, y sus ventas de prueba inflaron «¿Cómo vamos?» (ver `src/portal/limpiar_pruebas.py`).
 
-- **Las que escriben** (marcar venta, pedir, recibir, cancelar, contar, carrito, cotizaciones, solicitudes y demanda):
-  `almacen`, `cuanto`, `cotizacion_por_correo`, `cotizar_vender`, `tienda_catalogo`, `que_comprar` y
-  `tienda_carrito`.
+- **Las que escriben** (marcar venta, pedir, recibir, cancelar, contar, carrito, cotizaciones, solicitudes, demanda
+  y preguntas al asistente, que suman al tope del día): `almacen`, `cuanto`, `cotizacion_por_correo`,
+  `cotizar_vender`, `tienda_catalogo`, `que_comprar`, `tienda_carrito` y `asistente`.
   - Lo primero que hacen, antes de abrir el navegador, es llamar a `portal_local()` de `tests/e2e/_seguro.py`.
   - Con `https://piezta-univalle.pages.dev`, `https://multipartes-univalle.pages.dev` o cualquier dirección que no
     sea `localhost` o `127.0.0.1`, terminan con «Esta prueba escribe datos: corre solo contra el portal local…».
   - **Sin dirección (o con `local`)** arrancan `src/portal/servir_local.mjs` en un puerto libre, con una base
-    temporal en memoria, y lo apagan al terminar. Cada corrida empieza con la base vacía.
+    temporal en memoria, y lo apagan al terminar. Cada corrida empieza con la base vacía. `asistente` lo arranca con
+    `--ia-falsa` (el modelo falso de las pruebas, sin Workers AI).
 - **Las que solo leen** (`tienda_portada`, `menu_preguntas`, `como_vamos`, `textos_y_ayuda`, `como_funciona`,
   `que_se_vende`, `quien_me_compra`, `menu_desplazable` y `cierre`) se pueden correr contra el sitio publicado.
   - Pasan el navegador por `sin_escrituras()`: contra un sitio que no es local, la página solo puede leer y entrar.
     Hace falta porque la tienda anota demanda sola, por ejemplo al elegir un auto sin repuestos.
   - Al final dicen cuántas escrituras se bloquearon.
 - **`tests/test_e2e_seguro.py`** lo comprueba en cada `unittest`:
-  - corre de verdad las siete pruebas que escriben con las dos direcciones publicadas y verifica que se niegan sin
+  - corre de verdad las ocho pruebas que escriben con las dos direcciones publicadas y verifica que se niegan sin
     abrir nada;
   - busca en todas las pruebas los botones que escriben, para que una prueba nueva que escriba no quede sin
     protección;
@@ -48,6 +49,7 @@ python tests/e2e/cierre.py https://piezta-univalle.pages.dev /tmp/capturas    # 
 
 | Archivo | Qué comprueba | Historia |
 |---|---|---|
+| `asistente.py` | «Pregúntale a Piezta» a 1440 y 390 px, con el modelo falso: la pregunta en el menú del importador y no en el del proveedor; caja de 500 caracteres con contador; las tres preguntas de ejemplo; una pregunta vacía no se manda; la respuesta, el aviso de demostración y «Cómo respondió» plegado con la traza en orden; la pregunta compuesta pasa por proveedores y demanda; 44 px, sin desborde ni errores. Solo contra el portal local. | Asistente |
 | `textos_y_ayuda.py` | En la tienda y las 16 pantallas de la empresa, a 1920 y 390: ninguna marca de dato en pantalla, ninguna etiqueta SCRUM o HU fuera de las notas al pie, la nota única a la vista, que los íconos «i» abran, sin errores de consola ni desborde. | SCRUM-82 |
 | `menu_desplazable.py` | El menú lateral se desplaza con la rueda o con el dedo (en el celular, abierto con «Menú»), y el último ítem queda a la vista, sin que lo tape la nota, y se puede abrir. Prueba seis tamaños, desde 1920×1080 hasta el celular. | SCRUM-83 |
 | `cotizacion_por_correo.py` | En la tienda, un correo vacío o mal escrito no se envía; uno válido muestra la confirmación y la vista del correo, y el adjunto abre la cotización imprimible. En la empresa, la cotización figura con su correo y «Ver PDF» la abre. | SCRUM-83 |
