@@ -186,7 +186,7 @@ class DatosReales(unittest.TestCase):
 class Exportador(unittest.TestCase):
     def test_regeneracion_identica(self):
         with tempfile.TemporaryDirectory() as tmp:
-            rep = os.path.join(tmp, "r", "REPORTE_HU09.md")
+            rep = os.path.join(tmp, "r", "REPORTE_reposicion.md")
             GA.ejecutar(DATOS, tmp, rep)
             primero = {n: leer(os.path.join(dp, n))
                        for dp, _, fs in os.walk(tmp) for n in fs}
@@ -194,7 +194,7 @@ class Exportador(unittest.TestCase):
             segundo = {n: leer(os.path.join(dp, n))
                        for dp, _, fs in os.walk(tmp) for n in fs}
             self.assertEqual(primero, segundo)
-            self.assertEqual(set(primero), {"alertas_faltantes.csv", "REPORTE_HU09.md", "prioridades.svg"})
+            self.assertEqual(set(primero), {"alertas_faltantes.csv", "REPORTE_reposicion.md", "prioridades.svg"})
 
     def test_csv_versionado_coincide_con_la_logica(self):
         versionado = leer(os.path.join(RAIZ, "data", "processed", "analisis", "reposicion", "alertas_faltantes.csv"))

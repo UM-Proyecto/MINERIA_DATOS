@@ -18,7 +18,7 @@ def main():
         r = subprocess.run([sys.executable, str(AQUI / paso)] + extra)
         if r.returncode != 0:
             sys.exit(f"Falló {paso} (código {r.returncode}); no se siguió con los pasos restantes")
-    print("Listo: sintetico/ y hu31_costos_importacion.csv actualizados")
+    print("Listo: sintetico/ y costos_importacion.csv actualizados")
 
 
 if __name__ == "__main__":

@@ -158,12 +158,12 @@ Se crearon 16 archivos:
 8. `data/processed/analisis/reposicion/demostracion/dataset_consolidado.csv`.
 9. `data/processed/analisis/reposicion/demostracion/alertas_faltantes.csv`.
 10. `docs/analisis/reposicion/LEEME.md`.
-11. `reports/analisis/reposicion/REPORTE_HU09.md`.
+11. `reports/analisis/reposicion/REPORTE_reposicion.md`.
 12. `reports/analisis/reposicion/prioridades.svg`.
-13. `reports/analisis/reposicion/demostracion/REPORTE_HU09.md`.
+13. `reports/analisis/reposicion/demostracion/REPORTE_reposicion.md`.
 14. `reports/analisis/reposicion/demostracion/prioridades.svg`.
 15. `tests/test_generar_alertas.py`.
-16. `reports/analisis/reposicion/VALIDACION_HU09.md` (este informe).
+16. `reports/analisis/reposicion/VALIDACION_reposicion.md` (este informe).
 
 Se modificó únicamente `README.md` entre los archivos preexistentes: incorpora
 HU-09, comandos, enlaces y separación de modos. HU-07 y las demás historias
@@ -183,6 +183,6 @@ de HU-02 para evitar modificar resultados de otra historia.
 - Publicación atómica por archivo, sin transacción conjunta de cuatro salidas.
 - Compatibilidad declarada Python 3.8+; la validación ejecutada fue en 3.13.7.
 
-Ver [informe de integración](REPORTE_HU09.md),
-demostración (`demostracion/REPORTE_HU09.md`, que se genera al correr `generar_alertas.py` con la configuración de demostración) y
+Ver [informe de integración](REPORTE_reposicion.md),
+demostración (`demostracion/REPORTE_reposicion.md`, que se genera al correr `generar_alertas.py` con la configuración de demostración) y
 [documentación](../../../docs/analisis/reposicion/LEEME.md).

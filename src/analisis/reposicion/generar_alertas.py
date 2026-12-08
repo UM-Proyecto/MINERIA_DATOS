@@ -5,7 +5,7 @@ src/simulador/motor_ref.py). Este script no calcula nada por su cuenta: llama a 
 data/processed/simulador/datos_app.json y deja tres salidas para revisar sin abrir la app:
 
 - data/processed/analisis/reposicion/alertas_faltantes.csv: una fila por repuesto, en orden de prioridad;
-- reports/analisis/reposicion/REPORTE_HU09.md: conteos, criterios y la tabla;
+- reports/analisis/reposicion/REPORTE_reposicion.md: conteos, criterios y la tabla;
 - reports/analisis/reposicion/prioridades.svg: los repuestos que hay que pedir o vigilar, con su venta en el plazo y su stock.
 
 Criterios que vienen de la primera versión de HU-09 (Sabrina Adrian Zelaya): un dato que falta no se reemplaza por
@@ -31,7 +31,7 @@ import motor_ref  # noqa: E402
 
 DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
 SALIDA = os.path.join(RAIZ, "data", "processed", "analisis", "reposicion")
-REPORTE = os.path.join(RAIZ, "reports", "analisis", "reposicion", "REPORTE_HU09.md")
+REPORTE = os.path.join(RAIZ, "reports", "analisis", "reposicion", "REPORTE_reposicion.md")
 
 COLUMNAS = ["prioridad", "repuesto_id", "estado", "alerta_faltante", "motivos", "stock", "en_camino",
             "punto_pedido", "nivel_maximo", "plazo_dias", "venta_mes_pronosticada", "venta_durante_entrega",

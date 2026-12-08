@@ -3,7 +3,7 @@
   "fecha_extraccion_utc": "2026-10-20T00:44:25+00:00",
   "registros": 1220,
   "sha256_original": "507c7e3322f609cc6ebf4b42a330ca56d7b906601e602ef9719adf85b4154b9a",
-  "copia_original": "sintetico/hu30/original/movimientos_inventario_sintetico.csv",
+  "copia_original": "sintetico/carga/original/movimientos_inventario_sintetico.csv",
   "periodo": [
     "2025-09-06",
     "2026-09-14"

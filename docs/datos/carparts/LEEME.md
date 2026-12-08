@@ -136,10 +136,10 @@ python src/datos/carparts/adaptar_carparts.py
 
 Opciones: `--semilla N` (por defecto 20261112) cambia la capa simulada, pero no las ventas ni la clasificación; `--salida CARPETA` escribe los archivos en otra carpeta. Con la misma semilla los archivos salen idénticos, byte por byte.
 
-Las pruebas están en `tests/test_scrum55_carparts.py`:
+Las pruebas están en `tests/test_carparts.py`:
 
 ```bash
-python -m unittest tests.test_scrum55_carparts
+python -m unittest tests.test_carparts
 ```
 
 ## Límites

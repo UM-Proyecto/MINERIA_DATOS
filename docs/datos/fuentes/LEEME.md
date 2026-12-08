@@ -22,7 +22,7 @@ Python 3.8 o superior, sin librerías externas. Desde la raíz del repositorio:
 | `data/raw/datos/fuentes/conjuntos.csv` | La lista de conjuntos: archivo, fuente, tipo de dato, responsable, columnas obligatorias y columna de fecha. Para sumar un conjunto basta con agregar un renglón |
 | `data/processed/datos/fuentes/registro_actualizaciones.csv` | El estado actual, un renglón por conjunto |
 | `data/processed/datos/fuentes/historial_cargas.csv` | Cada intento de carga, bueno o malo |
-| `reports/datos/fuentes/REPORTE_HU02.md` | La prueba de los tres criterios, con un fallo provocado |
+| `reports/datos/fuentes/REPORTE_fuentes.md` | La prueba de los tres criterios, con un fallo provocado |
 
 ## Cuándo una carga se toma como fallida
 

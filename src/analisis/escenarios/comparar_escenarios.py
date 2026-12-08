@@ -547,7 +547,7 @@ def ejecutar(configuracion=CONFIG, salida=None, reporte=None, raiz=RAIZ):
         config = json.load(archivo, parse_float=str, object_pairs_hook=objeto_json)
     resultado = evaluar(config, raiz, configuracion)
     salida = Path(salida) if salida is not None else raiz / "data/processed/analisis/escenarios"
-    reporte = Path(reporte) if reporte is not None else raiz / "reports/analisis/escenarios/REPORTE_HU06.md"
+    reporte = Path(reporte) if reporte is not None else raiz / "reports/analisis/escenarios/REPORTE_escenarios.md"
     exigir(reporte.suffix.lower() == ".md", "El informe debe usar extensión .md")
     artefactos = {salida / "canasta_base.csv": csv_texto(resultado["canasta"]),
                   salida / "comparacion_escenarios.csv": csv_texto(resultado["comparacion"]),

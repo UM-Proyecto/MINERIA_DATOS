@@ -24,7 +24,7 @@ lado). Si algo falla, el script sale con código 1 y no toca las salidas anterio
 | Salida | Qué es |
 |---|---|
 | `data/processed/analisis/reposicion/alertas_faltantes.csv` | Una fila por repuesto, en orden de prioridad |
-| `reports/analisis/reposicion/REPORTE_HU09.md` | Conteos, criterios y la tabla |
+| `reports/analisis/reposicion/REPORTE_reposicion.md` | Conteos, criterios y la tabla |
 | `reports/analisis/reposicion/prioridades.svg` | Los repuestos para pedir o vigilar: venta durante la entrega frente a stock y en camino |
 
 ## La lógica
@@ -92,7 +92,7 @@ sobre los datos FICTICIOS de HU-17, HU-18 y HU-31 (10 repuestos) y reconstruye, 
 Dice qué se pudo verificar y qué no, con su motivo, y no calcula alertas.
 
 ```bash
-python src/analisis/reposicion/verificar_datos.py                 # data/processed/analisis/reposicion/dataset_consolidado.csv y reports/analisis/reposicion/VERIFICACION_DATOS_HU09.md
+python src/analisis/reposicion/verificar_datos.py                 # data/processed/analisis/reposicion/dataset_consolidado.csv y reports/analisis/reposicion/VERIFICACION_DATOS_reposicion.md
 python -m unittest tests.test_verificar_datos -v    # 17 pruebas
 ```
 
@@ -111,7 +111,7 @@ demanda prevista (`data/raw/analisis/reposicion/demanda_prevista.csv`, solo la c
   un pronóstico de prueba escrito en la propia prueba. Las de alertas pasaron a `tests/test_generar_alertas.py`. La
   prueba que reproducía la demostración y las del calendario de días hábiles y de las series diarias de demanda se
   retiraron, porque la lógica única usa el pronóstico del motor.
-- `reports/analisis/reposicion/AUDITORIA_FINAL_HU09.md` y `reports/analisis/reposicion/VALIDACION_HU09.md` registran la entrega del 10-11-2026 tal
+- `reports/analisis/reposicion/AUDITORIA_FINAL_reposicion.md` y `reports/analisis/reposicion/VALIDACION_reposicion.md` registran la entrega del 10-11-2026 tal
   como se hizo. Llevan una nota al inicio que remite a este documento.
 
 Todo lo anterior sigue en el historial del repositorio, en el commit 307c1fb.

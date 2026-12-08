@@ -421,7 +421,7 @@ class IntegracionRepositorioTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as carpeta:
             temporal = Path(carpeta)
             comando = [sys.executable, str(RAIZ / "src/analisis/escenarios/comparar_escenarios.py"),
-                       "--salida", str(temporal / "csv"), "--reporte", str(temporal / "reporte/REPORTE_HU06.md")]
+                       "--salida", str(temporal / "csv"), "--reporte", str(temporal / "reporte/REPORTE_escenarios.md")]
             bien = subprocess.run(comando, cwd=temporal, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(bien.returncode, 0, bien.stdout + bien.stderr)
             self.assertIn("38068.92", bien.stdout)

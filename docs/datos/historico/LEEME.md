@@ -16,7 +16,7 @@ Eso genera los datos ficticios, los carga con su registro de trazabilidad y arma
 - `data/raw/datos/historico/insumos_publicos/`: datos públicos (INE y cotizaciones de referencia de flete) para el costo de importación.
 - `data/raw/datos/historico/parametros_sinteticos.csv`: costo base y proveedor principal de cada repuesto, usados solo para inventar los datos ficticios.
 - `data/processed/datos/historico/sintetico/`: lo que se genera. `movimientos_inventario_sintetico.csv` conserva los movimientos de septiembre de Sabrina con su precio agregado, y el historial anterior termina exactamente en su stock inicial del 31 de agosto. `hu30/` guarda el registro de la carga y la copia del original.
-- `data/processed/datos/historico/hu31_costos_importacion.csv`: costos con su respaldo, separados en DOCUMENTADO, ESTIMACION y PENDIENTE.
+- `data/processed/datos/historico/costos_importacion.csv`: costos con su respaldo, separados en DOCUMENTADO, ESTIMACION y PENDIENTE.
 
 ## Cuando la empresa entregue un historial más amplio
 

@@ -44,7 +44,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--movimientos", default=RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "movimientos_inventario_sintetico.csv")
     ap.add_argument("--catalogo", default=RAIZ / "data" / "raw" / "datos" / "historico" / "insumos_equipo" / "catalogo_repuestos.csv")
-    ap.add_argument("--salida", default=RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "hu30")
+    ap.add_argument("--salida", default=RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "carga")
     a = ap.parse_args()
     mov, out = Path(a.movimientos), Path(a.salida)
 

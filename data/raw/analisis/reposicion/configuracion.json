@@ -6,7 +6,7 @@
     "stock_inicial": "data/raw/datos/conciliacion/stock_inicial.csv",
     "ajustes": "data/processed/datos/conciliacion/ajustes_inventario.csv",
     "historial": "data/processed/datos/conciliacion/historial_ajustes.csv",
-    "cotizaciones": "data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv"
+    "cotizaciones": "data/processed/datos/historico/sintetico/cotizaciones_proveedor_sintetico.csv"
   },
   "modo": "INTEGRACION",
   "fecha_evaluacion": "2026-11-10",

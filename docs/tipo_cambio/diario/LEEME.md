@@ -54,7 +54,7 @@ fue necesaria.
 ## Pruebas
 
 ```
-python3 -m unittest tests.test_scrum54_tco
+python3 -m unittest tests.test_tipo_cambio_diario
 ```
 
 Las pruebas no usan la red. Con la captura del 10-11-2026 comprueban que se obtienen exactamente las 137

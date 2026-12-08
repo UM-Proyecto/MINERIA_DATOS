@@ -97,10 +97,10 @@ for nombre,filas in datos.items():
     for c in filas[0]: assert sum(x[c]=='' for x in rec)==sum(x[c] is None for x in filas)
 # 10. Guardar el informe MD y reunir los archivos en un ZIP.
 # El ZIP incluye todos los archivos de la carpeta del script; usar una carpeta exclusiva.
-(DOCUMENTACION/'HU34_Descripcion_Datos_MULTIPARTE.md').write_text('\n'.join(lineas),encoding='utf-8')
-with zipfile.ZipFile(DOCUMENTACION/'HU34_MULTIPARTE.zip','w',zipfile.ZIP_DEFLATED) as z:
+(DOCUMENTACION/'Descripcion_Datos_MULTIPARTE.md').write_text('\n'.join(lineas),encoding='utf-8')
+with zipfile.ZipFile(DOCUMENTACION/'datos_simulados_MULTIPARTE.zip','w',zipfile.ZIP_DEFLATED) as z:
     for f in sorted(P.iterdir()):
-        if f.is_file(): z.write(f,arcname=f'HU34_MULTIPARTE/{f.name}')
+        if f.is_file(): z.write(f,arcname=f'datos_simulados_MULTIPARTE/{f.name}')
 # 11. Mostrar el tamaño de los conjuntos y el total de 43.320 registros.
 print({n:len(x) for n,x in datos.items()})
 print('Verificación correcta. Total de registros:',sum(map(len,datos.values())))

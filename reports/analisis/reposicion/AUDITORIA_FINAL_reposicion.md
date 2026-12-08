@@ -254,10 +254,10 @@ Estado de trabajo de la entrega, incluyendo este informe:
 | Integración: resultados | `data/processed/analisis/reposicion/dataset_consolidado.csv`, `data/processed/analisis/reposicion/alertas_faltantes.csv` |
 | Demostración: resultados | `data/processed/analisis/reposicion/demostracion/dataset_consolidado.csv`, `data/processed/analisis/reposicion/demostracion/alertas_faltantes.csv` |
 | Documentación | `docs/analisis/reposicion/LEEME.md` |
-| Integración: informe y gráfico | `reports/analisis/reposicion/REPORTE_HU09.md`, `reports/analisis/reposicion/prioridades.svg` |
-| Demostración: informe y gráfico | `reports/analisis/reposicion/demostracion/REPORTE_HU09.md`, `reports/analisis/reposicion/demostracion/prioridades.svg` |
+| Integración: informe y gráfico | `reports/analisis/reposicion/REPORTE_reposicion.md`, `reports/analisis/reposicion/prioridades.svg` |
+| Demostración: informe y gráfico | `reports/analisis/reposicion/demostracion/REPORTE_reposicion.md`, `reports/analisis/reposicion/demostracion/prioridades.svg` |
 | Pruebas | `tests/test_generar_alertas.py` |
-| Evidencia de entrega | `reports/analisis/reposicion/VALIDACION_HU09.md`, `reports/analisis/reposicion/AUDITORIA_FINAL_HU09.md` |
+| Evidencia de entrega | `reports/analisis/reposicion/VALIDACION_reposicion.md`, `reports/analisis/reposicion/AUDITORIA_FINAL_reposicion.md` |
 
 ## Limitaciones y pendientes
 
@@ -280,5 +280,5 @@ criterios de aceptación ni bloquean la entrega técnica revisada. La subida a
 GitHub queda pendiente de revisión del usuario.
 
 Referencias locales: [guía](../../../docs/analisis/reposicion/LEEME.md),
-[integración](REPORTE_HU09.md), demostración (`demostracion/REPORTE_HU09.md`, que se genera al correr `generar_alertas.py` con la configuración de demostración)
-y [validación de implementación](VALIDACION_HU09.md).
+[integración](REPORTE_reposicion.md), demostración (`demostracion/REPORTE_reposicion.md`, que se genera al correr `generar_alertas.py` con la configuración de demostración)
+y [validación de implementación](VALIDACION_reposicion.md).

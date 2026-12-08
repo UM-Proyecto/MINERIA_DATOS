@@ -182,11 +182,11 @@ def main():
              ["id_movimiento", "fecha", "codigo_repuesto", "codigo_unico", "tipo_movimiento", "cantidad", "precio_unitario_usd",
               "documento", "proveedor_cliente", "usuario", "origen", "fuente", "fecha_actualizacion"], todos)
     base = corte + timedelta(days=1)
-    escribir(salida / "hu31_cotizaciones_proveedor_sintetico.csv",
+    escribir(salida / "cotizaciones_proveedor_sintetico.csv",
              ["proveedor", "codigo_unico", "codigo_repuesto", "descripcion", "precio", "moneda", "fecha", "vigencia", "disponibilidad",
               "condiciones_pago", "plazo_entrega_dias", "tipo_dato", "fuente", "fecha_actualizacion"],
              cotizaciones(rng, rep, proveedores, base, a.fecha_actualizacion))
-    escribir(salida / "hu31_costos_complementarios_sintetico.csv",
+    escribir(salida / "costos_complementarios_sintetico.csv",
              ["concepto", "valor", "unidad", "fecha_dato", "tipo_dato", "respaldo", "fuente", "fecha_actualizacion"],
              costos(rng, base, a.fecha_actualizacion))
     print("semilla=%d historial=%d movimientos_del_equipo=%d total=%d corte=%s" % (a.semilla, len(hist), len(sep), len(todos), corte))

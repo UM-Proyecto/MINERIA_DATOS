@@ -162,11 +162,11 @@ Nueve archivos nuevos de implementación, todavía sin seguimiento en Git:
 | [`data/processed/analisis/escenarios/comparacion_escenarios.csv`](../../../data/processed/analisis/escenarios/comparacion_escenarios.csv) | Cuatro escenarios y diferencias |
 | [`data/processed/analisis/escenarios/detalle_costos.csv`](../../../data/processed/analisis/escenarios/detalle_costos.csv) | 40 filas: 20 de mercancía, 16 de logística y cuatro de cambio |
 | [`docs/analisis/escenarios/LEEME.md`](../../../docs/analisis/escenarios/LEEME.md) | Ejecución, configuración, fórmulas y límites |
-| [`reports/analisis/escenarios/REPORTE_HU06.md`](REPORTE_HU06.md) | Resultados e interpretación |
+| [`reports/analisis/escenarios/REPORTE_escenarios.md`](REPORTE_escenarios.md) | Resultados e interpretación |
 | [`reports/analisis/escenarios/comparacion_escenarios.svg`](comparacion_escenarios.svg) | Gráfico comparativo sin dependencias externas |
 | [`tests/test_comparar_escenarios.py`](../../../tests/test_comparar_escenarios.py) | 33 pruebas específicas |
 
-Este informe `reports/analisis/escenarios/AUDITORIA_FINAL_HU06.md` es el único archivo nuevo
+Este informe `reports/analisis/escenarios/AUDITORIA_FINAL_escenarios.md` es el único archivo nuevo
 añadido durante la auditoría: quedan diez archivos nuevos y README modificado.
 
 Se revisaron `git diff`, `git diff --stat`, `git diff --name-only`,

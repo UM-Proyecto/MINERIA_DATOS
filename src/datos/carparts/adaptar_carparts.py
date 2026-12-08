@@ -30,8 +30,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[3]
 ZIP_CARPARTS = RAIZ / "data" / "raw" / "datos" / "carparts" / "expsmooth_data.zip"
 TCO_CSV = RAIZ / "data" / "processed" / "tipo_cambio" / "diario" / "tco_bcb_diario.csv"
-HU31_FLETES = RAIZ / "data" / "processed" / "datos" / "historico" / "hu31_costos_importacion.csv"
-HU31_GASTOS = RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "hu31_costos_complementarios_sintetico.csv"
+HU31_FLETES = RAIZ / "data" / "processed" / "datos" / "historico" / "costos_importacion.csv"
+HU31_GASTOS = RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "costos_complementarios_sintetico.csv"
 SALIDA = RAIZ / "data" / "processed" / "datos" / "carparts"
 
 # Huella del zip tal como lo publica el autor. Si el archivo cambia, el script se detiene en vez de
@@ -228,7 +228,7 @@ def leer_referencias_hu31():
                                                                         china["fecha_dato"]))}
     for origen, pct in FLETE_SUPUESTO.items():
         flete[origen] = (pct, "SUPUESTO del equipo: sin referencia de flete para %s en el repositorio" % origen)
-    fuente_gastos = ("SINTÉTICO (HU-31, hu31_costos_complementarios_sintetico.csv): "
+    fuente_gastos = ("SINTÉTICO (HU-31, costos_complementarios_sintetico.csv): "
                      + " + ".join("%s %s %%" % (c, gastos[c]["valor"]) for c in GASTOS_CONCEPTOS))
     return flete, pct_gastos, fuente_gastos
 

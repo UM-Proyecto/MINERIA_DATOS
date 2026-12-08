@@ -34,7 +34,7 @@ FUENTES = {
     "stock_inicial": ("data/raw/datos/conciliacion/stock_inicial.csv", "codigo_unico fecha_corte stock_inicial"),
     "ajustes": ("data/processed/datos/conciliacion/ajustes_inventario.csv", "id_ajuste fecha_conteo codigo_unico cantidad_ajuste motivo fecha_hora"),
     "historial": ("data/processed/datos/conciliacion/historial_ajustes.csv", "codigo_unico fecha_conteo accion cantidad_ajuste stock_antes stock_despues fecha_hora"),
-    "cotizaciones": ("data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv", "codigo_unico proveedor fecha vigencia plazo_entrega_dias tipo_dato fuente fecha_actualizacion"),
+    "cotizaciones": ("data/processed/datos/historico/sintetico/cotizaciones_proveedor_sintetico.csv", "codigo_unico proveedor fecha vigencia plazo_entrega_dias tipo_dato fuente fecha_actualizacion"),
 }
 
 
@@ -428,7 +428,7 @@ def ejecutar(configuracion=CONFIGURACION, salida=None, reporte=None, raiz=RAIZ):
     filas = verificar(registros)
     datos_base, reportes_base = raiz / "data/processed/analisis/reposicion", raiz / "reports/analisis/reposicion"
     salida = Path(salida).resolve() if salida is not None else datos_base
-    reporte = Path(reporte).resolve() if reporte is not None else reportes_base / "VERIFICACION_DATOS_HU09.md"
+    reporte = Path(reporte).resolve() if reporte is not None else reportes_base / "VERIFICACION_DATOS_reposicion.md"
     exigir(reporte.suffix.lower() == ".md", "El informe debe tener extensión .md")
     artefactos = {salida / "dataset_consolidado.csv": csv_texto(filas), reporte: informe(config, filas, huellas)}
     protegidos = {(raiz / h["archivo"]).resolve() for h in huellas.values()}

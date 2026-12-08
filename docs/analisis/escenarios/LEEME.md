@@ -43,11 +43,11 @@ Todas las rutas se configuran en `data/raw/analisis/escenarios/escenarios.json`,
 
 | Clave | Ruta | Función |
 |---|---|---|
-| movimientos | `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv` | Cantidades, precios USD, proveedores y documentos de compra |
+| movimientos | `data/processed/datos/historico/sintetico/carga/movimientos_importados.csv` | Cantidades, precios USD, proveedores y documentos de compra |
 | depuracion | `data/processed/datos/depuracion/reporte_depuracion_final.csv` | Clasificación de cada movimiento del equipo |
-| cotizaciones | `data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` | Descripciones de los repuestos; no reemplaza precios de compra |
-| costos_importacion | `data/processed/datos/historico/hu31_costos_importacion.csv` | Referencias documentadas y estimaciones logísticas |
-| costos_complementarios | `data/processed/datos/historico/sintetico/hu31_costos_complementarios_sintetico.csv` | Porcentajes y tarifa terrestre sintéticos |
+| cotizaciones | `data/processed/datos/historico/sintetico/cotizaciones_proveedor_sintetico.csv` | Descripciones de los repuestos; no reemplaza precios de compra |
+| costos_importacion | `data/processed/datos/historico/costos_importacion.csv` | Referencias documentadas y estimaciones logísticas |
+| costos_complementarios | `data/processed/datos/historico/sintetico/costos_complementarios_sintetico.csv` | Porcentajes y tarifa terrestre sintéticos |
 | tipos_cambio | `data/processed/tipo_cambio/series/tc_series_diaria.csv` | Observaciones cambiarias por serie y fecha exactas |
 
 Se usa `codigo_unico` de HU-30/31. No se une con el catálogo `RPxxx` de HU-34.
@@ -223,7 +223,7 @@ incluidos todos los gastos y tributos de una importación real.
 | `data/processed/analisis/escenarios/canasta_base.csv` | Líneas originales válidas, descripción, cantidades, precios y clasificación HU-17 |
 | `data/processed/analisis/escenarios/comparacion_escenarios.csv` | Mercancía USD, logística USD, logística BOB de origen, CIF simulado, cambio, total y diferencias |
 | `data/processed/analisis/escenarios/detalle_costos.csv` | Mercancía por línea, gastos por componente y fila de referencia cambiaria para cada escenario |
-| `reports/analisis/escenarios/REPORTE_HU06.md` | Pedido, escenarios, análisis de impactos, fórmulas, supuestos y fuentes |
+| `reports/analisis/escenarios/REPORTE_escenarios.md` | Pedido, escenarios, análisis de impactos, fórmulas, supuestos y fuentes |
 | `reports/analisis/escenarios/comparacion_escenarios.svg` | Barras de costo total simulado; se genera con Python estándar |
 
 En el detalle, `TIPO_CAMBIO` es metadato y tiene importes vacíos: no es otro
