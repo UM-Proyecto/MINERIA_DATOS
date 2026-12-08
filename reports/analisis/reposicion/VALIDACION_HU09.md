@@ -54,7 +54,7 @@ Fraction de la biblioteca estándar.
 
 ## Cobertura de los 17 casos solicitados
 
-Pruebas en [`tests/test_generar_alertas.py`](../../tests/test_generar_alertas.py).
+Pruebas en [`tests/test_generar_alertas.py`](../../../tests/test_generar_alertas.py).
 Todos los casos de esta tabla pasaron en la suite final.
 
 | Caso | Evidencia |
@@ -184,5 +184,5 @@ de HU-02 para evitar modificar resultados de otra historia.
 - Compatibilidad declarada Python 3.8+; la validación ejecutada fue en 3.13.7.
 
 Ver [informe de integración](REPORTE_HU09.md),
-[demostración](demostracion/REPORTE_HU09.md) y
-[documentación](../../docs/analisis/reposicion/LEEME.md).
+demostración (`demostracion/REPORTE_HU09.md`, que se genera al correr `generar_alertas.py` con la configuración de demostración) y
+[documentación](../../../docs/analisis/reposicion/LEEME.md).

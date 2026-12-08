@@ -1,6 +1,6 @@
 # HU-07: comparación de pronósticos de demanda
 
-El resultado explicado, con una fila por repuesto y una conclusión para compras, está en [REPORTE_HU07.md](../../reports/analisis/pronostico/REPORTE_HU07.md). Los valores detallados de MAE y las limitaciones por método están en `data/processed/analisis/pronostico/comparacion_pronosticos.csv`.
+El resultado explicado, con una fila por repuesto y una conclusión para compras, está en [REPORTE_HU07.md](../../../reports/analisis/pronostico/REPORTE_HU07.md). Los valores detallados de MAE y las limitaciones por método están en `data/processed/analisis/pronostico/comparacion_pronosticos.csv`.
 
 Para reproducir el CSV desde la raíz del repositorio:
 

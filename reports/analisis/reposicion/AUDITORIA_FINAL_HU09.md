@@ -65,7 +65,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 La suite completa incluye las 41 anteriores y 10 pruebas preexistentes:
 8 de HU-02 y 2 de HU-07. No deben sumarse las dos ejecuciones como 92 pruebas
 distintas. Evidencia individual de las 41 pruebas, todas con resultado **OK**,
-en [test_generar_alertas.py](../../tests/test_generar_alertas.py):
+en [test_generar_alertas.py](../../../tests/test_generar_alertas.py):
 
 | Clase | Prueba | Resultado |
 |---|---|---|
@@ -279,6 +279,6 @@ Los pendientes anteriores limitan el uso operativo; no contradicen los tres
 criterios de aceptación ni bloquean la entrega técnica revisada. La subida a
 GitHub queda pendiente de revisión del usuario.
 
-Referencias locales: [guía](../../docs/analisis/reposicion/LEEME.md),
-[integración](REPORTE_HU09.md), [demostración](demostracion/REPORTE_HU09.md)
+Referencias locales: [guía](../../../docs/analisis/reposicion/LEEME.md),
+[integración](REPORTE_HU09.md), demostración (`demostracion/REPORTE_HU09.md`, que se genera al correr `generar_alertas.py` con la configuración de demostración)
 y [validación de implementación](VALIDACION_HU09.md).

@@ -102,7 +102,7 @@ Ambas ejecuciones terminaron con código 0. La segunda incluye las 33 pruebas
 de HU-06, las dos de HU-07 y las ocho de HU-02. No hubo fallos, errores ni skips.
 
 Todas las pruebas siguientes están en
-[`tests/test_comparar_escenarios.py`](../../tests/test_comparar_escenarios.py).
+[`tests/test_comparar_escenarios.py`](../../../tests/test_comparar_escenarios.py).
 Los nombres de la tabla son los nombres reales de los métodos ejecutados.
 
 | # | Prueba | Resultado | Evidencia comprobada por la prueba |
@@ -149,22 +149,22 @@ ejecutó en un intérprete 3.8 durante esta auditoría.
 
 Único archivo previamente versionado modificado:
 
-- [`README.md`](../../README.md): 24 inserciones y una eliminación; incorpora
+- [`README.md`](../../../README.md): 24 inserciones y una eliminación; incorpora
   HU-06, su ubicación e instrucciones. No cambia instrucciones de otras HU.
 
 Nueve archivos nuevos de implementación, todavía sin seguimiento en Git:
 
 | Archivo | Función |
 |---|---|
-| [`src/analisis/escenarios/comparar_escenarios.py`](../../src/analisis/escenarios/comparar_escenarios.py) | Módulo de comparación y generación |
-| [`data/raw/analisis/escenarios/escenarios.json`](../../data/raw/analisis/escenarios/escenarios.json) | Escenarios y supuestos explícitos |
-| [`data/processed/analisis/escenarios/canasta_base.csv`](../../data/processed/analisis/escenarios/canasta_base.csv) | Cinco líneas originales válidas |
-| [`data/processed/analisis/escenarios/comparacion_escenarios.csv`](../../data/processed/analisis/escenarios/comparacion_escenarios.csv) | Cuatro escenarios y diferencias |
-| [`data/processed/analisis/escenarios/detalle_costos.csv`](../../data/processed/analisis/escenarios/detalle_costos.csv) | 40 filas: 20 de mercancía, 16 de logística y cuatro de cambio |
-| [`docs/analisis/escenarios/LEEME.md`](../../docs/analisis/escenarios/LEEME.md) | Ejecución, configuración, fórmulas y límites |
+| [`src/analisis/escenarios/comparar_escenarios.py`](../../../src/analisis/escenarios/comparar_escenarios.py) | Módulo de comparación y generación |
+| [`data/raw/analisis/escenarios/escenarios.json`](../../../data/raw/analisis/escenarios/escenarios.json) | Escenarios y supuestos explícitos |
+| [`data/processed/analisis/escenarios/canasta_base.csv`](../../../data/processed/analisis/escenarios/canasta_base.csv) | Cinco líneas originales válidas |
+| [`data/processed/analisis/escenarios/comparacion_escenarios.csv`](../../../data/processed/analisis/escenarios/comparacion_escenarios.csv) | Cuatro escenarios y diferencias |
+| [`data/processed/analisis/escenarios/detalle_costos.csv`](../../../data/processed/analisis/escenarios/detalle_costos.csv) | 40 filas: 20 de mercancía, 16 de logística y cuatro de cambio |
+| [`docs/analisis/escenarios/LEEME.md`](../../../docs/analisis/escenarios/LEEME.md) | Ejecución, configuración, fórmulas y límites |
 | [`reports/analisis/escenarios/REPORTE_HU06.md`](REPORTE_HU06.md) | Resultados e interpretación |
 | [`reports/analisis/escenarios/comparacion_escenarios.svg`](comparacion_escenarios.svg) | Gráfico comparativo sin dependencias externas |
-| [`tests/test_comparar_escenarios.py`](../../tests/test_comparar_escenarios.py) | 33 pruebas específicas |
+| [`tests/test_comparar_escenarios.py`](../../../tests/test_comparar_escenarios.py) | 33 pruebas específicas |
 
 Este informe `reports/analisis/escenarios/AUDITORIA_FINAL_HU06.md` es el único archivo nuevo
 añadido durante la auditoría: quedan diez archivos nuevos y README modificado.
