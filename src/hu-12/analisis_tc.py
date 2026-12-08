@@ -21,7 +21,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[2]
 COMPRAS = BASE / "data/processed/datos/limpieza/compras_limpias.csv"
 VENTAS = BASE / "data/processed/datos/limpieza/ventas_limpias.csv"
-TC = BASE / "data/processed/hu-32/tc_series_diaria.csv"
+TC = BASE / "data/processed/tipo_cambio/series/tc_series_diaria.csv"
 SALIDA = BASE / "data/processed/hu-12/analisis_tc.json"
 
 

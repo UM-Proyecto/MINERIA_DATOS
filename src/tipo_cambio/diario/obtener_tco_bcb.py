@@ -2,13 +2,13 @@
 """SCRUM-54: obtiene el tipo de cambio oficial (TCO) diario del BCB y regenera el CSV.
 
 Lee la página pública del Banco Central de Bolivia, guarda la captura cruda con su
-fecha y su sha256, y reescribe data/processed/scrum-54/tco_bcb_diario.csv.
+fecha y su sha256, y reescribe data/processed/tipo_cambio/diario/tco_bcb_diario.csv.
 Solo usa la biblioteca estándar.
 
 Uso:
-    python3 src/scrum-54/obtener_tco_bcb.py                     # descarga la página de hoy
-    python3 src/scrum-54/obtener_tco_bcb.py --desde-archivo RUTA  # sin red, desde una captura
-    python3 src/scrum-54/obtener_tco_bcb.py --inseguro           # solo si falla el certificado SSL
+    python3 src/tipo_cambio/diario/obtener_tco_bcb.py                     # descarga la página de hoy
+    python3 src/tipo_cambio/diario/obtener_tco_bcb.py --desde-archivo RUTA  # sin red, desde una captura
+    python3 src/tipo_cambio/diario/obtener_tco_bcb.py --inseguro           # solo si falla el certificado SSL
 """
 import argparse
 import csv
@@ -21,10 +21,10 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[3]
 URL = "https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php"
-RAW = RAIZ / "data/raw/scrum-54"
-SALIDA = RAIZ / "data/processed/scrum-54/tco_bcb_diario.csv"
+RAW = RAIZ / "data/raw/tipo_cambio/diario"
+SALIDA = RAIZ / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
 FUENTE = ("BCB, tabla Tipo de cambio oficial diario "
           "(bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php)")
 COLUMNAS = ["fecha", "tco_bs_por_usd", "fuente", "fecha_lectura"]

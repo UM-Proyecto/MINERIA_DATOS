@@ -3,7 +3,7 @@
 Qué es real y qué es simulado:
 - REAL: las ventas mensuales de 2.674 repuestos de auto (Hyndman, Koehler, Ord y Snyder, 2008,
   «Forecasting with Exponential Smoothing», Springer; licencia GPL >= 2). Solo se les cambia la fecha.
-- REAL: el tipo de cambio oficial del BCB (data/processed/scrum-54/tco_bcb_diario.csv) y la
+- REAL: el tipo de cambio oficial del BCB (data/processed/tipo_cambio/diario/tco_bcb_diario.csv) y la
   referencia de flete China del INE que trae HU-31.
 - SINTÉTICO: proveedores, origen, plazos, costos, márgenes, la regla de reposición y el stock.
   Todos los parámetros están en las constantes de abajo, a la vista.
@@ -29,7 +29,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 ZIP_CARPARTS = RAIZ / "data" / "raw" / "datos" / "carparts" / "expsmooth_data.zip"
-TCO_CSV = RAIZ / "data" / "processed" / "scrum-54" / "tco_bcb_diario.csv"
+TCO_CSV = RAIZ / "data" / "processed" / "tipo_cambio" / "diario" / "tco_bcb_diario.csv"
 HU31_FLETES = RAIZ / "data" / "processed" / "datos" / "historico" / "hu31_costos_importacion.csv"
 HU31_GASTOS = RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "hu31_costos_complementarios_sintetico.csv"
 SALIDA = RAIZ / "data" / "processed" / "datos" / "carparts"
@@ -213,7 +213,7 @@ def tipo_cambio(fecha, tco, fuente_tco):
         return TC_FIJO, "OFICIAL_FIJO_BCB", TC_FUENTE_FIJO
     if fecha not in tco:
         raise SystemExit("Falta el TCO del %s en %s" % (fecha, TCO_CSV.name))
-    return tco[fecha], "TCO_BCB_DIARIO", fuente_tco + "; data/processed/scrum-54/tco_bcb_diario.csv"
+    return tco[fecha], "TCO_BCB_DIARIO", fuente_tco + "; data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
 
 
 def leer_referencias_hu31():

@@ -48,7 +48,7 @@ Todas las rutas se configuran en `data/raw/hu-06/escenarios.json`, sección `arc
 | cotizaciones | `data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` | Descripciones de los repuestos; no reemplaza precios de compra |
 | costos_importacion | `data/processed/datos/historico/hu31_costos_importacion.csv` | Referencias documentadas y estimaciones logísticas |
 | costos_complementarios | `data/processed/datos/historico/sintetico/hu31_costos_complementarios_sintetico.csv` | Porcentajes y tarifa terrestre sintéticos |
-| tipos_cambio | `data/processed/hu-32/tc_series_diaria.csv` | Observaciones cambiarias por serie y fecha exactas |
+| tipos_cambio | `data/processed/tipo_cambio/series/tc_series_diaria.csv` | Observaciones cambiarias por serie y fecha exactas |
 
 Se usa `codigo_unico` de HU-30/31. No se une con el catálogo `RPxxx` de HU-34.
 HU-17 se cruza por `id_movimiento` y se comprueba coincidencia de documento,

@@ -10,7 +10,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 SCRUM55 = RAIZ / "data" / "processed" / "datos" / "carparts"
-SCRUM54 = RAIZ / "data" / "processed" / "scrum-54"
+SCRUM54 = RAIZ / "data" / "processed" / "tipo_cambio" / "diario"
 
 NUMERO = re.compile(r"^-?\d+(\.\d+)?$")
 # Columnas que parecen número pero son códigos.

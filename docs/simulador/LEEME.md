@@ -49,7 +49,7 @@ python3 src/simulador/generar_app.py
 python3 src/tienda/generar_tienda.py         # la tienda incrusta el mismo motor
 ```
 
-1. `preparar_datos.py` junta los CSV de `data/processed/datos/carparts/`, el tipo de cambio de `data/processed/scrum-54/tco_bcb_diario.csv` y el dólar paralelo de `data/raw/hu-32/insumos_publicos/puntos_documentados.csv` en `data/processed/simulador/datos_app.json`. No calcula nada del motor.
+1. `preparar_datos.py` junta los CSV de `data/processed/datos/carparts/`, el tipo de cambio de `data/processed/tipo_cambio/diario/tco_bcb_diario.csv` y el dólar paralelo de `data/raw/tipo_cambio/series/insumos_publicos/puntos_documentados.csv` en `data/processed/simulador/datos_app.json`. No calcula nada del motor.
 2. `generar_app.py` toma `src/simulador/plantilla_app.html` y le pone adentro ese JSON, el motor `src/simulador/motor.js` y el logotipo. Si el motor no existe, se detiene con un mensaje y no escribe nada.
 
 Opciones de `generar_app.py`:

@@ -114,7 +114,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | HU-17 | SCRUM-9 | `src/datos/depuracion` | — |
 | HU-18 | SCRUM-10 | `src/datos/conciliacion` | — |
 | HU-30 y HU-31 | SCRUM-6, SCRUM-7 | `src/datos/historico`, `docs/datos/historico` | — (los fletes y gastos de aduana de HU-31 entran en el costo puesto del simulador) |
-| HU-32 | SCRUM-8 | `src/hu-32`, `docs/hu-32` | — |
+| HU-32 | SCRUM-8 | `src/tipo_cambio/series`, `docs/tipo_cambio/series` | — |
 | HU-33 | SCRUM-44 | `docs/hu-33` | — |
 | HU-34 | SCRUM-45, SCRUM-50 | `src/datos/limpieza`, `reports/datos/limpieza` | — |
 | HU-36 | SCRUM-47 | Pendiente de subir (resultado comentado en Jira) | — |
@@ -123,7 +123,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 
 | Historia | Dónde está | Pantalla |
 |---|---|---|
-| SCRUM-54 y SCRUM-71 | `src/scrum-54` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › ¿Cuánto pido y a quién? (el dólar de hoy y el control «Dólar en 90 días»); el dólar de todas las pantallas |
+| SCRUM-54 y SCRUM-71 | `src/tipo_cambio/diario` (lee el dólar del BCB) y `.github/workflows/tco-diario.yml` (lo actualiza cada día) | Empresa › ¿Cuánto pido y a quién? (el dólar de hoy y el control «Dólar en 90 días»); el dólar de todas las pantallas |
 | SCRUM-55 | `src/datos/carparts` (ventas de carparts adaptadas, proveedores y stock), `docs/datos/carparts` | Los datos de todas las pantallas |
 | SCRUM-53, SCRUM-56 a SCRUM-63 | `src/simulador/motor.js` (sin carpeta propia), `docs/simulador/MOTOR.md` | Empresa › ¿Cuánto pido y a quién? (paso 2 y «¿Y si cambia algo?»); el simulador completo, en Cómo funciona por dentro › Simulación de Monte Carlo |
 | SCRUM-64 | `src/simulador` (`preparar_datos.py`, `generar_app.py`, `plantilla_app.html`), `docs/simulador/LEEME.md` | Toda el área de la empresa |
@@ -188,7 +188,7 @@ Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`
 
 - Pregunta enfocada y objetivo: [`docs/pregunta-enfocada/`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/pregunta-enfocada)
 - HU-29, fuentes y permisos de acceso: [`docs/hu-29/`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-29)
-- Los `.zip` de `docs/datos/conciliacion` y `docs/hu-32` son las entregas originales tal como se subieron. Los archivos que valen son
+- Los `.zip` de `docs/datos/conciliacion` y `docs/tipo_cambio/series` son las entregas originales tal como se subieron. Los archivos que valen son
   los de `data/` y `src/`.
 
 ## Historias de usuario terminadas
@@ -206,7 +206,7 @@ Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`
 | HU-18 | [SCRUM-10](https://fsandoval09.atlassian.net/browse/SCRUM-10) | Sabrina | Conciliación del inventario con conteos físicos | FICTICIO | [`src/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/conciliacion) | [`data/raw/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/datos/conciliacion) | [`data/processed/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/conciliacion) |
 | HU-30 | [SCRUM-6](https://fsandoval09.atlassian.net/browse/SCRUM-6) | Samuel | Histórico de movimientos de inventario | FICTICIO | [`src/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/historico) | [`data/processed/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/historico) | [`docs/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/datos/historico) |
 | HU-31 | [SCRUM-7](https://fsandoval09.atlassian.net/browse/SCRUM-7) | Samuel | Cotizaciones y costos de importación | MIXTO: fletes públicos (INE, agente de carga, SCFI) y cotizaciones de proveedor FICTICIAS | [`src/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/historico) | [`data/processed/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/historico) | [`docs/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/datos/historico) |
-| HU-32 | [SCRUM-8](https://fsandoval09.atlassian.net/browse/SCRUM-8) | Sabrina | Series históricas del tipo de cambio | MIXTO: tipo de cambio oficial del BCB (público) y tipo de cambio pagado por la empresa (FICTICIO) | [`src/hu-32`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-32) | [`data/processed/hu-32`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-32) | [`docs/hu-32`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-32) |
+| HU-32 | [SCRUM-8](https://fsandoval09.atlassian.net/browse/SCRUM-8) | Sabrina | Series históricas del tipo de cambio | MIXTO: tipo de cambio oficial del BCB (público) y tipo de cambio pagado por la empresa (FICTICIO) | [`src/tipo_cambio/series`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/tipo_cambio/series) | [`data/processed/tipo_cambio/series`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/tipo_cambio/series) | [`docs/tipo_cambio/series`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/tipo_cambio/series) |
 | HU-33 | [SCRUM-44](https://fsandoval09.atlassian.net/browse/SCRUM-44) | Samuel | Criterios de éxito del proyecto (3 indicadores) | Se calculan sobre HU-02, HU-07, HU-30 y HU-31 | [`docs/hu-33`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-33) | [`docs/hu-33/CRITERIOS_APROBADOS.md`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-33/CRITERIOS_APROBADOS.md) | [`docs/hu-33`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-33) |
 | HU-34 | [SCRUM-45](https://fsandoval09.atlassian.net/browse/SCRUM-45) · [SCRUM-50](https://fsandoval09.atlassian.net/browse/SCRUM-50) | Fiorella | Descripción y limpieza de los conjuntos de datos | FICTICIO (simulados) | [`src/datos/limpieza`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/limpieza) | [`data/processed/datos/limpieza`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/limpieza) | [`reports/datos/limpieza`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/datos/limpieza) |
 | HU-36 | [SCRUM-47](https://fsandoval09.atlassian.net/browse/SCRUM-47) | Fiorella | Repetición de los pronósticos con 284 días de historial | FICTICIO | Pendiente de subir | Pendiente de subir | Resultado comentado en Jira |
@@ -217,7 +217,7 @@ Todas las historias son de Samuel. Cada una tiene sus criterios de aceptación e
 
 | Jira | Qué hace | Código | Documento |
 |---|---|---|---|
-| [SCRUM-54](https://fsandoval09.atlassian.net/browse/SCRUM-54) | Lee el tipo de cambio oficial diario del BCB, guarda la página con su sha256 y valida la serie | [`src/scrum-54`](src/scrum-54) | [`docs/scrum-54`](docs/scrum-54/LEEME.md) |
+| [SCRUM-54](https://fsandoval09.atlassian.net/browse/SCRUM-54) | Lee el tipo de cambio oficial diario del BCB, guarda la página con su sha256 y valida la serie | [`src/tipo_cambio/diario`](src/tipo_cambio/diario) | [`docs/tipo_cambio/diario`](docs/tipo_cambio/diario/LEEME.md) |
 | [SCRUM-55](https://fsandoval09.atlassian.net/browse/SCRUM-55) | Adapta las ventas reales de carparts a 30 repuestos de Piezta, con proveedores y stock SINTÉTICOS | [`src/datos/carparts`](src/datos/carparts) | [`docs/datos/carparts`](docs/datos/carparts/LEEME.md) |
 | [SCRUM-53](https://fsandoval09.atlassian.net/browse/SCRUM-53), [SCRUM-56](https://fsandoval09.atlassian.net/browse/SCRUM-56) a [SCRUM-63](https://fsandoval09.atlassian.net/browse/SCRUM-63) | Motor: costo puesto con Incoterm y flete, dólar a 90 días, venta, atraso del proveedor, riesgo de quedarse sin stock, capital inmovilizado, cuatro alternativas con puntaje, dólar de quiebre y qué supuesto pesa más | [`src/simulador/motor.js`](src/simulador/motor.js) y su referencia [`motor_ref.py`](src/simulador/motor_ref.py) | [`docs/simulador/MOTOR.md`](docs/simulador/MOTOR.md) |
 | [SCRUM-64](https://fsandoval09.atlassian.net/browse/SCRUM-64) | La app, con la explicación de cada campo | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
@@ -227,7 +227,7 @@ Todas las historias son de Samuel. Cada una tiene sus criterios de aceptación e
 Para regenerar todo desde los datos:
 
 ```bash
-python3 src/scrum-54/obtener_tco_bcb.py          # vuelve a leer el BCB (--desde-archivo para trabajar sin red)
+python3 src/tipo_cambio/diario/obtener_tco_bcb.py          # vuelve a leer el BCB (--desde-archivo para trabajar sin red)
 python3 src/datos/carparts/adaptar_carparts.py
 python3 src/simulador/preparar_datos.py
 python3 src/simulador/generar_app.py
@@ -245,7 +245,7 @@ aunque no haya comprado.
 
 | Jira | Qué hace | Código | Documento |
 |---|---|---|---|
-| [SCRUM-71](https://fsandoval09.atlassian.net/browse/SCRUM-71) | El dólar oficial del BCB se actualiza solo cada día (GitHub Actions) | [`.github/workflows/tco-diario.yml`](.github/workflows/tco-diario.yml) | [`docs/scrum-54`](docs/scrum-54/LEEME.md) |
+| [SCRUM-71](https://fsandoval09.atlassian.net/browse/SCRUM-71) | El dólar oficial del BCB se actualiza solo cada día (GitHub Actions) | [`.github/workflows/tco-diario.yml`](.github/workflows/tco-diario.yml) | [`docs/tipo_cambio/diario`](docs/tipo_cambio/diario/LEEME.md) |
 | [SCRUM-72](https://fsandoval09.atlassian.net/browse/SCRUM-72) | Cotizar por cantidad con descuento por volumen (tramos de EJEMPLO) | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-75](https://fsandoval09.atlassian.net/browse/SCRUM-75) | Temporadas: venta promedio por mes del año, con las ventas reales | [`src/simulador`](src/simulador) | [`docs/simulador/LEEME.md`](docs/simulador/LEEME.md) |
 | [SCRUM-74](https://fsandoval09.atlassian.net/browse/SCRUM-74) | Catálogo con foto, nombres ILUSTRATIVOS y fotos con licencia libre | [`src/datos/catalogo`](src/datos/catalogo) | [`data/raw/datos/catalogo/fuentes_imagenes.csv`](data/raw/datos/catalogo/fuentes_imagenes.csv) |
@@ -276,7 +276,7 @@ python src/hu-06/comparar_escenarios.py
 python src/hu-07/comparar_pronosticos.py
 python src/hu-09/generar_alertas.py
 python src/hu-09/verificar_datos.py
-python src/hu-32/obtener_series_tc.py
+python src/tipo_cambio/series/obtener_series_tc.py
 python src/datos/limpieza/generar_datos.py
 python src/datos/limpieza/limpieza_multiparte.py
 python src/hu-03/generar_panel.py

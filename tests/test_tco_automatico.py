@@ -13,11 +13,11 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 FLUJO = RAIZ / ".github/workflows/tco-diario.yml"
-CSV = RAIZ / "data/processed/scrum-54/tco_bcb_diario.csv"
-FIXTURE = RAIZ / "data/raw/scrum-54/tco_bcb_2026-11-10.html"
+CSV = RAIZ / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
+FIXTURE = RAIZ / "data/raw/tipo_cambio/diario/tco_bcb_2026-11-10.html"
 PLANTILLA = RAIZ / "src/simulador/plantilla_app.html"
 
-spec = importlib.util.spec_from_file_location("obtener_tco_bcb", RAIZ / "src/scrum-54/obtener_tco_bcb.py")
+spec = importlib.util.spec_from_file_location("obtener_tco_bcb", RAIZ / "src/tipo_cambio/diario/obtener_tco_bcb.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
@@ -32,7 +32,7 @@ class TareaDiaria(unittest.TestCase):
         self.assertIn("workflow_dispatch:", self.y)
 
     def test_usa_el_script_de_scrum54(self):
-        self.assertIn("python3 src/scrum-54/obtener_tco_bcb.py", self.y)
+        self.assertIn("python3 src/tipo_cambio/diario/obtener_tco_bcb.py", self.y)
         self.assertNotIn("--inseguro", self.y)
 
     def test_si_el_bcb_falla_no_se_corta_ni_se_guarda(self):

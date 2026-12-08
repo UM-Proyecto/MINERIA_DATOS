@@ -18,7 +18,7 @@ Historia en Jira: [SCRUM-55](https://fsandoval09.atlassian.net/browse/SCRUM-55).
 |---|---|
 | Unidades vendidas por mes de cada repuesto | REAL (carparts). Solo cambia la fecha. |
 | Tipo de demanda (ADI, CV²) y clase ABC | Calculados por el equipo sobre los datos reales. |
-| Tipo de cambio | REAL: TCO diario del BCB desde el 27/06/2026 (`data/processed/scrum-54/tco_bcb_diario.csv`); antes, el oficial fijo de 6,96 Bs/USD. |
+| Tipo de cambio | REAL: TCO diario del BCB desde el 27/06/2026 (`data/processed/tipo_cambio/diario/tco_bcb_diario.csv`); antes, el oficial fijo de 6,96 Bs/USD. |
 | Flete desde China | REAL (INE, tomado de HU-31): 7,8 % del valor FOB. |
 | Proveedores, origen, incoterm, plazos, costo en USD, margen, precio en Bs, regla de reposición, órdenes de compra y stock | SINTÉTICO. |
 | Flete desde Brasil y EE. UU., gastos de importación | Supuesto del equipo y valores SINTÉTICOS de HU-31. |

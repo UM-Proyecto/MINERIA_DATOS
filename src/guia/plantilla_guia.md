@@ -88,11 +88,11 @@ historia se ve en el README.
 
 - **Qué es.** El tipo de cambio oficial: cuántos bolivianos cuesta un dólar según el Banco Central de Bolivia (BCB).
   Hoy: **{{tc}} Bs** por dólar, vigente el {{tc_fecha}}.
-- **Cómo se trae (SCRUM-54).** El script `src/scrum-54/obtener_tco_bcb.py`:
+- **Cómo se trae (SCRUM-54).** El script `src/tipo_cambio/diario/obtener_tco_bcb.py`:
   1. lee la página pública <https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php>;
   2. quita el HTML, lee la tabla «Tipo de cambio oficial, diario» y comprueba que no falten días;
-  3. guarda la página original con su huella sha256 en `data/raw/scrum-54/`;
-  4. guarda la serie limpia en `data/processed/scrum-54/tco_bcb_diario.csv`.
+  3. guarda la página original con su huella sha256 en `data/raw/tipo_cambio/diario/`;
+  4. guarda la serie limpia en `data/processed/tipo_cambio/diario/tco_bcb_diario.csv`.
 - **Se actualiza solo (SCRUM-71).** GitHub Actions corre ese script dos veces al día (09:30 y 18:00 de Bolivia), con
   `.github/workflows/tco-diario.yml`. Si hay un valor nuevo, regenera los datos, la empresa, la tienda y esta guía,
   corre las pruebas y lo guarda en el repositorio.
@@ -106,7 +106,7 @@ historia se ve en el README.
   valor FOB. Está en `data/processed/datos/historico/hu31_costos_importacion.csv`.
 - **Dólar paralelo (fuente privada, solo referencia).** {{tc_paralelo}} Bs al {{tc_paralelo_fecha}}: promedio de
   venta en plataformas de compraventa entre personas (P2P), leído una vez al día de dolarbolivia.net o, si no
-  responde, de Binance P2P (`src/scrum-54/obtener_paralelo.py`). **No entra en ningún cálculo.**
+  responde, de Binance P2P (`src/tipo_cambio/diario/obtener_paralelo.py`). **No entra en ningún cálculo.**
 
 ### 2.4 Lo que es de demostración y con qué regla se generó
 
@@ -137,7 +137,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
 ```
   DATOS ORIGINALES                 PREPARACIÓN (Python)                      PÁGINAS
   carparts (zip)  ──► carparts ──► ventas, proveedores, stock ─┐
-  BCB (página)    ──► scrum-54 ──► tco_bcb_diario.csv ─────────┤
+  BCB (página)    ──► diario ────► tco_bcb_diario.csv ─────────┤
   catálogo        ──► catalogo ──► catalogo.csv ───────────────┼──► preparar_datos.py ──► datos_app.json
   clientes        ──► clientes ──► ventas por cliente ─────────┤                              │
   predicción      ──► scrum-80 ──► prediccion.json ────────────┘                              ▼

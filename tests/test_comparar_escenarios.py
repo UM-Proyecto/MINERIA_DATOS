@@ -391,7 +391,7 @@ class EscenariosTest(unittest.TestCase):
     def test_no_permite_escribir_resultados_de_otras_historias(self):
         config = self.guardar_config()
         with self.assertRaisesRegex(ValueError, "sin alterar otras historias"):
-            ejecutar(config, salida=self.raiz / "data/processed/hu-32", raiz=self.raiz)
+            ejecutar(config, salida=self.raiz / "data/processed/tipo_cambio/series", raiz=self.raiz)
         protegido = self.raiz / "README.md"
         protegido.write_text("Contenido original", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "sin alterar otras historias"):

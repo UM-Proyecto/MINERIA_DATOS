@@ -1,6 +1,6 @@
 """HU-32: series históricas del tipo de cambio (Bs por USD) para evaluar su relación con los costos de compra.
 
-Uso: python src/hu-32/obtener_series_tc.py [--semilla N] [--fecha-actualizacion AAAA-MM-DD]
+Uso: python src/tipo_cambio/series/obtener_series_tc.py [--semilla N] [--fecha-actualizacion AAAA-MM-DD]
 Solo usa la librería estándar de Python (3.8 o superior). Funciona desde cualquier carpeta o desde la raíz del repositorio.
 
 Criterio 1: fuentes_tipo_cambio.csv      -> fuente, moneda, unidad, período y tipo de cotización de cada serie
@@ -15,9 +15,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-RAIZ = AQUI.parents[1]
-DIR_RAW = RAIZ / "data" / "raw" / "hu-32"
-DIR_PROCESSED = RAIZ / "data" / "processed" / "hu-32"
+RAIZ = AQUI.parents[2]
+DIR_RAW = RAIZ / "data" / "raw" / "tipo_cambio" / "series"
+DIR_PROCESSED = RAIZ / "data" / "processed" / "tipo_cambio" / "series"
 
 MESES = {m: i for i, m in enumerate(
     ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], 1)}

@@ -1907,7 +1907,7 @@ svg.chart rect{rx:4px}
       <div class="scroll"><table id="t-tc2"></table></div>
       <button class="btn2 mas" id="tc2-mas" type="button" aria-expanded="false">Mostrar los 30</button>
       <p class="nota-sit" id="tc2-nota"></p>
-      <details class="tecnico"><summary>Detalle técnico</summary><p class="pie">Oficial: Banco Central de Bolivia, diario. Paralelo: dolarbolivia.net o, si no responde, Binance P2P (src/scrum-54/obtener_paralelo.py). Costo puesto: Motor.costoPuesto, igual que en el resto del portal.</p></details>
+      <details class="tecnico"><summary>Detalle técnico</summary><p class="pie">Oficial: Banco Central de Bolivia, diario. Paralelo: dolarbolivia.net o, si no responde, Binance P2P (src/tipo_cambio/diario/obtener_paralelo.py). Costo puesto: Motor.costoPuesto, igual que en el resto del portal.</p></details>
     </section>
 
     <!-- Función nueva: ingresos y gastos del servicio (supuestos editables) -->
@@ -4728,7 +4728,7 @@ function pintarCabecera(){
   $("of-v").innerHTML = `${nf(OF.valor,2)}<small>Bs por dólar</small>`;
   $("of-src").innerHTML = `Actualizado el <b>${fechaDia(OF.fecha)}</b>. Fuente: Banco Central de Bolivia, tabla «Tipo de cambio oficial, diario». Se actualiza una vez al día.${avisoTc()}`;
   $("pa-v").innerHTML = `${nf(PA.valor,2)} <small style="font-size:12px;color:var(--ink-3);font-weight:500">Bs</small>`;
-  // El paralelo se lee cada día (src/scrum-54/obtener_paralelo.py). Se dice de qué fuente salió ese día y, si la
+  // El paralelo se lee cada día (src/tipo_cambio/diario/obtener_paralelo.py). Se dice de qué fuente salió ese día y, si la
   // fuente no respondió, desde qué fecha se usa el último valor.
   $("pa-ayuda").innerHTML = `Actualizado el <b>${fecha(PA.fecha)}</b>. Fuente de ese día: ${esc(PA.fuente)}. Solo como referencia: los cálculos usan el dólar oficial.` +
     (diasDesde(PA.fecha) > 1 ? ` <span class="marca-tc">No hubo una lectura más reciente: se usa la del ${fecha(PA.fecha)}.</span>` : "");

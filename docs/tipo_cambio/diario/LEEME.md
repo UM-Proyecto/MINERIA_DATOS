@@ -2,28 +2,28 @@
 
 ## Qué hace
 
-El script `src/scrum-54/obtener_tco_bcb.py` lee la página pública del Banco Central de Bolivia
+El script `src/tipo_cambio/diario/obtener_tco_bcb.py` lee la página pública del Banco Central de Bolivia
 (https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php), donde la tabla «Tipo de cambio oficial, diario»
 trae un valor por día desde el 27 de junio de 2026. Con esa tabla reescribe el archivo
-`data/processed/scrum-54/tco_bcb_diario.csv`, que alimenta el análisis del tipo de cambio y el simulador.
+`data/processed/tipo_cambio/diario/tco_bcb_diario.csv`, que alimenta el análisis del tipo de cambio y el simulador.
 
 Usa solo la biblioteca estándar de Python (3.8 o superior).
 
 ## Cómo se usa
 
 ```
-python3 src/scrum-54/obtener_tco_bcb.py                      # descarga la página de hoy
-python3 src/scrum-54/obtener_tco_bcb.py --desde-archivo RUTA   # sin red, desde una captura guardada
-python3 src/scrum-54/obtener_tco_bcb.py --inseguro            # solo si falla el certificado SSL
+python3 src/tipo_cambio/diario/obtener_tco_bcb.py                      # descarga la página de hoy
+python3 src/tipo_cambio/diario/obtener_tco_bcb.py --desde-archivo RUTA   # sin red, desde una captura guardada
+python3 src/tipo_cambio/diario/obtener_tco_bcb.py --inseguro            # solo si falla el certificado SSL
 ```
 
 Para repetir el resultado sin internet use la captura incluida:
-`--desde-archivo data/raw/scrum-54/tco_bcb_2026-11-10.html` (137 filas, hasta el 10-11-2026).
+`--desde-archivo data/raw/tipo_cambio/diario/tco_bcb_2026-11-10.html` (137 filas, hasta el 10-11-2026).
 
 ## Qué guarda
 
-- **Captura cruda**: `data/raw/scrum-54/tco_bcb_AAAA-MM-DD.html`, con la fecha de la descarga en el nombre.
-  Su huella sha256 queda en `data/raw/scrum-54/SHA256SUMS.txt`, para comprobar que el archivo no cambió.
+- **Captura cruda**: `data/raw/tipo_cambio/diario/tco_bcb_AAAA-MM-DD.html`, con la fecha de la descarga en el nombre.
+  Su huella sha256 queda en `data/raw/tipo_cambio/diario/SHA256SUMS.txt`, para comprobar que el archivo no cambió.
 - **CSV limpio**: columnas `fecha`, `tco_bs_por_usd`, `fuente` y `fecha_lectura` (el día en que se leyó la
   página). Si un día ya estaba en el CSV con el mismo valor, se conserva su `fecha_lectura` original.
 

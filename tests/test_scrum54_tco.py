@@ -6,12 +6,12 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
-    "obtener_tco_bcb", RAIZ / "src/scrum-54/obtener_tco_bcb.py")
+    "obtener_tco_bcb", RAIZ / "src/tipo_cambio/diario/obtener_tco_bcb.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
-FIXTURE = RAIZ / "data/raw/scrum-54/tco_bcb_2026-11-10.html"
-CSV_ACTUAL = RAIZ / "data/processed/scrum-54/tco_bcb_diario.csv"
+FIXTURE = RAIZ / "data/raw/tipo_cambio/diario/tco_bcb_2026-11-10.html"
+CSV_ACTUAL = RAIZ / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
 
 
 def leer(ruta):

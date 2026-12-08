@@ -105,8 +105,8 @@ Diferencia BOB = total del escenario − total base (positiva: mayor costo; nega
 - `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-12; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
 - `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv`; dato: 2026-09-13; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes)
 - `data/processed/datos/historico/sintetico/hu31_costos_complementarios_sintetico.csv`; dato: 2026-09; Datos ficticios generados por el equipo (pendiente del dato real de MultiPartes); ninguno: valor pseudoaleatorio de prueba, pendiente de factura real
-- `data/processed/hu-32/tc_series_diaria.csv`; dato: 2026-10-23; Banco Central de Bolivia (BCB); https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php
-- `data/processed/hu-32/tc_series_diaria.csv`; dato: 2026-10-23; dolarbolivia.net; https://dolarbolivia.net/
+- `data/processed/tipo_cambio/series/tc_series_diaria.csv`; dato: 2026-10-23; Banco Central de Bolivia (BCB); https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php
+- `data/processed/tipo_cambio/series/tc_series_diaria.csv`; dato: 2026-10-23; dolarbolivia.net; https://dolarbolivia.net/
 
 ## Huellas de entradas
 
@@ -118,4 +118,4 @@ El SHA-256 de configuración corresponde a su JSON normalizado (claves ordenadas
 - cotizaciones: `data/processed/datos/historico/sintetico/hu31_cotizaciones_proveedor_sintetico.csv` — `5f986985645b7049c75025d1485cf97497754c916e358b3d9842095a0b73be71`
 - depuracion: `data/processed/datos/depuracion/reporte_depuracion_final.csv` — `5aa3b2db7bfbcc6c88109c5bb7b3f41727ae0430554258774695c5780a048a96`
 - movimientos: `data/processed/datos/historico/sintetico/hu30/movimientos_importados.csv` — `1602ede6f44696347eeedfb0ebc60cdd6ff57fec14baa329e13cf669362b905c`
-- tipos_cambio: `data/processed/hu-32/tc_series_diaria.csv` — `3a87f268cb119da4fb01263904b44e570a05696fefe1ca884732f75e15e1f2f0`
+- tipos_cambio: `data/processed/tipo_cambio/series/tc_series_diaria.csv` — `3a87f268cb119da4fb01263904b44e570a05696fefe1ca884732f75e15e1f2f0`

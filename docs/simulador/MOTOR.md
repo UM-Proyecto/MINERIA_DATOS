@@ -339,7 +339,7 @@ Hace falta Python 3.8 o superior y, para comparar con `motor.js`, Node.js (proba
 python3 -m unittest tests.test_simulador_motor -v
 ```
 
-La prueba arma los datos con `tests/_datos_motor.py` directamente desde los CSV de `data/processed/datos/carparts` y `data/processed/scrum-54`, con las mismas claves que `datos_app.json`. Comprueba:
+La prueba arma los datos con `tests/_datos_motor.py` directamente desde los CSV de `data/processed/datos/carparts` y `data/processed/tipo_cambio/diario`, con las mismas claves que `datos_app.json`. Comprueba:
 
 - que `motor.js` y `motor_ref.py` dan lo mismo en 20 casos fijos (tolerancia 1e-9 en números; igualdad exacta en enteros y textos) y que el generador de azar da exactamente los mismos números;
 - que la comparación falla si un lado usa otro costo por pedido u otro costo del capital (control negativo);

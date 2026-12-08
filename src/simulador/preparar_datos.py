@@ -28,8 +28,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
 S55 = BASE / "data/processed/datos/carparts"
-TCO = BASE / "data/processed/scrum-54/tco_bcb_diario.csv"
-PARALELO = BASE / "data/processed/scrum-54/dolar_paralelo_diario.csv"  # serie diaria, referencia privada
+TCO = BASE / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
+PARALELO = BASE / "data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv"  # serie diaria, referencia privada
 CATALOGO = BASE / "data/processed/datos/catalogo/catalogo.csv"
 APLICACIONES = BASE / "data/processed/datos/catalogo/aplicaciones.csv"  # repuesto ↔ vehículo, ILUSTRATIVO (D9)
 FUENTES_IMG = BASE / "data/raw/datos/catalogo/fuentes_imagenes.csv"
@@ -80,7 +80,7 @@ def convertir(fila):
 
 
 def paralelo():
-    """Último valor de la serie diaria del dólar paralelo (src/scrum-54/obtener_paralelo.py). Es una referencia
+    """Último valor de la serie diaria del dólar paralelo (src/tipo_cambio/diario/obtener_paralelo.py). Es una referencia
     privada: no entra en ningún cálculo. No se fija la fecha: la app toma sola el valor nuevo cada día y, si la
     fuente no respondió, sigue con el último y muestra de qué día es."""
     filas = sorted(leer(PARALELO), key=lambda r: r["fecha"])
