@@ -16,7 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "src/hu-09"))
+sys.path.insert(0, str(RAIZ / "src/analisis/reposicion"))
 from verificar_datos import (CAMPOS_DEMANDA, FUENTES, cargar_integracion, equivalencias_hu17, ejecutar, leer_csv,
                              normalizar)
 
@@ -46,7 +46,7 @@ class IntegracionTest(unittest.TestCase):
             destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(RAIZ / ruta, destino)
         # La configuración real de integración, con las fechas y políticas del caso de prueba original.
-        self.config = json.loads((RAIZ / "data/raw/hu-09/configuracion.json").read_text(encoding="utf-8"))
+        self.config = json.loads((RAIZ / "data/raw/analisis/reposicion/configuracion.json").read_text(encoding="utf-8"))
         self.config.update(fecha_evaluacion="2026-10-20", max_antiguedad_stock_dias=20,
                            permitir_pendientes_con_conteo_coincidente=True, tipo_dias_plazo="naturales")
         destino = self.raiz / self.config["demanda"]
@@ -169,7 +169,7 @@ class IntegracionTest(unittest.TestCase):
             self.cargar()
 
     def test_csv_de_mae_no_cumple_contrato_de_demanda(self):
-        shutil.copyfile(RAIZ / "data/processed/hu-07/comparacion_pronosticos.csv", self.raiz / self.config["demanda"])
+        shutil.copyfile(RAIZ / "data/processed/analisis/pronostico/comparacion_pronosticos.csv", self.raiz / self.config["demanda"])
         with self.assertRaisesRegex(ValueError, "faltan columnas"):
             self.cargar()
 
@@ -196,7 +196,7 @@ class IntegracionTest(unittest.TestCase):
         r = ejecutar(self.ruta_config, raiz=self.raiz)
         antes = {p: p.read_bytes() for p in r["artefactos"]}
         with self.assertRaisesRegex(ValueError, "fuera de HU-09"):
-            ejecutar(self.ruta_config, salida=self.raiz / "data/processed/hu-07", raiz=self.raiz)
+            ejecutar(self.ruta_config, salida=self.raiz / "data/processed/analisis/pronostico", raiz=self.raiz)
         self.config["fecha_stock"] = "2026-11-01"
         self.guardar_config()
         with self.assertRaises(ValueError):
@@ -215,7 +215,7 @@ class IntegracionTest(unittest.TestCase):
 
 class RepositorioTest(unittest.TestCase):
     def test_integracion_actual_no_inventa_datos_y_preserva_otras_hu(self):
-        fuentes = [RAIZ / p for p, _ in FUENTES.values()] + [RAIZ / "src/hu-07/comparar_pronosticos.py", RAIZ / "data/processed/hu-07/comparacion_pronosticos.csv"]
+        fuentes = [RAIZ / p for p, _ in FUENTES.values()] + [RAIZ / "src/analisis/pronostico/comparar_pronosticos.py", RAIZ / "data/processed/analisis/pronostico/comparacion_pronosticos.csv"]
         antes = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in fuentes}
         with tempfile.TemporaryDirectory() as t:
             r = ejecutar(salida=Path(t) / "csv", reporte=Path(t) / "reporte/VERIFICACION.md")
@@ -227,7 +227,7 @@ class RepositorioTest(unittest.TestCase):
     def test_cli_desde_otro_directorio_y_error_controlado(self):
         with tempfile.TemporaryDirectory() as t:
             t = Path(t)
-            cmd = [sys.executable, str(RAIZ / "src/hu-09/verificar_datos.py"), "--salida", str(t / "csv"), "--reporte", str(t / "reporte/VERIFICACION.md")]
+            cmd = [sys.executable, str(RAIZ / "src/analisis/reposicion/verificar_datos.py"), "--salida", str(t / "csv"), "--reporte", str(t / "reporte/VERIFICACION.md")]
             r = subprocess.run(cmd, cwd=t, capture_output=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn(b"0 de 10 repuestos verificados", r.stdout)

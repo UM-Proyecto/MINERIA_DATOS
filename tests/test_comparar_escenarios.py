@@ -10,7 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "src/hu-06"))
+sys.path.insert(0, str(RAIZ / "src/analisis/escenarios"))
 from comparar_escenarios import CONFIG, evaluar, ejecutar, informe, numero
 
 
@@ -76,7 +76,7 @@ class EscenariosTest(unittest.TestCase):
         return evaluar(self.config, self.raiz)
 
     def guardar_config(self):
-        ruta = self.raiz / "data/raw/hu-06/escenarios.json"
+        ruta = self.raiz / "data/raw/analisis/escenarios/escenarios.json"
         ruta.parent.mkdir(parents=True, exist_ok=True)
         ruta.write_text(json.dumps(self.config, ensure_ascii=False, indent=2), encoding="utf-8")
         return ruta
@@ -368,19 +368,19 @@ class EscenariosTest(unittest.TestCase):
         entradas = [self.raiz / p for p in self.config["archivos"].values()] + [config]
         antes = {p: p.read_bytes() for p in entradas}
         ejecutar(config, raiz=self.raiz)
-        salidas = list((self.raiz / "data/processed/hu-06").glob("*.csv")) + list((self.raiz / "reports/hu-06").iterdir())
+        salidas = list((self.raiz / "data/processed/analisis/escenarios").glob("*.csv")) + list((self.raiz / "reports/analisis/escenarios").iterdir())
         self.assertEqual(len(salidas), 5)
         primera = {p: p.read_bytes() for p in salidas}
         ejecutar(config, raiz=self.raiz)
         self.assertEqual(primera, {p: p.read_bytes() for p in salidas})
         self.assertEqual(antes, {p: p.read_bytes() for p in entradas})
-        svg = ET.parse(self.raiz / "reports/hu-06/comparacion_escenarios.svg")
+        svg = ET.parse(self.raiz / "reports/analisis/escenarios/comparacion_escenarios.svg")
         self.assertEqual(svg.getroot().tag, "{http://www.w3.org/2000/svg}svg")
 
     def test_un_error_no_sobrescribe_ultima_salida_valida(self):
         config = self.guardar_config()
         ejecutar(config, raiz=self.raiz)
-        salida = self.raiz / "data/processed/hu-06/comparacion_escenarios.csv"
+        salida = self.raiz / "data/processed/analisis/escenarios/comparacion_escenarios.csv"
         anterior = salida.read_bytes()
         self.config["parametros_logisticos"] = {}
         self.guardar_config()
@@ -391,7 +391,7 @@ class EscenariosTest(unittest.TestCase):
     def test_no_permite_escribir_resultados_de_otras_historias(self):
         config = self.guardar_config()
         with self.assertRaisesRegex(ValueError, "sin alterar otras historias"):
-            ejecutar(config, salida=self.raiz / "data/processed/hu-32", raiz=self.raiz)
+            ejecutar(config, salida=self.raiz / "data/processed/tipo_cambio/series", raiz=self.raiz)
         protegido = self.raiz / "README.md"
         protegido.write_text("Contenido original", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "sin alterar otras historias"):
@@ -420,8 +420,8 @@ class IntegracionRepositorioTest(unittest.TestCase):
     def test_cli_desde_otra_carpeta_y_salida_de_error(self):
         with tempfile.TemporaryDirectory() as carpeta:
             temporal = Path(carpeta)
-            comando = [sys.executable, str(RAIZ / "src/hu-06/comparar_escenarios.py"),
-                       "--salida", str(temporal / "csv"), "--reporte", str(temporal / "reporte/REPORTE_HU06.md")]
+            comando = [sys.executable, str(RAIZ / "src/analisis/escenarios/comparar_escenarios.py"),
+                       "--salida", str(temporal / "csv"), "--reporte", str(temporal / "reporte/REPORTE_escenarios.md")]
             bien = subprocess.run(comando, cwd=temporal, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(bien.returncode, 0, bien.stdout + bien.stderr)
             self.assertIn("38068.92", bien.stdout)

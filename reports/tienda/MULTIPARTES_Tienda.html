@@ -1568,7 +1568,7 @@ var Motor = (function () {
   // ---------------------------------------------------------------- ¿Qué se vende más? (Piezta, fase 7)
 
   // Junta lo que muestran Importancia y ritmo de venta (rotacion), Temporadas (temporadas) y la Predicción de ventas
-  // (datos.prediccion, de src/scrum-80), con los nombres simples de REGLAS.md, y la acción de reposicion.
+  // (datos.prediccion, de src/analisis/prediccion_venta), con los nombres simples de REGLAS.md, y la acción de reposicion.
   var CLASES_SIMPLES = { A: "Imprescindibles", B: "Importantes", C: "Ocasionales" }, COLORES_ABC = { A: "#3451C7", B: "#7B93F0", C: "#B7C5FA" };
   var CHIPS = { alta: "Muy probable", media: "Posible", baja: "Poco probable" }, PRIMEROS_PRED = 10;
   function accionVenta(nivel, a, hoy) {
@@ -2791,7 +2791,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Cotizacion
  *
  * Lo usan la tienda (src/tienda/plantilla_tienda.html) y el catálogo del área de la empresa
  * (src/simulador/plantilla_app.html); los dos generadores lo incrustan después del motor. Trabaja sobre la tabla
- * repuesto ↔ vehículo que arma src/scrum-74/armar_aplicaciones.py, que es ILUSTRATIVA: un prototipo académico, no un
+ * repuesto ↔ vehículo que arma src/datos/catalogo/armar_aplicaciones.py, que es ILUSTRATIVA: un prototipo académico, no un
  * catálogo de compatibilidades del fabricante. Por eso las pantallas muestran siempre un rótulo que lo dice.
  *
  *   FiltroVehiculo.indice(filas)              -> {id: [aplicaciones]} con filas [id, marca, modelo, desde, hasta, motor]

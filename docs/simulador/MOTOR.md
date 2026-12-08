@@ -298,7 +298,7 @@ Estos valores no salen de MULTIPARTES ni de una fuente pública. Son supuestos d
 | Atraso extra cuando el proveedor no cumple | uniforme de 5 a 20 días | constante en `motor.js` |
 | Reserva, cobertura y umbral de la regla «pide antes del…» | 15, 180 y 30 días | `parametros.reserva_dias`, `parametros.cobertura_dias`, `parametros.umbral_pronto_dias` |
 | Llegada de lo que ya está en camino | a la mitad del plazo normal del proveedor asignado | constante en `motor.js` |
-| Proveedores, plazos, costos en USD, precios, stock, punto de pedido y nivel máximo | ver `docs/scrum-55/LEEME.md` | `repuestos.csv`, `proveedores.csv` |
+| Proveedores, plazos, costos en USD, precios, stock, punto de pedido y nivel máximo | ver `docs/datos/carparts/LEEME.md` | `repuestos.csv`, `proveedores.csv` |
 
 La **volatilidad del dólar** sí sale de datos reales: es el desvío de los cambios diarios del TCO del BCB desde el 27-06-2026, llevado a 90 días (por la raíz de 90). Con la serie al 12-11-2026 (139 días, último valor 11,70 Bs) da 15,0 % a 90 días. Es alta porque la serie incluye el salto de 9,73 a casi 12 Bs; si el dólar se calma, el número baja solo al regenerar los datos.
 
@@ -339,7 +339,7 @@ Hace falta Python 3.8 o superior y, para comparar con `motor.js`, Node.js (proba
 python3 -m unittest tests.test_simulador_motor -v
 ```
 
-La prueba arma los datos con `tests/_datos_motor.py` directamente desde los CSV de `data/processed/scrum-55` y `data/processed/scrum-54`, con las mismas claves que `datos_app.json`. Comprueba:
+La prueba arma los datos con `tests/_datos_motor.py` directamente desde los CSV de `data/processed/datos/carparts` y `data/processed/tipo_cambio/diario`, con las mismas claves que `datos_app.json`. Comprueba:
 
 - que `motor.js` y `motor_ref.py` dan lo mismo en 20 casos fijos (tolerancia 1e-9 en números; igualdad exacta en enteros y textos) y que el generador de azar da exactamente los mismos números;
 - que la comparación falla si un lado usa otro costo por pedido u otro costo del capital (control negativo);

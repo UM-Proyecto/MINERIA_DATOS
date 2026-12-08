@@ -21,11 +21,11 @@ sys.path.insert(0, os.path.join(RAIZ, "src", "simulador"))
 import motor_ref as ref  # noqa: E402
 
 DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
-PRED = os.path.join(RAIZ, "data", "processed", "scrum-80", "prediccion.json")
+PRED = os.path.join(RAIZ, "data", "processed", "analisis", "prediccion_venta", "prediccion.json")
 MOTOR = os.path.join(RAIZ, "src", "simulador", "motor.js")
 TC = 11.67
 
-spec = importlib.util.spec_from_file_location("predecir_venta", os.path.join(RAIZ, "src", "scrum-80", "predecir_venta.py"))
+spec = importlib.util.spec_from_file_location("predecir_venta", os.path.join(RAIZ, "src", "analisis", "prediccion_venta", "predecir_venta.py"))
 pv = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pv)
 

@@ -175,8 +175,8 @@ class ArmadoApp(unittest.TestCase):
 
 
 
-# ---- Dólar paralelo diario (src/scrum-54/obtener_paralelo.py) ----
-sys.path.insert(0, str(RAIZ / "src" / "scrum-54"))
+# ---- Dólar paralelo diario (src/tipo_cambio/diario/obtener_paralelo.py) ----
+sys.path.insert(0, str(RAIZ / "src" / "tipo_cambio" / "diario"))
 import obtener_paralelo as op  # noqa: E402
 
 PAGINA = ('<html><script type="application/ld+json">{"@graph":[{"@id":"https://dolarbolivia.net#rate-oficial",'

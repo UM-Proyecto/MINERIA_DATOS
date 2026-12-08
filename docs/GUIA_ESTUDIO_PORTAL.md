@@ -68,31 +68,31 @@ historia se ve en el README.
   - Página del libro y de los datos: <https://robjhyndman.com/expsmooth/>
   - Descarga: <https://robjhyndman.com/expsmooth/expsmooth_data.zip>
   - Paquete R `expsmooth`, licencia GPL: <https://cran.r-project.org/package=expsmooth>
-  - La copia que usamos está en `data/raw/scrum-55/expsmooth_data.zip`, con su huella sha256 para comprobar que no
+  - La copia que usamos está en `data/raw/datos/carparts/expsmooth_data.zip`, con su huella sha256 para comprobar que no
     cambió.
 - **Por qué se eligió.** La empresa real que inspiró el proyecto no nos entregó sus ventas. carparts es la referencia
   académica para pronosticar demanda de repuestos, porque la mayoría de los meses no hay venta, como pasa con los
   repuestos reales: de las 2.674 series, 2.294 son de venta intermitente y
   347 irregular.
-- **Qué se le hizo (SCRUM-55, `src/scrum-55/adaptar_carparts.py`).**
+- **Qué se le hizo (SCRUM-55, `src/datos/carparts/adaptar_carparts.py`).**
   - Se eligieron 30 repuestos con una regla escrita: 6 de cada combinación de tipo de demanda y clase
     ABC, entre las series completas con al menos 6 meses con venta.
   - Recibieron los códigos REP-0001 a REP-0030; el código original queda en la columna `codigo_carparts`.
   - **Las cantidades no se tocaron.** Solo se trasladaron las fechas: enero de 1998 pasa a ser agosto de 2022 y marzo de
     2002, octubre de 2026. Así se pueden cruzar con el dólar de 2026. Es un supuesto: esas ventas no ocurrieron en esas
     fechas ni en Santa Cruz.
-- **Archivo:** `data/processed/scrum-55/ventas_mensuales.csv` (un repuesto por mes, con el mes nuevo, el mes original
+- **Archivo:** `data/processed/datos/carparts/ventas_mensuales.csv` (un repuesto por mes, con el mes nuevo, el mes original
   y las unidades).
 
 ### 2.2 El dólar oficial: Banco Central de Bolivia (dato real)
 
 - **Qué es.** El tipo de cambio oficial: cuántos bolivianos cuesta un dólar según el Banco Central de Bolivia (BCB).
   Hoy: **12,10 Bs** por dólar, vigente el 8 de diciembre de 2026.
-- **Cómo se trae (SCRUM-54).** El script `src/scrum-54/obtener_tco_bcb.py`:
+- **Cómo se trae (SCRUM-54).** El script `src/tipo_cambio/diario/obtener_tco_bcb.py`:
   1. lee la página pública <https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php>;
   2. quita el HTML, lee la tabla «Tipo de cambio oficial, diario» y comprueba que no falten días;
-  3. guarda la página original con su huella sha256 en `data/raw/scrum-54/`;
-  4. guarda la serie limpia en `data/processed/scrum-54/tco_bcb_diario.csv`.
+  3. guarda la página original con su huella sha256 en `data/raw/tipo_cambio/diario/`;
+  4. guarda la serie limpia en `data/processed/tipo_cambio/diario/tco_bcb_diario.csv`.
 - **Se actualiza solo (SCRUM-71).** GitHub Actions corre ese script dos veces al día (09:30 y 18:00 de Bolivia), con
   `.github/workflows/tco-diario.yml`. Si hay un valor nuevo, regenera los datos, la empresa, la tienda y esta guía,
   corre las pruebas y lo guarda en el repositorio.
@@ -103,10 +103,10 @@ historia se ve en el README.
 
 - **Flete desde China (INE, dato real, HU-31).** El Instituto Nacional de Estadística publica el valor CIF y FOB de
   las importaciones. La diferencia entre los dos es el flete y el seguro: desde China da **7,8 %** del
-  valor FOB. Está en `data/processed/hu-30-31/hu31_costos_importacion.csv`.
+  valor FOB. Está en `data/processed/datos/historico/costos_importacion.csv`.
 - **Dólar paralelo (fuente privada, solo referencia).** 12,01 Bs al 8 de diciembre de 2026: promedio de
   venta en plataformas de compraventa entre personas (P2P), leído una vez al día de dolarbolivia.net o, si no
-  responde, de Binance P2P (`src/scrum-54/obtener_paralelo.py`). **No entra en ningún cálculo.**
+  responde, de Binance P2P (`src/tipo_cambio/diario/obtener_paralelo.py`). **No entra en ningún cálculo.**
 
 ### 2.4 Lo que es de demostración y con qué regla se generó
 
@@ -116,14 +116,14 @@ cada vez.
 
 | Dato | Regla | Archivo |
 |---|---|---|
-| 10 proveedores | 3 de Brasil, 4 de China y 3 de EE. UU., cada uno con su Incoterm, plazo, variación del plazo y puntualidad; a cada repuesto se le sortea uno | `data/processed/scrum-55/proveedores.csv` |
+| 10 proveedores | 3 de Brasil, 4 de China y 3 de EE. UU., cada uno con su Incoterm, plazo, variación del plazo y puntualidad; a cada repuesto se le sortea uno | `data/processed/datos/carparts/proveedores.csv` |
 | Costo de fábrica en USD | Sorteado en un rango según la clase ABC: A de 5 a 35 USD, B de 15 a 70, C de 30 a 150 | `repuestos.csv`, columna `costo_unitario_usd` |
 | Flete de Brasil y EE. UU. | Supuesto del equipo: no hay dato público en el repositorio | `proveedores.csv`, columna `flete_fuente` |
 | Gastos de importación (5,498 %) | Seguro, nacionalización y agente aduanero y comisión de gestión (HU-31) | `proveedores.csv`, columna `gastos_pct_cif` |
 | Precio de venta | Costo final en Santa Cruz más un margen según la clase (35 %, 45 % o 60 %) | `repuestos.csv`, columnas `margen_pct` y `precio_venta_bs` |
 | Stock y pedidos en camino | Se reprodujeron las ventas reales día por día desde agosto de 2022 con la regla (s, S), ver 5.6 | `repuestos.csv`, `compras_historicas.csv` |
-| Nombres y categorías de los repuestos | carparts solo trae un código; el nombre se asignó por costo (SCRUM-74) | `data/processed/scrum-74/catalogo.csv` |
-| 20 clientes | Cada unidad vendida (real) se asignó a un cliente según su tamaño y su preferencia por la categoría (SCRUM-76) | `data/processed/scrum-76/` |
+| Nombres y categorías de los repuestos | carparts solo trae un código; el nombre se asignó por costo (SCRUM-74) | `data/processed/datos/catalogo/catalogo.csv` |
+| 20 clientes | Cada unidad vendida (real) se asignó a un cliente según su tamaño y su preferencia por la categoría (SCRUM-76) | `data/processed/datos/clientes/` |
 | Tramos de descuento | 10 a 50−1 unidades: 5 %; 50 o más: 10 % | `src/simulador/motor.js`, `TRAMOS_EJEMPLO` |
 | Costo por pedido y del dinero | Bs 350 por pedido y 1,5 % al mes | `datos_app.json`, `parametros` |
 
@@ -136,11 +136,11 @@ Clientes, proveedores, precios y stock: datos de demostración.»
 
 ```
   DATOS ORIGINALES                 PREPARACIÓN (Python)                      PÁGINAS
-  carparts (zip)  ──► scrum-55 ──► ventas, proveedores, stock ─┐
-  BCB (página)    ──► scrum-54 ──► tco_bcb_diario.csv ─────────┤
-  catálogo        ──► scrum-74 ──► catalogo.csv ───────────────┼──► preparar_datos.py ──► datos_app.json
-  clientes        ──► scrum-76 ──► ventas por cliente ─────────┤                              │
-  predicción      ──► scrum-80 ──► prediccion.json ────────────┘                              ▼
+  carparts (zip)  ──► carparts ──► ventas, proveedores, stock ─┐
+  BCB (página)    ──► diario ────► tco_bcb_diario.csv ─────────┤
+  catálogo        ──► catalogo ──► catalogo.csv ───────────────┼──► preparar_datos.py ──► datos_app.json
+  clientes        ──► clientes ──► ventas por cliente ─────────┤                              │
+  predicción      ──► predecir ──► prediccion.json ────────────┘                              ▼
                                                     generar_app.py + motor.js ──► área de la empresa
                                                     generar_tienda.py + motor.js ──► tienda
 
@@ -167,7 +167,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   - **Recalcula cada precio con el motor.** No confía en el precio que manda el navegador.
   - Lee los datos y las páginas desde la rama `main` de GitHub, así que un cambio en `main` se ve en el sitio en unos
     minutos, sin volver a publicar.
-- **Las pruebas (`tests/`).** 508 pruebas automáticas en 43 archivos, con
+- **Las pruebas (`tests/`).** 511 pruebas automáticas en 44 archivos, con
   `python -m unittest discover -s tests`, y 16 pruebas en el navegador (`tests/e2e`). Entre otras cosas
   comprueban que el motor en JavaScript y su copia en Python den lo mismo, que la predicción no use datos del futuro,
   que cada precio del servidor coincida con el motor, que ninguna pantalla de negocio muestre términos técnicos, que
@@ -224,7 +224,7 @@ frase, y al pie de cada pantalla van la fecha de los datos y la del dólar.
     profundo como el pie. El negro va solo en texto.
 - **Para qué:** que el cliente vea precios y cotice sin llamar. Cada cotización queda guardada y es un dato de demanda,
   aunque el cliente no compre.
-- **Datos:** catálogo (`data/processed/scrum-74/catalogo.csv`), precio de lista por el dólar del día y stock.
+- **Datos:** catálogo (`data/processed/datos/catalogo/catalogo.csv`), precio de lista por el dólar del día y stock.
 - **Ejemplo:** Correa de distribución para motor diésel 2.5 (REP-0019), 12 unidades → Bs 7.126,08. El cálculo está en 5.8.
 - **Cotización por correo (SCRUM-83):** al cotizar se pide un correo y se valida su forma. Al «enviar», la pantalla
   muestra cómo llegaría el correo, con la cotización en PDF adjunta. **El envío es de demostración:** no sale ningún
@@ -250,7 +250,7 @@ Es la primera pantalla. Todas sus cifras y frases las arma `Motor.comoVamos`.
 - **Quién te compra:** dona por tipo de cliente, con 5 porciones como máximo: «Los talleres mecánicos son más de la mitad de tus ventas» (Talleres mecánicos 55 %, Repuesteras 19,5 %, Flotas de empresa 19,3 %, Particulares 6,3 %).
 - **¿Qué vendes más?:** barras por tipo de repuesto y «Ver los 8 tipos»: «Los kits de embrague son lo que más vendes».
 - **Ver detalle en tablas:** ventas de cada mes, por año y por repuesto.
-- **Cómo se calcula:** unidades de las compras por cliente (`data/processed/scrum-76/ventas_por_cliente.csv`) ×
+- **Cómo se calcula:** unidades de las compras por cliente (`data/processed/datos/clientes/ventas_por_cliente.csv`) ×
   precio de lista de hoy, con el dólar del día (el mismo precio para todos los meses, para poder compararlos). «Los
   últimos 12 meses completos» son los que terminan en octubre de 2026. El mes en curso no cuenta para la frase, el mejor
   mes, el promedio ni la comparación: aparece al final del gráfico, en un tono más claro y con «(en curso)» (ver la
@@ -426,8 +426,8 @@ que menos, Bs 43.
 La probabilidad de vender al menos una unidad en noviembre de 2026: 2 repuestos «probables» (50 % o más),
 6 «posibles» (entre 26 % y 50 %) y 22 «poco probables». El más probable es
 Bujía de encendido de iridio (REP-0022), con 58,2 %. AUC 0,68 contra 0,63 de la regla simple; Brier 0,174
-contra 0,189. Resultado en `data/processed/scrum-80/prediccion.json`, calculado por
-`src/scrum-80/predecir_venta.py`.
+contra 0,189. Resultado en `data/processed/analisis/prediccion_venta/prediccion.json`, calculado por
+`src/analisis/prediccion_venta/predecir_venta.py`.
 
 #### Importancia y rotación (ABC) — SCRUM-81
 
@@ -697,7 +697,7 @@ para la demanda, que es lo que se pronostica y se mide, y una capa de demostraci
 para lo demás.
 
 - Así cada cálculo es real en su método.
-- Si una importadora real entrega sus datos, basta con reemplazar los archivos de `data/processed/scrum-55/` y
+- Si una importadora real entrega sus datos, basta con reemplazar los archivos de `data/processed/datos/carparts/` y
   regenerar: el motor y las pantallas no cambian.
 - En pantalla se avisa siempre: la nota fija dice qué es de demostración, y cada pie lleva la fecha de los datos y la
   del dólar.
@@ -786,7 +786,7 @@ para lo demás.
 25. **¿Cómo saben que ninguna cifra está escrita a mano?** Las pantallas no calculan: muestran lo que devuelve el
     motor. Una prueba cambia los datos y comprueba que cambia cada frase con cifras; otra regenera esta guía y la
     compara con la versión guardada.
-26. **¿Cómo saben que los cálculos están bien?** Con 508 pruebas automáticas y 16 pruebas en el
+26. **¿Cómo saben que los cálculos están bien?** Con 511 pruebas automáticas y 16 pruebas en el
     navegador. El motor tiene una copia en Python que debe dar lo mismo.
 27. **¿Cómo se generaron los clientes?** Cada unidad real se asignó a uno de 20 clientes según su tamaño y su
     preferencia por la categoría, con semilla fija.

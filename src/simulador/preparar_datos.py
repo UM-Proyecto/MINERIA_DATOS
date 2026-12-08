@@ -7,10 +7,10 @@ Junta en un solo JSON lo que la app necesita y que ya existe en el repositorio:
 - el catálogo ILUSTRATIVO de SCRUM-74 (nombre, categoría, descripción e imagen de cada repuesto) y la fuente de
   cada foto; las fotos las incrusta generar_app.py;
 - las aplicaciones ILUSTRATIVAS de cada repuesto (a qué marca, modelo y años de vehículo sirve; decisión D9), que arma
-  src/scrum-74/armar_aplicaciones.py y alimentan los filtros por vehículo del catálogo;
+  src/datos/catalogo/armar_aplicaciones.py y alimentan los filtros por vehículo del catálogo;
 - los clientes SINTÉTICOS de SCRUM-76 y sus compras (repartidas sobre las ventas reales);
 - el resultado del clasificador de SCRUM-80 (probabilidad de venta del mes siguiente, con su validación), que calcula
-  src/scrum-80/predecir_venta.py; sin ese archivo la app muestra que falta correr el script;
+  src/analisis/prediccion_venta/predecir_venta.py; sin ese archivo la app muestra que falta correr el script;
 - los parámetros del motor. `costo_pedido_bs` y `costo_capital_mensual` son SINTÉTICOS (supuestos del equipo).
 
 No calcula nada del motor: solo lee, convierte números y ordena.
@@ -27,15 +27,15 @@ from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
-S55 = BASE / "data/processed/scrum-55"
-TCO = BASE / "data/processed/scrum-54/tco_bcb_diario.csv"
-PARALELO = BASE / "data/processed/scrum-54/dolar_paralelo_diario.csv"  # serie diaria, referencia privada
-CATALOGO = BASE / "data/processed/scrum-74/catalogo.csv"
-APLICACIONES = BASE / "data/processed/scrum-74/aplicaciones.csv"  # repuesto ↔ vehículo, ILUSTRATIVO (D9)
-FUENTES_IMG = BASE / "data/raw/scrum-74/fuentes_imagenes.csv"
-CLIENTES = BASE / "data/processed/scrum-76/clientes.csv"
-VENTAS_CLI = BASE / "data/processed/scrum-76/ventas_por_cliente.csv"
-PREDICCION = BASE / "data/processed/scrum-80/prediccion.json"
+S55 = BASE / "data/processed/datos/carparts"
+TCO = BASE / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
+PARALELO = BASE / "data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv"  # serie diaria, referencia privada
+CATALOGO = BASE / "data/processed/datos/catalogo/catalogo.csv"
+APLICACIONES = BASE / "data/processed/datos/catalogo/aplicaciones.csv"  # repuesto ↔ vehículo, ILUSTRATIVO (D9)
+FUENTES_IMG = BASE / "data/raw/datos/catalogo/fuentes_imagenes.csv"
+CLIENTES = BASE / "data/processed/datos/clientes/clientes.csv"
+VENTAS_CLI = BASE / "data/processed/datos/clientes/ventas_por_cliente.csv"
+PREDICCION = BASE / "data/processed/analisis/prediccion_venta/prediccion.json"
 SALIDA = BASE / "data/processed/simulador/datos_app.json"
 
 
@@ -80,7 +80,7 @@ def convertir(fila):
 
 
 def paralelo():
-    """Último valor de la serie diaria del dólar paralelo (src/scrum-54/obtener_paralelo.py). Es una referencia
+    """Último valor de la serie diaria del dólar paralelo (src/tipo_cambio/diario/obtener_paralelo.py). Es una referencia
     privada: no entra en ningún cálculo. No se fija la fecha: la app toma sola el valor nuevo cada día y, si la
     fuente no respondió, sigue con el último y muestra de qué día es."""
     filas = sorted(leer(PARALELO), key=lambda r: r["fecha"])

@@ -288,7 +288,7 @@ En Cotizaciones guardadas, la columna «Enviada a» muestra el correo y la hora,
 
 La nota al pie del menú y de la tienda enlaza la base de datos de ventas: carparts, de Hyndman, Koehler, Ord y
 Snyder (2008), en <https://robjhyndman.com/expsmooth/>. Qué es cada dato y de dónde sale está en
-`docs/GUIA_ESTUDIO_PORTAL.md` y en `docs/scrum-55/LEEME.md`.
+`docs/GUIA_ESTUDIO_PORTAL.md` y en `docs/datos/carparts/LEEME.md`.
 
 ## Probarlo en la computadora
 

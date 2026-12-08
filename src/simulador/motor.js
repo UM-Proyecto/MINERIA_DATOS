@@ -850,7 +850,7 @@ var Motor = (function () {
   // ---------------------------------------------------------------- ¿Qué se vende más? (Piezta, fase 7)
 
   // Junta lo que muestran Importancia y ritmo de venta (rotacion), Temporadas (temporadas) y la Predicción de ventas
-  // (datos.prediccion, de src/scrum-80), con los nombres simples de REGLAS.md, y la acción de reposicion.
+  // (datos.prediccion, de src/analisis/prediccion_venta), con los nombres simples de REGLAS.md, y la acción de reposicion.
   var CLASES_SIMPLES = { A: "Imprescindibles", B: "Importantes", C: "Ocasionales" }, COLORES_ABC = { A: "#3451C7", B: "#7B93F0", C: "#B7C5FA" };
   var CHIPS = { alta: "Muy probable", media: "Posible", baja: "Poco probable" }, PRIMEROS_PRED = 10;
   function accionVenta(nivel, a, hoy) {

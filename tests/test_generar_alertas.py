@@ -4,7 +4,7 @@ Los casos de la primera parte vienen de las pruebas de HU-09 de Sabrina Adrian Z
 motor del simulador: igualdad sin alerta, datos faltantes que no se vuelven cero, plazo cero explícito, rechazo de
 negativos y no finitos, sin redondeo antes de comparar, prioridades con los no calculables visibles, regeneración
 idéntica, uso desde otra carpeta y error que no sobrescribe la salida. La segunda parte prueba el exportador
-src/hu-09/generar_alertas.py y que la app y el motor de Python den las mismas alertas.
+src/analisis/reposicion/generar_alertas.py y que la app y el motor de Python den las mismas alertas.
 """
 import copy
 import csv
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(RAIZ, "src", "simulador"))
 import motor_ref  # noqa: E402
 
 DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
-SCRIPT = os.path.join(RAIZ, "src", "hu-09", "generar_alertas.py")
+SCRIPT = os.path.join(RAIZ, "src", "analisis", "reposicion", "generar_alertas.py")
 
 _spec = importlib.util.spec_from_file_location("generar_alertas", SCRIPT)
 GA = importlib.util.module_from_spec(_spec)
@@ -186,7 +186,7 @@ class DatosReales(unittest.TestCase):
 class Exportador(unittest.TestCase):
     def test_regeneracion_identica(self):
         with tempfile.TemporaryDirectory() as tmp:
-            rep = os.path.join(tmp, "r", "REPORTE_HU09.md")
+            rep = os.path.join(tmp, "r", "REPORTE_reposicion.md")
             GA.ejecutar(DATOS, tmp, rep)
             primero = {n: leer(os.path.join(dp, n))
                        for dp, _, fs in os.walk(tmp) for n in fs}
@@ -194,10 +194,10 @@ class Exportador(unittest.TestCase):
             segundo = {n: leer(os.path.join(dp, n))
                        for dp, _, fs in os.walk(tmp) for n in fs}
             self.assertEqual(primero, segundo)
-            self.assertEqual(set(primero), {"alertas_faltantes.csv", "REPORTE_HU09.md", "prioridades.svg"})
+            self.assertEqual(set(primero), {"alertas_faltantes.csv", "REPORTE_reposicion.md", "prioridades.svg"})
 
     def test_csv_versionado_coincide_con_la_logica(self):
-        versionado = leer(os.path.join(RAIZ, "data", "processed", "hu-09", "alertas_faltantes.csv"))
+        versionado = leer(os.path.join(RAIZ, "data", "processed", "analisis", "reposicion", "alertas_faltantes.csv"))
         d = cargar()
         _, filas = GA.construir(d, float(d["tc"]["oficial"]["valor"]), d["tc"]["oficial"]["fecha"])
         self.assertEqual(versionado, GA.csv_texto(filas))
