@@ -140,7 +140,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   BCB (página)    ──► diario ────► tco_bcb_diario.csv ─────────┤
   catálogo        ──► catalogo ──► catalogo.csv ───────────────┼──► preparar_datos.py ──► datos_app.json
   clientes        ──► clientes ──► ventas por cliente ─────────┤                              │
-  predicción      ──► scrum-80 ──► prediccion.json ────────────┘                              ▼
+  predicción      ──► predecir ──► prediccion.json ────────────┘                              ▼
                                                     generar_app.py + motor.js ──► área de la empresa
                                                     generar_tienda.py + motor.js ──► tienda
 
@@ -426,8 +426,8 @@ que menos, {{sens_3_bs}}.
 La probabilidad de vender al menos una unidad en {{pr_mes}}: {{pr_alta}} repuestos «probables» (50 % o más),
 {{pr_media}} «posibles» (entre {{pr_youden}} y 50 %) y {{pr_baja}} «poco probables». El más probable es
 {{ej_nombre}} ({{ej_id}}), con {{pr_p}}. AUC {{pr_auc}} contra {{pr_auc_regla}} de la regla simple; Brier {{pr_brier}}
-contra {{pr_brier_base}}. Resultado en `data/processed/scrum-80/prediccion.json`, calculado por
-`src/scrum-80/predecir_venta.py`.
+contra {{pr_brier_base}}. Resultado en `data/processed/analisis/prediccion_venta/prediccion.json`, calculado por
+`src/analisis/prediccion_venta/predecir_venta.py`.
 
 #### Importancia y rotación (ABC) — SCRUM-81
 

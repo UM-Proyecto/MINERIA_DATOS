@@ -140,7 +140,7 @@ Clientes, proveedores, precios y stock: datos de demostración.»
   BCB (página)    ──► diario ────► tco_bcb_diario.csv ─────────┤
   catálogo        ──► catalogo ──► catalogo.csv ───────────────┼──► preparar_datos.py ──► datos_app.json
   clientes        ──► clientes ──► ventas por cliente ─────────┤                              │
-  predicción      ──► scrum-80 ──► prediccion.json ────────────┘                              ▼
+  predicción      ──► predecir ──► prediccion.json ────────────┘                              ▼
                                                     generar_app.py + motor.js ──► área de la empresa
                                                     generar_tienda.py + motor.js ──► tienda
 
@@ -426,8 +426,8 @@ que menos, Bs 43.
 La probabilidad de vender al menos una unidad en noviembre de 2026: 2 repuestos «probables» (50 % o más),
 6 «posibles» (entre 26 % y 50 %) y 22 «poco probables». El más probable es
 Bujía de encendido de iridio (REP-0022), con 58,2 %. AUC 0,68 contra 0,63 de la regla simple; Brier 0,174
-contra 0,189. Resultado en `data/processed/scrum-80/prediccion.json`, calculado por
-`src/scrum-80/predecir_venta.py`.
+contra 0,189. Resultado en `data/processed/analisis/prediccion_venta/prediccion.json`, calculado por
+`src/analisis/prediccion_venta/predecir_venta.py`.
 
 #### Importancia y rotación (ABC) — SCRUM-81
 

@@ -10,7 +10,7 @@ Junta en un solo JSON lo que la app necesita y que ya existe en el repositorio:
   src/datos/catalogo/armar_aplicaciones.py y alimentan los filtros por vehículo del catálogo;
 - los clientes SINTÉTICOS de SCRUM-76 y sus compras (repartidas sobre las ventas reales);
 - el resultado del clasificador de SCRUM-80 (probabilidad de venta del mes siguiente, con su validación), que calcula
-  src/scrum-80/predecir_venta.py; sin ese archivo la app muestra que falta correr el script;
+  src/analisis/prediccion_venta/predecir_venta.py; sin ese archivo la app muestra que falta correr el script;
 - los parámetros del motor. `costo_pedido_bs` y `costo_capital_mensual` son SINTÉTICOS (supuestos del equipo).
 
 No calcula nada del motor: solo lee, convierte números y ordena.
@@ -35,7 +35,7 @@ APLICACIONES = BASE / "data/processed/datos/catalogo/aplicaciones.csv"  # repues
 FUENTES_IMG = BASE / "data/raw/datos/catalogo/fuentes_imagenes.csv"
 CLIENTES = BASE / "data/processed/datos/clientes/clientes.csv"
 VENTAS_CLI = BASE / "data/processed/datos/clientes/ventas_por_cliente.csv"
-PREDICCION = BASE / "data/processed/scrum-80/prediccion.json"
+PREDICCION = BASE / "data/processed/analisis/prediccion_venta/prediccion.json"
 SALIDA = BASE / "data/processed/simulador/datos_app.json"
 
 

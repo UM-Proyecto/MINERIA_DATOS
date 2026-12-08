@@ -2,7 +2,7 @@
 
 - Motor.comoFunciona (motor.js) da lo mismo que como_funciona (motor_ref.py), con la simulación de Monte Carlo y sin ella.
 - Sus cifras son las de las funciones del motor y de datos_app.json: rotacion, alertas, reposicion, pronostico,
-  simular, quiebreDolar, sensibilidad y la validación de src/scrum-80.
+  simular, quiebreDolar, sensibilidad y la validación de src/analisis/prediccion_venta.
 - La lista de funciones del motor que tienen copia en Python es la que exporta el motor.
 - generar_app.py cuenta las pruebas al armar la página (la sección «Calidad» no escribe cifras a mano).
 - La plantilla: siete secciones y un anexo, índice fijo, las pantallas técnicas de antes dentro de cada sección,

@@ -10,7 +10,7 @@ __ICONOS__
   el proyecto usó otra marca (ver el README). El estilo de Piezta (src/estilo/piezta.css) va al final del <head> y manda
   sobre este CSS: colores, letra, tarjetas, botones, menú y movimiento (docs/piezta/REGLAS.md).
   Diez funciones en un menú lateral; se cambia de una a otra sin recargar (#alertas, #simulador, ...).
-  El CSS de las secciones 1 a 9 es el de la pantalla de decisión de compra (src/hu-12/plantilla_panel.html), sin
+  El CSS de las secciones 1 a 9 es el de la pantalla de decisión de compra (src/paneles/decision_compra/plantilla_panel.html), sin
   cambios, para que las dos pantallas se vean iguales. Lo propio del simulador va en la sección 10.
   Archivo autónomo: generar_app.py pone los datos, el motor de cálculo, el estilo y el logotipo en sus marcas.
   Toda cifra sale del motor (src/simulador/motor.js); esta página solo pide, ordena y dibuja.
@@ -3110,7 +3110,7 @@ $("b-db-rep").addEventListener("click", () => { S.dbRep = !S.dbRep; pintarTablas
 if(S.prCorte === undefined) S.prCorte = "50";
 function pintarPredicciones(){
   const P = D.prediccion;
-  if(!P){ $("pr-kpis").innerHTML = ""; $("t-pr").innerHTML = '<tbody><tr><td class="err">Falta el resultado del modelo: corra src/scrum-80/predecir_venta.py y vuelva a generar la app.</td></tr></tbody>'; return; }
+  if(!P){ $("pr-kpis").innerHTML = ""; $("t-pr").innerHTML = '<tbody><tr><td class="err">Falta el resultado del modelo: corra src/analisis/prediccion_venta/predecir_venta.py y vuelva a generar la app.</td></tr></tbody>'; return; }
   const V = P.validacion, M = V.modelo, R = V.regla_mes_anterior, cY = P.corte_youden;
   // Veredicto #8: en vez del AUC, una respuesta sí/no. El número queda en el detalle técnico.
   const confia = M.auc > R.auc + 0.02 ? "Sí, algo más" : "Igual que la regla simple";
@@ -3195,7 +3195,7 @@ function pintarPredicciones(){
       <rect x="${Math.min(Xk(0), Xk(c.coef)).toFixed(1)}" y="${Yk(i) + 4}" width="${Math.max(1.5, Math.abs(Xk(c.coef) - Xk(0))).toFixed(1)}" height="16" rx="2" fill="${c.coef >= 0 ? "var(--brand)" : "var(--bad)"}"><title>${esc(NOM[c.clave])}: ${nf(c.coef,2)}</title></rect>
       <text x="${(c.coef >= 0 ? Xk(c.coef) + 5 : Xk(c.coef) - 5).toFixed(1)}" y="${Yk(i) + 16}" text-anchor="${c.coef >= 0 ? "start" : "end"}" style="font-weight:600;fill:var(--ink)">${c.coef >= 0 ? "+" : "−"}${nf(Math.abs(c.coef),2)}</text>`).join("")}
     <text class="axt" x="${(lk + Wk - rk) / 2}" y="${Hk-4}" text-anchor="middle">Peso en la probabilidad de venta (en desvíos estándar)</text></svg>`;
-  $("pr-pie").textContent = `${P.tecnica}, con penalización L2 (λ = ${nf(P.lambda_l2)}) y variables estandarizadas. Las variables salen solo de los meses anteriores al que se predice. El modelo final se volvió a entrenar con todos los meses hasta ${mesL(P.ultimo_mes_con_dato)}. Ventas de la base pública carparts (Hyndman y otros, 2008). Cálculo: src/scrum-80/predecir_venta.py.`;
+  $("pr-pie").textContent = `${P.tecnica}, con penalización L2 (λ = ${nf(P.lambda_l2)}) y variables estandarizadas. Las variables salen solo de los meses anteriores al que se predice. El modelo final se volvió a entrenar con todos los meses hasta ${mesL(P.ultimo_mes_con_dato)}. Ventas de la base pública carparts (Hyndman y otros, 2008). Cálculo: src/analisis/prediccion_venta/predecir_venta.py.`;
 }
 /* técnico: fin */
 $("pr-corte").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if(b){ S.prCorte = b.dataset.v; pintarPredicciones(); } });
@@ -3760,7 +3760,7 @@ $("csv-aplicar").addEventListener("click", async () => {
      modelo de negocio (los dos dólares y el costo; ingresos y gastos del servicio), y
    - las pantallas del menú verde que ya la usan. Esas pantallas NO se copian: su sección se mueve aquí, se pinta con
      su misma función y vuelve a su lugar al salir del apartado (devolverPrestadas, llamada desde ir()).
-   Las técnicas son solo las que calcula el portal (motor.js y el modelo de src/scrum-80). */
+   Las técnicas son solo las que calcula el portal (motor.js y el modelo de src/analisis/prediccion_venta). */
 /* Índice académico de «Minería de datos» (veredicto #34: se queda): nombra las técnicas por su nombre. */
 /* técnico: inicio */
 // Piezta fase 9: una sección por técnica. Cada una dice qué pregunta responde, su fórmula, un ejemplo con un repuesto

@@ -11,7 +11,7 @@ El menú de la izquierda son siete preguntas del importador, sin grupos: «¿Có
 | Función | Para qué sirve |
 |---|---|
 | Tablero de ventas (SCRUM-79) | Cuánto dinero entró (total, últimos 12 meses y por año), qué repuesto salió más, qué cliente compra más, la demanda de los 30 repuestos mes a mes con su promedio móvil de 12 meses y el movimiento de compra de cada cliente por trimestre, con su tendencia de los últimos 6 meses. El dinero es unidades por precio de lista de hoy, porque carparts no trae precios históricos. |
-| Predicción de ventas (SCRUM-80) | Probabilidad de que cada repuesto se venda el mes que viene, con un clasificador de regresión logística. Muestra la validación temporal (entrena hasta oct-2025 y prueba con los 12 meses siguientes), la matriz de confusión, la calibración y el peso de cada variable, y lo compara con la regla «se vende si se vendió el mes anterior». El modelo lo calcula `src/scrum-80/predecir_venta.py`. |
+| Predicción de ventas (SCRUM-80) | Probabilidad de que cada repuesto se venda el mes que viene, con un clasificador de regresión logística. Muestra la validación temporal (entrena hasta oct-2025 y prueba con los 12 meses siguientes), la matriz de confusión, la calibración y el peso de cada variable, y lo compara con la regla «se vende si se vendió el mes anterior». El modelo lo calcula `src/analisis/prediccion_venta/predecir_venta.py`. |
 | Importancia y rotación (ABC) (SCRUM-81) | Clase ABC por el dinero de los últimos 12 meses cruzada con la rotación del stock en una matriz de 3 × 3, con las alertas de acumulación y de baja rotación y los «Pedir ya» de Alertas como desabastecimiento. |
 | Alertas de reposición (inicio) | Los 30 repuestos ordenados por urgencia: «Pedir ya», «Vigilar» o «Cubierto». Una fila abre el simulador con ese repuesto. |
 | Simulador de compra | Tipo de cambio de hoy, repuesto y proveedor, tres supuestos (dólar a 90 días, venta y atraso del proveedor), las cuatro alternativas con su puntaje, el dólar de quiebre y qué supuesto pesa más. |
@@ -43,7 +43,7 @@ Las ventas mensuales son reales (carparts, re-fechadas a 2022-2026) y el dólar 
 Desde la raíz del repositorio, con Python 3.8 o más nuevo (solo biblioteca estándar):
 
 ```
-python3 src/scrum-80/predecir_venta.py      # solo si cambian las ventas de SCRUM-55
+python3 src/analisis/prediccion_venta/predecir_venta.py      # solo si cambian las ventas de SCRUM-55
 python3 src/simulador/preparar_datos.py
 python3 src/simulador/generar_app.py
 python3 src/tienda/generar_tienda.py         # la tienda incrusta el mismo motor
@@ -59,7 +59,7 @@ Opciones de `generar_app.py`:
 
 ## Cómo está hecha
 
-- `plantilla_app.html` usa el mismo CSS que la pantalla de decisión de compra (`src/hu-12/plantilla_panel.html`), copiado sin cambios en las secciones 1 a 9. Lo propio del simulador está en la sección 10.
+- `plantilla_app.html` usa el mismo CSS que la pantalla de decisión de compra (`src/paneles/decision_compra/plantilla_panel.html`), copiado sin cambios en las secciones 1 a 9. Lo propio del simulador está en la sección 10.
 - Toda cifra sale del motor (`Motor.simular`, `Motor.alertas`, etc.). La página solo pide, ordena y dibuja.
 - Al mover un deslizador, la etiqueta cambia en el momento y el cálculo espera 150 ms sin movimiento antes de correr. Primero se calculan las cuatro alternativas; el dólar de quiebre y la sensibilidad, que corren el motor varias veces, van después en tareas separadas. Si se vuelve a mover algo antes de que terminen, el cálculo viejo se descarta.
 - Se ve bien a 1920 × 1080, a 1080 × 1920 (pantalla vertical) y en un celular de 390 px de ancho, sin desplazamiento horizontal de la página. Las tablas anchas se desplazan dentro de su tarjeta.

@@ -74,7 +74,7 @@ jobs:
           python3 src/simulador/generar_app.py
           python3 src/tienda/generar_tienda.py   # la tienda también lleva el dólar del día incrustado
           python3 src/guia/generar_guia.py       # la guía de estudio cita cifras en bolivianos con el dólar del día
-          python3 src/hu-09/generar_alertas.py
+          python3 src/analisis/reposicion/generar_alertas.py
 
       - name: Pruebas
         if: steps.cambio.outputs.nuevo == 'si' || github.event_name == 'pull_request'
@@ -88,7 +88,7 @@ jobs:
           git add data/processed/tipo_cambio/diario data/raw/tipo_cambio/diario data/processed/simulador/datos_app.json \
                   reports/simulador/MULTIPARTES_Simulador_Compras.html reports/tienda/MULTIPARTES_Tienda.html \
                   docs/GUIA_ESTUDIO_PORTAL.md \
-                  data/processed/hu-09 reports/hu-09
+                  data/processed/analisis/reposicion reports/analisis/reposicion
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -m "Dólar oficial del BCB: ${ULTIMO}; paralelo: ${PARALELO} (actualización automática, SCRUM-71)"

@@ -42,7 +42,7 @@ lo dice en una nota fija.
 | ¿Qué tengo que comprar? | Cuántos repuestos pedir hoy y cuánto cuesta, qué entra en tu presupuesto, «Pedir», los próximos 30 días y «Descargar pedido» por proveedor | HU-09, SCRUM-66 a 70, Piezta 3A y «¿Qué tengo que comprar?» | `Motor.queComprar`, `alcanzaPara`, `pedidoPorProveedor` (sobre `reposicion`); vista `comprar` |
 | ¿Qué tengo en el almacén? | Stock, próximos pedidos, cuánto dura cada repuesto; recibir mercadería, contar el almacén, historial y aviso al vender | HU-18, Piezta 3B | `Motor.almacen`, `avisoVenta`; vista `almacen`; API `/api/pedidos`, `/api/conteo` |
 | ¿Cuánto pido y a quién? | Proveedor más conveniente, cuánto pedir y qué pasa si cambia el dólar; «Pedir esta opción» | SCRUM-53 a 64, 67 a 70, Piezta 6 | `Motor.compararProveedores`, `simular`, `quiebreDolar`, `sensibilidad`; vista `cuanto` |
-| ¿Qué se vende más? | Imprescindibles, importantes y ocasionales; temporadas; qué se venderá el próximo mes | SCRUM-75, 80 y 81, Piezta 7 | `Motor.queSeVende`, `src/scrum-80`; vista `vende` |
+| ¿Qué se vende más? | Imprescindibles, importantes y ocasionales; temporadas; qué se venderá el próximo mes | SCRUM-75, 80 y 81, Piezta 7 | `Motor.queSeVende`, `src/analisis/prediccion_venta`; vista `vende` |
 | ¿Quién me compra? | De quién dependen las ventas y quién compra menos | SCRUM-76 y 79, Piezta 8 | `Motor.quienMeCompra`, `src/datos/clientes`; vista `compra` |
 | Cotizar y vender | Buscar un repuesto, cotizarlo en un panel (cantidad, cliente, descuento, total), guardar o enviar por correo, la lista de cotizaciones con «Marcar como venta» y «Ver PDF», y agregar repuestos y clientes | SCRUM-72, 73, 74, 77 y 83, Piezta | `Motor.vitrina`, `panelCotizar`, `resumenCotizaciones` (sobre `cotizar`), `src/datos/catalogo`, `src/portal`; vista `vender` |
 | Cómo funciona por dentro (al pie) | Las técnicas, con fórmula y un ejemplo calculado por el motor (la única pantalla con términos técnicos) | Proyecto integrador, Piezta 9 | `Motor.comoFunciona`, vista `mineria` |
@@ -106,11 +106,11 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 |---|---|---|---|
 | HU-29 | SCRUM-5 | `docs/hu-29` | — |
 | HU-02 | SCRUM-12 | `src/datos/fuentes`, `reports/datos/fuentes` | — |
-| HU-03 | SCRUM-16, SCRUM-51 | `src/hu-03`, `reports/hu-03`, `docs/hu-03` | — (panel aparte: `reports/hu-03`) |
-| HU-06 | — | `src/hu-06`, `docs/hu-06` | — |
-| HU-07 | SCRUM-20 | `src/hu-07`, `reports/hu-07` | — |
-| HU-09 | SCRUM-66 | `src/hu-09`, `docs/hu-09`; en el portal, `src/simulador` (`Motor.alertas`) | Empresa › ¿Qué tengo que comprar? |
-| HU-12 | — | `src/hu-12`, `reports/hu-12`, `docs/hu-12` | — (antecesora del Simulador de compra) |
+| HU-03 | SCRUM-16, SCRUM-51 | `src/paneles/precios`, `reports/paneles/precios`, `docs/paneles/precios` | — (panel aparte: `reports/paneles/precios`) |
+| HU-06 | — | `src/analisis/escenarios`, `docs/analisis/escenarios` | — |
+| HU-07 | SCRUM-20 | `src/analisis/pronostico`, `reports/analisis/pronostico` | — |
+| HU-09 | SCRUM-66 | `src/analisis/reposicion`, `docs/analisis/reposicion`; en el portal, `src/simulador` (`Motor.alertas`) | Empresa › ¿Qué tengo que comprar? |
+| HU-12 | — | `src/paneles/decision_compra`, `reports/paneles/decision_compra`, `docs/paneles/decision_compra` | — (antecesora del Simulador de compra) |
 | HU-17 | SCRUM-9 | `src/datos/depuracion` | — |
 | HU-18 | SCRUM-10 | `src/datos/conciliacion` | — |
 | HU-30 y HU-31 | SCRUM-6, SCRUM-7 | `src/datos/historico`, `docs/datos/historico` | — (los fletes y gastos de aduana de HU-31 entran en el costo puesto del simulador) |
@@ -137,7 +137,7 @@ motor de cálculo (`motor.js`, con su copia de prueba `motor_ref.py`) y la pági
 | SCRUM-76 | `src/datos/clientes` (clientes), cálculo en `src/simulador/motor.js` | Empresa › ¿Quién me compra?; la pantalla técnica, en Cómo funciona por dentro |
 | SCRUM-78 (mejora v2) | `src/tienda` (`plantilla_tienda.html`, `generar_tienda.py`) | Tienda (la raíz del sitio) |
 | SCRUM-79 | `src/simulador/motor.js` (`dashboard`) y la vista `dashboard` de `plantilla_app.html`, sin carpeta propia | Empresa › ¿Cómo vamos? (tablas en «Ver detalle en tablas») |
-| SCRUM-80 | `src/scrum-80/predecir_venta.py` (modelo), vista `predicciones` de `plantilla_app.html` | Empresa › ¿Qué se vende más? («¿Qué se venderá el próximo mes?»); la pantalla técnica, en Cómo funciona por dentro |
+| SCRUM-80 | `src/analisis/prediccion_venta/predecir_venta.py` (modelo), vista `predicciones` de `plantilla_app.html` | Empresa › ¿Qué se vende más? («¿Qué se venderá el próximo mes?»); la pantalla técnica, en Cómo funciona por dentro |
 | SCRUM-81 | `src/simulador/motor.js` (`rotacion`) y la vista `rotacion`, sin carpeta propia | Empresa › ¿Qué se vende más? (imprescindibles, importantes y ocasionales); la pantalla técnica, en Cómo funciona por dentro |
 | SCRUM-82 | `src/simulador/plantilla_app.html` y `src/tienda/plantilla_tienda.html` (textos e íconos «i»), sin carpeta propia | Todas las pantallas |
 | Piezta 3A (regla «pide antes del…» y pedidos) | `src/simulador/motor.js` (`reposicion`, `planPresupuesto`), `src/portal/worker_api.js` (`/api/pedidos`), sin carpeta propia; `docs/simulador/MOTOR.md` | Empresa › ¿Qué tengo que comprar?; Mis repuestos (proveedor) |
@@ -198,10 +198,10 @@ Las pruebas de todas están en `tests/` (`python3 -m unittest discover -s tests`
 | Pregunta enfocada | [SCRUM-37](https://fsandoval09.atlassian.net/browse/SCRUM-37) | Fiorella | Pregunta y objetivo de investigación | No usa datos | — | — | [`docs/pregunta-enfocada`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/pregunta-enfocada) |
 | HU-29 | [SCRUM-5](https://fsandoval09.atlassian.net/browse/SCRUM-5) | Sabrina | Fuentes de datos y permisos de acceso | No usa datos | — | — | [`docs/hu-29`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-29) |
 | HU-02 | [SCRUM-12](https://fsandoval09.atlassian.net/browse/SCRUM-12) | Samuel | Registro de origen y fecha de actualización de cada conjunto de datos | FICTICIO y público, según el conjunto (lo dice el propio registro) | [`src/datos/fuentes`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/fuentes) | [`data/processed/datos/fuentes`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/fuentes) | [`reports/datos/fuentes`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/datos/fuentes) |
-| HU-03 | [SCRUM-16](https://fsandoval09.atlassian.net/browse/SCRUM-16) · [SCRUM-51](https://fsandoval09.atlassian.net/browse/SCRUM-51) | Fiorella | Panel interactivo de evolución de precios (con la referencia de 11 BOB/USD) | FICTICIO (precios), convertidos con 11 BOB/USD, una referencia fija elegida por el equipo | [`src/hu-03`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-03) | [`reports/hu-03`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/hu-03) | [`docs/hu-03`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/hu-03) |
-| HU-06 | — | Equipo | Comparación de escenarios cambiarios y logísticos con una canasta fija | MIXTO SIMULADO: compras ficticias, referencias de HU-31/HU-32 y supuestos explícitos | [`src/hu-06`](src/hu-06) | [`data/processed/hu-06`](data/processed/hu-06) · [`informe`](reports/hu-06/REPORTE_HU06.md) | [`docs/hu-06`](docs/hu-06/LEEME.md) |
-| HU-07 | [SCRUM-20](https://fsandoval09.atlassian.net/browse/SCRUM-20) | Fiorella | Comparación de tres técnicas de pronóstico (MAE) | FICTICIO (movimientos de HU-17) | [`src/hu-07`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/hu-07) | [`data/processed/hu-07`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/hu-07) | [`reports/hu-07`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/hu-07) |
-| HU-09 | [SCRUM-66](https://fsandoval09.atlassian.net/browse/SCRUM-66) | Sabrina y Samuel | Alertas de reposición y de faltantes, unidas con las del simulador | Ventas REALES de carparts; stock, plazo y costo SINTÉTICOS (SCRUM-55) | [`src/hu-09`](src/hu-09) | [`resultados`](data/processed/hu-09) · [`informe`](reports/hu-09/REPORTE_HU09.md) | [`docs/hu-09`](docs/hu-09/LEEME.md) |
+| HU-03 | [SCRUM-16](https://fsandoval09.atlassian.net/browse/SCRUM-16) · [SCRUM-51](https://fsandoval09.atlassian.net/browse/SCRUM-51) | Fiorella | Panel interactivo de evolución de precios (con la referencia de 11 BOB/USD) | FICTICIO (precios), convertidos con 11 BOB/USD, una referencia fija elegida por el equipo | [`src/paneles/precios`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/paneles/precios) | [`reports/paneles/precios`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/paneles/precios) | [`docs/paneles/precios`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/paneles/precios) |
+| HU-06 | — | Equipo | Comparación de escenarios cambiarios y logísticos con una canasta fija | MIXTO SIMULADO: compras ficticias, referencias de HU-31/HU-32 y supuestos explícitos | [`src/analisis/escenarios`](src/analisis/escenarios) | [`data/processed/analisis/escenarios`](data/processed/analisis/escenarios) · [`informe`](reports/analisis/escenarios/REPORTE_HU06.md) | [`docs/analisis/escenarios`](docs/analisis/escenarios/LEEME.md) |
+| HU-07 | [SCRUM-20](https://fsandoval09.atlassian.net/browse/SCRUM-20) | Fiorella | Comparación de tres técnicas de pronóstico (MAE) | FICTICIO (movimientos de HU-17) | [`src/analisis/pronostico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/analisis/pronostico) | [`data/processed/analisis/pronostico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/analisis/pronostico) | [`reports/analisis/pronostico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/reports/analisis/pronostico) |
+| HU-09 | [SCRUM-66](https://fsandoval09.atlassian.net/browse/SCRUM-66) | Sabrina y Samuel | Alertas de reposición y de faltantes, unidas con las del simulador | Ventas REALES de carparts; stock, plazo y costo SINTÉTICOS (SCRUM-55) | [`src/analisis/reposicion`](src/analisis/reposicion) | [`resultados`](data/processed/analisis/reposicion) · [`informe`](reports/analisis/reposicion/REPORTE_HU09.md) | [`docs/analisis/reposicion`](docs/analisis/reposicion/LEEME.md) |
 | HU-17 | [SCRUM-9](https://fsandoval09.atlassian.net/browse/SCRUM-9) | Sabrina | Normalización de códigos y depuración de duplicados | FICTICIO | [`src/datos/depuracion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/depuracion) | [`data/raw/datos/depuracion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/datos/depuracion) | [`data/processed/datos/depuracion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/depuracion) |
 | HU-18 | [SCRUM-10](https://fsandoval09.atlassian.net/browse/SCRUM-10) | Sabrina | Conciliación del inventario con conteos físicos | FICTICIO | [`src/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/conciliacion) | [`data/raw/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/raw/datos/conciliacion) | [`data/processed/datos/conciliacion`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/conciliacion) |
 | HU-30 | [SCRUM-6](https://fsandoval09.atlassian.net/browse/SCRUM-6) | Samuel | Histórico de movimientos de inventario | FICTICIO | [`src/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/src/datos/historico) | [`data/processed/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/data/processed/datos/historico) | [`docs/datos/historico`](https://github.com/UM-Proyecto/MINERIA_DATOS/tree/main/docs/datos/historico) |
@@ -272,14 +272,14 @@ Los datos y resultados de cada historia de usuario usan el mismo identificador (
 Ejecutar desde la raíz del repositorio:
 
 ```bash
-python src/hu-06/comparar_escenarios.py
-python src/hu-07/comparar_pronosticos.py
-python src/hu-09/generar_alertas.py
-python src/hu-09/verificar_datos.py
+python src/analisis/escenarios/comparar_escenarios.py
+python src/analisis/pronostico/comparar_pronosticos.py
+python src/analisis/reposicion/generar_alertas.py
+python src/analisis/reposicion/verificar_datos.py
 python src/tipo_cambio/series/obtener_series_tc.py
 python src/datos/limpieza/generar_datos.py
 python src/datos/limpieza/limpieza_multiparte.py
-python src/hu-03/generar_panel.py
+python src/paneles/precios/generar_panel.py
 python src/datos/historico/ejecutar_todo.py
 python src/datos/fuentes/registro_fuentes.py actualizar --todos
 python -m unittest discover -s tests -p "test_*.py" -v
@@ -287,11 +287,11 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ## Comparación de escenarios (HU-06)
 
-La configuración está en [`data/raw/hu-06/escenarios.json`](data/raw/hu-06/escenarios.json).
+La configuración está en [`data/raw/analisis/escenarios/escenarios.json`](data/raw/analisis/escenarios/escenarios.json).
 El módulo reutiliza compras de HU-30/31, excluye duplicados identificados por HU-17
 y selecciona cambios por serie y fecha exactas de HU-32. Genera la canasta base,
-la comparación y el detalle en `data/processed/hu-06/`, además de un
-[informe con gráfico SVG](reports/hu-06/REPORTE_HU06.md).
+la comparación y el detalle en `data/processed/analisis/escenarios/`, además de un
+[informe con gráfico SVG](reports/analisis/escenarios/REPORTE_HU06.md).
 
 Incluye un base, una alternativa que solo cambia el tipo de cambio, otra que solo
 cambia la logística y un combinado. Los cuatro conservan 205 unidades y
@@ -300,7 +300,7 @@ es simulado y no incluye una liquidación real de tributos. No modifica entradas
 ni resultados de otras historias. No es necesario volver a ejecutar sus generadores.
 
 Instrucciones, fórmulas, cambios expresos y limitaciones en
-[`docs/hu-06/LEEME.md`](docs/hu-06/LEEME.md). Para ejecutar solo sus pruebas:
+[`docs/analisis/escenarios/LEEME.md`](docs/analisis/escenarios/LEEME.md). Para ejecutar solo sus pruebas:
 
 ```bash
 python -m unittest discover -s tests -p "test_comparar_escenarios.py" -v
@@ -316,13 +316,13 @@ python -m unittest discover -s tests -p "test_comparar_escenarios.py" -v
 
 Las alertas tienen una sola lógica, la del motor del simulador, con los criterios de faltante y de calidad de datos de
 la HU-09 de Sabrina: un dato que falta no se vuelve cero, la igualdad no es alerta y no se redondea antes de comparar.
-La app las muestra en «¿Qué tengo que comprar?» y `python src/hu-09/generar_alertas.py` las exporta a
-[`data/processed/hu-09/alertas_faltantes.csv`](data/processed/hu-09/alertas_faltantes.csv), a un
-[informe](reports/hu-09/REPORTE_HU09.md) y a un gráfico de prioridades. Con el dólar oficial al 12-11-2026 salen
+La app las muestra en «¿Qué tengo que comprar?» y `python src/analisis/reposicion/generar_alertas.py` las exporta a
+[`data/processed/analisis/reposicion/alertas_faltantes.csv`](data/processed/analisis/reposicion/alertas_faltantes.csv), a un
+[informe](reports/analisis/reposicion/REPORTE_HU09.md) y a un gráfico de prioridades. Con el dólar oficial al 12-11-2026 salen
 3 «Pedir ya», 4 «Vigilar» y 23 «Cubierto».
 
 La conciliación de inventario y plazo de Sabrina sigue aparte, como verificación de datos de HU-17, HU-18 y HU-31:
-`python src/hu-09/verificar_datos.py` deja
-[`data/processed/hu-09/dataset_consolidado.csv`](data/processed/hu-09/dataset_consolidado.csv) y un
-[informe](reports/hu-09/VERIFICACION_DATOS_HU09.md). Qué aportó cada versión y qué cambió:
-[`docs/hu-09/LEEME.md`](docs/hu-09/LEEME.md).
+`python src/analisis/reposicion/verificar_datos.py` deja
+[`data/processed/analisis/reposicion/dataset_consolidado.csv`](data/processed/analisis/reposicion/dataset_consolidado.csv) y un
+[informe](reports/analisis/reposicion/VERIFICACION_DATOS_HU09.md). Qué aportó cada versión y qué cambió:
+[`docs/analisis/reposicion/LEEME.md`](docs/analisis/reposicion/LEEME.md).
