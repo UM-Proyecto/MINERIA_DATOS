@@ -10,7 +10,7 @@ Cómo se arma (siempre igual, sin nada escrito a mano fila por fila):
    (data/raw/tienda/contenido_sitio.json → marcas_vehiculos). Cada modelo tiene una generación (años), un motor, el
    combustible, la cilindrada y el tipo (auto, SUV, camioneta o furgoneta). Los motores y los años son los conocidos de cada
    generación, redondeados; no se verificaron contra un catálogo de fabricante.
-2. Cada repuesto se lee por su nombre (data/processed/datos/catalogo/catalogo.csv) y se le asigna el conjunto de vehículos
+2. Cada repuesto se lee por su nombre (data/processed/repuestos/catalogo.csv) y se le asigna el conjunto de vehículos
    que cumplen la regla de su nombre (REGLAS): «motor 1.6» → motores a gasolina de 1.6; «diésel 2.5» → diésel de 2.5;
    «para camioneta» → camionetas; «motor diésel» → todos los diésel; las bujías → solo motores a gasolina; etc.
 3. Si la regla deja más de MAXIMO vehículos, se eligen MAXIMO con una semilla fija (SEMILLA + número del repuesto),
@@ -32,9 +32,9 @@ import re
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[3]
-CATALOGO = BASE / "data/processed/datos/catalogo/catalogo.csv"
+CATALOGO = BASE / "data/processed/repuestos/catalogo.csv"
 CONTENIDO = BASE / "data/raw/tienda/contenido_sitio.json"
-SALIDA = BASE / "data/processed/datos/catalogo/aplicaciones.csv"
+SALIDA = BASE / "data/processed/repuestos/aplicaciones.csv"
 
 SEMILLA = 20261124
 MAXIMO = 6  # aplicaciones por repuesto como máximo

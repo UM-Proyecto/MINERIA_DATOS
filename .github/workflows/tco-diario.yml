@@ -45,7 +45,7 @@ jobs:
 
       - name: Si el BCB no respondió, se conserva el último valor
         if: steps.bcb.outcome == 'failure'
-        run: echo "::warning::El BCB no respondió. La app sigue con el último valor publicado ($(tail -n 1 data/processed/tipo_cambio/diario/tco_bcb_diario.csv | cut -d, -f1,2))."
+        run: echo "::warning::El BCB no respondió. La app sigue con el último valor publicado ($(tail -n 1 data/processed/tipo_cambio/tco_bcb_diario.csv | cut -d, -f1,2))."
 
       - name: Leer el dólar paralelo (dolarbolivia.net; si no responde, Binance P2P)
         id: paralelo
@@ -54,17 +54,17 @@ jobs:
 
       - name: Si ninguna fuente del paralelo respondió, se conserva el último valor
         if: steps.paralelo.outcome == 'failure'
-        run: echo "::warning::El dólar paralelo no se pudo leer. La app sigue con el último valor ($(tail -n 1 data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv | cut -d, -f1,2))."
+        run: echo "::warning::El dólar paralelo no se pudo leer. La app sigue con el último valor ($(tail -n 1 data/processed/tipo_cambio/dolar_paralelo_diario.csv | cut -d, -f1,2))."
 
       - name: ¿Hay un valor nuevo?
         id: cambio
         run: |
           # Basta con que cambie uno de los dos dólares para regenerar la app.
-          if git diff --quiet -- data/processed/tipo_cambio/diario/tco_bcb_diario.csv data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv; then
+          if git diff --quiet -- data/processed/tipo_cambio/tco_bcb_diario.csv data/processed/tipo_cambio/dolar_paralelo_diario.csv; then
             echo "nuevo=no" >> "$GITHUB_OUTPUT"; echo "Los CSV no cambiaron."
           else
             echo "nuevo=si" >> "$GITHUB_OUTPUT"
-            tail -n 1 data/processed/tipo_cambio/diario/tco_bcb_diario.csv; tail -n 1 data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv
+            tail -n 1 data/processed/tipo_cambio/tco_bcb_diario.csv; tail -n 1 data/processed/tipo_cambio/dolar_paralelo_diario.csv
           fi
 
       - name: Regenerar los datos y la app
@@ -83,12 +83,12 @@ jobs:
       - name: Guardar el valor nuevo en main
         if: steps.cambio.outputs.nuevo == 'si' && github.event_name != 'pull_request'
         run: |
-          ULTIMO=$(tail -n 1 data/processed/tipo_cambio/diario/tco_bcb_diario.csv | cut -d, -f1,2 | tr ',' ' ')
-          PARALELO=$(tail -n 1 data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv | cut -d, -f1,2 | tr ',' ' ')
-          git add data/processed/tipo_cambio/diario data/raw/tipo_cambio/diario data/processed/simulador/datos_app.json \
+          ULTIMO=$(tail -n 1 data/processed/tipo_cambio/tco_bcb_diario.csv | cut -d, -f1,2 | tr ',' ' ')
+          PARALELO=$(tail -n 1 data/processed/tipo_cambio/dolar_paralelo_diario.csv | cut -d, -f1,2 | tr ',' ' ')
+          git add data/processed/tipo_cambio data/raw/bcb/capturas data/raw/SHA256SUMS.txt data/processed/simulador/datos_app.json \
                   reports/simulador/MULTIPARTES_Simulador_Compras.html reports/tienda/MULTIPARTES_Tienda.html \
                   docs/GUIA_ESTUDIO_PORTAL.md \
-                  data/processed/analisis/reposicion reports/analisis/reposicion
+                  data/processed/analisis reports/analisis
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -m "Dólar oficial del BCB: ${ULTIMO}; paralelo: ${PARALELO} (actualización automática, SCRUM-71)"

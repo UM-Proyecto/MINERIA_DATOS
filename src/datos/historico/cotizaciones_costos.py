@@ -64,9 +64,9 @@ def costos(flete_ref, ine, n_meses):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--flete", default=RAIZ / "data" / "raw" / "datos" / "historico" / "insumos_publicos" / "flete_referencias_puntuales.csv")
-    ap.add_argument("--ine", default=RAIZ / "data" / "raw" / "datos" / "historico" / "insumos_publicos" / "ine_repuestos_flete_implicito_mensual.csv")
-    ap.add_argument("--salida", default=RAIZ / "data" / "processed" / "datos" / "historico" / "costos_importacion.csv")
+    ap.add_argument("--flete", default=RAIZ / "data/raw/referencias/flete_referencias_puntuales.csv")
+    ap.add_argument("--ine", default=RAIZ / "data/raw/ine/ine_repuestos_flete_implicito_mensual.csv")
+    ap.add_argument("--salida", default=RAIZ / "data/processed/compras/costos_importacion.csv")
     ap.add_argument("--meses", type=int, default=12, help="meses del INE a promediar")
     a = ap.parse_args()
     filas = costos(leer(a.flete), leer(a.ine), a.meses)

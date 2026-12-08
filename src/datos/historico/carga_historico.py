@@ -1,14 +1,13 @@
 """HU-30 (SCRUM-6): importa el historial de movimientos de inventario y deja la trazabilidad.
 
 Sin argumentos usa los archivos que están junto a este script, así que corre igual en cualquier máquina.
-Escribe en la carpeta de salida: original/ (copia byte a byte), movimientos_importados.csv,
-campos_faltantes.csv y registro_carga.json.
+Escribe en la carpeta de salida movimientos_importados.csv, campos_faltantes.csv y registro_carga.json. La fuente no se
+copia: el registro guarda su ruta y su SHA-256, que alcanzan para comprobar que no cambió.
 """
 import argparse
 import csv
 import hashlib
 import json
-import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,29 +32,25 @@ def leer(ruta):
 
 
 def relativa(ruta):
-    """Ruta relativa a esta carpeta cuando se puede, para que el registro no dependa de la máquina."""
+    """Ruta relativa a la raíz del repositorio cuando se puede, para que el registro no dependa de la máquina."""
     try:
-        return Path(ruta).resolve().relative_to(AQUI).as_posix()
+        return Path(ruta).resolve().relative_to(RAIZ).as_posix()
     except ValueError:
         return Path(ruta).name
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--movimientos", default=RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "movimientos_inventario_sintetico.csv")
-    ap.add_argument("--catalogo", default=RAIZ / "data" / "raw" / "datos" / "historico" / "insumos_equipo" / "catalogo_repuestos.csv")
-    ap.add_argument("--salida", default=RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "carga")
+    ap.add_argument("--movimientos", default=RAIZ / "data/processed/inventario/movimientos_sinteticos.csv")
+    ap.add_argument("--catalogo", default=RAIZ / "data/raw/equipo/catalogo_repuestos.csv")
+    ap.add_argument("--salida", default=RAIZ / "data/processed/inventario")
     a = ap.parse_args()
     mov, out = Path(a.movimientos), Path(a.salida)
 
     cols, filas = leer(mov)
     _, catalogo = leer(a.catalogo)
     codigos = {c["codigo_repuesto"] for c in catalogo}
-    (out / "original").mkdir(parents=True, exist_ok=True)
-    copia = out / "original" / mov.name
-    shutil.copyfile(mov, copia)
-    if sha256(copia) != sha256(mov):
-        sys.exit("La copia del original no coincide con la fuente")
+    out.mkdir(parents=True, exist_ok=True)
 
     # acepta precio_unitario_usd como alias de precio
     alias = {"precio": ALIAS_PRECIO} if "precio" not in cols and ALIAS_PRECIO in cols else {}
@@ -87,7 +82,6 @@ def main():
         "fecha_extraccion_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "registros": len(filas),
         "sha256_original": sha256(mov),
-        "copia_original": relativa(copia),
         "periodo": [fechas[0], fechas[-1]] if fechas else [],
         "campos_requeridos": campos,
         "campos_faltantes_total": len(faltantes),

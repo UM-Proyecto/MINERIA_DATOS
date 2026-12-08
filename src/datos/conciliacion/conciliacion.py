@@ -1,6 +1,6 @@
 """
 HU-18 - Conciliar inventario con conteos físicos
-Usa los resultados de la HU-17 (reporte_depuracion_final.csv).
+Usa los resultados de la HU-17 (movimientos_depurados.csv).
 
 Criterio 1: registrar_conteo()      -> registra un conteo físico por repuesto y fecha
 Criterio 2: calcular_conciliacion() -> diferencia = conteo físico - stock registrado
@@ -12,9 +12,10 @@ from pathlib import Path
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[3]
-def ruta(carpeta, nombre): return RAIZ / "data" / carpeta / "datos" / "conciliacion" / nombre
+# Entradas: la muestra del equipo (data/raw/equipo) y los movimientos depurados de limp.py; salidas en data/processed/inventario.
+def ruta(carpeta, nombre): return RAIZ / "data" / carpeta / ("equipo" if carpeta == "raw" else "inventario") / nombre
 
-ARCH_REPORTE   = ruta("processed", "reporte_depuracion_final.csv")
+ARCH_REPORTE   = ruta("processed", "movimientos_depurados.csv")
 ARCH_CATALOGO  = ruta("raw", "catalogo_repuestos.csv")
 ARCH_STOCK_INI = ruta("raw", "stock_inicial.csv")
 ARCH_CONTEOS   = ruta("raw", "conteos_fisicos.csv")

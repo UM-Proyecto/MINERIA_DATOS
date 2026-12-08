@@ -66,7 +66,7 @@ class Tienda(unittest.TestCase):
             self.assertIn(m, self.visible)
 
     def test_solo_fotos_del_catalogo_con_licencia_libre(self):
-        fuentes = {f["archivo"]: f for f in csv.DictReader(open(RAIZ / "data/raw/datos/catalogo/fuentes_imagenes.csv", encoding="utf-8"))}
+        fuentes = {f["archivo"]: f for f in csv.DictReader(open(RAIZ / "data/raw/imagenes/fuentes_imagenes.csv", encoding="utf-8"))}
         self.assertEqual(set(self.t["imagenes"]), {c["imagen"] for c in self.t["catalogo"]})
         for f in self.t["imagenes"]:
             self.assertIn(f, fuentes)

@@ -3,7 +3,7 @@
 Uso: python src/tipo_cambio/series/obtener_series_tc.py [--semilla N] [--fecha-actualizacion AAAA-MM-DD]
 Solo usa la librería estándar de Python (3.8 o superior). Funciona desde cualquier carpeta o desde la raíz del repositorio.
 
-Criterio 1: fuentes_tipo_cambio.csv      -> fuente, moneda, unidad, período y tipo de cotización de cada serie
+Criterio 1: tc_fuentes.csv      -> fuente, moneda, unidad, período y tipo de cotización de cada serie
 Criterio 2: tc_series_diaria.csv         -> fecha y valor tal como los publicó la fuente
             tc_fechas_faltantes.csv      -> fechas que faltan en cada serie (nunca se rellenan)
 Criterio 3: tc_referencia_vs_utilizado.csv -> tipo de cambio de referencia (BCB) frente al efectivamente utilizado por la empresa
@@ -16,8 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[2]
-DIR_RAW = RAIZ / "data" / "raw" / "tipo_cambio" / "series"
-DIR_PROCESSED = RAIZ / "data" / "processed" / "tipo_cambio" / "series"
+DIR_PROCESSED = RAIZ / "data/processed/tipo_cambio"
 
 MESES = {m: i for i, m in enumerate(
     ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], 1)}
@@ -27,12 +26,9 @@ URL_BCB = "https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php"
 DATO_FICTICIO = "Dato ficticio generado por el equipo (pendiente del comprobante real de MULTIPARTES)"
 
 
-def leer(nombre, carpeta="insumos_publicos"):
-    p = DIR_RAW / carpeta / nombre
-    if not p.is_file():
-        p = AQUI / carpeta / nombre
-    if not p.is_file() and carpeta == "insumos_equipo":
-        p = RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / nombre
+def leer(ruta):
+    """Lee un CSV dado por su ruta relativa a la raíz del repositorio."""
+    p = RAIZ / ruta
     with open(p, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
@@ -78,7 +74,7 @@ def main():
 
     # ---------- 1. serie diaria ----------
     filas, tco = [], {}
-    for r in leer("bcb_tco_diario_captura_2026-10-25.csv"):
+    for r in leer("data/raw/bcb/tco_bcb_diario_captura_2026-10-25.csv"):
         d = fecha_desde_texto(r["fecha_texto_original"])
         v = float(r["valor_texto_original"].replace(",", "."))
         assert d not in tco, f"fecha repetida {d}"
@@ -93,7 +89,7 @@ def main():
                       "tipo_dato": "DOCUMENTADO", "nota": "; ".join(nota), "fuente": "Banco Central de Bolivia (BCB)",
                       "url": URL_BCB, "fecha_actualizacion": actualizacion})
     puntos = {}
-    for r in leer("puntos_documentados.csv"):
+    for r in leer("data/raw/referencias/puntos_documentados.csv"):
         d = date.fromisoformat(r["fecha"])
         puntos.setdefault(r["id_serie"], {})[d] = float(r["valor"])
         filas.append({"id_serie": r["id_serie"], "fecha": r["fecha"], "valor": f"{float(r['valor']):.2f}", "unidad": "Bs por 1 USD",
@@ -137,7 +133,7 @@ def main():
                         "periodo_fin": p_fin.isoformat() if p_fin else "", "frecuencia": frec, "tipo_cotizacion": tipo, "lado": lado,
                         "observaciones_obtenidas": n, "tipo_dato": tdato, "fecha_extraccion": FECHA_EXTRACCION.isoformat(),
                         "fecha_actualizacion": actualizacion, "nota": nota})
-    escribir("fuentes_tipo_cambio.csv", list(fuentes[0].keys()), fuentes)
+    escribir("tc_fuentes.csv", list(fuentes[0].keys()), fuentes)
 
     # ---------- 3. fechas faltantes (criterio 2) ----------
     falt = []
@@ -160,7 +156,7 @@ def main():
     # ---------- 4. referencia vs utilizado (criterio 3) ----------
     rnd = random.Random(a.semilla)
     vistos, comp = set(), []
-    for r in leer("movimientos_inventario_sintetico.csv", "insumos_equipo"):
+    for r in leer("data/processed/inventario/movimientos_sinteticos.csv"):
         if r["tipo_movimiento"] != "ENTRADA" or not r["documento"].startswith("OC-") or r["documento"] in vistos:
             continue
         vistos.add(r["documento"])
@@ -191,7 +187,7 @@ def main():
     print(f"Operaciones de compra: {len(comp)} (con referencia: {len(con)}, sin referencia: {len(comp) - len(con)})")
     if con:
         print(f"Diferencia total (Bs) utilizado - referencia en {len(con)} operaciones: {sum(float(c['diferencia_monto_bs']) for c in con):.2f}")
-    print("Archivos: fuentes_tipo_cambio.csv, tc_series_diaria.csv, tc_fechas_faltantes.csv, tc_referencia_vs_utilizado.csv")
+    print("Archivos: tc_fuentes.csv, tc_series_diaria.csv, tc_fechas_faltantes.csv, tc_referencia_vs_utilizado.csv")
 
 
 if __name__ == "__main__":

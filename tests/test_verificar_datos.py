@@ -46,7 +46,7 @@ class IntegracionTest(unittest.TestCase):
             destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(RAIZ / ruta, destino)
         # La configuración real de integración, con las fechas y políticas del caso de prueba original.
-        self.config = json.loads((RAIZ / "data/raw/analisis/reposicion/configuracion.json").read_text(encoding="utf-8"))
+        self.config = json.loads((RAIZ / "data/raw/configuracion/reposicion.json").read_text(encoding="utf-8"))
         self.config.update(fecha_evaluacion="2026-10-20", max_antiguedad_stock_dias=20,
                            permitir_pendientes_con_conteo_coincidente=True, tipo_dias_plazo="naturales")
         destino = self.raiz / self.config["demanda"]
@@ -169,7 +169,7 @@ class IntegracionTest(unittest.TestCase):
             self.cargar()
 
     def test_csv_de_mae_no_cumple_contrato_de_demanda(self):
-        shutil.copyfile(RAIZ / "data/processed/analisis/pronostico/comparacion_pronosticos.csv", self.raiz / self.config["demanda"])
+        shutil.copyfile(RAIZ / "data/processed/analisis/comparacion_pronosticos.csv", self.raiz / self.config["demanda"])
         with self.assertRaisesRegex(ValueError, "faltan columnas"):
             self.cargar()
 
@@ -196,7 +196,7 @@ class IntegracionTest(unittest.TestCase):
         r = ejecutar(self.ruta_config, raiz=self.raiz)
         antes = {p: p.read_bytes() for p in r["artefactos"]}
         with self.assertRaisesRegex(ValueError, "fuera de HU-09"):
-            ejecutar(self.ruta_config, salida=self.raiz / "data/processed/analisis/pronostico", raiz=self.raiz)
+            ejecutar(self.ruta_config, salida=self.raiz / "data/processed/inventario", raiz=self.raiz)
         self.config["fecha_stock"] = "2026-11-01"
         self.guardar_config()
         with self.assertRaises(ValueError):
@@ -215,7 +215,7 @@ class IntegracionTest(unittest.TestCase):
 
 class RepositorioTest(unittest.TestCase):
     def test_integracion_actual_no_inventa_datos_y_preserva_otras_hu(self):
-        fuentes = [RAIZ / p for p, _ in FUENTES.values()] + [RAIZ / "src/analisis/pronostico/comparar_pronosticos.py", RAIZ / "data/processed/analisis/pronostico/comparacion_pronosticos.csv"]
+        fuentes = [RAIZ / p for p, _ in FUENTES.values()] + [RAIZ / "src/analisis/pronostico/comparar_pronosticos.py", RAIZ / "data/processed/analisis/comparacion_pronosticos.csv"]
         antes = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in fuentes}
         with tempfile.TemporaryDirectory() as t:
             r = ejecutar(salida=Path(t) / "csv", reporte=Path(t) / "reporte/VERIFICACION.md")

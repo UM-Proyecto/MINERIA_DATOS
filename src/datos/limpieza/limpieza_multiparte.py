@@ -11,9 +11,8 @@ import pandas as pd
 import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[3]
-BASE = RAIZ / 'data' / 'raw' / 'datos' / 'limpieza'  # En Databricks, cambia por tu ruta /Volumes/...
-SALIDA = RAIZ / 'data' / 'processed' / 'datos' / 'limpieza'
-SALIDA.mkdir(exist_ok=True)
+BASE = RAIZ / 'data/raw/simulados'  # En Databricks, cambia por tu ruta /Volumes/...
+SALIDA = RAIZ / 'data/processed'  # cada tabla limpia va a la carpeta de su entidad
 datos = {n: pd.read_csv(BASE / f'{n}_simuladas.csv')
          for n in ['ventas', 'compras', 'inventario']}
 originales = {n: d.copy(deep=True) for n, d in datos.items()}
@@ -117,7 +116,7 @@ verificar('SKU de compras existentes', ~compras.sku.isin(ventas.sku.unique()))
 
 # COMMAND ----------
 # 6. Exportar, releer y documentar las transformaciones.
-nombres = {'ventas': 'ventas_limpias.csv', 'compras': 'compras_limpias.csv', 'inventario': 'inventario_limpio.csv'}
+nombres = {'ventas': 'ventas/ventas_limpias.csv', 'compras': 'compras/compras_limpias.csv', 'inventario': 'inventario/inventario_limpio.csv'}
 for nombre, tabla in datos.items():
     orden = ['fecha_pedido', 'id_compra'] if nombre == 'compras' else ['fecha', 'sku']
     tabla.sort_values(orden, inplace=True)
@@ -165,7 +164,7 @@ lineas += ['', f'Se ejecutaron {len(controles)} controles sin incidencias. Se co
     'El stock de apertura de 100 unidades y los 662 días son reglas específicas de estos archivos. Las ventas pueden subestimar la demanda si no hay existencias. El subtotal de compras excluye flete y tributos: sumar flete proporciona un costo parcial, no el costo total de importación.', '',
     '## Comentario para la subtarea', '',
     'Se limpiaron y completaron los datos ficticios de ventas, compras e inventario de MULTIPARTE, conservando los 43.320 registros. No se encontraron duplicados ni se eliminaron filas. Se completaron los precios con valores anteriores del mismo repuesto, se recalcularon sus ingresos y se estimaron los fletes con el costo mediano por unidad. También se identificaron los proveedores desconocidos y se completó el almacén según la simulación. Los archivos finales no presentan celdas vacías y los valores estimados quedaron marcados para distinguirlos de los datos originales.']
-(RAIZ / 'reports' / 'datos' / 'limpieza' / 'Informe_Limpieza_MULTIPARTE.md').write_text('\n'.join(lineas), encoding='utf-8')
+(RAIZ / 'reports/datos/Informe_Limpieza_MULTIPARTE.md').write_text('\n'.join(lineas), encoding='utf-8')
 print('Registros conservados:', sum(len(d) for d in datos.values()))
 print('Celdas vacías finales:', sum(int(d.isna().sum().sum()) for d in datos.values()))
 print('Controles:', len(controles), '| Incidencias:', sum(n for _, n in controles))

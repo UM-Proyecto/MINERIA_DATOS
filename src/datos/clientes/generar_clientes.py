@@ -19,10 +19,10 @@ import random
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[3]
-VENTAS = BASE / "data/processed/datos/carparts/ventas_mensuales.csv"
-CATALOGO = BASE / "data/processed/datos/catalogo/catalogo.csv"
-SAL_CLIENTES = BASE / "data/processed/datos/clientes/clientes.csv"
-SAL_VENTAS = BASE / "data/processed/datos/clientes/ventas_por_cliente.csv"
+VENTAS = BASE / "data/processed/ventas/ventas_mensuales.csv"
+CATALOGO = BASE / "data/processed/repuestos/catalogo.csv"
+SAL_CLIENTES = BASE / "data/processed/clientes/clientes.csv"
+SAL_VENTAS = BASE / "data/processed/ventas/ventas_por_cliente.csv"
 SEMILLA = 20261113
 
 # Preferencia por categoría de cada tipo de cliente (1 = normal). SINTÉTICO: supuesto del equipo.

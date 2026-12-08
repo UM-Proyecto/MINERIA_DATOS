@@ -16,7 +16,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 PLANTILLA = RAIZ / "src" / "simulador" / "plantilla_app.html"
 TIENDA = RAIZ / "src" / "tienda" / "plantilla_tienda.html"
 MOTOR = RAIZ / "src" / "simulador" / "motor.js"
-DATOS = RAIZ / "data" / "processed" / "simulador" / "datos_app.json"
+DATOS = RAIZ / "data/processed/simulador/datos_app.json"
 
 # Términos de la tabla A.4 tal como se escriben en pantalla. Se buscan con mayúsculas y espacios para no confundirlos
 # con nombres del código (p.incoterm, capital_inmovilizado_bs, corte_youden).

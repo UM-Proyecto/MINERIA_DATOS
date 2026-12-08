@@ -2,7 +2,7 @@
 """SCRUM-54: obtiene el tipo de cambio oficial (TCO) diario del BCB y regenera el CSV.
 
 Lee la página pública del Banco Central de Bolivia, guarda la captura cruda con su
-fecha y su sha256, y reescribe data/processed/tipo_cambio/diario/tco_bcb_diario.csv.
+fecha y su sha256, y reescribe data/processed/tipo_cambio/tco_bcb_diario.csv.
 Solo usa la biblioteca estándar.
 
 Uso:
@@ -23,8 +23,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 URL = "https://www.bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php"
-RAW = RAIZ / "data/raw/tipo_cambio/diario"
-SALIDA = RAIZ / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
+RAW = RAIZ / "data/raw/bcb/capturas"
+SALIDA = RAIZ / "data/processed/tipo_cambio/tco_bcb_diario.csv"
 FUENTE = ("BCB, tabla Tipo de cambio oficial diario "
           "(bcb.gob.bo/bcb_tco_publico_ultima_cotizacion.php)")
 COLUMNAS = ["fecha", "tco_bs_por_usd", "fuente", "fecha_lectura"]
@@ -141,14 +141,16 @@ def descargar(inseguro=False):
 
 
 def registrar_sha(ruta):
-    """Guarda sha256 de la captura en SHA256SUMS.txt (una línea por archivo)."""
+    """Guarda sha256 de la captura en data/raw/SHA256SUMS.txt, con la ruta relativa a data/raw (una línea por archivo)."""
     h = hashlib.sha256(ruta.read_bytes()).hexdigest()
-    suma = ruta.parent / "SHA256SUMS.txt"
+    base = ruta.parents[2]  # data/raw (la captura está en data/raw/bcb/capturas): un solo SHA256SUMS para todo lo crudo
+    suma = base / "SHA256SUMS.txt"
+    nombre = ruta.resolve().relative_to(base.resolve()).as_posix()
     lineas = []
     if suma.exists():
         lineas = [l for l in suma.read_text(encoding="utf-8").splitlines()
-                  if l.strip() and not l.endswith("  " + ruta.name)]
-    lineas.append("%s  %s" % (h, ruta.name))
+                  if l.strip() and not l.endswith("  " + nombre)]
+    lineas.append("%s  %s" % (h, nombre))
     suma.write_text("\n".join(sorted(lineas, key=lambda l: l.split("  ")[1])) + "\n",
                     encoding="utf-8")
     return h

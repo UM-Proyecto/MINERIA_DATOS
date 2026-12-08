@@ -11,7 +11,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("armar_catalogo", RAIZ / "src/datos/catalogo/armar_catalogo.py")
 ac = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ac)
-IMG = RAIZ / "data/raw/datos/catalogo/imagenes"
+IMG = RAIZ / "data/raw/imagenes"
 HTML = RAIZ / "reports/simulador/MULTIPARTES_Simulador_Compras.html"
 LIBRES = re.compile(r"^(CC0|Public domain|CC BY(-SA)? \d\.\d)$")
 
@@ -24,7 +24,7 @@ def leer(ruta):
 class Catalogo(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rep = leer(RAIZ / "data/processed/datos/carparts/repuestos.csv")
+        cls.rep = leer(RAIZ / "data/processed/repuestos/repuestos.csv")
         cls.fuentes = leer(ac.FUENTES)
         cls.cat = leer(ac.SALIDA)
 

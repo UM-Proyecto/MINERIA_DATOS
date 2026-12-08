@@ -8,8 +8,8 @@ Uso:
 conjuntos.csv dice qué archivo, fuente y columnas tiene cada conjunto. registro_actualizaciones.csv
 guarda la última actualización válida de cada uno, y historial_cargas.csv cada intento, bueno o malo.
 Si una carga falla, se conserva la fecha válida anterior y queda anotado el fallo.
-Las rutas de conjuntos.csv son relativas a la raíz del repositorio. El catálogo vive en data/raw/datos/fuentes y el
-registro y el historial en data/processed/datos/fuentes.
+Las rutas de conjuntos.csv son relativas a la raíz del repositorio. El catálogo vive en data/raw/configuracion y el
+registro y el historial en data/processed/registro.
 """
 import argparse
 import csv
@@ -140,9 +140,9 @@ def main():
     ap.add_argument("conjuntos", nargs="*", help="nombres de conjunto (ver conjuntos.csv)")
     ap.add_argument("--todos", action="store_true", help="actualizar todos los conjuntos")
     ap.add_argument("--raiz", default=RAIZ, help="raíz del repositorio (por defecto, tres carpetas arriba de src/datos/fuentes)")
-    ap.add_argument("--catalogo", default=RAIZ / "data" / "raw" / "datos" / "fuentes" / "conjuntos.csv")
-    ap.add_argument("--registro", default=RAIZ / "data" / "processed" / "datos" / "fuentes" / "registro_actualizaciones.csv")
-    ap.add_argument("--historial", default=RAIZ / "data" / "processed" / "datos" / "fuentes" / "historial_cargas.csv")
+    ap.add_argument("--catalogo", default=RAIZ / "data/raw/configuracion/conjuntos.csv")
+    ap.add_argument("--registro", default=RAIZ / "data/processed/registro/registro_actualizaciones.csv")
+    ap.add_argument("--historial", default=RAIZ / "data/processed/registro/historial_cargas.csv")
     ap.add_argument("--fecha", help="fecha y hora a registrar (por defecto, ahora en UTC)")
     a = ap.parse_args()
 

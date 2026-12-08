@@ -24,17 +24,17 @@ from html import escape
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-CONFIGURACION = RAIZ / "data/raw/analisis/reposicion/configuracion.json"
+CONFIGURACION = RAIZ / "data/raw/configuracion/reposicion.json"
 CAMPOS_DEMANDA = ["sistema_codigos", "codigo_repuesto", "proveedor", "metodo", "validado", "fecha_emision",
                   "inicio_horizonte", "fin_horizonte", "tipo_pronostico", "fecha_objetivo", "demanda",
                   "unidad_temporal", "distribucion", "tipo_dato", "fuente"]
 FUENTES = {
-    "depuracion": ("data/processed/datos/depuracion/reporte_depuracion_final.csv", "id_movimiento fecha codigo_repuesto codigo_unico tipo_movimiento cantidad documento estado"),
-    "conciliacion": ("data/processed/datos/conciliacion/conciliacion_inventario.csv", "fecha_conteo codigo_unico descripcion stock_inicial entradas salidas ajustes_previos stock_registrado conteo_fisico diferencia estado_ajuste movimientos_pendientes_en_calculo"),
-    "stock_inicial": ("data/raw/datos/conciliacion/stock_inicial.csv", "codigo_unico fecha_corte stock_inicial"),
-    "ajustes": ("data/processed/datos/conciliacion/ajustes_inventario.csv", "id_ajuste fecha_conteo codigo_unico cantidad_ajuste motivo fecha_hora"),
-    "historial": ("data/processed/datos/conciliacion/historial_ajustes.csv", "codigo_unico fecha_conteo accion cantidad_ajuste stock_antes stock_despues fecha_hora"),
-    "cotizaciones": ("data/processed/datos/historico/sintetico/cotizaciones_proveedor_sintetico.csv", "codigo_unico proveedor fecha vigencia plazo_entrega_dias tipo_dato fuente fecha_actualizacion"),
+    "depuracion": ("data/processed/inventario/movimientos_depurados.csv", "id_movimiento fecha codigo_repuesto codigo_unico tipo_movimiento cantidad documento estado"),
+    "conciliacion": ("data/processed/inventario/conciliacion_inventario.csv", "fecha_conteo codigo_unico descripcion stock_inicial entradas salidas ajustes_previos stock_registrado conteo_fisico diferencia estado_ajuste movimientos_pendientes_en_calculo"),
+    "stock_inicial": ("data/raw/equipo/stock_inicial.csv", "codigo_unico fecha_corte stock_inicial"),
+    "ajustes": ("data/processed/inventario/ajustes_inventario.csv", "id_ajuste fecha_conteo codigo_unico cantidad_ajuste motivo fecha_hora"),
+    "historial": ("data/processed/inventario/historial_ajustes.csv", "codigo_unico fecha_conteo accion cantidad_ajuste stock_antes stock_despues fecha_hora"),
+    "cotizaciones": ("data/processed/compras/cotizaciones_proveedor_sintetico.csv", "codigo_unico proveedor fecha vigencia plazo_entrega_dias tipo_dato fuente fecha_actualizacion"),
 }
 
 
@@ -418,7 +418,7 @@ def informe(config, filas, huellas):
     l += ["", "## Huellas de las entradas", "", "| Entrada | Archivo | SHA-256 |", "|---|---|---|"]
     l += ["| {} | `{}` | `{}` |".format(k, v["archivo"], v["sha256"]) for k, v in sorted(huellas.items())]
     l += ["", "Las fuentes de HU-17, HU-18 y HU-31 son FICTICIAS o SINTÉTICAS. Las alertas de reposición no usan esta "
-          "verificación: salen de la lógica única del simulador (ver `docs/analisis/reposicion/LEEME.md`).", ""]
+          "verificación: salen de la lógica única del simulador (ver `docs/analisis/reposicion.md`).", ""]
     return "\n".join(l)
 
 
@@ -426,7 +426,7 @@ def ejecutar(configuracion=CONFIGURACION, salida=None, reporte=None, raiz=RAIZ):
     raiz = Path(raiz).resolve()
     config, registros, huellas = cargar_integracion(configuracion, raiz)
     filas = verificar(registros)
-    datos_base, reportes_base = raiz / "data/processed/analisis/reposicion", raiz / "reports/analisis/reposicion"
+    datos_base, reportes_base = raiz / "data/processed/analisis", raiz / "reports/analisis"
     salida = Path(salida).resolve() if salida is not None else datos_base
     reporte = Path(reporte).resolve() if reporte is not None else reportes_base / "VERIFICACION_DATOS_reposicion.md"
     exigir(reporte.suffix.lower() == ".md", "El informe debe tener extensión .md")

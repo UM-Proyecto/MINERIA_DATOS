@@ -142,9 +142,12 @@ def costos(rng, base, hoy):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--insumos", default=RAIZ / "data" / "raw" / "datos" / "historico" / "insumos_equipo", help="carpeta con los archivos del equipo")
-    ap.add_argument("--parametros", default=RAIZ / "data" / "raw" / "datos" / "historico" / "parametros_sinteticos.csv")
-    ap.add_argument("--salida", default=RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico")
+    ap.add_argument("--insumos", default=RAIZ / "data/raw/equipo", help="carpeta con los archivos del equipo")
+    ap.add_argument("--parametros", default=RAIZ / "data/raw/configuracion/parametros_sinteticos.csv")
+    ap.add_argument("--depurado", default=RAIZ / "data/processed/inventario/movimientos_depurados.csv",
+                    help="movimientos depurados de HU-17 (src/datos/depuracion/limp.py), con la equivalencia de códigos")
+    ap.add_argument("--salida", default=RAIZ / "data/processed",
+                    help="carpeta de datos procesados: escribe en inventario/ y compras/")
     ap.add_argument("--semilla", type=int, default=20261019)
     ap.add_argument("--meses", type=int, default=12, help="meses de historial anteriores al corte")
     ap.add_argument("--fecha-actualizacion", default=date.today().isoformat())
@@ -158,7 +161,7 @@ def main():
         sys.exit(f"stock_inicial.csv debe tener una sola fecha_corte y trae {sorted(cortes)}")
     corte = date.fromisoformat(cortes.pop())
     stock_ini = {r["codigo_unico"]: r["stock_inicial"] for r in ini}
-    equiv = {r["codigo_repuesto"]: r["codigo_unico"] for r in leer(ins / "reporte_depuracion_final.csv")}
+    equiv = {r["codigo_repuesto"]: r["codigo_unico"] for r in leer(Path(a.depurado))}
     rep = repuestos(leer(ins / "catalogo_repuestos.csv"), equiv, leer(a.parametros))
     if set(stock_ini) != set(rep):
         sys.exit("El stock inicial y los parámetros no cubren los mismos repuestos")
@@ -178,15 +181,15 @@ def main():
     for r in todos:
         r["fuente"], r["fecha_actualizacion"] = FUENTE, a.fecha_actualizacion
     salida = Path(a.salida)
-    escribir(salida / "movimientos_inventario_sintetico.csv",
+    escribir(salida / "inventario" / "movimientos_sinteticos.csv",
              ["id_movimiento", "fecha", "codigo_repuesto", "codigo_unico", "tipo_movimiento", "cantidad", "precio_unitario_usd",
               "documento", "proveedor_cliente", "usuario", "origen", "fuente", "fecha_actualizacion"], todos)
     base = corte + timedelta(days=1)
-    escribir(salida / "cotizaciones_proveedor_sintetico.csv",
+    escribir(salida / "compras" / "cotizaciones_proveedor_sintetico.csv",
              ["proveedor", "codigo_unico", "codigo_repuesto", "descripcion", "precio", "moneda", "fecha", "vigencia", "disponibilidad",
               "condiciones_pago", "plazo_entrega_dias", "tipo_dato", "fuente", "fecha_actualizacion"],
              cotizaciones(rng, rep, proveedores, base, a.fecha_actualizacion))
-    escribir(salida / "costos_complementarios_sintetico.csv",
+    escribir(salida / "compras" / "costos_complementarios_sintetico.csv",
              ["concepto", "valor", "unidad", "fecha_dato", "tipo_dato", "respaldo", "fuente", "fecha_actualizacion"],
              costos(rng, base, a.fecha_actualizacion))
     print("semilla=%d historial=%d movimientos_del_equipo=%d total=%d corte=%s" % (a.semilla, len(hist), len(sep), len(todos), corte))

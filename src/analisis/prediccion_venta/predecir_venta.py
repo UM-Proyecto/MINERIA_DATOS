@@ -38,8 +38,8 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[3]
-VENTAS = BASE / "data/processed/datos/carparts/ventas_mensuales.csv"
-SALIDA = BASE / "data/processed/analisis/prediccion_venta/prediccion.json"
+VENTAS = BASE / "data/processed/ventas/ventas_mensuales.csv"
+SALIDA = BASE / "data/processed/analisis/prediccion.json"
 
 VARIABLES = ["vendio_mes_anterior", "unidades_3m", "frecuencia_12m", "vendio_hace_12m", "meses_sin_venta"]
 NOMBRES = {

@@ -79,19 +79,22 @@ src/
   tienda/         tienda pública
   guia/           guía de estudio, con todas sus cifras calculadas por el motor
   estilo/         estilos, íconos y logotipo
-data/
-  raw/            datos fuente, con la misma ruta que su módulo en src/
-  processed/      resultados generados, con la misma ruta que su módulo en src/
-reports/          informes y páginas generadas (simulador y tienda los sirve el portal)
-docs/             documentación de cada módulo, documentos del proyecto y guía de estudio
+data/             mapa de cada archivo en data/LEEME.md
+  raw/            datos fuente, por origen: carparts, bcb, ine, referencias, equipo, simulados,
+                  imagenes, tienda y configuracion; un solo SHA256SUMS.txt con sus huellas
+  processed/      resultados, por entidad: repuestos, proveedores, clientes, ventas, compras,
+                  inventario, tipo_cambio, analisis, registro y simulador
+reports/          informes por área (datos, analisis, paneles) y páginas del simulador y la tienda
+docs/             un .md por módulo en la carpeta de su área, documentos del proyecto y guía de estudio
 notebooks/        notebook explicado de la limpieza de datos
 tests/            pruebas automáticas; tests/e2e tiene las pruebas en el navegador
 .github/workflows/  actualización diaria del dólar, vista previa y publicación del portal
 ```
 
-Cada módulo usa la misma ruta en `src/`, `data/raw/`, `data/processed/`, `reports/` y `docs/`. Por ejemplo, el código
-de `src/analisis/reposicion` escribe en `data/processed/analisis/reposicion` y se documenta en
-`docs/analisis/reposicion`.
+El código se ordena por módulo y los datos por lo que son: cada entidad tiene una sola versión, sin importar qué
+módulo la genera. Por ejemplo, `src/analisis/reposicion` lee `data/raw/configuracion/reposicion.json`, escribe en
+`data/processed/analisis/`, deja su informe en `reports/analisis/` y se documenta en `docs/analisis/reposicion.md`.
+[`data/LEEME.md`](data/LEEME.md) dice, archivo por archivo, quién lo genera y quién lo lee.
 
 El trabajo se organizó en historias de usuario de Jira. En
 [`docs/HISTORIAS_DE_USUARIO.md`](docs/HISTORIAS_DE_USUARIO.md) está cada historia con su ticket, su responsable y la
@@ -146,7 +149,7 @@ probarlo: las dos tienen que dar el mismo resultado. Ninguna cifra de las pantal
   de la empresa.
 
 El origen, la fecha de corte y la fecha de actualización de cada conjunto están en
-[`data/processed/datos/fuentes/registro_actualizaciones.csv`](data/processed/datos/fuentes/registro_actualizaciones.csv).
+[`data/processed/registro/registro_actualizaciones.csv`](data/processed/registro/registro_actualizaciones.csv).
 
 ## Criterios de éxito
 

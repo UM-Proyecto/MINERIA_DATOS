@@ -36,7 +36,7 @@ Con la misma decisión se quitaron de cada pantalla las marcas SINTÉTICO, ILUST
 
 ### Qué es real y qué es simulado
 
-Las ventas mensuales son reales (carparts, re-fechadas a 2022-2026) y el dólar oficial es real. Clientes, proveedores, plazos, costos, precios y stock son SINTÉTICOS (ver `docs/datos/carparts/LEEME.md`), y los nombres de los repuestos son ilustrativos. El costo de cada pedido (350 Bs), el costo del dinero inmovilizado (1,5 % al mes) y los tramos de descuento son supuestos del equipo y también son SINTÉTICOS. En pantalla eso se dice una sola vez, en la nota del pie.
+Las ventas mensuales son reales (carparts, re-fechadas a 2022-2026) y el dólar oficial es real. Clientes, proveedores, plazos, costos, precios y stock son SINTÉTICOS (ver `docs/datos/carparts.md`), y los nombres de los repuestos son ilustrativos. El costo de cada pedido (350 Bs), el costo del dinero inmovilizado (1,5 % al mes) y los tramos de descuento son supuestos del equipo y también son SINTÉTICOS. En pantalla eso se dice una sola vez, en la nota del pie.
 
 ## Cómo se regenera
 
@@ -49,7 +49,7 @@ python3 src/simulador/generar_app.py
 python3 src/tienda/generar_tienda.py         # la tienda incrusta el mismo motor
 ```
 
-1. `preparar_datos.py` junta los CSV de `data/processed/datos/carparts/`, el tipo de cambio de `data/processed/tipo_cambio/diario/tco_bcb_diario.csv` y el dólar paralelo de `data/raw/tipo_cambio/series/insumos_publicos/puntos_documentados.csv` en `data/processed/simulador/datos_app.json`. No calcula nada del motor.
+1. `preparar_datos.py` junta los CSV de repuestos, proveedores, ventas mensuales y clasificación de `data/processed/`, el tipo de cambio de `data/processed/tipo_cambio/tco_bcb_diario.csv` y el dólar paralelo de `data/raw/referencias/puntos_documentados.csv` en `data/processed/simulador/datos_app.json`. No calcula nada del motor.
 2. `generar_app.py` toma `src/simulador/plantilla_app.html` y le pone adentro ese JSON, el motor `src/simulador/motor.js` y el logotipo. Si el motor no existe, se detiene con un mensaje y no escribe nada.
 
 Opciones de `generar_app.py`:

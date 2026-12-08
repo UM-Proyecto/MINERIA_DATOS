@@ -2,8 +2,8 @@ import pandas as pd
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-catalogo = pd.read_csv(RAIZ / "data" / "raw" / "datos" / "depuracion" / "catalogo_repuestos.csv")
-movimientos = pd.read_csv(RAIZ / "data" / "raw" / "datos" / "depuracion" / "movimientos_inventario.csv")
+catalogo = pd.read_csv(RAIZ / "data/raw/equipo/catalogo_repuestos.csv")
+movimientos = pd.read_csv(RAIZ / "data/raw/equipo/movimientos_inventario.csv")
 
 equivalencias = {
     "FIL-001": "REP-0001",
@@ -81,13 +81,13 @@ reporte = movimientos[
 ]
 
 reporte.to_csv(
-    RAIZ / "data" / "processed" / "datos" / "depuracion" / "reporte_depuracion_final.csv",
+    RAIZ / "data/processed/inventario/movimientos_depurados.csv",
     index=False,
     encoding="utf-8-sig"
 )
 
 print("Proceso de depuración terminado.")
-print("Archivo generado: reporte_depuracion_final.csv")
+print("Archivo generado: movimientos_depurados.csv")
 
 print("\nResumen:")
 print(reporte["estado"].value_counts())

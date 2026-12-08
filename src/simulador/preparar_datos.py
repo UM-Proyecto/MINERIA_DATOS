@@ -27,15 +27,15 @@ from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2]
-S55 = BASE / "data/processed/datos/carparts"
-TCO = BASE / "data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
-PARALELO = BASE / "data/processed/tipo_cambio/diario/dolar_paralelo_diario.csv"  # serie diaria, referencia privada
-CATALOGO = BASE / "data/processed/datos/catalogo/catalogo.csv"
-APLICACIONES = BASE / "data/processed/datos/catalogo/aplicaciones.csv"  # repuesto ↔ vehículo, ILUSTRATIVO (D9)
-FUENTES_IMG = BASE / "data/raw/datos/catalogo/fuentes_imagenes.csv"
-CLIENTES = BASE / "data/processed/datos/clientes/clientes.csv"
-VENTAS_CLI = BASE / "data/processed/datos/clientes/ventas_por_cliente.csv"
-PREDICCION = BASE / "data/processed/analisis/prediccion_venta/prediccion.json"
+P = BASE / "data/processed"
+TCO = BASE / "data/processed/tipo_cambio/tco_bcb_diario.csv"
+PARALELO = BASE / "data/processed/tipo_cambio/dolar_paralelo_diario.csv"  # serie diaria, referencia privada
+CATALOGO = BASE / "data/processed/repuestos/catalogo.csv"
+APLICACIONES = BASE / "data/processed/repuestos/aplicaciones.csv"  # repuesto ↔ vehículo, ILUSTRATIVO (D9)
+FUENTES_IMG = BASE / "data/raw/imagenes/fuentes_imagenes.csv"
+CLIENTES = BASE / "data/processed/clientes/clientes.csv"
+VENTAS_CLI = BASE / "data/processed/ventas/ventas_por_cliente.csv"
+PREDICCION = BASE / "data/processed/analisis/prediccion.json"
 SALIDA = BASE / "data/processed/simulador/datos_app.json"
 
 
@@ -106,13 +106,13 @@ def aplicaciones():
 
 
 def preparar():
-    repuestos = [convertir(r) for r in leer(S55 / "repuestos.csv")]
+    repuestos = [convertir(r) for r in leer(P / "repuestos/repuestos.csv")]
     repuestos.sort(key=lambda r: r["repuesto_id"])
-    proveedores = [convertir(r) for r in leer(S55 / "proveedores.csv")]
+    proveedores = [convertir(r) for r in leer(P / "proveedores/proveedores.csv")]
     proveedores.sort(key=lambda r: r["proveedor_id"])
 
     ventas = defaultdict(list)
-    for r in leer(S55 / "ventas_mensuales.csv"):
+    for r in leer(P / "ventas/ventas_mensuales.csv"):
         ventas[r["repuesto_id"]].append([r["mes"], int(r["unidades"])])
     for serie in ventas.values():
         serie.sort()
@@ -122,7 +122,7 @@ def preparar():
     # El corte es el último día publicado por el BCB (SCRUM-54); no se fija a mano para que la app
     # tome sola el dato nuevo cada vez que se actualiza el CSV.
 
-    clasif = leer(S55 / "clasificacion_2674.csv")
+    clasif = leer(P / "analisis/clasificacion_abc.csv")
     puntos = [[float(r["adi"]), float(r["cv2"]), r["tipo_demanda"]]
               for r in clasif if r["tipo_demanda"] != "sin clasificar" and r["adi"] and r["cv2"]]
     conteo = Counter(r["tipo_demanda"] for r in clasif)

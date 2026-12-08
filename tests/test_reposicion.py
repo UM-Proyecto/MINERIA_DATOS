@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import motor_ref as ref  # noqa: E402
 from test_temporadas_cotizar import diferencias  # noqa: E402
 
-DATOS = os.path.join(RAIZ, "data", "processed", "simulador", "datos_app.json")
+DATOS = os.path.join(RAIZ, "data/processed/simulador/datos_app.json")
 MOTOR = os.path.join(RAIZ, "src", "simulador", "motor.js")
 HOY = "2026-11-27"
 TC = 11.85

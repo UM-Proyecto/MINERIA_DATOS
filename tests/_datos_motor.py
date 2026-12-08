@@ -9,8 +9,8 @@ import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-SCRUM55 = RAIZ / "data" / "processed" / "datos" / "carparts"
-SCRUM54 = RAIZ / "data" / "processed" / "tipo_cambio" / "diario"
+P = RAIZ / "data/processed"
+TC = RAIZ / "data/processed/tipo_cambio"
 
 NUMERO = re.compile(r"^-?\d+(\.\d+)?$")
 # Columnas que parecen número pero son códigos.
@@ -36,18 +36,18 @@ def _tipar(fila):
 
 
 def cargar():
-    repuestos = [_tipar(f) for f in _leer(SCRUM55 / "repuestos.csv")]
-    proveedores = [_tipar(f) for f in _leer(SCRUM55 / "proveedores.csv")]
+    repuestos = [_tipar(f) for f in _leer(P / "repuestos/repuestos.csv")]
+    proveedores = [_tipar(f) for f in _leer(P / "proveedores/proveedores.csv")]
     ventas = {}
-    for f in _leer(SCRUM55 / "ventas_mensuales.csv"):
+    for f in _leer(P / "ventas/ventas_mensuales.csv"):
         ventas.setdefault(f["repuesto_id"], []).append([f["mes"], int(f["unidades"])])
     for serie in ventas.values():
         serie.sort(key=lambda x: x[0])
-    tco = _leer(SCRUM54 / "tco_bcb_diario.csv")
+    tco = _leer(TC / "tco_bcb_diario.csv")
     serie_tc = [[f["fecha"], float(f["tco_bs_por_usd"])] for f in tco]
     ultimo = tco[-1]
     puntos, conteo = [], {}
-    for f in _leer(SCRUM55 / "clasificacion_2674.csv"):
+    for f in _leer(P / "analisis/clasificacion_abc.csv"):
         conteo[f["tipo_demanda"]] = conteo.get(f["tipo_demanda"], 0) + 1
         if f["adi"] and f["cv2"]:
             puntos.append([float(f["adi"]), float(f["cv2"]), f["tipo_demanda"]])

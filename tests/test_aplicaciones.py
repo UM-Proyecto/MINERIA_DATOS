@@ -1,6 +1,6 @@
 """Decisión D9: tabla ILUSTRATIVA repuesto ↔ vehículo y filtro del catálogo por marca, modelo y año.
 
-Comprueba la tabla (data/processed/datos/catalogo/aplicaciones.csv), que sale igual del script, que llega a la tienda y al
+Comprueba la tabla (data/processed/repuestos/aplicaciones.csv), que sale igual del script, que llega a la tienda y al
 área de la empresa, y el filtro encadenado de src/portal/filtro_vehiculo.js. Cada comprobación de la tabla tiene su
 control negativo: la misma validación sobre una copia estropeada a propósito tiene que fallar.
 """

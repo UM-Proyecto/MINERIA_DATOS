@@ -17,7 +17,7 @@ from html import escape
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-CONFIG = RAIZ / "data/raw/analisis/escenarios/escenarios.json"
+CONFIG = RAIZ / "data/raw/configuracion/escenarios.json"
 CENTAVO = Decimal("0.01")
 COBERTURAS = {"flete_internacional", "seguro", "nacionalizacion", "comision", "flete_local"}
 TIPOS_DATO = {"DOCUMENTADO", "ESTIMACION", "SINTETICO"}
@@ -546,8 +546,8 @@ def ejecutar(configuracion=CONFIG, salida=None, reporte=None, raiz=RAIZ):
     with configuracion.open(encoding="utf-8-sig") as archivo:
         config = json.load(archivo, parse_float=str, object_pairs_hook=objeto_json)
     resultado = evaluar(config, raiz, configuracion)
-    salida = Path(salida) if salida is not None else raiz / "data/processed/analisis/escenarios"
-    reporte = Path(reporte) if reporte is not None else raiz / "reports/analisis/escenarios/REPORTE_escenarios.md"
+    salida = Path(salida) if salida is not None else raiz / "data/processed/analisis"
+    reporte = Path(reporte) if reporte is not None else raiz / "reports/analisis/REPORTE_escenarios.md"
     exigir(reporte.suffix.lower() == ".md", "El informe debe usar extensión .md")
     artefactos = {salida / "canasta_base.csv": csv_texto(resultado["canasta"]),
                   salida / "comparacion_escenarios.csv": csv_texto(resultado["comparacion"]),
@@ -558,7 +558,7 @@ def ejecutar(configuracion=CONFIG, salida=None, reporte=None, raiz=RAIZ):
         destino = ruta.resolve()
         exigir(destino not in protegidos, "La salida sobrescribiría un archivo de entrada")
         if raiz in destino.parents:
-            exigir(any(p in destino.parents for p in (raiz / "data/processed/analisis/escenarios", raiz / "reports/analisis/escenarios")),
+            exigir(any(p in destino.parents for p in (raiz / "data/processed/analisis", raiz / "reports/analisis")),
                    "La salida debe pertenecer a HU-06, sin alterar otras historias")
     for ruta, contenido in artefactos.items():
         ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -576,7 +576,7 @@ def ejecutar(configuracion=CONFIG, salida=None, reporte=None, raiz=RAIZ):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--config", type=Path, default=CONFIG)
-    ap.add_argument("--salida", type=Path, help="carpeta de los CSV (por defecto data/processed/analisis/escenarios)")
+    ap.add_argument("--salida", type=Path, help="carpeta de los CSV (por defecto data/processed/analisis)")
     ap.add_argument("--reporte", type=Path, help="ruta del informe Markdown")
     args = ap.parse_args()
     try:

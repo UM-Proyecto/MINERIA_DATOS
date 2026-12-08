@@ -3,7 +3,7 @@
 Qué es real y qué es simulado:
 - REAL: las ventas mensuales de 2.674 repuestos de auto (Hyndman, Koehler, Ord y Snyder, 2008,
   «Forecasting with Exponential Smoothing», Springer; licencia GPL >= 2). Solo se les cambia la fecha.
-- REAL: el tipo de cambio oficial del BCB (data/processed/tipo_cambio/diario/tco_bcb_diario.csv) y la
+- REAL: el tipo de cambio oficial del BCB (data/processed/tipo_cambio/tco_bcb_diario.csv) y la
   referencia de flete China del INE que trae HU-31.
 - SINTÉTICO: proveedores, origen, plazos, costos, márgenes, la regla de reposición y el stock.
   Todos los parámetros están en las constantes de abajo, a la vista.
@@ -28,11 +28,22 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-ZIP_CARPARTS = RAIZ / "data" / "raw" / "datos" / "carparts" / "expsmooth_data.zip"
-TCO_CSV = RAIZ / "data" / "processed" / "tipo_cambio" / "diario" / "tco_bcb_diario.csv"
-HU31_FLETES = RAIZ / "data" / "processed" / "datos" / "historico" / "costos_importacion.csv"
-HU31_GASTOS = RAIZ / "data" / "processed" / "datos" / "historico" / "sintetico" / "costos_complementarios_sintetico.csv"
-SALIDA = RAIZ / "data" / "processed" / "datos" / "carparts"
+ZIP_CARPARTS = RAIZ / "data/raw/carparts/expsmooth_data.zip"
+TCO_CSV = RAIZ / "data/processed/tipo_cambio/tco_bcb_diario.csv"
+HU31_FLETES = RAIZ / "data/processed/compras/costos_importacion.csv"
+HU31_GASTOS = RAIZ / "data/processed/compras/costos_complementarios_sintetico.csv"
+SALIDA = RAIZ / "data/processed"
+# Cada salida va a la carpeta de su entidad dentro de SALIDA.
+DESTINOS = {"repuestos.csv": "repuestos/repuestos.csv", "ventas_mensuales.csv": "ventas/ventas_mensuales.csv",
+            "proveedores.csv": "proveedores/proveedores.csv", "compras_historicas.csv": "compras/compras_historicas.csv",
+            "resumen_clasificacion.csv": "analisis/resumen_clasificacion.csv",
+            "clasificacion_abc.csv": "analisis/clasificacion_abc.csv", "fuente_carparts.json": "registro/fuente_carparts.json"}
+
+
+def destino(salida, nombre):
+    ruta = Path(salida) / DESTINOS[nombre]
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    return ruta
 
 # Huella del zip tal como lo publica el autor. Si el archivo cambia, el script se detiene en vez de
 # producir resultados distintos en silencio.
@@ -213,7 +224,7 @@ def tipo_cambio(fecha, tco, fuente_tco):
         return TC_FIJO, "OFICIAL_FIJO_BCB", TC_FUENTE_FIJO
     if fecha not in tco:
         raise SystemExit("Falta el TCO del %s en %s" % (fecha, TCO_CSV.name))
-    return tco[fecha], "TCO_BCB_DIARIO", fuente_tco + "; data/processed/tipo_cambio/diario/tco_bcb_diario.csv"
+    return tco[fecha], "TCO_BCB_DIARIO", fuente_tco + "; data/processed/tipo_cambio/tco_bcb_diario.csv"
 
 
 def leer_referencias_hu31():
@@ -422,7 +433,7 @@ def ejecutar(semilla=SEMILLA, salida=SALIDA):
         "url_pagina": "https://robjhyndman.com/expsmooth/",
         "fecha_descarga": FECHA_DESCARGA,
         "fecha_reverificacion": FECHA_REVERIFICACION,
-        "archivo_local": "data/raw/datos/carparts/expsmooth_data.zip",
+        "archivo_local": "data/raw/carparts/expsmooth_data.zip",
         "bytes": ZIP_CARPARTS.stat().st_size,
         "sha256_zip": SHA256_ZIP,
         "sha256_carparts_csv": sha_csv,
@@ -436,14 +447,14 @@ def ejecutar(semilla=SEMILLA, salida=SALIDA):
         "marca": MARCA,
     }
 
-    escribir_csv(salida / "repuestos.csv", repuestos)
-    escribir_csv(salida / "ventas_mensuales.csv", ventas)
-    escribir_csv(salida / "proveedores.csv", proveedores)
-    escribir_csv(salida / "compras_historicas.csv", compras)
-    escribir_csv(salida / "resumen_clasificacion.csv", resumen)
-    escribir_csv(salida / "clasificacion_2674.csv", detalle)
+    escribir_csv(destino(salida, "repuestos.csv"), repuestos)
+    escribir_csv(destino(salida, "ventas_mensuales.csv"), ventas)
+    escribir_csv(destino(salida, "proveedores.csv"), proveedores)
+    escribir_csv(destino(salida, "compras_historicas.csv"), compras)
+    escribir_csv(destino(salida, "resumen_clasificacion.csv"), resumen)
+    escribir_csv(destino(salida, "clasificacion_abc.csv"), detalle)
     # newline="\n": el mismo archivo en Windows y en Linux (sin \r\n), para que la salida del repositorio no cambie.
-    (salida / "fuente.json").write_text(json.dumps(fuente, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    destino(salida, "fuente_carparts.json").write_text(json.dumps(fuente, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return {"repuestos": len(repuestos), "ventas": len(ventas), "compras": len(compras),
             "clasificadas": len(clasificacion)}
 

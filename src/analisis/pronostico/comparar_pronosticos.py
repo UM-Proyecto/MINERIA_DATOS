@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 RAIZ = Path(__file__).resolve().parents[3]
-FUENTE = RAIZ / "data" / "processed" / "datos" / "depuracion" / "reporte_depuracion_final.csv"
+FUENTE = RAIZ / "data/processed/inventario/movimientos_depurados.csv"
 METODOS = ("ultimo_periodo", "promedio_movil_3", "mismo_dia_semana")
 
 
@@ -126,7 +126,7 @@ def evaluar(ruta, dias_prueba=5):
 def main():
     parser = argparse.ArgumentParser(description="Compara pronósticos diarios de salidas por repuesto")
     parser.add_argument("--entrada", type=Path, default=FUENTE)
-    parser.add_argument("--salida", type=Path, default=RAIZ / "data" / "processed" / "analisis" / "pronostico" / "comparacion_pronosticos.csv")
+    parser.add_argument("--salida", type=Path, default=RAIZ / "data/processed/analisis/comparacion_pronosticos.csv")
     parser.add_argument("--dias-prueba", type=int, default=5)
     args = parser.parse_args()
     filas, ultimo_entrenamiento, primera_evaluacion = evaluar(args.entrada, args.dias_prueba)
