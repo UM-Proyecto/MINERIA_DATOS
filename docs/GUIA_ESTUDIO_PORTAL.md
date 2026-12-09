@@ -7,7 +7,7 @@ demostración.
 > **Cómo se armó esta guía.** Ninguna cifra está escrita a mano. El script `src/guia/hechos.js` calcula cada número
 > con el mismo motor y los mismos datos que usa el portal, y `src/guia/generar_guia.py` los pone en este texto. La
 > prueba `tests/test_guia.py` vuelve a generar la guía y la compara con esta versión: si alguien cambia un número a
-> mano, la prueba falla. Los datos usados son los del 8 de diciembre de 2026, con el dólar oficial de **12,10 Bs** del
+> mano, la prueba falla. Los datos usados son los del 9 de diciembre de 2026, con el dólar oficial de **12,10 Bs** del
 > 8 de diciembre de 2026; si el dólar cambia, las cifras en bolivianos de los ejemplos cambian con él.
 
 Contenido:
