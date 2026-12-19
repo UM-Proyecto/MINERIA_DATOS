@@ -104,7 +104,7 @@ historia se ve en el README.
 - **Flete desde China (INE, dato real, HU-31).** El Instituto Nacional de Estadística publica el valor CIF y FOB de
   las importaciones. La diferencia entre los dos es el flete y el seguro: desde China da **7,8 %** del
   valor FOB. Está en `data/processed/compras/costos_importacion.csv`.
-- **Dólar paralelo (fuente privada, solo referencia).** 11,88 Bs al 18 de diciembre de 2026: promedio de
+- **Dólar paralelo (fuente privada, solo referencia).** 11,88 Bs al 19 de diciembre de 2026: promedio de
   venta en plataformas de compraventa entre personas (P2P), leído una vez al día de dolarbolivia.net o, si no
   responde, de Binance P2P (`src/tipo_cambio/diario/obtener_paralelo.py`). **No entra en ningún cálculo.**
 
